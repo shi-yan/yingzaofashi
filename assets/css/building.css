@@ -310,3 +310,17 @@ section.detail #exitCorner:hover{background:#892e1c}
 #measures rect{fill:#fffefaf7;stroke:#bba28b}
 #measures text:first-of-type{fill:var(--red);font-weight:bold}
 @media(max-width:600px){#measures{font-size:11px}}
+
+#saveDesign:not([hidden]){display:grid;grid-template-columns:30% 1fr;align-items:center;gap:16px;margin-bottom:12px}
+#savePreview,.saved-card img{width:100%;height:auto;aspect-ratio:1;border-radius:6px;background:#f7f3e9}
+#designName{width:100%;height:37px;min-width:0;border:1px solid var(--line);padding:0 10px;font:inherit;border-radius:6px;background:white}
+#saveDesign>div{min-width:0}
+#saveDesign label{margin-bottom:5px}
+#body #saveLocal{margin-bottom:0;padding:9px}
+#saveStatus,#loadStatus{color:var(--red);font-weight:600}
+#savedDesigns{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(140px,45%),1fr));gap:12px}
+#body .saved-card{display:block;text-align:left;margin:0;min-width:0;padding:7px}
+.saved-card b,.saved-card small{display:block;overflow-wrap:anywhere}
+.saved-card small,#body>small{color:var(--muted)}
+#body .saved-card:hover{border-color:var(--red)}
+@media(max-width:480px){#saveDesign:not([hidden]){gap:9px}#body #saveLocal{font-size:12px;padding:9px 3px}}

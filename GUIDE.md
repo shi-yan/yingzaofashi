@@ -46,13 +46,15 @@ Open **Pavilion.html** in a WebGL browser, or follow **Pavilion Studio** from th
 * The address fragment stores building parameters. Bookmark the URL for a design. The GLB export includes visible layers with their current offsets and a display conversion of 0.30 m per chi. Set Separate to zero and show all layers for an assembled file. JSON export saves the parameters only.
 * Run `node assets/scripts/studio-bundle.mjs` to extract the atlas meshes and joint layout from assets/js/catalog.js and build Pavilion.html. Run `node assets/scripts/check-pavilion.mjs` to test column counts, layer counts, bracket multiplicity and finite geometry across 36 designs plus 9 checks of the corner, eaves beam, rafter seat and roof extent. The unbundled entry point is index.html.
 
-### Import and print a design
+### Save, load and print a design
 
-Choose **匯出 · Export → JSON** to save parameters. **匯入 · Import** reads the file locally and checks names, types and limits before applying it. Missing settings use studio defaults.
+Choose **儲存 · Save**, give the pavilion a name and select **儲存至瀏覽器 · Save locally**. Each save creates a new snapshot with a 256 × 256 preview of the assembled building. Open **載入 · Load** and select a card to restore its parameters. The newest designs appear first.
+
+Snapshots use the browser’s origin private file system (OPFS). They stay with this browser profile and site. Clearing site data can remove them. For a backup or to move between devices, choose **Save → Download parameters · JSON** and **Load → Import JSON**. These file options also work where OPFS is unavailable. The viewer checks names, types and limits before applying settings. Missing settings use studio defaults.
 
 In **用料清單 · Bill of materials**, choose a part and select its size. The dimension lines follow that instance as you orbit. X, Y and Z refer to the part’s local bounds or the entire envelope of a composite assembly. Rafter length follows the centreline. The illustrative scale is 1 尺 = 10 寸 ≈ 30 cm. Prime and double prime indicate feet and inches.
 
-Choose **Export → Building manual · PDF** or **搭建手冊 · Download PDF** in Building sequence. The manual uses the complete design, including hidden layers. Each family has a letter code throughout this document. Size suffixes distinguish variants. Atlas examples retain their original dimensions and citations, separate from the model dimensions.
+Choose **Save → Building manual · PDF** or **搭建手冊 · Download PDF** in Building sequence. The manual uses the complete design, including hidden layers. Each family has a letter code throughout this document. Size suffixes distinguish variants. Atlas examples retain their original dimensions and citations, separate from the model dimensions.
 
 The studio loads [jsPDF](https://github.com/parallax/jsPDF) 4.2.1 and the reference notes when export starts. The offline bundle includes them. The progress panel lets you cancel between drawings. Browser-rendered A4 pages preserve bilingual typography as images with clickable links. Use a device with Chinese fonts installed. This study guide describes approximate model geometry and does not provide fabrication tolerances.
 

@@ -2,6 +2,8 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
 const icons={
  book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14',
  info:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v5m0-9v.5',
+ folder:'M3 19V5h7l2 3h9v11H3zM3 11h18',
+ disk:'M4 3h13l4 4v14H3V3h1m3 0v6h9V3M7 21v-8h10v8',
  upload:'M4 15v5h16v-5M12 17V3m-5 5 5-5 5 5',
  down:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
  undo:'M4 4v6h6M4 10a8.4 8.4 0 1 1 .5 6',close:'M5 5l14 14M19 5L5 19',
@@ -684,19 +686,28 @@ function download(blob,name){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000)
 }
 $('#manualPDF').onclick=exportManual
-$('#importDesign').onclick=()=>$('#designFile').click()
+$('#importDesign').onclick=loadDesigns
 $('#designFile').onchange=async e=>{
  const file=e.target.files[0]
  if(!file)return
  e.target.value=''
  try{
   if(file.size>65536)throw Error()
-  const data=JSON.parse(await file.text())
+  applyDesign(validateDesign(JSON.parse(await file.text())))
+ }catch{
+  show('無法匯入 · Import failed','<p>請選擇有效的參數檔。 · Choose a Pavilion Studio JSON file with valid parameter names, types and ranges.</p>')
+ }
+}
+function validateDesign(data){
   if(!data||Array.isArray(data)||typeof data!=='object'||!Object.keys(data).length)throw Error()
   const next={}
   readParameters(new URLSearchParams(data),next)
   const invalid=Object.keys(data).filter(k=>!Object.hasOwn(defaults,k)||data[k]!==next[k])
   if(invalid.length)throw Error()
+  return next
+}
+function applyDesign(next){
+  $('dialog').close()
   endFlight()
   if(sequenceOpen)toggleSequence(false)
   if(inventoryOpen){toggleBill(false);endFlight()}
@@ -708,16 +719,23 @@ $('#designFile').onchange=async e=>{
   $('#gap').value=0;$('#camera').value='Oblique'
   $('#projection').value=cfg.viewMode
   switchProjection();fields();rebuild();fit()
- }catch{
-  show('無法匯入 · Import failed','<p>請選擇有效的參數檔。 · Choose a Pavilion Studio JSON file with valid parameter names, types and ranges.</p>')
- }
 }
 $('#save').onclick=()=>{
- show('匯出樓閣 · Export pavilion',`<p>Save the current design with its parameters. The 3D file includes visible layers at their current separation. The display scale uses 0.30 m per chi as an illustrative conversion.</p>
- <button class="primary" id="pdfExport">搭建手冊 · Building manual · PDF</button>
- <button id="glb">下載模型 · Download 3D model · GLB</button>
+ show('儲存樓閣 · Save design',`
+ <form id="saveDesign">
+ <img id="savePreview" width="126" height="126" alt="樓閣預覽 · Pavilion preview">
+ <div><label for="designName">設計名稱 · Design name</label>
+ <input type="text" id="designName" maxlength="80" required pattern=".*\\S.*" value="樓閣 · Pavilion">
+ <button class="primary" id="saveLocal">儲存至瀏覽器 · Save locally</button></div>
+ </form>
+ <small>${storageHint()}</small><div id="saveStatus" role="status"></div>
+ <h3>匯出檔案 · Export files</h3>
  <button id="config">下載參數 · Download parameters · JSON</button>
- <p>Bookmark the current address to reopen the building with these parameters.</p><div id="result" role="status"></div>`)
+ <button id="pdfExport">搭建手冊 · Building manual · PDF</button>
+ <button id="glb">下載模型 · Download 3D model · GLB</button>
+ <small>GLB 保留可見圖層與拆解位置 · GLB uses visible layers at their current separation. 1 尺 ≈ 0.30 m.</small>
+ <div id="result" role="status"></div>`)
+ prepareSave()
  $('#pdfExport').onclick=exportManual
  $('#config').onclick=()=>download(new Blob([JSON.stringify(cfg,null,2)],{type:'application/json'}),'pavilion.json')
  $('#glb').onclick=async()=>{
