@@ -2,7 +2,7 @@
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import assert from 'node:assert/strict'
-const js=['vendor/three.min.js','vendor/STLLoader.js','building-data.js','pavilion.js','pine-data.js','garden.js']
+const js=['vendor/three.min.js','vendor/STLLoader.js','building-data.js','pavilion.js','garden.js']
 const {pavilion,foldLine,windowPlan,createGarden,positionGarden}=runInNewContext(js.map(p=>readFileSync(p,'utf8')).join(';\n')+';({pavilion,foldLine,windowPlan,createGarden,positionGarden})',{atob,console,TextDecoder})
 const cfg={width:24,depth:22,nx:3,nz:2,splits:2,height:11,grade:6,pitch:64,eaves:4,lift:82,rails:true,profile:'fold'}
 assert.equal(foldLine(4)[3],.65)
@@ -155,7 +155,10 @@ for(const shape of ['rect','6','8'])for(const porch of ['ground','all']){
 }
 console.log('6 outer gallery and closed deck variants passed')
 
-const garden=createGarden()
+const treeContext={console,structuredClone}
+runInNewContext(readFileSync('vendor/three.min.js','utf8')+';THREE.TextureLoader.prototype.load=()=>new THREE.Texture()',treeContext)
+runInNewContext(readFileSync('vendor/ez-tree.umd.js','utf8'),treeContext)
+const garden=createGarden(treeContext['@dgreenheck/ez-tree'].Tree)
 positionGarden(garden,{frames:[{w:21,d:15}],projection:2.4})
 assert.equal(garden.children.length,4)
 let faces=0
@@ -165,5 +168,15 @@ for(const mesh of garden.children){
  assert.equal(position.count,color.count)
  faces+=position.count/3
 }
-assert(faces>0 && faces<32000)
+for(const bed of garden.children.slice(0,2)){
+ const [tree]=bed.children
+ assert.equal(tree.options.leaves.type,'pine')
+ assert(tree.leavesMesh.material.alphaTest>0)
+ for(const mesh of [tree.branchesMesh,tree.leavesMesh]){
+  assert(mesh.material.map.isTexture)
+  assert(mesh.geometry.attributes.position.array.every(Number.isFinite))
+  faces+=mesh.geometry.index.count/3
+ }
+}
+assert(faces>40000 && faces<50000)
 console.log('Landscape passed',faces,'triangles')

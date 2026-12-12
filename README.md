@@ -8,7 +8,7 @@ Open **Timber-Atlas.html** directly in a WebGL-capable browser. It is self-conta
 
 Open **Pavilion.html** in a WebGL browser, or follow **Pavilion Studio** from the atlas. The bundled studio works offline. Keep Timber-Atlas.html beside it for part links. The studio is the homepage (index.html). Older building.html links keep their settings.
 
-* 景觀 (Landscape) adds two pines, grass and rocks to the assembled view. It starts off. [Preview the garden](https://shi-yan.github.io/yingzaofashi/#landscape=true). The scenery stays out of GLB exports. Branch paths are generated ahead of time using [EZ Tree](https://github.com/dgreenheck/ez-tree). To regenerate pine-data.js, run `npm ci && node generate.mjs` in tools/trees, then `node studio-bundle.mjs` at the project root.
+* 景觀 (Landscape) adds two pines, grass and rocks to the assembled view. It starts off. [Preview the garden](https://shi-yan.github.io/yingzaofashi/#landscape=true). The scenery stays out of GLB exports. [EZ Tree 1.1.0](https://github.com/dgreenheck/ez-tree) generates both pines with its native Pine Medium preset. The published viewer loads the vendored UMD script when requested. Pavilion.html embeds it for offline use.
 
 * Both viewers have Traditional Chinese and English controls. Switch between 正交 (orthographic) and 透視 (perspective) from the camera toolbar. The studio stores the projection in the design URL.
 * 外廊 (outer colonnade) adds a covered gallery on the ground floor or on every floor. 廊深 (gallery depth) adds 3–7 chi per side beyond the original wall line. Columns, roof, platform and intermediate eaves follow the outer line. This is a design option, with no prescribed historical spacing implied. The 廊柱 layer isolates the new columns.
@@ -90,4 +90,4 @@ GitHub Actions includes Google Tag Manager (`GTM-N3VDGGNN`) on the published stu
 
 Original architectural models (OpenSCAD definitions and STL geometry), drawings and documentation are licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Credit [shi-yan and contributors](https://github.com/shi-yan/yingzaofashi), link to the license and indicate changes. Reuse must be noncommercial. Share adaptations under the same license.
 
-See [LICENSE](LICENSE) for the scope and full terms. The application and build software are outside this grant. Historical texts and third-party materials retain their existing status. See the [Three.js](vendor/LICENSE) and [EZ Tree](tools/trees/LICENSE) notices.
+See [LICENSE](LICENSE) for the scope and full terms. The application and build software are outside this grant. Historical texts and third-party materials retain their existing status. See the [Three.js](vendor/LICENSE) and [EZ Tree](vendor/ez-tree.LICENSE) notices.

@@ -6,4 +6,5 @@ const timber=Object.fromEntries([...new Set(['base','xia','pizhu','huatou','lu-c
 fs.writeFileSync('building-data.js','const timber='+JSON.stringify(timber)+',joint='+JSON.stringify(joint))
 const page=read('index.html').replace('<link rel="stylesheet" href="building.css">',()=>'<style>'+read('building.css')+'</style>')
 .replace(/<script src="(.*?)"><\/script>/g,(_,src)=>'<script>'+read(src).replaceAll('</script','<\\/script')+'</script>')
-fs.writeFileSync('Pavilion.html','<!doctype html><!--\n'+read('vendor/LICENSE')+'\n'+read('tools/trees/LICENSE')+'-->\n'+page.replace('<!doctype html>',''))
+const offline=page.replace('<!-- EZ Tree offline bundle -->',()=>'<script type="text/plain" id="ez-source">'+read('vendor/ez-tree.umd.js').replace(/[ \t]+$/gm,'')+'</script>')
+fs.writeFileSync('Pavilion.html','<!doctype html><!--\n'+read('vendor/LICENSE')+'\n'+read('vendor/ez-tree.LICENSE')+'-->\n'+offline.replace('<!doctype html>',''))

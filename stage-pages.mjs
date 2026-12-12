@@ -10,6 +10,7 @@ const analytics=`<script>
 mkdirSync('dist',{recursive:true})
 for(const [source,target] of [['Timber-Atlas.html','atlas.html'],['Pavilion.html','index.html']]){
  let page=readFileSync(source,'utf8')
+ if(target==='index.html')page=page.replace(/<script type="text\/plain" id="ez-source">[\s\S]*?<\/script>/,'')
  if(process.env.GITHUB_ACTIONS==='true'){
   const title='</title>'
   if(!page.includes(title))throw Error('Missing title in '+source)
@@ -17,5 +18,7 @@ for(const [source,target] of [['Timber-Atlas.html','atlas.html'],['Pavilion.html
  }
  writeFileSync('dist/'+target,page)
 }
+mkdirSync('dist/vendor',{recursive:true})
+copyFileSync('vendor/ez-tree.umd.js','dist/vendor/ez-tree.umd.js')
 copyFileSync('building.html','dist/building.html')
 copyFileSync('LICENSE','dist/LICENSE.txt')

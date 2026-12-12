@@ -1,5 +1,5 @@
 // Bake a small, static group for each planting. All coordinates here are in chi.
-// EZ Tree supplies the branch skeletons. Foliage, grass and rocks are procedural.
+// Ground cover only. The trees use EZ Tree’s own geometry and materials.
 function makePlanting(pine,seed){
  let state=seed
  const rand=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296)
@@ -18,32 +18,6 @@ function makePlanting(pine,seed){
    return V(x*cos-z*sin,ry*faces.getY(i),z*cos+x*sin).add(p)
   }
   for(let i=0;i<faces.count;i+=3)triangle(vertex(i),vertex(i+1),vertex(i+2),tint(paint,.28))
- }
- const axis=V(0,1,0)
- function stem(a,b,r,s){
-  const q=new T.Quaternion().setFromUnitVectors(axis,b.clone().sub(a).normalize())
-  const at=(p,i,radius)=>V(Math.cos(i*tau/6)*radius,0,Math.sin(i*tau/6)*radius).applyQuaternion(q).add(p)
-  for(let i=0;i<6;i++){
-   const v=at(a,i,r),w=at(b,i,s),x=at(a,i+1,r),y=at(b,i+1,s)
-   const c=tint(0x59412f)
-   triangle(v,w,x,c);triangle(x,w,y,c)
-  }
- }
- if(pine){
-  pine.forEach((points,index)=>{
-   const path=points.map(([x,y,z])=>V(x*.34,y*.34,z*.34))
-   for(let i=1;i<path.length;i++){
-    stem(path[i-1],path[i],Math.max(.045,points[i-1][3]*.39),Math.max(.035,points[i][3]*.39))
-    if(index===0||i<2)continue
-    const p=path[i],size=(.84+rand()*.48)*(1.45-p.y*.035)
-    lump(p,size*1.44,size*.67,size*1.24,0x315b43)
-    for(let j=0;j<5;j++){
-     const t=tau*j/5
-     const pos=p.clone().add(V(Math.sin(t)*size*.88,size*(.18+rand()*.34),Math.cos(t)*size*.88))
-     lump(pos,size*.8,size*(.38+rand()*.28),size*.68,[0x507948,0x436e4d,0x63864d,0x356548][Math.floor(rand()*4)])
-    }
-   }
-  })
  }
  const radius=pine?5.4:3.1
  const edge=Array.from({length:36},(_,i)=>{
@@ -71,12 +45,59 @@ function makePlanting(pine,seed){
  geometry.computeVertexNormals()
  return geometry
 }
-function createGarden(){
+// The standalone viewer embeds the same UMD file that Pages loads on demand.
+async function loadGarden(){
+ if(!window['@dgreenheck/ez-tree']){
+  await new Promise((resolve,reject)=>{
+   const script=document.createElement('script')
+   const embedded=document.getElementById('ez-source')
+   script.onload=resolve
+   script.onerror=()=>reject(new Error('EZ Tree failed to load'))
+   if(embedded){
+    script.textContent=embedded.textContent
+    document.head.append(script)
+    resolve()
+   }else{
+    script.src='vendor/ez-tree.umd.js'
+    document.head.append(script)
+   }
+  })
+ }
+ const group=createGarden(window['@dgreenheck/ez-tree'].Tree)
+ const maps=new Set()
+ group.traverse(mesh=>{
+  if(mesh.material)for(const texture of Object.values(mesh.material)){
+   if(texture?.isTexture)maps.add(texture)
+  }
+ })
+ // TextureLoader assigns image after load. Wait before rendering the static shadows.
+ await Promise.all([...maps].map(texture=>new Promise((resolve,reject)=>{
+  const deadline=performance.now()+30000
+  function check(){
+   if(texture.image)resolve()
+   else if(performance.now()>deadline)reject(new Error('Tree texture unavailable'))
+   else requestAnimationFrame(check)
+  }
+  check()
+ })))
+ return group
+}
+function createGarden(Tree){
  const group=new T.Group()
  const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
- for(const [i,pine] of [...pines,null,null].entries()){
+ for(let i=0;i<4;i++){
+  const pine=i<2
   const mesh=new T.Mesh(makePlanting(pine,23+i),material)
   mesh.castShadow=mesh.receiveShadow=true
+  if(pine){
+   const tree=new Tree()
+   tree.loadPreset('Pine Medium')
+   tree.scale.setScalar(.34)
+   tree.rotation.y=i*2.4
+   // Three r146 uses encoding instead of colorSpace for color maps.
+   for(const part of [tree.branchesMesh,tree.leavesMesh])part.material.map.encoding=T.sRGBEncoding
+   mesh.add(tree)
+  }
   group.add(mesh)
  }
  return group
@@ -84,11 +105,11 @@ function createGarden(){
 function positionGarden(group,building){
  const {w,d}=building.frames[0]
  const size=Math.min(1.25,Math.min(w,d)/10)
- const x=w+building.projection+5.8*size
+ const x=w+building.projection+8.5*size
  group.children.forEach((plant,i)=>{
   const side=i%2?1:-1
   plant.scale.setScalar(size*(i===1?.81:1))
-  if(i<2)plant.position.set(side*x,0,-side*d*.62)
+  if(i<2)plant.position.set(side*x,0,-side*d*(i?.69:1.08))
   else plant.position.set(side*(w*.77+2),0,d+4.6)
  })
 }
