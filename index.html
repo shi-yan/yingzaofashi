@@ -1,42 +1,42 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-Hant">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
 <title>營造法式 · Timber Atlas</title>
 <link rel="stylesheet" href="style.css">
 <header>
-<button id="menu" aria-label="Open component list" data-i="menu"></button>
-<div class="seal">營造<br>法式</div><strong>營造法式</strong><span class="brand">Timber Atlas</span>
-<div class="spacer"></div><a href="building.html" id="studio">Pavilion Studio</a><button id="refs" data-i="book">References</button><button id="audit" data-i="list">Inventory <i></i></button>
+<button id="menu" aria-label="構件清單 · Open component list" data-i="menu"></button>
+<div class="seal">營造<br>法式</div><strong>營造法式</strong><span class="brand">構件圖錄 · Timber Atlas</span>
+<div class="spacer"></div><a href="building.html" id="studio">樓閣工坊 · Pavilion Studio</a><button id="refs" data-i="book">文獻 · References</button><button id="audit" data-i="list">清單 · Inventory <i></i></button>
 </header>
 <main>
 <aside>
 <div id="libraries"><button>大木作<small>Structure</small></button><button>小木作<small>Joinery</small></button></div>
 <button id="joint" data-i="cube">斗栱 · Explore the joint</button>
-<div class="search" data-i="search"><input id="search" type="search" placeholder="Search both libraries…" aria-label="Search components"><kbd>/</kbd></div>
+<div class="search" data-i="search"><input id="search" type="search" placeholder="搜尋構件 · Search…" aria-label="搜尋構件 · Search components"><kbd>/</kbd></div>
 <nav></nav>
 </aside>
 <article>
 <section id="stage">
 <div id="scene"></div>
 <div class="headline"><div id="crumb"></div><h1></h1><div id="english"></div></div>
-<div class="step"><button data-i="left" id="prev" title="Previous model"></button><span id="counter"></span><button data-i="right" id="next" title="Next model"></button></div>
-<label id="explode" hidden>Assembled <input id="gap" type="range" min="0" max="14" value="0" aria-label="Explode assembly"> Exploded</label>
+<div class="step"><button data-i="left" id="prev" title="上一件 · Previous model"></button><span id="counter"></span><button data-i="right" id="next" title="下一件 · Next model"></button></div>
+<label id="explode" hidden>組合 · Assembled <input id="gap" type="range" min="0" max="14" value="0" aria-label="拆解構件 · Explode assembly"> 拆解 · Exploded</label>
 <canvas id="axis" width="152" height="152"></canvas>
 <div class="toolbar">
-<button id="spin" data-i="play">Turntable</button><b></b>
-<select id="view" aria-label="Camera angle"><option>Perspective</option><option>Front</option><option>Side</option><option>Top</option></select><b></b>
-<button id="grid" data-i="grid" title="Toggle grid"></button><button id="wire" data-i="cube" title="Toggle wireframe"></button><button id="reset" data-i="reset" title="Reset view"></button>
+<button id="spin" data-i="play">旋轉 · Turntable</button><b></b>
+<select id="projection" aria-label="投影方式 · Projection"><option value="ortho">正交 · Orthographic</option><option value="perspective" selected>透視 · Perspective</option></select><select id="view" aria-label="視角 · Camera angle"><option>斜視 · Oblique</option><option>正面 · Front</option><option>側面 · Side</option><option>俯視 · Top</option></select><b></b>
+<button id="grid" data-i="grid" title="格線 · Toggle grid"></button><button id="wire" data-i="cube" title="線框 · Toggle wireframe"></button><button id="reset" data-i="reset" title="重設視角 · Reset view"></button>
 </div>
-<button id="expand" data-i="expand" title="Expand viewer"></button>
+<button id="expand" data-i="expand" title="放大檢視 · Expand viewer"></button>
 </section>
 <section id="info">
-<div class="row"><div id="tabs"><button class="active">Dimensions</button><button>OpenSCAD</button><button>Source</button></div><div class="spacer"></div><a id="scad" data-i="down" download>.scad</a><a id="stl" data-i="down" download>STL</a></div>
+<div class="row"><div id="tabs"><button class="active">尺寸 · Dimensions</button><button>程式碼 · OpenSCAD</button><button>來源 · Sources</button></div><div class="spacer"></div><a id="scad" data-i="down" download>下載 · SCAD</a><a id="stl" data-i="down" download>下載 · STL</a></div>
 <div id="details"></div>
 </section>
 </article>
 </main>
-<dialog><div class="row"><h2></h2><div class="spacer"></div><button id="close" data-i="close" aria-label="Close"></button></div><div id="content"></div></dialog>
+<dialog><div class="row"><h2></h2><div class="spacer"></div><button id="close" data-i="close" aria-label="關閉 · Close"></button></div><div id="content"></div></dialog>
 <script src="vendor/three.min.js"></script><script src="vendor/OrbitControls.js"></script><script src="vendor/STLLoader.js"></script><script src="catalog.js"></script><script src="app.js"></script>
 </html>

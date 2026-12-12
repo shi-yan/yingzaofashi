@@ -112,3 +112,19 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 #studio{font-size:14px;text-decoration:none;background:#f7eae0;color:#972f1b;padding:10px 12px;border-radius:6px;white-space:nowrap}
 @media(max-width:650px){#studio{font-size:12px;padding:9px 6px}header strong{font-size:17px;letter-spacing:1px}header{gap:3px;padding:0 5px}}
 @media(max-width:380px){.seal{display:none}}
+#tabs{gap:14px}
+#tabs button{font-size:13px}
+a[download]{padding:7px}
+@media(max-width:1250px){.brand,#axis{display:none}#info .row{flex-wrap:wrap}#tabs{width:100%;height:40px}#info .row{padding-block:6px}}
+@media(max-width:1060px){.toolbar #spin{font-size:0;gap:0}#expand{bottom:80px}header{gap:6px;padding-inline:12px}}
+@media(max-width:850px){header button{font-size:0;gap:0}.toolbar button,.toolbar select{padding:5px}.toolbar select{font-size:12px}.toolbar b{margin:0}}
+@media(max-width:540px){
+.toolbar{width:calc(100% - 12px);justify-content:center}
+.toolbar select{max-width:33%;font-size:11px;padding:3px 0}
+#tabs{gap:5px;justify-content:space-between}
+#tabs button{font-size:11px}
+header strong{display:none}
+#explode:not([hidden]){font-size:10px;max-width:77%;padding:5px}
+#explode input{width:25vw}
+}
+@media(max-width:370px){.toolbar button{padding:3px}.toolbar select{max-width:30%}#tabs button{font-size:10px}}

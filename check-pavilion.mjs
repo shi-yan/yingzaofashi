@@ -135,3 +135,22 @@ for(const shape of ['rect','6','8'])for(const balcony of [false,true]){
  for(const l of levels.filter(l=>l.name.includes('胡梯')))assert(!l.children.some(m=>m.name.startsWith('base ·')))
 }
 console.log('6 multi-floor layouts with and without balconies passed')
+for(const shape of ['rect','6','8'])for(const porch of ['ground','all']){
+ const options={...cfg,width:34,shape,layout:'rim',floors:2,tiers:1,porch,galleryDepth:5,walls:'plaster',stairs:false}
+ const {levels,frames,plans,well}=pavilion(options)
+ assert.equal(well,null)
+ assert(!levels.some(l=>l.name.includes('胡梯')))
+ assert.equal(levels.filter(l=>l.name.includes('廊柱')).length,porch==='all'?2:1)
+ for(const [i,frame] of frames.entries()){
+  const outer=!i||porch==='all'
+  near(frame.w-plans[i].w,outer?5:0)
+  near(frame.d-plans[i].d,outer?5:0)
+  assert.equal(frame.posts.length,plans[i].posts.length*(outer?2:1))
+  if(outer)assert.equal(frame.wall,plans[i])
+ }
+ for(const l of levels)for(const m of l.children){
+  if(m.isInstancedMesh)assert(m.instanceMatrix.array.every(Number.isFinite))
+  else assert(m.geometry.attributes.position.array.every(Number.isFinite))
+ }
+}
+console.log('6 outer gallery and closed deck variants passed')
