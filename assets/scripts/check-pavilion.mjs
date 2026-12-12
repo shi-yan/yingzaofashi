@@ -233,6 +233,18 @@ function checkUpperDecks(options){
   const blocks=layer('平坐鋪作')
   const corners=instances(blocks,'lu-corner')
   const sideBlocks=instances(blocks,'lu')
+  const lining=layer('平坐壁版')||layer('平坐泥壁')
+  if(options.infill==='open')assert(!lining)
+  else{
+   const mesh=lining.children[0]
+   assert.equal(mesh.name,options.infill==='wood'?'wood':'cream')
+   const pos=mesh.geometry.attributes.position
+   const bottom=corners[0][13]+(wrapped?15*f:0)
+   const underside=Math.min(...Array.from({length:surface.count},(_,k)=>surface.getY(k)))
+   for(const p of frame.outline(-12*f))for(const y of [bottom,underside]){
+    assert(Array.from({length:pos.count},(_,k)=>Math.hypot(pos.getX(k)-p.x,pos.getZ(k)-p.z,pos.getY(k)-y)).some(d=>d<1e-4))
+   }
+  }
   assert.equal(corners.length,frame.n)
   const rim=frame.outline(wrapped?40.5*f:0)
   for(const p of rim){
@@ -282,7 +294,7 @@ function checkUpperDecks(options){
 for(const postJoint of ['forked','wrapped']){
  checkUpperDecks({...cfg,postJoint,width:34,shape:'rect',layout:'rim',tiers:1,floors:2,porch:'ground',galleryDepth:4,balcony:false,jumps:2,roof:'xie',walls:'plaster'})
  for(const shape of ['rect','6','8'])for(const grade of [1,6,8])for(const balcony of [false,true]){
-  checkUpperDecks({...cfg,shape,grade,postJoint,balcony,layout:'inner',tiers:1,jumps:grade===1?3:grade===6?2:1,floors:3,porch:'all',galleryDepth:4,stairs:false})
+  checkUpperDecks({...cfg,shape,grade,postJoint,balcony,infill:grade===1?'wood':grade===8?'open':'plaster',layout:'inner',tiers:1,jumps:grade===1?3:grade===6?2:1,floors:3,porch:'all',galleryDepth:4,stairs:false})
  }
 }
 console.log('38 multi-story timber joint and deck variants passed')

@@ -732,6 +732,15 @@ function pavilion(cfg,study=false){
   }
   if(well)band(well.points,landing+7.5*fen,10*fen,15*fen,'deep')
   const surface=landing+15*fen
+  // A schematic lining at the upper post line, behind the exposed blocks.
+  // Vol. 4 specifies edge boards but gives no full-height enclosure detail.
+  if(fill!=='open'){
+   const seat=wrapped?cap+30*fen:block
+   const paint=fill==='wood'?'wood':'cream'
+   layer(fill==='wood'?'平坐壁版 · Platform boards':'平坐泥壁 · Platform plaster',paint)
+   const inset=12*fen
+   prism(outline(-inset),[outline(-inset-.12)],seat,surface-seat,paint)
+  }
   layer('樓板 · Floor deck','wood')
   const holes=well?[well.points]:[]
   // Cut round post openings through the deck. Retain a continuous diagram
