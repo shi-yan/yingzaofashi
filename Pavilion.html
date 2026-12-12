@@ -20,10 +20,37 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+MIT License
+
+Copyright (c) 2024 Daniel Greenheck
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 -->
 
 <html lang="zh-Hant">
 <meta charset="utf-8">
+<script>
+ // Old atlas bookmarks used a bare part ID. Studio settings use key=value.
+ if(location.protocol!=='file:' && /^#[a-z0-9_-]+$/i.test(location.hash))
+   location.replace('atlas.html'+location.search+location.hash)
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
 <title>營造法式 · Pavilion Studio</title>
@@ -179,16 +206,18 @@ h1{font-size:16px;letter-spacing:0}
 .intro h2{font-size:17px}
 #restore{font-size:12px;gap:3px}
 @media(max-width:560px){section:not(:has(#guide:not([hidden]))) h1 span{display:inline;font-size:14px;margin-left:6px}}
+.landscape{margin:0 0 14px;gap:7px;font-size:14px;color:var(--ink);cursor:pointer}.landscape input{width:16px;height:16px;margin:0}
 </style>
 <header>
 <div class="seal">營造<br>法式</div><strong>營造法式</strong><span class="brand">樓閣工坊 · Pavilion Studio</span>
-<a id="atlas" href="./" data-icon="book">構件圖錄 · Timber Atlas</a>
+<a id="atlas" href="atlas.html" data-icon="book">構件圖錄 · Timber Atlas</a>
 <button id="info" data-icon="info" aria-label="模型說明 · Model notes">模型說明 · Model notes</button>
 <button id="save" data-icon="down">匯出 · Export</button>
 </header>
 <main>
 <aside>
 <div class="row intro"><h2>參數 · Parameters</h2><button id="restore" data-icon="undo">重設 · Reset</button></div>
+<label class="landscape"><input id="landscape" type="checkbox"> 景觀 · Landscape</label>
 <div id="parameters"></div>
 </aside>
 <section>
@@ -4928,6 +4957,104 @@ function pavilion(cfg){
  return {frames,plans,inset,well,windows,projection,sets,offset:projection+cfg.eaves,root,levels:levels.filter(l=>l.children.length),plan}
 }
 </script>
+<script>// Branches generated with EZ Tree 1.1.0 (MIT) by Daniel Greenheck.
+const pines=[[[[0,0,0,1.48],[0,4.17,0,1.36],[-0.29,8.31,0.27,1.23],[-0.91,12.43,0.5,1.11],[-1.11,16.59,0.33,0.99],[-1.36,20.74,0.14,0.86],[-1.6,24.9,0.35,0.74],[-2.19,29.01,0.66,0.62],[-2.39,33.17,0.74,0.49],[-2.9,37.26,0.14,0.37],[-3.95,41.29,0.17,0.25],[-4.97,45.24,-0.68,0.12],[-6.5,48.96,-1.77,0]],[[-1.14,17.05,0.31,0.35],[-4.11,17.31,4.02,0.26],[-6.94,17.08,7.85,0.18],[-8.87,17.16,12.21,0.09],[-10.21,17.33,16.78,0]],[[-2.13,28.59,0.63,0.23],[-3.53,28.59,3.37,0.17],[-4.39,29.16,6.28,0.11],[-5.7,30.27,8.84,0.06],[-6.69,32.16,11.06,0]],[[-2.55,34.43,0.56,0.16],[-3.15,34.67,2.69,0.12],[-3.07,35.02,4.89,0.08],[-2.38,35.68,6.91,0.04],[-1.5,35.78,8.95,0]],[[-1.65,25.22,0.38,0.26],[-1.83,25.55,3.93,0.2],[-2.61,25.82,7.42,0.13],[-4.21,25.59,10.61,0.07],[-4.88,24.83,14.04,0]],[[-2.03,27.87,0.57,0.23],[-1.55,28.13,3.71,0.18],[-1.44,28.95,6.79,0.12],[-1.87,29.72,9.86,0.06],[-3.17,31.04,12.45,0]],[[-1.77,26.06,0.44,0.25],[-0.55,26.46,3.65,0.19],[0.2,26.47,7.02,0.13],[0.13,26.04,10.44,0.06],[0.26,25.31,13.81,0]],[[-4.6,43.8,-0.37,0.06],[-4.2,44.18,0.24,0.05],[-3.98,44.29,1.03,0.03],[-3.69,44.2,1.8,0.02],[-3.08,44.45,2.29,0]],[[-1.66,25.27,0.38,0.26],[0.84,25.78,2.88,0.2],[3.82,25.93,4.84,0.13],[6.4,25.51,7.27,0.07],[8.83,24.2,9.54,0]],[[-1.18,17.7,0.28,0.34],[2.69,18.43,2.79,0.26],[6.88,19.43,4.61,0.17],[10.8,19.94,7.1,0.09],[14.69,20.06,9.68,0]],[[-2.31,31.55,0.71,0.19],[0.12,32.1,1.6,0.15],[2.5,32.71,2.61,0.1],[4.66,32.99,4.13,0.05],[6.97,33.05,5.43,0]],[[-1.26,19.13,0.21,0.33],[3.08,19.94,0.86,0.25],[7.27,20.57,2.27,0.16],[11.31,21.12,4.09,0.08],[15.69,21.87,4.52,0]],[[-1.33,20.33,0.16,0.32],[2.88,21.09,-0.13,0.24],[7.09,21.87,-0.2,0.16],[11.32,22.58,-0.34,0.08],[15.55,23.27,-0.4,0]],[[-5.85,47.37,-1.3,0.02],[-5.63,47.47,-1.4,0.01],[-5.56,47.6,-1.61,0.01],[-5.7,47.8,-1.71,0],[-5.8,48.02,-1.81,0]],[[-4.91,44.99,-0.63,0.05],[-4.38,45.14,-0.96,0.04],[-3.99,45.14,-1.48,0.02],[-3.61,45.39,-1.93,0.01],[-3.23,45.78,-2.27,0]],[[-1.93,27.18,0.52,0.24],[0.54,27.93,-1.52,0.18],[3.3,28.9,-3.03,0.12],[6.35,29.56,-4.06,0.06],[9.45,30.17,-4.98,0]],[[-1.16,17.48,0.29,0.35],[1.7,18.34,-3.34,0.26],[4.62,18.86,-6.99,0.17],[7.41,19.53,-10.72,0.09],[10.5,19.8,-14.26,0]],[[-3.03,37.78,0.15,0.13],[-2.34,37.88,-1.44,0.1],[-1.46,38.54,-2.79,0.06],[-0.93,39.36,-4.22,0.03],[0.06,40.25,-5.33,0]],[[-5.02,45.35,-0.72,0.04],[-4.91,45.35,-1.29,0.03],[-4.58,45.38,-1.77,0.02],[-4.4,45.11,-2.26,0.01],[-4.2,45.25,-2.79,0]],[[-2.66,35.3,0.43,0.15],[-2.61,35.42,-1.67,0.12],[-2.21,35.03,-3.69,0.08],[-2.47,33.89,-5.44,0.04],[-2.49,33.02,-7.36,0]],[[-1.42,21.84,0.2,0.3],[-2.14,22.52,-3.75,0.22],[-3.06,22.79,-7.71,0.15],[-3.51,22.97,-11.75,0.07],[-4.93,23.56,-15.51,0]],[[-1.15,17.18,0.3,0.35],[-2.9,17.82,-4.06,0.26],[-4.8,18.71,-8.32,0.17],[-6.81,18.98,-12.61,0.09],[-8.91,18.42,-16.83,0]],[[-6.44,48.81,-1.72,0],[-6.45,48.81,-1.74,0],[-6.47,48.79,-1.74,0],[-6.48,48.79,-1.72,0],[-6.47,48.78,-1.74,0]],[[-2.6,34.83,0.5,0.16],[-4.15,34.7,-1.01,0.12],[-5.15,34.96,-2.92,0.08],[-5.69,34.92,-5.02,0.04],[-6.88,34.04,-6.61,0]],[[-1.19,17.95,0.27,0.34],[-5.1,18.33,-2.2,0.26],[-9.3,18.28,-4.15,0.17],[-13.14,18.71,-6.71,0.09],[-17.47,19.27,-8.27,0]],[[-1.96,27.41,0.54,0.24],[-5.01,27.55,-0.59,0.18],[-7.81,28.12,-2.15,0.12],[-10.39,28.21,-4.13,0.06],[-12.25,27.58,-6.72,0]],[[-1.48,22.85,0.25,0.29],[-5.36,22.98,-0.32,0.22],[-9.14,23.27,-1.34,0.14],[-12.5,24.15,-3.15,0.07],[-16.29,24.36,-4.14,0]],[[-3.69,40.31,0.16,0.1],[-5.03,40.13,0.25,0.07],[-6.31,40,0.68,0.05],[-7.52,40.12,1.29,0.02],[-8.84,39.93,1.53,0]],[[-1.52,23.55,0.28,0.28],[-5.21,23.64,1.3,0.21],[-8.78,23.98,2.62,0.14],[-12.04,24.56,4.52,0.07],[-14.75,24.84,7.2,0]],[[-6.09,47.97,-1.48,0.01],[-6.23,47.95,-1.4,0.01],[-6.33,47.92,-1.52,0.01],[-6.32,48.04,-1.63,0],[-6.17,48.07,-1.69,0]],[[-2.27,30.65,0.69,0.2],[-4.42,30.93,2.43,0.15],[-6.61,30.92,4.15,0.1],[-8.75,30.92,5.93,0.05],[-11.13,30.88,7.37,0]]],[[[0,0,0,1.48],[0,4.17,0,1.36],[0.29,8.32,-0.2,1.23],[1,12.42,0.06,1.11],[1.21,16.58,-0.06,0.99],[1.07,20.72,0.32,0.86],[0.73,24.86,0.65,0.74],[0.12,28.98,0.77,0.62],[-0.46,33.09,1.12,0.49],[-1.05,37.17,1.73,0.37],[-1.17,41.31,2.2,0.25],[-1.19,45.46,1.83,0.12],[-0.2,49.5,2.14,0]],[[-1.07,45.92,1.87,0.04],[-1.28,45.99,2.25,0.03],[-1.36,45.88,2.68,0.02],[-1.58,45.98,3.05,0.01],[-1.87,46.22,3.27,0]],[[-1.13,39.78,2.03,0.11],[-1.68,39.87,3.07,0.08],[-2.21,40.06,4.11,0.05],[-2.81,40.16,5.13,0.03],[-3.27,40.1,6.22,0]],[[-0.46,33.11,1.12,0.18],[-1,33.12,3.04,0.13],[-1.12,32.72,5,0.09],[-1.19,31.79,6.77,0.04],[-0.73,30.33,8.05,0]],[[-1.14,40.15,2.07,0.1],[-1.22,40.22,3.2,0.08],[-0.99,39.92,4.28,0.05],[-0.53,39.91,5.32,0.03],[0.06,40.06,6.28,0]],[[0.93,22.42,0.45,0.29],[1.35,22.71,3.71,0.22],[2.2,23.04,6.88,0.15],[2.9,22.56,10.06,0.07],[4.6,22.96,12.85,0]],[[0.99,21.69,0.4,0.3],[2.08,22.12,3.57,0.23],[3.23,22.32,6.74,0.15],[4.01,23.04,9.96,0.08],[5.52,23.06,12.98,0]],[[0.01,29.81,0.84,0.21],[1.22,30,2.9,0.16],[2.46,29.81,4.95,0.11],[3.22,29.63,7.22,0.05],[3.74,28.49,9.26,0]],[[-1.17,42.09,2.13,0.08],[-0.54,42.05,2.77,0.06],[-0.13,42.22,3.57,0.04],[0.39,42.06,4.29,0.02],[0.97,41.84,4.95,0]],[[0.23,28.28,0.75,0.23],[2.29,28.84,2.2,0.17],[4.07,29.27,4.03,0.11],[5.53,29.85,6.08,0.06],[7.26,29.84,8,0]],[[-1.08,45.91,1.87,0.04],[-0.7,45.69,1.97,0.03],[-0.42,45.54,2.28,0.02],[-0.06,45.38,2.48,0.01],[0.1,45.12,2.8,0]],[[-0.49,33.34,1.15,0.17],[1.43,33.6,1.52,0.13],[3.36,33.91,1.73,0.09],[5.21,34.14,2.36,0.04],[7,34.15,3.2,0]],[[-1.09,38.41,1.87,0.12],[0.25,38.58,1.81,0.09],[1.57,38.75,2.07,0.06],[2.9,38.85,1.91,0.03],[3.97,38.7,1.1,0]],[[-1.13,39.81,2.03,0.1],[0,39.98,1.75,0.08],[1.18,40.13,1.76,0.05],[2.33,40.35,1.65,0.03],[3.49,40.27,1.88,0]],[[0.65,25.45,0.67,0.26],[3.18,26.27,-0.56,0.2],[5.81,27.1,-1.53,0.13],[8.62,27.82,-1.98,0.07],[11.47,28.46,-2.03,0]],[[-1.17,42.1,2.13,0.08],[-0.46,42.09,1.57,0.06],[0.39,42.13,1.28,0.04],[1.23,42.27,0.96,0.02],[2.13,42.22,0.87,0]],[[-0.65,34.41,1.32,0.16],[0.5,34.89,-0.04,0.12],[1.17,34.97,-1.75,0.08],[2.02,35.51,-3.28,0.04],[2.29,35.81,-5.08,0]],[[-1.17,41.42,2.19,0.09],[-0.7,41.49,1.33,0.07],[-0.54,41.78,0.4,0.04],[-0.17,41.79,-0.52,0.02],[-0.3,41.83,-1.49,0]],[[-0.03,30.04,0.86,0.21],[0.57,30.71,-1.34,0.16],[1.65,31.56,-3.27,0.11],[2.81,32.75,-4.96,0.05],[3.52,34.34,-6.57,0]],[[-0.56,48.03,2.03,0.02],[-0.54,48.08,1.85,0.01],[-0.55,48.2,1.72,0.01],[-0.71,48.28,1.75,0],[-0.83,48.15,1.77,0]],[[-0.76,47.18,1.96,0.03],[-0.79,47.29,1.7,0.02],[-0.69,47.48,1.5,0.01],[-0.43,47.56,1.41,0.01],[-0.21,47.39,1.35,0]],[[-0.24,31.55,0.99,0.19],[-1.02,31.93,-1.02,0.15],[-1.58,32.74,-2.97,0.1],[-2.77,33.79,-4.48,0.05],[-4.11,34.78,-5.9,0]],[[-0.59,34.04,1.26,0.17],[-1.6,34.4,-0.29,0.13],[-2.47,34.75,-1.93,0.08],[-3.54,35.3,-3.38,0.04],[-4.2,35.72,-5.09,0]],[[1.21,16.49,-0.06,0.36],[-1.54,17.04,-2.93,0.27],[-4.4,17.43,-5.71,0.18],[-7.42,17.37,-8.35,0.09],[-10.24,16.5,-11.06,0]],[[-0.44,48.5,2.06,0.01],[-0.53,48.56,2,0.01],[-0.5,48.49,1.9,0.01],[-0.4,48.43,1.88,0],[-0.38,48.33,1.8,0]],[[-1.07,37.82,1.8,0.13],[-2.38,37.95,1.27,0.09],[-3.61,38.03,0.56,0.06],[-5.01,38.01,0.26,0.03],[-6.4,38.2,0.47,0]],[[-1.05,37.19,1.73,0.13],[-2.52,37.35,1.46,0.1],[-3.84,37.42,0.76,0.07],[-5.2,37.33,0.13,0.03],[-6.62,37.3,-0.33,0]],[[-1.17,41.53,2.18,0.09],[-2.09,41.86,2.24,0.06],[-2.94,42.21,2.55,0.04],[-3.76,42.58,2.93,0.02],[-4.67,42.83,3.15,0]],[[0.5,26.45,0.7,0.25],[-2.22,26.36,1.38,0.19],[-4.89,26.11,2.23,0.12],[-7.68,25.98,2.46,0.06],[-10.23,25.67,3.6,0]],[[-0.65,34.42,1.32,0.16],[-2.3,34.44,2.13,0.12],[-3.93,34.16,2.92,0.08],[-5.61,33.7,3.53,0.04],[-7.27,33.02,3.87,0]],[[0.87,23.12,0.51,0.29],[-1.66,23.12,2.49,0.21],[-4.18,23.54,4.42,0.14],[-6.95,23.99,5.98,0.07],[-10.1,23.92,6.6,0]]]]
+</script>
+<script>// Bake a small, static group for each planting. All coordinates here are in chi.
+// EZ Tree supplies the branch skeletons. Foliage, grass and rocks are procedural.
+function makePlanting(pine,seed){
+ let state=seed
+ const rand=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296)
+ const positions=[],colors=[]
+ function triangle(a,b,c,color){
+  positions.push(a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z)
+  for(let i=0;i<3;i++)colors.push(color.r,color.g,color.b)
+ }
+ const tint=(hex,variation=.35)=>new T.Color(hex).convertSRGBToLinear().multiplyScalar(1-variation*.5+variation*rand())
+ const stone=new T.IcosahedronGeometry(1,0)
+ const faces=stone.attributes.position
+ function lump(p,rx,ry,rz,paint){
+  const angle=rand()*tau,cos=Math.cos(angle),sin=Math.sin(angle)
+  const vertex=i=>{
+   const x=rx*faces.getX(i),z=rz*faces.getZ(i)
+   return V(x*cos-z*sin,ry*faces.getY(i),z*cos+x*sin).add(p)
+  }
+  for(let i=0;i<faces.count;i+=3)triangle(vertex(i),vertex(i+1),vertex(i+2),tint(paint,.28))
+ }
+ const axis=V(0,1,0)
+ function stem(a,b,r,s){
+  const q=new T.Quaternion().setFromUnitVectors(axis,b.clone().sub(a).normalize())
+  const at=(p,i,radius)=>V(Math.cos(i*tau/6)*radius,0,Math.sin(i*tau/6)*radius).applyQuaternion(q).add(p)
+  for(let i=0;i<6;i++){
+   const v=at(a,i,r),w=at(b,i,s),x=at(a,i+1,r),y=at(b,i+1,s)
+   const c=tint(0x59412f)
+   triangle(v,w,x,c);triangle(x,w,y,c)
+  }
+ }
+ if(pine){
+  pine.forEach((points,index)=>{
+   const path=points.map(([x,y,z])=>V(x*.34,y*.34,z*.34))
+   for(let i=1;i<path.length;i++){
+    stem(path[i-1],path[i],Math.max(.045,points[i-1][3]*.39),Math.max(.035,points[i][3]*.39))
+    if(index===0||i<2)continue
+    const p=path[i],size=(.84+rand()*.48)*(1.45-p.y*.035)
+    lump(p,size*1.44,size*.67,size*1.24,0x315b43)
+    for(let j=0;j<5;j++){
+     const t=tau*j/5
+     const pos=p.clone().add(V(Math.sin(t)*size*.88,size*(.18+rand()*.34),Math.cos(t)*size*.88))
+     lump(pos,size*.8,size*(.38+rand()*.28),size*.68,[0x507948,0x436e4d,0x63864d,0x356548][Math.floor(rand()*4)])
+    }
+   }
+  })
+ }
+ const radius=pine?5.4:3.1
+ const edge=Array.from({length:36},(_,i)=>{
+  const a=tau*i/36,r=radius*(.83+.17*rand()+.1*Math.sin(a*3))
+  return V(r*Math.sin(a),.012,.72*r*Math.cos(a))
+ })
+ edge.forEach((p,i)=>triangle(V(0,.19,0),p,edge[(i+1)%edge.length],tint(0x94a363,.12)))
+ for(let i=0;i<13;i++){
+  const t=i*2.4,r=radius*(.24+rand()*.43),s=.35+rand()*.8
+  const p=V(Math.cos(t)*r,.18,Math.sin(t)*r*.7)
+  lump(p,s*1.28,s*(.38+rand()*.74),s,i%3?0x758943:0x888575)
+ }
+ for(let i=0;i<175;i++){
+  const t=rand()*tau,r=Math.sqrt(rand())*.82*radius
+  const p=V(Math.sin(t)*r,.08,Math.cos(t)*r*.72)
+  for(let k=0;k<5;k++){
+   const a=rand()*tau,h=.2+rand()*.6,dx=Math.cos(a),dz=Math.sin(a)
+   triangle(p,p.clone().add(V(dz*.09,0,-dx*.09)),p.clone().add(V(dx*h*.45,h,dz*h*.45)),tint(k%2?0x859747:0xb0b86a))
+  }
+ }
+ stone.dispose()
+ const geometry=new T.BufferGeometry()
+ geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+ geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ geometry.computeVertexNormals()
+ return geometry
+}
+function createGarden(){
+ const group=new T.Group()
+ const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
+ for(const [i,pine] of [...pines,null,null].entries()){
+  const mesh=new T.Mesh(makePlanting(pine,23+i),material)
+  mesh.castShadow=mesh.receiveShadow=true
+  group.add(mesh)
+ }
+ return group
+}
+function positionGarden(group,building){
+ const {w,d}=building.frames[0]
+ const size=Math.min(1.25,Math.min(w,d)/10)
+ const x=w+building.projection+5.8*size
+ group.children.forEach((plant,i)=>{
+  const side=i%2?1:-1
+  plant.scale.setScalar(size*(i===1?.81:1))
+  if(i<2)plant.position.set(side*x,0,-side*d*.62)
+  else plant.position.set(side*(w*.77+2),0,d+4.6)
+ })
+}
+</script>
 <script>const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
 const icons={
  book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14',
@@ -4943,16 +5070,16 @@ const icons={
 }
 const icon=k=>`<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="${['6','8','rect'].includes(k)?1.1:1.7}" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[k]}"/></svg>`
 $$('[data-icon]').forEach(el=>{el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon));if(el.title)el.setAttribute('aria-label',el.title)})
-const local=location.protocol==='file:',atlas=local?'Timber-Atlas.html':'./'
+const local=location.protocol==='file:',atlas=local?'Timber-Atlas.html':'atlas.html'
 $('#atlas').href=atlas
-const defaults={shape:'rect',roof:'xie',walls:'plaster',windowSeed:0,opening:25,floors:2,viewMode:'perspective',porch:'ground',galleryDepth:4,stairs:true,balcony:false,setback:16,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,jumps:2,arm:'xia',infill:'plaster',eaves:3.5,lift:82,rails:true}
+const defaults={landscape:false,shape:'rect',roof:'xie',walls:'plaster',windowSeed:0,opening:25,floors:2,viewMode:'perspective',porch:'ground',galleryDepth:4,stairs:true,balcony:false,setback:16,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,jumps:2,arm:'xia',infill:'plaster',eaves:3.5,lift:82,rails:true}
 const cfg={...defaults}
 const range={galleryDepth:[3,7],setback:[0,22],windowSeed:[0,4294967295],floors:[1,3],opening:[0,90],width:[18,44],depth:[16,36],nx:[1,6],nz:[1,5],splits:[1,3],height:[7,17],pitch:[38,90],jumps:[1,3],eaves:[2,7],lift:[0,100],grade:[1,8],tiers:[1,3]}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)))
 function loadSettings(){
  const q=new URLSearchParams(location.hash.slice(1))
  // Older shared URLs sometimes specify only a subset of the parameters.
- if(q.size)Object.assign(cfg,{walls:'lattice',floors:1,viewMode:'ortho',porch:'none'})
+ if([...q.keys()].some(k=>k!=='landscape'))Object.assign(cfg,{walls:'lattice',floors:1,viewMode:'ortho',porch:'none'})
  if(q.has('shape')&&!q.has('roof'))Object.assign(cfg,{roof:'hip',walls:'open'})
  for(const [k,v] of q){
   if(Object.hasOwn(range,k)&&Number.isFinite(+v))cfg[k]=clamp(+v,...range[k])
@@ -4966,7 +5093,7 @@ function loadSettings(){
   if(k==='layout'&&['inner','rim'].includes(v))cfg.layout=v
   if(k==='viewMode'&&['ortho','perspective'].includes(v))cfg.viewMode=v
   if(k==='porch'&&['none','ground','all'].includes(v))cfg.porch=v
-  if(k==='rails'||k==='balcony'||k==='stairs')cfg[k]=v==='true'
+  if(k==='landscape'||k==='rails'||k==='balcony'||k==='stairs')cfg[k]=v==='true'
  }
 }
 loadSettings()
@@ -5108,6 +5235,25 @@ $('#parts').onchange=e=>{
  if(l.visible)hidden.delete(l.name);else hidden.add(l.name)
  separate()
 }
+let garden=null
+function updateGarden(){
+ const active=cfg.landscape&&+$('#gap').value===0&&$('#camera').value!=='Corner'
+ if(active&&!garden){
+  garden=createGarden()
+  positionGarden(garden,building)
+  scene.add(garden)
+ }
+ if(garden)garden.visible=active
+ $('#landscape').checked=cfg.landscape
+ renderer.shadowMap.needsUpdate=true
+ dirty=true
+}
+$('#landscape').onchange=e=>{
+ cfg.landscape=e.target.checked
+ updateGarden()
+ resize()
+ history.replaceState(null,'','#'+new URLSearchParams(cfg))
+}
 function rebuild(){
  job=0
  if(building){
@@ -5116,6 +5262,7 @@ function rebuild(){
  }
  building=pavilion(cfg)
  scene.add(building.root)
+ if(garden)positionGarden(garden,building)
  const bounds=new T.Box3(),mat=new T.Matrix4()
  for(const l of building.levels){
   l.visible=!hidden.has(l.name)
@@ -5241,6 +5388,7 @@ function connectors(){
 cards.onscroll=connectors
 function separate(){
  progress($('#gap'))
+ updateGarden()
  const gap=+$('#gap').value
  $('output[for=gap]').textContent=gap+'%'
  let y=0,prev=0
@@ -5284,7 +5432,7 @@ function resize(){
  renderer.setSize(w,h,false)
  const reserve=guide.hidden?0:guide.offsetWidth+w*.04
  const size=focused?.extent.getSize(V())
- const width=size?Math.hypot(size.x,size.z):span
+ const width=size?Math.hypot(size.x,size.z):garden?.visible?Math.max(span,2*garden.children[1].position.x+10):span
  const height=size?size.y:stackHeight,aspect=(w-reserve)/h,plan=$('#camera').value==='Plan'
  const scale=Math.max((plan?width*1.25:height+width*.275)*(h<500?1.46:1.29),width*(size?1.12:1.4)/aspect)
  const ratio=camera.position.distanceTo(orbit.target)/fitDistance||1
@@ -5307,6 +5455,7 @@ function spin(v){
 function fit(){
  if(focused)inspect(null)
  spin(false)
+ updateGarden()
  const corner=$('#camera').value==='Corner'
  $('section').classList.toggle('detail',corner)
  if(corner&&+$('#gap').value){
@@ -5344,7 +5493,7 @@ orbit.addEventListener('change',()=>dirty=true)
 orbit.addEventListener('start',()=>spin(false))
 function animate(){
  requestAnimationFrame(animate);orbit.update()
- if(dirty){grid.visible=camera.position.y>0;renderer.render(scene,camera);connectors();dirty=false}
+ if(dirty){grid.visible=!garden?.visible&&camera.position.y>0;renderer.render(scene,camera);connectors();dirty=false}
 }
 new ResizeObserver(resize).observe(canvas)
 fields();rebuild();fit();animate()
@@ -5366,6 +5515,8 @@ $('#info').onclick=()=>show('模型說明 · Model notes',`
 <p><a href="https://zh.wikisource.org/wiki/營造法式/第六卷#:~:text=凡安窗" target="_blank">卷六 · 窗 · Windows</a> gives <a href="${atlas}#triangle" target="_blank">破子欞窗 · Split bars</a> a sill 3–4 chi above the floor and aligns window and door heads. Short openings and sides use <a href="${atlas}#slat" target="_blank">版欞窗 · Flat bars</a>. High rear openings use <a href="${atlas}#curve" target="_blank">睒電窗 · Curved bars</a>. Mirrored bay selection, widths, vertical repetition and fitted bar spacing are viewer choices. Shuffle changes the pattern stored in the address.</p>
 <h3>屋頂形式 · Roof form</h3>
 <p>The <a href="https://zh.wikisource.org/wiki/營造法式/第五卷#陽馬" target="_blank">宋本 · Song text</a> calls the hip-and-gable form 廈兩頭造 or 九脊殿. The upper end is vertical above a sloping skirt. The gable setback and decoration here are illustrative.</p>
+<h3>景觀 · Landscape</h3>
+<p>松樹枝幹由 <a href="https://github.com/dgreenheck/ez-tree" target="_blank">EZ Tree · 樹木生成器</a> 預先生成。 Landscape uses precomputed pine branches, procedural foliage and grass. It hides in corner and separated views and is excluded from GLB exports.</p>
 <h3>設計取捨 · Design choices</h3>
 <p>外廊沿牆外增設柱列，廊深從牆柱中心量至廊柱中心。 The optional gallery adds an outer bearing line beyond the wall posts. Width and depth still measure between the original column lines. The terrace adds 2.25 chi on each side. The inner polygon follows a 52% radius. Bay counts are per edge. A full rectangular grid needs at least two bays each way.</p>
 <p>Roof tiers mean stacked eaves. Each upper ring uses 68% of the previous short radius. Pitch sets rise divided by horizontal run. The single rectangular roof can use the eight-span 舉折 rule with ridge rise equal to one third of the distance between the eaves beams. Its eaves extend the lowest slope. Free curves, corner lift, posts and hip transitions are interpretations. See the <a href="${atlas}#roof-4" target="_blank">舉折 · Roof profile</a> for the textual rule.</p>

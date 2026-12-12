@@ -1,47 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:,">
-<title>營造法式 · Pavilion Studio</title>
-<link rel="stylesheet" href="building.css">
-<header>
-<div class="seal">營造<br>法式</div><strong>營造法式</strong><span class="brand">樓閣工坊 · Pavilion Studio</span>
-<a id="atlas" href="./" data-icon="book">構件圖錄 · Timber Atlas</a>
-<button id="info" data-icon="info" aria-label="模型說明 · Model notes">模型說明 · Model notes</button>
-<button id="save" data-icon="down">匯出 · Export</button>
-</header>
-<main>
-<aside>
-<div class="row intro"><h2>參數 · Parameters</h2><button id="restore" data-icon="undo">重設 · Reset</button></div>
-<div id="parameters"></div>
-</aside>
-<section>
-<div id="canvas"></div>
-<svg id="lines" aria-hidden="true"></svg>
-<div id="guide" hidden><button id="allLayers">全覽 · Full stack</button><div id="cards"></div></div>
-<div class="title"><h1></h1><div id="stats"></div></div>
-<div class="tools">
-<select id="projection" aria-label="投影方式 · Projection"><option value="ortho">正交 · Orthographic</option><option value="perspective">透視 · Perspective</option></select>
-<select aria-label="視角 · Camera preset" id="camera"><option value="Oblique">斜視 · Oblique</option><option value="Front">正面 · Front</option><option value="Side">側面 · Side</option><option value="Plan">平面 · Plan</option><option value="Corner">轉角 · Corner</option></select>
-<button data-icon="fit" id="fit" title="全景 · Fit to view"></button>
-<button data-icon="layers" id="layers" title="顯示或隱藏圖層 · Show or hide layers">圖層 · Layers</button>
-</div>
-<div id="parts" hidden></div>
-<div class="bar">
-<button data-icon="play" id="spin">旋轉 · Turntable</button><i></i>
-<label for="gap" data-icon="stack">拆解 · Separate</label>
-<input id="gap" type="range" min="0" max="100" value="0"><output for="gap">0%</output>
-</div>
-<button id="expand" data-icon="full" title="放大檢視 · Expand viewer"></button>
-</section>
-</main>
-<dialog><div class="row"><h2></h2><button id="close" data-icon="close" aria-label="關閉 · Close"></button></div><div id="body"></div></dialog>
-<script src="vendor/three.min.js"></script>
-<script src="vendor/OrbitControls.js"></script>
-<script src="vendor/STLLoader.js"></script>
-<script src="vendor/GLTFExporter.js"></script>
-<script src="building-data.js"></script>
-<script src="pavilion.js"></script>
-<script src="studio.js"></script>
+<title>樓閣工坊 · Pavilion Studio</title>
+<script>location.replace('./'+location.search+location.hash)</script>
+<a href="./">樓閣工坊 · Pavilion Studio</a>
 </html>

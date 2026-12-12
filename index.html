@@ -1,42 +1,55 @@
 <!doctype html>
 <html lang="zh-Hant">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+ // Old atlas bookmarks used a bare part ID. Studio settings use key=value.
+ if(location.protocol!=='file:' && /^#[a-z0-9_-]+$/i.test(location.hash))
+   location.replace('atlas.html'+location.search+location.hash)
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
-<title>營造法式 · Timber Atlas</title>
-<link rel="stylesheet" href="style.css">
+<title>營造法式 · Pavilion Studio</title>
+<link rel="stylesheet" href="building.css">
 <header>
-<button id="menu" aria-label="構件清單 · Open component list" data-i="menu"></button>
-<div class="seal">營造<br>法式</div><strong>營造法式</strong><span class="brand">構件圖錄 · Timber Atlas</span>
-<div class="spacer"></div><a href="building.html" id="studio">樓閣工坊 · Pavilion Studio</a><button id="refs" data-i="book">文獻 · References</button><button id="audit" data-i="list">清單 · Inventory <i></i></button>
+<div class="seal">營造<br>法式</div><strong>營造法式</strong><span class="brand">樓閣工坊 · Pavilion Studio</span>
+<a id="atlas" href="atlas.html" data-icon="book">構件圖錄 · Timber Atlas</a>
+<button id="info" data-icon="info" aria-label="模型說明 · Model notes">模型說明 · Model notes</button>
+<button id="save" data-icon="down">匯出 · Export</button>
 </header>
 <main>
 <aside>
-<div id="libraries"><button>大木作<small>Structure</small></button><button>小木作<small>Joinery</small></button></div>
-<button id="joint" data-i="cube">斗栱 · Explore the joint</button>
-<div class="search" data-i="search"><input id="search" type="search" placeholder="搜尋構件 · Search…" aria-label="搜尋構件 · Search components"><kbd>/</kbd></div>
-<nav></nav>
+<div class="row intro"><h2>參數 · Parameters</h2><button id="restore" data-icon="undo">重設 · Reset</button></div>
+<label class="landscape"><input id="landscape" type="checkbox"> 景觀 · Landscape</label>
+<div id="parameters"></div>
 </aside>
-<article>
-<section id="stage">
-<div id="scene"></div>
-<div class="headline"><div id="crumb"></div><h1></h1><div id="english"></div></div>
-<div class="step"><button data-i="left" id="prev" title="上一件 · Previous model"></button><span id="counter"></span><button data-i="right" id="next" title="下一件 · Next model"></button></div>
-<label id="explode" hidden>組合 · Assembled <input id="gap" type="range" min="0" max="14" value="0" aria-label="拆解構件 · Explode assembly"> 拆解 · Exploded</label>
-<canvas id="axis" width="152" height="152"></canvas>
-<div class="toolbar">
-<button id="spin" data-i="play">旋轉 · Turntable</button><b></b>
-<select id="projection" aria-label="投影方式 · Projection"><option value="ortho">正交 · Orthographic</option><option value="perspective" selected>透視 · Perspective</option></select><select id="view" aria-label="視角 · Camera angle"><option>斜視 · Oblique</option><option>正面 · Front</option><option>側面 · Side</option><option>俯視 · Top</option></select><b></b>
-<button id="grid" data-i="grid" title="格線 · Toggle grid"></button><button id="wire" data-i="cube" title="線框 · Toggle wireframe"></button><button id="reset" data-i="reset" title="重設視角 · Reset view"></button>
+<section>
+<div id="canvas"></div>
+<svg id="lines" aria-hidden="true"></svg>
+<div id="guide" hidden><button id="allLayers">全覽 · Full stack</button><div id="cards"></div></div>
+<div class="title"><h1></h1><div id="stats"></div></div>
+<div class="tools">
+<select id="projection" aria-label="投影方式 · Projection"><option value="ortho">正交 · Orthographic</option><option value="perspective">透視 · Perspective</option></select>
+<select aria-label="視角 · Camera preset" id="camera"><option value="Oblique">斜視 · Oblique</option><option value="Front">正面 · Front</option><option value="Side">側面 · Side</option><option value="Plan">平面 · Plan</option><option value="Corner">轉角 · Corner</option></select>
+<button data-icon="fit" id="fit" title="全景 · Fit to view"></button>
+<button data-icon="layers" id="layers" title="顯示或隱藏圖層 · Show or hide layers">圖層 · Layers</button>
 </div>
-<button id="expand" data-i="expand" title="放大檢視 · Expand viewer"></button>
+<div id="parts" hidden></div>
+<div class="bar">
+<button data-icon="play" id="spin">旋轉 · Turntable</button><i></i>
+<label for="gap" data-icon="stack">拆解 · Separate</label>
+<input id="gap" type="range" min="0" max="100" value="0"><output for="gap">0%</output>
+</div>
+<button id="expand" data-icon="full" title="放大檢視 · Expand viewer"></button>
 </section>
-<section id="info">
-<div class="row"><div id="tabs"><button class="active">尺寸 · Dimensions</button><button>程式碼 · OpenSCAD</button><button>來源 · Sources</button></div><div class="spacer"></div><a id="scad" data-i="down" download>下載 · SCAD</a><a id="stl" data-i="down" download>下載 · STL</a></div>
-<div id="details"></div>
-</section>
-</article>
 </main>
-<dialog><div class="row"><h2></h2><div class="spacer"></div><button id="close" data-i="close" aria-label="關閉 · Close"></button></div><div id="content"></div></dialog>
-<script src="vendor/three.min.js"></script><script src="vendor/OrbitControls.js"></script><script src="vendor/STLLoader.js"></script><script src="catalog.js"></script><script src="app.js"></script>
+<dialog><div class="row"><h2></h2><button id="close" data-icon="close" aria-label="關閉 · Close"></button></div><div id="body"></div></dialog>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="vendor/STLLoader.js"></script>
+<script src="vendor/GLTFExporter.js"></script>
+<script src="building-data.js"></script>
+<script src="pavilion.js"></script>
+<script src="pine-data.js"></script>
+<script src="garden.js"></script>
+<script src="studio.js"></script>
 </html>

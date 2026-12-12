@@ -1,12 +1,14 @@
 # 營造法式 · Timber Atlas
 
-[Timber Atlas](https://shi-yan.github.io/yingzaofashi/) · [Pavilion Studio](https://shi-yan.github.io/yingzaofashi/building.html)
+[Pavilion Studio](https://shi-yan.github.io/yingzaofashi/) · [Timber Atlas](https://shi-yan.github.io/yingzaofashi/atlas.html)
 
-Open **Timber-Atlas.html** directly in a WebGL-capable browser. It is self-contained. The modular version is index.html. Drag to orbit, scroll or pinch to zoom, use the arrow keys for adjacent models and / to search. Inventory lists gaps. Sources explains the selected family and links to the text.
+Open **Timber-Atlas.html** directly in a WebGL-capable browser. It is self-contained. The modular version is atlas.html. Drag to orbit, scroll or pinch to zoom, use the arrow keys for adjacent models and / to search. Inventory lists gaps. Sources explains the selected family and links to the text.
 
 ## Pavilion Studio
 
-Open **Pavilion.html** in a WebGL browser, or follow **Pavilion Studio** from the atlas. The bundled studio works offline. Keep Timber-Atlas.html beside it for part links. The LAN copy uses /building.html beside /index.html.
+Open **Pavilion.html** in a WebGL browser, or follow **Pavilion Studio** from the atlas. The bundled studio works offline. Keep Timber-Atlas.html beside it for part links. The studio is the homepage (index.html). Older building.html links keep their settings.
+
+* 景觀 (Landscape) adds two pines, grass and rocks to the assembled view. It starts off. [Preview the garden](https://shi-yan.github.io/yingzaofashi/#landscape=true). The scenery stays out of GLB exports. Branch paths are generated ahead of time using [EZ Tree](https://github.com/dgreenheck/ez-tree). To regenerate pine-data.js, run `npm ci && node generate.mjs` in tools/trees, then `node studio-bundle.mjs` at the project root.
 
 * Both viewers have Traditional Chinese and English controls. Switch between 正交 (orthographic) and 透視 (perspective) from the camera toolbar. The studio stores the projection in the design URL.
 * 外廊 (outer colonnade) adds a covered gallery on the ground floor or on every floor. 廊深 (gallery depth) adds 3–7 chi per side beyond the original wall line. Columns, roof, platform and intermediate eaves follow the outer line. This is a design option, with no prescribed historical spacing implied. The 廊柱 layer isolates the new columns.
@@ -22,7 +24,7 @@ Open **Pavilion.html** in a WebGL browser, or follow **Pavilion Studio** from th
 * Single, double and triple refer to tiers of eaves on the top roof. In a single rectangular hall, 舉折 uses the eight-span calculation of the roof-4 study. Other roof options use an adjustable quadratic curve. The fit between frames and roof skins is illustrative. Corner joints, load paths, overlaps and structural performance are not validated.
 * Drag to orbit, pinch or scroll to zoom, and use the turntable for continuous rotation. Choose Plan and hide the roof, rafters and upper supports in Layers to inspect the framing. Separate moves the assembly vertically by layer. At 100% the bilingual guide follows the visible layers. Click a label to isolate and frame the layer. Choose Full stack to return.
 * The address fragment stores building parameters. Bookmark the URL for a design. The GLB export includes visible layers with their current offsets and a display conversion of 0.30 m per chi. Set Separate to zero and show all layers for an assembled file. JSON export saves the parameters only.
-* Run `node studio-bundle.mjs` to extract the atlas meshes and joint layout from catalog.js and build Pavilion.html. Run `node check-pavilion.mjs` to test column counts, layer counts, bracket multiplicity and finite geometry across 36 designs plus 9 checks of the corner, eaves beam, rafter seat and roof extent. The unbundled entry point is building.html.
+* Run `node studio-bundle.mjs` to extract the atlas meshes and joint layout from catalog.js and build Pavilion.html. Run `node check-pavilion.mjs` to test column counts, layer counts, bracket multiplicity and finite geometry across 36 designs plus 9 checks of the corner, eaves beam, rafter seat and roof extent. The unbundled entry point is index.html.
 
 ## Explore the two libraries
 

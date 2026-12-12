@@ -2,8 +2,8 @@
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import assert from 'node:assert/strict'
-const js=['vendor/three.min.js','vendor/STLLoader.js','building-data.js','pavilion.js']
-const {pavilion,foldLine,windowPlan}=runInNewContext(js.map(p=>readFileSync(p,'utf8')).join(';\n')+';({pavilion,foldLine,windowPlan})',{atob,console,TextDecoder})
+const js=['vendor/three.min.js','vendor/STLLoader.js','building-data.js','pavilion.js','pine-data.js','garden.js']
+const {pavilion,foldLine,windowPlan,createGarden,positionGarden}=runInNewContext(js.map(p=>readFileSync(p,'utf8')).join(';\n')+';({pavilion,foldLine,windowPlan,createGarden,positionGarden})',{atob,console,TextDecoder})
 const cfg={width:24,depth:22,nx:3,nz:2,splits:2,height:11,grade:6,pitch:64,eaves:4,lift:82,rails:true,profile:'fold'}
 assert.equal(foldLine(4)[3],.65)
 for(const shape of ['6','8','rect']){
@@ -154,3 +154,16 @@ for(const shape of ['rect','6','8'])for(const porch of ['ground','all']){
  }
 }
 console.log('6 outer gallery and closed deck variants passed')
+
+const garden=createGarden()
+positionGarden(garden,{frames:[{w:21,d:15}],projection:2.4})
+assert.equal(garden.children.length,4)
+let faces=0
+for(const mesh of garden.children){
+ const {position,color}=mesh.geometry.attributes
+ assert(position.array.every(Number.isFinite) && color.array.every(Number.isFinite))
+ assert.equal(position.count,color.count)
+ faces+=position.count/3
+}
+assert(faces>0 && faces<32000)
+console.log('Landscape passed',faces,'triangles')

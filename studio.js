@@ -13,16 +13,16 @@ const icons={
 }
 const icon=k=>`<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="${['6','8','rect'].includes(k)?1.1:1.7}" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[k]}"/></svg>`
 $$('[data-icon]').forEach(el=>{el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon));if(el.title)el.setAttribute('aria-label',el.title)})
-const local=location.protocol==='file:',atlas=local?'Timber-Atlas.html':'./'
+const local=location.protocol==='file:',atlas=local?'Timber-Atlas.html':'atlas.html'
 $('#atlas').href=atlas
-const defaults={shape:'rect',roof:'xie',walls:'plaster',windowSeed:0,opening:25,floors:2,viewMode:'perspective',porch:'ground',galleryDepth:4,stairs:true,balcony:false,setback:16,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,jumps:2,arm:'xia',infill:'plaster',eaves:3.5,lift:82,rails:true}
+const defaults={landscape:false,shape:'rect',roof:'xie',walls:'plaster',windowSeed:0,opening:25,floors:2,viewMode:'perspective',porch:'ground',galleryDepth:4,stairs:true,balcony:false,setback:16,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,jumps:2,arm:'xia',infill:'plaster',eaves:3.5,lift:82,rails:true}
 const cfg={...defaults}
 const range={galleryDepth:[3,7],setback:[0,22],windowSeed:[0,4294967295],floors:[1,3],opening:[0,90],width:[18,44],depth:[16,36],nx:[1,6],nz:[1,5],splits:[1,3],height:[7,17],pitch:[38,90],jumps:[1,3],eaves:[2,7],lift:[0,100],grade:[1,8],tiers:[1,3]}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)))
 function loadSettings(){
  const q=new URLSearchParams(location.hash.slice(1))
  // Older shared URLs sometimes specify only a subset of the parameters.
- if(q.size)Object.assign(cfg,{walls:'lattice',floors:1,viewMode:'ortho',porch:'none'})
+ if([...q.keys()].some(k=>k!=='landscape'))Object.assign(cfg,{walls:'lattice',floors:1,viewMode:'ortho',porch:'none'})
  if(q.has('shape')&&!q.has('roof'))Object.assign(cfg,{roof:'hip',walls:'open'})
  for(const [k,v] of q){
   if(Object.hasOwn(range,k)&&Number.isFinite(+v))cfg[k]=clamp(+v,...range[k])
@@ -36,7 +36,7 @@ function loadSettings(){
   if(k==='layout'&&['inner','rim'].includes(v))cfg.layout=v
   if(k==='viewMode'&&['ortho','perspective'].includes(v))cfg.viewMode=v
   if(k==='porch'&&['none','ground','all'].includes(v))cfg.porch=v
-  if(k==='rails'||k==='balcony'||k==='stairs')cfg[k]=v==='true'
+  if(k==='landscape'||k==='rails'||k==='balcony'||k==='stairs')cfg[k]=v==='true'
  }
 }
 loadSettings()
@@ -178,6 +178,25 @@ $('#parts').onchange=e=>{
  if(l.visible)hidden.delete(l.name);else hidden.add(l.name)
  separate()
 }
+let garden=null
+function updateGarden(){
+ const active=cfg.landscape&&+$('#gap').value===0&&$('#camera').value!=='Corner'
+ if(active&&!garden){
+  garden=createGarden()
+  positionGarden(garden,building)
+  scene.add(garden)
+ }
+ if(garden)garden.visible=active
+ $('#landscape').checked=cfg.landscape
+ renderer.shadowMap.needsUpdate=true
+ dirty=true
+}
+$('#landscape').onchange=e=>{
+ cfg.landscape=e.target.checked
+ updateGarden()
+ resize()
+ history.replaceState(null,'','#'+new URLSearchParams(cfg))
+}
 function rebuild(){
  job=0
  if(building){
@@ -186,6 +205,7 @@ function rebuild(){
  }
  building=pavilion(cfg)
  scene.add(building.root)
+ if(garden)positionGarden(garden,building)
  const bounds=new T.Box3(),mat=new T.Matrix4()
  for(const l of building.levels){
   l.visible=!hidden.has(l.name)
@@ -311,6 +331,7 @@ function connectors(){
 cards.onscroll=connectors
 function separate(){
  progress($('#gap'))
+ updateGarden()
  const gap=+$('#gap').value
  $('output[for=gap]').textContent=gap+'%'
  let y=0,prev=0
@@ -354,7 +375,7 @@ function resize(){
  renderer.setSize(w,h,false)
  const reserve=guide.hidden?0:guide.offsetWidth+w*.04
  const size=focused?.extent.getSize(V())
- const width=size?Math.hypot(size.x,size.z):span
+ const width=size?Math.hypot(size.x,size.z):garden?.visible?Math.max(span,2*garden.children[1].position.x+10):span
  const height=size?size.y:stackHeight,aspect=(w-reserve)/h,plan=$('#camera').value==='Plan'
  const scale=Math.max((plan?width*1.25:height+width*.275)*(h<500?1.46:1.29),width*(size?1.12:1.4)/aspect)
  const ratio=camera.position.distanceTo(orbit.target)/fitDistance||1
@@ -377,6 +398,7 @@ function spin(v){
 function fit(){
  if(focused)inspect(null)
  spin(false)
+ updateGarden()
  const corner=$('#camera').value==='Corner'
  $('section').classList.toggle('detail',corner)
  if(corner&&+$('#gap').value){
@@ -414,7 +436,7 @@ orbit.addEventListener('change',()=>dirty=true)
 orbit.addEventListener('start',()=>spin(false))
 function animate(){
  requestAnimationFrame(animate);orbit.update()
- if(dirty){grid.visible=camera.position.y>0;renderer.render(scene,camera);connectors();dirty=false}
+ if(dirty){grid.visible=!garden?.visible&&camera.position.y>0;renderer.render(scene,camera);connectors();dirty=false}
 }
 new ResizeObserver(resize).observe(canvas)
 fields();rebuild();fit();animate()
@@ -436,6 +458,8 @@ $('#info').onclick=()=>show('模型說明 · Model notes',`
 <p><a href="https://zh.wikisource.org/wiki/營造法式/第六卷#:~:text=凡安窗" target="_blank">卷六 · 窗 · Windows</a> gives <a href="${atlas}#triangle" target="_blank">破子欞窗 · Split bars</a> a sill 3–4 chi above the floor and aligns window and door heads. Short openings and sides use <a href="${atlas}#slat" target="_blank">版欞窗 · Flat bars</a>. High rear openings use <a href="${atlas}#curve" target="_blank">睒電窗 · Curved bars</a>. Mirrored bay selection, widths, vertical repetition and fitted bar spacing are viewer choices. Shuffle changes the pattern stored in the address.</p>
 <h3>屋頂形式 · Roof form</h3>
 <p>The <a href="https://zh.wikisource.org/wiki/營造法式/第五卷#陽馬" target="_blank">宋本 · Song text</a> calls the hip-and-gable form 廈兩頭造 or 九脊殿. The upper end is vertical above a sloping skirt. The gable setback and decoration here are illustrative.</p>
+<h3>景觀 · Landscape</h3>
+<p>松樹枝幹由 <a href="https://github.com/dgreenheck/ez-tree" target="_blank">EZ Tree · 樹木生成器</a> 預先生成。 Landscape uses precomputed pine branches, procedural foliage and grass. It hides in corner and separated views and is excluded from GLB exports.</p>
 <h3>設計取捨 · Design choices</h3>
 <p>外廊沿牆外增設柱列，廊深從牆柱中心量至廊柱中心。 The optional gallery adds an outer bearing line beyond the wall posts. Width and depth still measure between the original column lines. The terrace adds 2.25 chi on each side. The inner polygon follows a 52% radius. Bay counts are per edge. A full rectangular grid needs at least two bays each way.</p>
 <p>Roof tiers mean stacked eaves. Each upper ring uses 68% of the previous short radius. Pitch sets rise divided by horizontal run. The single rectangular roof can use the eight-span 舉折 rule with ridge rise equal to one third of the distance between the eaves beams. Its eaves extend the lowest slope. Free curves, corner lift, posts and hip transitions are interpretations. See the <a href="${atlas}#roof-4" target="_blank">舉折 · Roof profile</a> for the textual rule.</p>

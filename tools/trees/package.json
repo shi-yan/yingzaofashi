@@ -1,0 +1,8 @@
+{
+  "name": "yingzaofashi-tree-assets",
+  "private": true,
+  "dependencies": {
+    "@dgreenheck/ez-tree": "1.1.0",
+    "three": "0.187.0"
+  }
+}
