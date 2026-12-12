@@ -1,0 +1,69 @@
+# 營造法式 · Timber Atlas
+
+[Timber Atlas](https://shi-yan.github.io/yingzaofashi/) · [Pavilion Studio](https://shi-yan.github.io/yingzaofashi/building.html)
+
+Open **Timber-Atlas.html** directly in a WebGL-capable browser. It is self-contained. The modular version is index.html. Drag to orbit, scroll or pinch to zoom, use the arrow keys for adjacent models and / to search. Inventory lists gaps. Sources explains the selected family and links to the text.
+
+## Pavilion Studio
+
+Open **Pavilion.html** in a WebGL browser, or follow **Pavilion Studio** from the atlas. The bundled studio works offline. Keep Timber-Atlas.html beside it for part links. The LAN copy uses /building.html beside /index.html.
+
+* Start with the footprint. A rectangle uses front and depth dimensions between the outer column lines. The polygon measurement runs between opposite sides. The terrace, steps and eaves extend beyond those lines.
+* Bay counts subdivide the perimeter. A rectangular grid adds intersections inside the plan. The hexagon and octagon can add a smaller concentric ring. The small diagram shows the resulting column locations and diameter.
+* The grade sets the modular fen, column diameter and bracket size. The column height is independent. The column feet, shafts and nine-piece bracket sets reuse the atlas STL geometry. Other members are generated from the footprint. The railing and finishes are schematic.
+* Floors repeats the frame on one to three levels. Upper floors have decks and optional balcony rails. Door leaves swing inward upstairs to clear the rails. Stairs and partitions are omitted.
+* Enclosure adds paired 版門 and either solid panels or 格子門 screens above low walls. The joinery meshes are rescaled to fit each bay. The window arrangement is illustrative.
+* Rectangles offer a hip or a hip-and-gable roof (歇山). [Volume five](https://zh.wikisource.org/wiki/營造法式/第五卷#陽馬) describes 廈兩頭造, also known as 九脊殿. The gable setback and trim are design choices.
+* Single, double and triple refer to tiers of eaves. In a single rectangular hall, 舉折 uses the eight-span calculation of the roof-4 study. Other roof options use an adjustable quadratic curve. The fit between frames and roof skins is illustrative. Corner joints, load paths, overlaps and structural performance are not validated.
+* Drag to orbit, pinch or scroll to zoom, and use the turntable for continuous rotation. Choose Plan and hide the roof, rafters and upper supports in Layers to inspect the framing. Separate moves the assembly vertically by layer. At 100% the bilingual guide follows the visible layers. Click a label to isolate and frame the layer. Choose Full stack to return.
+* The address fragment stores building parameters. Bookmark the URL for a design. The GLB export includes visible layers with their current offsets and a display conversion of 0.30 m per chi. Set Separate to zero and show all layers for an assembled file. JSON export saves the parameters only.
+* Run `node studio-bundle.mjs` to extract the atlas meshes and joint layout from catalog.js and build Pavilion.html. Run `node check-pavilion.mjs` to test column counts, layer counts, bracket multiplicity and finite geometry across 36 designs. The unbundled entry point is building.html.
+
+## Explore the two libraries
+
+Choose **大木作** for 126 structural entries or **小木作** for 88 joinery entries. Search spans both libraries. Left and right arrows cycle within the selected library. The 214 entries include uncut blanks, variants, diagrams and assembly studies. Some parts intentionally share a section.
+
+* **斗栱 · Explore the joint** opens the nine-piece joint study. Drag the slider to lift successive layers. The exported STL shows the seated union. Change gap in dougong.scad to export separated layers. The slider is a diagram of the layers, not an installation sequence.
+* Search **舉折** for four palace roof sections. The ribbon is a diagram of equal purlin spacing and successive corrections. It is not a manufactured roof member.
+* **小木作** opens on a lattice door leaf. Search **肘版** for the six sample door heights and an auxiliary board. Search **藻井** for miniature modules and the simplified tier envelopes.
+* For joinery see [inventory-xiaomuzuo.md](inventory-xiaomuzuo.md) and [卷六](https://zh.wikisource.org/wiki/營造法式/第六卷), [卷七](https://zh.wikisource.org/wiki/營造法式/第七卷), [卷八](https://zh.wikisource.org/wiki/營造法式/第八卷), [卷九](https://zh.wikisource.org/wiki/營造法式/第九卷), [卷十](https://zh.wikisource.org/wiki/營造法式/第十卷), [卷十一](https://zh.wikisource.org/wiki/營造法式/第十一卷). The 42 headings include one [historical record](sources.md#juma) without a 3D model (拒馬義子). Many headings have sample components only. Shrines and repositories are represented by selected pieces.
+* The joinery files use cun directly. In a proportional rule k is the number of chi in the governing height, length or width. A measurement of one ordinary fen equals 0.1 cun, distinct from the grade-dependent modular fen. Some miniature assemblies use special module sizes.
+
+## Source audit
+
+Open **Sources** on a model or use the [source register](sources.md). Every SCAD includes the same external references as comments. The STL is standard binary STL. Its stem identifies the corresponding SCAD and source record. Source links need internet access. Locators in passages.json were checked against the two online texts. Browsers without text-fragment support can use Find with the printed search phrase. These transcriptions can share a textual tradition. Agreement does not prove historical accuracy.
+
+154 entries include a visual comparison from [CADAL 06051724](https://commons.wikimedia.org/wiki/File:CADAL06051724_營造法式·卷三十~卷三十二.djvu). These are scan page numbers including the cover. Some plates show a related assembly rather than a dimensioned drawing. NTUT links identify relevant teaching viewers. Liang Sicheng’s annotations and PKU's simulation were not used as dimensional proof. The drawings are linked, not redistributed.
+
+* **Infill** — [卷七](https://zh.wikisource.org/wiki/營造法式/第七卷) gives 5.4 and 3.4 cun. The [Siku text](https://zh.wikisource.org/wiki/營造法式_(四庫全書本)/卷07) gives 54 and 33 fen and invokes the structural module. The two grade VI samples adopt the latter reading. A separate [volume 21](https://zh.wikisource.org/wiki/營造法式_(四庫全書本)/卷21) specimen uses the 50 × 26 cun work example. These are unfitted blanks.
+* **Beam jackets** — the two work examples set the beam envelopes. The default board thickness uses depth. The poorly reconciled length-based clause is available through use_span in the SCAD files.
+* **Curved arm recesses** — scan pages 18–21 show curved outlines. A sampled sinusoid models the recess between inferred seats. The 3-fen depth comes from volume 4. Neither the curve nor the omitted mortises are exact facsimiles.
+* **Caisson** — volume 21 specifies clear openings. The wall allowance now extends outwards. The three tiers are layout envelopes.
+* **Double-waist door** — page 82 shows the band between rails. Volume 21 sets the bay and height. The 6 × 15 subdivision is an interpretation of the clear-opening limits in volume 7.
+* **Interior enclosure** — page 112 shows decorative uprights. The plain variant in volume 8 is modeled between existing posts. Exact joints remain open.
+
+## Checking the bracket study
+
+OpenSCAD reported a possible non-manifold union during export of dougong.stl. The exported STL passed directed-edge pairing, single vertex fan and positive volume checks. The union volume matched the sum of the nine components to within 0.000001 percent. These checks cannot rule out every geometric defect or establish fabrication clearances. The outer block bottoms extend a fen beyond their modeled bearing pads on each side. Ear returns are omitted and the bearing locations need review. The full bracket stack and its connections to the building remain unfinished.
+
+## Scope and units
+
+This working inventory follows [卷四](https://zh.wikisource.org/wiki/營造法式/第四卷) and [卷五](https://zh.wikisource.org/wiki/營造法式/第五卷). See [inventory-damuzuo.md](inventory-damuzuo.md) for individual downloads. The supplied inventory link did not resolve to a workspace file. The 108 numbered entries in references.json preserve the [NTUT viewer index](https://tjhsieh.github.io/yingzaofashi/), including plans, assemblies and two labels with the same 03-3-2 URL. No external geometry is included. These are independent reconstructions and have not been matched against the university models.
+
+* **Section** shows section dimensions with illustrative lengths, without joints. Some secondary widths are assumptions, indicated in the section gaps.
+* **Profile** includes a shaped outline. **Study** includes inferred or simplified geometry. English terms are descriptive translations. These are not fabrication drawings.
+* X, Y and Z values are axis-aligned STL bounds. Sloping members have different local dimensions. The grid is a visual guide. Each part is centered and fitted independently in the viewer. Original STL origins vary by part.
+* The STL format is unitless. Here one coordinate unit represents one historical cun (寸). A modular fen (材分) depends on grade. For non-grade structural specimens the baseline is grade VI, 0.4 cun per modular fen. There is no assumed modern conversion. To change grade in a downloaded SCAD file, set the coefficient in the fen assignment to 0.6, 0.55, 0.5, 0.48, 0.44, 0.4, 0.35 or 0.3 respectively. To export in another unit set cun to the desired number of those units per cun.
+* For example, a 72-fen arm at grade VI spans 28.8 cun. The crossing arm uses an 8-fen slot. The 10-fen projecting arm has two 1-fen cheek cuts. This nominal width check alone does not establish assembly fit.
+
+## Rebuilding
+
+The generators are build.mjs and joinery.mjs. sources.mjs and passages.json supply source records. Edit its definitions for lasting changes. Generated models/*.scad are independent and can also be edited separately in OpenSCAD. Back up individual edits before rebuilding, which overwrites generated files.
+
+With Node 22, npm and Python 3, run `npm ci` followed by `npm run build`. This runs OpenSCAD WebAssembly 0.0.4 for each STL, embeds the meshes and sources, bundles the page and runs verify.py. The script checks dimensions of the grades, mesh closure, edge orientation and positive volume. It cannot check historical accuracy. For UI-only edits run node bundle.mjs. Three.js r146, OrbitControls and STLLoader are included under vendor/LICENSE.
+
+## Publishing
+
+Every push to `main` runs [Deploy to GitHub Pages](https://github.com/shi-yan/yingzaofashi/actions/workflows/deploy.yml). You can also run the workflow manually. The build regenerates the catalog from the source definitions, verifies the meshes and pavilion variants, and stages both standalone viewers in `dist/`. GitHub Pages publishes that directory only after the checks pass.
+
+To preview the same output locally, run `python3 -m http.server 8080 --directory dist` after building.

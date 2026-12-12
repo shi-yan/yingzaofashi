@@ -1,0 +1,9 @@
+import fs from 'node:fs'
+const read=p=>fs.readFileSync(p,'utf8')
+const parts=JSON.parse(read('catalog.js').split('const catalog=')[1]).items
+const joint=parts.find(a=>a.id==='dougong').layout
+const timber=Object.fromEntries([...new Set(['base','hall-post','leaf','lattice-double',...joint.map(p=>p[0])])].map(id=>[id,parts.find(a=>a.id===id).data]))
+fs.writeFileSync('building-data.js','const timber='+JSON.stringify(timber)+',joint='+JSON.stringify(joint))
+const page=read('building.html').replace('<link rel="stylesheet" href="building.css">',()=>'<style>'+read('building.css')+'</style>')
+.replace(/<script src="(.*?)"><\/script>/g,(_,src)=>'<script>'+read(src).replaceAll('</script','<\\/script')+'</script>')
+fs.writeFileSync('Pavilion.html','<!doctype html><!--\n'+read('vendor/LICENSE')+'-->\n'+page.replace('<!doctype html>',''))

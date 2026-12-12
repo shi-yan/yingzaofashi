@@ -1,0 +1,397 @@
+const {items,groups,refs,gaps}=catalog
+const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
+const icons={
+ left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',down:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+ play:'M7 4v16l12-8z',pause:'M8 5v14M16 5v14',menu:'M3 5h18M3 12h18M3 19h18',
+ close:'M5 5l14 14M19 5L5 19',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',
+ cube:'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',
+ reset:'M4 4v6h6M4 10a8.4 8.4 0 1 1 .5 6',expand:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
+ book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14',
+ list:'M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1',
+ search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6'}
+const icon=k=>`<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[k]}"/></svg>`
+all('[data-i]').forEach(el=>{
+ el.insertAdjacentHTML('afterbegin',icon(el.dataset.i))
+ if(el.title)el.setAttribute('aria-label',el.title)
+})
+const T=THREE,scene=new T.Scene(),camera=new T.PerspectiveCamera(31,1,.05,300)
+const renderer=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:false})
+renderer.setPixelRatio(Math.min(2,devicePixelRatio))
+$('#scene').append(renderer.domElement)
+const controls=new T.OrbitControls(camera,renderer.domElement)
+controls.enableDamping=true
+controls.autoRotateSpeed=1.15
+controls.minDistance=2
+controls.maxDistance=50
+controls.enablePan=false
+const sun=new T.DirectionalLight(0xfff5e3,.92)
+sun.position.set(3,7,4)
+scene.add(sun,new T.HemisphereLight(0xfff9ef,0xcab6a6,.57))
+const fill=new T.DirectionalLight(0xfffaff,.36)
+fill.position.set(-4,3,-5)
+scene.add(fill)
+function texture(size,draw){
+ const c=document.createElement('canvas')
+ c.width=c.height=size
+ draw(c.getContext('2d'),size)
+ const t=new T.CanvasTexture(c)
+ t.wrapS=t.wrapT=T.RepeatWrapping
+ t.anisotropy=8
+ return t
+}
+const wood=texture(1024,(ctx,n)=>{
+ const im=ctx.createImageData(n,n), d=im.data
+ let seed=17
+ const rand=()=> (seed=seed*16807%2147483647)/2147483647
+ const bands=Array.from({length:n},()=>rand()*15)
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  const a=x*2*Math.PI/n,b=y*2*Math.PI/n
+  const r=y+6*Math.sin(a+3*Math.sin(b))+2*Math.cos(2*a+6*b)+1.1*Math.sin(3*a+10*b)
+  const wave=Math.sin(r*.2577+2*Math.sin(b*8)+Math.sin(a+b*2))
+  const val=wave*7-24*Math.pow(Math.max(0,wave),12)+rand()*9+bands[Math.floor(r+n)%n]-11+4*Math.cos(b*12+a)
+  const j=4*(x+n*y)
+  d[j]=195+val;d[j+1]=137+val;d[j+2]=83+val*.85;d[j+3]=255
+ }
+ ctx.putImageData(im,0,0)
+})
+const mat=new T.MeshLambertMaterial({map:wood,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})
+const edges=new T.LineBasicMaterial({color:0x62391c,transparent:true,opacity:.56})
+const grid=new T.GridHelper(26,44,0x948c7f,0xb0a797)
+grid.material.transparent=true
+grid.material.opacity=.32
+scene.fog=new T.Fog(0xf7f5ee,11,23)
+const shadow=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:texture(256,(ctx,n)=>{
+ const gradient=ctx.createRadialGradient(128,128,0,128,128,128)
+ gradient.addColorStop(0,'#43260c70');gradient.addColorStop(.63,'#56311236');gradient.addColorStop(1,'#56311200')
+ ctx.fillStyle=gradient;ctx.fillRect(0,0,n,n)
+}),transparent:true,depthWrite:false}))
+shadow.rotation.x=-Math.PI/2
+scene.add(grid,shadow)
+const geometries=new Map()
+function geometry(item){
+ if(geometries.has(item))return geometries.get(item)
+ const geo=new T.STLLoader().parse(Uint8Array.from(atob(item.data),s=>s.charCodeAt(0)).buffer)
+ geo.center().rotateX(-Math.PI/2)
+ const scale=5/Math.max(...item.dims)
+ geo.scale(scale,scale,scale)
+ const pos=geo.attributes.position,norm=geo.attributes.normal,uv=[]
+ const upright=item.dims[2]>item.dims[0]*2
+ for(let j=0;j<pos.count;j++){
+  const x=pos.getX(j),y=pos.getY(j),z=pos.getZ(j)
+  uv.push((upright?y:Math.abs(norm.getX(j))>.85?z:x)/6+.5,
+   (upright?x+z:Math.abs(norm.getY(j))>.75?z:y)/3+.5)
+ }
+ geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ geometries.set(item,geo)
+ return geo
+}
+const thumbScene=new T.Scene(), thumbCamera=new T.OrthographicCamera(-3.4,3.4,2.41,-2.41,.1,40)
+thumbCamera.position.set(4,4,9);thumbCamera.lookAt(0,0,0)
+thumbScene.add(...scene.children.filter(o=>o.isLight).map(o=>o.clone()))
+const thumbs=new Map(),thumbRenderer=new T.WebGLRenderer({alpha:true,antialias:true})
+thumbRenderer.setSize(165,117)
+function thumbnail(item,c){
+ if(!thumbs.has(item)){
+  const m=new T.Mesh(geometry(item),mat)
+  if(item.dims[2]>item.dims[0])m.scale.setScalar(.78)
+  thumbScene.add(m)
+  const wire=mat.wireframe
+  mat.wireframe=false
+  thumbRenderer.render(thumbScene,thumbCamera)
+  mat.wireframe=wire
+  const pic=document.createElement('canvas')
+  pic.width=165;pic.height=117
+  pic.getContext('2d').drawImage(thumbRenderer.domElement,0,0)
+  thumbs.set(item,pic)
+  thumbScene.remove(m)
+ }
+ c.width=165;c.height=117
+ c.getContext('2d').drawImage(thumbs.get(item),0,0)
+}
+let current,mesh,outline,tab=0,open=1
+function fit(){
+ dirty=true
+ const w=$('#stage').clientWidth,h=$('#stage').clientHeight
+ renderer.setSize(w,h,false)
+ camera.aspect=w/h
+ camera.setViewOffset(w,h,0,-h*.045,w,h)
+ camera.updateProjectionMatrix()
+}
+function pose(){
+ const size=current.dims.map(d=>d*5/Math.max(...current.dims))
+ const radius=Math.hypot(...size)/2
+ const tall=size[2]>2 || $('#view').selectedIndex===3 && size[1]>2
+ const distance=Math.max(radius/.26/(camera.aspect*.82),radius/.26*(tall?1.6:0.88))
+ camera.position.set(...[[.57,.52,1],[0,0,1],[1,0,0],[0,1,.0001]][$('#view').selectedIndex]).setLength(distance)
+ controls.maxDistance=distance*3
+ controls.update()
+ scene.fog.near=distance+1
+ scene.fog.far=distance+12
+}
+new ResizeObserver(()=>{fit();pose()}).observe($('#stage'))
+function spin(on){
+ controls.autoRotate=on
+ $('#spin').classList.toggle('active',on)
+ $('#spin').innerHTML=icon(on?'pause':'play')+'Turntable'
+}
+$('#spin').onclick=()=>spin(!controls.autoRotate)
+$('#view').onchange=()=>{dirty=true;spin(false);pose()}
+$('#reset').onclick=()=>{$('#view').selectedIndex=0;spin(false);pose()}
+$('#wire').onclick=()=>{mat.wireframe=$('#wire').classList.toggle('active');shadow.visible=!mat.wireframe}
+$('#grid').onclick=()=>{grid.visible=!grid.visible;$('#grid').classList.toggle('active',!grid.visible)}
+$('#expand').onclick=()=>$('#stage').classList.toggle('full')
+controls.addEventListener('start',()=>spin(false))
+const ctx=$('#axis').getContext('2d')
+function drawAxis(){
+ ctx.clearRect(0,0,152,152)
+ ctx.font='bold 19px Arial';ctx.textAlign='center';ctx.textBaseline='middle'
+ const q=camera.quaternion.clone().invert()
+ ;[[1,0,0,'X','#b94d32'],[0,0,-1,'Y','#65815d'],[0,1,0,'Z','#526e90']].forEach(([x,y,z,l,c])=>{
+  const v=new T.Vector3(x,y,z).applyQuaternion(q)
+  if(v.x*v.x+v.y*v.y<.02)return
+  ctx.strokeStyle=ctx.fillStyle=c;ctx.lineWidth=3
+  ctx.beginPath();ctx.moveTo(76,76);ctx.lineTo(76+42*v.x,76-42*v.y);ctx.stroke()
+  ctx.fillText(l,76+58*v.x,76-58*v.y)
+ })
+}
+let dirty=true
+controls.addEventListener('change',()=>dirty=true)
+document.addEventListener('click',()=>dirty=true)
+function animate(){
+ requestAnimationFrame(animate)
+ controls.update()
+ if(!dirty)return
+ dirty=false
+ const distance=camera.position.length()
+ scene.fog.near=distance+1;scene.fog.far=distance+12
+ renderer.render(scene,camera)
+ drawAxis()
+}
+const vol=g=>g>=18?catalog.chapters[g-18].vol:g<7?'四':'五'
+const roman={'四':'IV','五':'V','六':'VI','七':'VII','八':'VIII','九':'IX','十':'X','十一':'XI'}
+const library=()=>items.filter(a=>(a.g>=18)===(current.g>=18))
+function gotoPart(id){
+ $('#search').value=''
+ $('nav').scrollTop=0
+ choose(items.find(a=>a.id===id))
+}
+all('#libraries button').forEach((b,i)=>b.onclick=()=>gotoPart(i?'lattice-double':'hua'))
+$('#joint').onclick=()=>gotoPart('dougong')
+const wiki=g=>'https://zh.wikisource.org/wiki/營造法式/第'+vol(g)+'卷'+(g<18?'#'+groups[g][0]:'')
+const ntut=([dir,id])=>'https://tjhsieh.github.io/yingzaofashi/'+dir+'/stl_'+id+'.html'
+const link=(url,label)=>`<a target="_blank" rel="noopener" href="${url}">${label} ↗</a>`
+const pad=n=>String(n).padStart(2,'0')
+const recordGroup=groups.findIndex(([z])=>z==='拒馬義子')
+const {record,note:recordNote}=catalog.chapters[recordGroup-18]
+function showRecord(){
+ $('aside').classList.remove('visible')
+ history.replaceState(null,'','#'+record.slug)
+ modal('拒馬義子 · Jùmǎ yìzǐ',`
+ <p class="tag">卷八 · 小木作制度三 · Historical record</p>
+ <p lang="zh-Hant">${record.chinese}</p><p>${recordNote}</p>
+ <b>Chapter order · 目次</b>
+ <p>小鬥八藻井　·　<strong>拒馬義子</strong>　·　義子　·　鉤闌</p>
+ <b>Source · 出處</b>${link(record.url,record.citation)}
+ <button id="nextRecord">Open 義子 · Interior railing</button>`)
+ $('#nextRecord').onclick=()=>{dialog.close();gotoPart('enclosure')}
+}
+function list(){
+ const nav=$('nav'),query=$('#search').value.trim().toLowerCase()
+ all('#libraries button').forEach((b,i)=>b.classList.toggle('chosen',!query&&i===+(current.g>=18)))
+ nav.replaceChildren()
+ let last=''
+ groups.forEach(([z,e],g)=>{
+  if(!query&&(g>=18)!==(current.g>=18))return
+  const parts=items.filter(a=>a.g===g && [a.zh,a.en,a.id,z,e].join(' ').toLowerCase().includes(query))
+  if(query&&!parts.length&&![z,e,g===recordGroup?'juma 拒马义子':''].join(' ').toLowerCase().includes(query))return
+  if(vol(g)!==last){
+   last=vol(g)
+   nav.insertAdjacentHTML('beforeend','<div class="volume">卷'+last+' &nbsp; / &nbsp; Volume '+roman[last]+'</div>')
+  }
+  const expanded=g!==recordGroup&&(query||open===g)
+  const b=document.createElement('button')
+  b.className='group'+(expanded?' open':'')
+  b.innerHTML=icon('right')+'<em>'+z+'</em>'+e+'<small>'+(parts.length||(g===recordGroup?'Read':'Pending'))+'</small>'
+  b.onclick=()=>{if(g===recordGroup)return showRecord()
+   if(!parts.length)return audit(g)
+   if(query){$('#search').value='';open=g}else open=open===g?-1:g
+   list()
+   if(open===g)all('.group')[g].scrollIntoView({block:'start'})
+  }
+  b.setAttribute('aria-expanded',!!expanded)
+  nav.append(b)
+  if(expanded)parts.forEach(item=>{
+   const p=document.createElement('button')
+   p.className='part'+(current===item?' active':'')
+   p.innerHTML='<canvas></canvas><span>'+item.zh+'<small>'+item.en+'</small></span>'
+   p.onclick=()=>choose(item)
+   thumbnail(item,p.firstChild)
+   nav.append(p)
+  })
+ })
+ if(!nav.children.length)nav.innerHTML='<p>No matching components.</p>'
+}
+$('#search').oninput=list
+$('#menu').onclick=()=>$('aside').classList.toggle('visible')
+const guide=[
+ '材 defines a cross-section shared by many members. Divide the tall face into 15 equal parts to get a modular fen. The narrow face is always 10 of those parts. Changing grade rescales both faces together.',
+ '華栱 projects from the wall. 泥道栱 runs along it. Their opposing notches allow them to cross at a bearing block. The other arms spread loads at different levels of the stack.',
+ 'An angled timber reaches through the bracket set. Its slope and rear support depend on the surrounding roof structure.',
+ 'The carved end projects beyond the bracket set and crosses a 令栱. The 25-fen dimension starts at the supporting block center.',
+ 'A bearing block supports the next timber. The raised corners beside the slots are called ears. Two ears form one channel and four ears form a crossing.',
+ 'Count outward projections from the base block. One projection gives 四鋪作, two give 五鋪作, and so on up to five. The joint study models the lower courses of a single projection.',
+ 'The projecting balcony has its own bracket sets. The book reduces their reach by one or two steps relative to the upper building.',
+ 'A beam carries roof framing across supports. The rafter count describes the span in roof bays. The actual length depends on the building.',
+ 'Lintels run between column heads. Their ends are reduced to enter the columns. These samples show the stock before joint cutting.',
+ 'Column diameter depends on building type. Height, corner rise and inward lean are separate decisions in the building layout.',
+ 'Hip beams run diagonally along roof corners. Their final lengths follow the slope and plan of the roof.',
+ 'A short post rises from the upper beam. Inclined braces support the ridge and intermediate purlins.',
+ 'Purlins run parallel to the ridge and support the rafters. Their span follows the distance between transverse frames.',
+ 'The bargeboard covers the exposed purlin ends at the gable.',
+ 'A shaped bearing timber sits beneath a purlin. Its length changes with the supporting block or arm arrangement.',
+ 'Rafters cross the purlins and follow the pitch of each section of roof. Diameter varies with the building type.',
+ 'Flying rafters extend the eaves. The fascia timbers tie the projecting tips together.'
+]
+guide.push('The roof profile is constructed from ridge to eave. The first drop is one tenth of the rise. Subsequent corrections halve at each step.',...catalog.chapters.map(c=>c.note))
+const gradeUse=['Main hall of nine to eleven bays','Main hall of five to seven bays','Three to five bays in a palace hall or seven in a hall','Three bays in a palace hall or five in a hall','Small three-bay palace hall or large three-bay hall','Pavilions or small halls','Small halls and pavilions','Caissons or small pavilions with many bracket sets']
+function details(){
+ const {g,ref,code,dims,note,status}=current
+ const modular=current.id==='infill-single'||current.id==='infill-double'
+ const u=g>=18&&!modular ? 0.1 : current.id.startsWith('cai-')?+code.match(/fen = ([.\d]+)/)[1]:.4
+ const d=$('#details')
+ all('#tabs button').forEach((b,i)=>b.classList.toggle('active',tab===i))
+ all('#tabs button')[2].textContent='Sources ('+current.sources.length+')'
+ if(tab===0){
+ d.innerHTML='<div class="metrics">'+['Length · X','Width · Y','Height · Z',g>=18&&!modular?'1 分 · ordinary':'1 分 · modular'].map((label,i)=>`<div><div class="label">${label}</div><span>${i===3?u:dims[i]}</span><small>寸 cun</small>${i===3?'':'<div>'+ +(dims[i]/u).toFixed(2)+' 分 fen</div>'}</div>`).join('')+'</div><span class="tag">'+status+'</span>'+(current.caution?'<b>Source discrepancy · </b>':'')+note+'<br><small>STL bounds in cun · '+ (modular?'Grade 6 · fixed 1.2 cun thickness':g>=18?'10 cun = 1 chi':current.id.startsWith('cai-')?current.en.split(' · ')[1]:'Grade 6')+' · Each view fits the selected part.</small>'
+ }else if(tab===1){
+ d.innerHTML='<button id="copy">Copy code</button><pre></pre>'
+ d.querySelector('pre').textContent=code
+ $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(code);$('#copy').textContent='Copied'}catch{window.getSelection().selectAllChildren($('pre'))}}
+ }else{
+ d.innerHTML='<div class="evidence"><h3>'+current.zh+' · '+current.status+'</h3>'+
+  (current.caution?'<p class="caution">'+current.caution+'</p>':'')+
+  '<p>'+guide[g]+'</p>'+(current.id.startsWith('cai-')?'<p>Typical use — '+gradeUse[items.indexOf(current)]+'.</p>':'')+
+  '<b>Model interpretation</b><p>'+note+'</p><h3>Sources & comparisons</h3>'+
+  current.sources.map(s=>'<div>'+link(s.url,s.title)+'<span>'+s.detail+'</span></div>').join('')+
+  '<p>These two transcriptions may share a textual tradition. If highlighting is unavailable, find the phrase shown above in the linked volume.</p><b>Still to audit in this section</b><p>'+gaps[g]+'</p></div>'
+ }
+}
+all('#tabs button').forEach((b,i)=>b.onclick=()=>{tab=i;details();if(i)$('#info').scrollIntoView({block:'start'})})
+const layers=new T.Group()
+scene.add(layers)
+function assemble(){
+ for(const m of layers.children)m.children[0].geometry.dispose()
+ layers.clear()
+ $('#explode').hidden=!current.layout
+ $('#gap').value=0
+ if(!current.layout)return
+ const unit=5*.4/Math.max(...current.dims)
+ for(const [id,x,y,z,rot,row] of current.layout){
+  const part=items.find(a=>a.id===id)
+  const m=new T.Mesh(geometry(part),mat)
+  m.add(new T.LineSegments(new T.EdgesGeometry(m.geometry,8),edges))
+  m.scale.setScalar(Math.max(...part.dims)/Math.max(...current.dims))
+  m.rotation.y=rot*Math.PI/180
+  m.position.set(x*unit,(z+part.dims[2]/.8-27)*unit,-y*unit)
+  m.userData={row,base:m.position.y,unit}
+  layers.add(m)
+ }
+ separate()
+}
+function separate(){
+ const gap=+$('#gap').value
+ const factor=1/(1+gap*.036)
+ layers.scale.setScalar(factor)
+ for(const m of layers.children){
+  const {base,row,unit}=m.userData
+  m.position.y=base+(row-2)*unit*gap
+ }
+ mesh.visible=outline.visible=!current.layout
+ if(current.layout){
+  grid.position.y=-(27+gap*2)*layers.children[0].userData.unit*factor-.22
+  shadow.position.y=grid.position.y+.01
+ }
+ dirty=true
+}
+$('#gap').oninput=separate
+function choose(item){
+ current=item;open=item.g
+ history.replaceState(null,'','#'+item.id)
+ $('aside').classList.remove('visible')
+ $('article').scrollTop=0
+ $('#crumb').textContent='卷'+vol(open)+'   /   '+groups[open][0]+'   /   '+groups[open][1]
+ $('h1').textContent=item.zh
+ $('#english').textContent=item.en
+ $('#counter').textContent=pad(library().indexOf(item)+1)+' / '+library().length
+ for(const ext of ['scad','stl']){
+  const a=$('#'+ext)
+  if(a.href)URL.revokeObjectURL(a.href)
+  a.href=URL.createObjectURL(new Blob([ext==='scad'?item.code:Uint8Array.from(atob(item.data),s=>s.charCodeAt(0))],{type:ext==='scad'?'text/plain':'model/stl'}))
+  a.download=item.id+'.'+ext
+ }
+ if(mesh){scene.remove(mesh,outline);outline.geometry.dispose()}
+ mesh=new T.Mesh(geometry(item),mat)
+ outline=new T.LineSegments(new T.EdgesGeometry(mesh.geometry,8),edges)
+ scene.add(mesh,outline)
+ const [x,y,z]=item.dims.map(d=>d*5/Math.max(...item.dims))
+ grid.position.y=-z/2-.22
+ shadow.position.y=grid.position.y+.01
+ shadow.scale.set(x*1.4+.8,y*1.45+1.25,1)
+ assemble();list();details();fit();pose()
+ $('.part.active')?.scrollIntoView({block:'nearest'})
+}
+function step(n){
+ $('#search').value=''
+ const a=library();choose(a[(a.indexOf(current)+n+a.length)%a.length])
+}
+$('#prev').onclick=()=>step(-1)
+$('#next').onclick=()=>step(1)
+const dialog=$('dialog')
+function modal(title,body){
+ $('h2').textContent=title
+ $('#content').innerHTML=body
+ dialog.showModal();dialog.scrollTop=0
+}
+$('#close').onclick=()=>dialog.close()
+function audit(g){
+ modal('營造法式 · Inventory',`<p>${items.filter(a=>a.g<18).length} 大木作 and ${items.filter(a=>a.g>=18).length} 小木作 models, including layout and assembly studies. This is a working reconstruction. All modeled entries have source links. 拒馬義子 has a separate historical record. Named gaps below are examples, not a complete list.</p>
+ <p>Section models show stock dimensions. Profiles include shaped cuts. Studies include inferred geometry. Joinery and assembly fit remain unverified.</p>`+
+ groups.map(([z,e],i)=>i===recordGroup?'<button id="readRecord">卷八 · 拒馬義子 · Read historical record</button>':`<div id="g${i}"><b>卷${vol(i)} · ${z} · ${e} (${items.filter(a=>a.g===i).length})</b><p>Pending — ${gaps[i]}</p></div>`).join('')+'<button id="allParts">Show all models ↓</button>')
+ $('#readRecord').onclick=showRecord
+ $('#allParts').onclick=()=>{
+  $('#allParts').replaceWith(...items.map(item=>{
+   const button=document.createElement('button')
+   button.textContent=item.zh+' · '+item.en
+   button.onclick=()=>{dialog.close();$('#search').value='';choose(item)}
+   return button
+  }))
+ }
+ if(typeof g==='number')$('#g'+g).scrollIntoView()
+}
+$('#audit').onclick=()=>audit()
+$('#refs').onclick=()=>modal('文獻 · References',
+ '<p>Open Sources on a part for its text, parallel reading and available illustrations. Scan numbers count the cover. NTUT viewers are for comparison. No external geometry was copied.</p>'+
+ link('https://commons.wikimedia.org/wiki/File:CADAL06051724_營造法式·卷三十~卷三十二.djvu','CADAL 06051724 · Illustrated volumes 30–32')+
+ [20,21,22].map(n=>link('https://zh.wikisource.org/wiki/營造法式_(四庫全書本)/卷'+n,'小木作功限 · Volume '+n)).join('')+
+ link(wiki(0),'卷四 · 大木作制度一')+link(wiki(7),'卷五 · 大木作制度二')+
+ catalog.chapters.map((c,i)=>i+18).filter(i=>vol(i)!==vol(i-1)).map(i=>link(wiki(i),'卷'+vol(i)+' · 小木作')).join('')+
+ link('https://cate.pku.edu.cn/info/1013/1044.htm','Peking University · Song bracket assembly')+
+ link('https://www.artmuseum.tsinghua.edu.cn/xsyj/gk/202111/W020211102411379529715.pdf#page=45','Tsinghua University Art Museum · 材分制')+
+ link('https://tjhsieh.github.io/yingzaofashi/','NTUT · Illustrated catalog')+
+ '<p>All '+refs.length+' numbered viewer entries, including assemblies and plans. The catalog uses the same link for both 03-3-2 entries. Links may require external access.</p>'+
+ refs.map(r=>link(ntut(r),r[1]+' · '+r[2])).join(''))
+document.onkeydown=e=>{
+ if(dialog.open)return
+ if(e.key==='Escape'){$('#stage').classList.remove('full');$('aside').classList.remove('visible')}
+ if(e.target.matches('input,select'))return
+ if(e.key==='/'){e.preventDefault();$('aside').classList.add('visible');$('#search').focus()}
+ if(e.key==='ArrowRight')step(1)
+ if(e.key==='ArrowLeft')step(-1)
+}
+const initialId=location.hash.slice(1)
+choose(items.find(i=>i.id===initialId)||items.find(i=>i.id===(initialId===record.slug?'enclosure':'hua')))
+if(initialId===record.slug)showRecord()
+dialog.onclose=()=>{if(location.hash==='#'+record.slug)history.replaceState(null,'','#'+current.id)}
+window.addEventListener('hashchange',()=>{if(location.hash==='#'+record.slug)showRecord()})
+animate()
+if(location.protocol==='file:' && location.pathname.endsWith('Timber-Atlas.html'))document.querySelector('#studio').href='Pavilion.html'

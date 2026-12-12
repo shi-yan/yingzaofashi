@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>營造法式 · Pavilion Studio</title>
+<link rel="stylesheet" href="building.css">
+<header>
+<div class="seal">營造<br>法式</div><strong>營造法式</strong><span class="brand">Pavilion Studio</span>
+<a id="atlas" href="./" data-icon="book">Timber Atlas</a>
+<button id="info" data-icon="info" aria-label="Model notes">Model notes</button>
+<button id="save" data-icon="down">Export</button>
+</header>
+<main>
+<aside>
+<div class="row intro"><h2>Parameters</h2><button id="restore" data-icon="undo">Reset</button></div>
+<div id="parameters"></div>
+</aside>
+<section>
+<div id="canvas"></div>
+<svg id="lines" aria-hidden="true"></svg>
+<div id="guide" hidden><button id="allLayers">全覽 · Full stack</button><div id="cards"></div></div>
+<div class="title"><h1></h1><div id="stats"></div></div>
+<div class="tools">
+<select aria-label="Camera preset" id="camera"><option>Oblique</option><option>Front</option><option>Side</option><option>Plan</option></select>
+<button data-icon="fit" id="fit" title="Fit to view"></button>
+<button data-icon="layers" id="layers" title="Show or hide layers">Layers</button>
+</div>
+<div id="parts" hidden></div>
+<div class="bar">
+<button data-icon="play" id="spin">Turntable</button><i></i>
+<label for="gap" data-icon="stack">Separate</label>
+<input id="gap" type="range" min="0" max="100" value="0"><output for="gap">0%</output>
+</div>
+<button id="expand" data-icon="full" title="Expand viewer"></button>
+</section>
+</main>
+<dialog><div class="row"><h2></h2><button id="close" data-icon="close" aria-label="Close"></button></div><div id="body"></div></dialog>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="vendor/STLLoader.js"></script>
+<script src="vendor/GLTFExporter.js"></script>
+<script src="building-data.js"></script>
+<script src="pavilion.js"></script>
+<script src="studio.js"></script>
+</html>

@@ -1,0 +1,371 @@
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
+const icons={
+ book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14',
+ info:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v5m0-9v.5',
+ down:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+ undo:'M4 4v6h6M4 10a8.4 8.4 0 1 1 .5 6',close:'M5 5l14 14M19 5L5 19',
+ layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+ full:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
+ fit:'M2 7V2h5m10 0h5v5m0 10v5h-5m-10 0H2v-5M7 7h10v10H7z',
+ play:'M7 4v16l12-8z',pause:'M8 5v14M16 5v14',
+ stack:'M3 12l9-4 9 4-9 4zM12 1v5m-2-3 2-2 2 2M12 18v5m-2-2 2 2 2-2',
+ rect:'M2 5H22V19H2z',6:'M7 3h10l5 9-5 9H7l-5-9z',8:'M8 2h8l6 6v8l-6 6H8l-6-6V8z'
+}
+const icon=k=>`<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="${['6','8','rect'].includes(k)?1.1:1.7}" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[k]}"/></svg>`
+$$('[data-icon]').forEach(el=>{el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon));if(el.title)el.setAttribute('aria-label',el.title)})
+const local=location.protocol==='file:',atlas=local?'Timber-Atlas.html':'./'
+$('#atlas').href=atlas
+const defaults={shape:'rect',roof:'xie',walls:'lattice',opening:25,floors:1,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,eaves:4,lift:82,rails:true}
+const cfg={...defaults}
+const range={floors:[1,3],opening:[0,90],width:[18,44],depth:[16,36],nx:[1,6],nz:[1,5],splits:[1,3],height:[7,17],pitch:[38,90],eaves:[2,7],lift:[0,100],grade:[1,8],tiers:[1,3]}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)))
+function loadSettings(){
+ const q=new URLSearchParams(location.hash.slice(1))
+ if(q.has('shape')&&!q.has('roof'))Object.assign(cfg,{roof:'hip',walls:'open'})
+ for(const [k,v] of q){
+  if(Object.hasOwn(range,k)&&Number.isFinite(+v))cfg[k]=clamp(+v,...range[k])
+  if(k==='roof'&&['hip','xie'].includes(v))cfg.roof=v
+  if(k==='walls'&&['open','lattice','plaster'].includes(v))cfg.walls=v
+  if(k==='profile'&&['fold','smooth'].includes(v))cfg.profile=v
+  if(k==='shape'&&['rect','6','8'].includes(v))cfg.shape=v
+  if(k==='layout'&&['inner','rim'].includes(v))cfg.layout=v
+  if(k==='rails')cfg.rails=v==='true'
+ }
+}
+loadSettings()
+const canvas=$('#canvas'),scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,650)
+const renderer=new T.WebGLRenderer({antialias:true,alpha:true})
+renderer.setPixelRatio(Math.min(2,window.devicePixelRatio))
+renderer.outputEncoding=T.sRGBEncoding
+renderer.shadowMap.enabled=true
+renderer.shadowMap.type=T.PCFSoftShadowMap
+renderer.shadowMap.autoUpdate=false
+canvas.append(renderer.domElement)
+const orbit=new T.OrbitControls(camera,renderer.domElement)
+orbit.enableDamping=true
+orbit.enablePan=false
+orbit.minZoom=.35;orbit.maxZoom=15
+orbit.autoRotateSpeed=.9
+orbit.maxPolarAngle=Math.PI*.76
+const sun=new T.DirectionalLight(0xfff4de,.86)
+sun.position.set(38,78,47)
+sun.castShadow=true
+sun.shadow.mapSize.set(2048,2048)
+Object.assign(sun.shadow.camera,{left:-55,right:55,top:55,bottom:-55,near:1,far:210})
+sun.shadow.normalBias=.047
+sun.shadow.bias=-.00016
+scene.add(sun,sun.target,new T.HemisphereLight(0xfffcf4,0xe4d4bd,.53))
+const rim=new T.DirectionalLight(0xe9f2ff,.23)
+rim.position.set(-45,46,-57);scene.add(rim)
+const floor=new T.Mesh(new T.PlaneGeometry(170,170),new T.ShadowMaterial({opacity:.21,color:0x432918}))
+floor.rotation.x=-Math.PI/2;floor.position.y=-.04;floor.receiveShadow=true;scene.add(floor)
+const grid=new T.GridHelper(105,42,0xb7ae9d,0xb7ae9d)
+grid.material.transparent=true;grid.material.opacity=.21;grid.position.y=-.05
+scene.add(grid)
+let building,dirty=true,job=0,topY=0,span=0
+const hidden=new Set()
+function progress(input){input.style.setProperty('--pct',(input.value-input.min)/(input.max-input.min)*100+'%')}
+function fields(){
+ const r=cfg.shape==='rect'
+ function slider(key,label,unit='chi'){
+  const [min,max]=range[key]
+  return `<div class="control"><div class="row"><label for="${key}">${label}</label><output for="${key}">${cfg[key]} <small>${unit}</small></output></div><input type="range" id="${key}" min="${min}" max="${max}" value="${cfg[key]}"></div>`
+ }
+ function options(key,opts){
+  return `<div class="options" id="${key}">${opts.map(([v,title])=>`<button data-choice="${v}" aria-pressed="${v===cfg[key]}" class="${v===cfg[key]?'on':''}">${key==='shape'?icon(v):''}${title}</button>`).join('')}</div>`
+ }
+ const section=(title,z,body)=>`<fieldset><h3>${title} <span>${z}</span></h3>${body}</fieldset>`
+ $('#parameters').innerHTML=section('Footprint','平面',
+  options('shape',[['rect','Rectangle'],['6','Hexagon'],['8','Octagon']])+
+  slider('width',r?'Front width':'Width across flats')+(r?slider('depth','Depth'):''))
+ +section('Floors','樓層',options('floors',[[1,'1'],[2,'2'],[3,'3']]))
+ +section('Enclosure','小木作',options('walls',[['open','Open'],['lattice','Lattice'],['plaster','Solid walls']])+
+ (cfg.walls==='open'?'':slider('opening','Door opening · 版門','°')))
+ +section('Roof form','屋頂',r?options('roof',[['hip','四阿 · Hip'],['xie','歇山 · Hip & gable']]):'<small>Polygonal roofs meet at a peak. Choose Rectangle for 歇山.</small>')
+ +section('Columns','柱網',
+  options('layout',[['rim','Perimeter'],['inner',r?'Full grid':'Inner ring']])+
+  (r?slider('nx','Bays across','')+slider('nz','Bays deep',''):slider('splits','Bays per side',''))+
+  '<svg id="mini" viewBox="0 0 280 106" role="img" aria-label="Column plan"></svg>'+
+  slider('height','Column height')+
+  '<div class="row control"><label for="grade">Timber grade · 材</label><select id="grade">'+[1,2,3,4,5,6,7,8].map((i)=>`<option value="${i}" ${cfg.grade===i?'selected':''}>${'一二三四五六七八'[i-1]} · ${[9,8.25,7.5,7.2,6.6,6,5.25,4.5][i-1]} cun</option>`).join('')+'</select></div>')
+ +section('Eave tiers','簷層',
+ options('tiers',[[1,'Single'],[2,'Double'],[3,'Triple']])+
+ (r&&cfg.tiers===1?'<div class="control">'+options('profile',[['smooth','Free curve'],['fold','舉折 · 8 spans']])+'</div>':'')+
+ (r&&cfg.tiers===1&&cfg.profile==='fold'?'<p><small id="rise">Ridge rise · '+((cfg.roof==='xie'?cfg.depth:Math.min(cfg.width,cfg.depth))/3).toFixed(2)+' chi above the column lines</small></p>':slider('pitch','Rise / run','%'))+slider('eaves','Eave projection')+slider('lift','Corner lift','%'))
+ +section('Details','細部','<label><input id="rails" type="checkbox" '+(cfg.rails?'checked':'')+'> Perimeter railings</label><p><small>1 尺 chi = 10 寸 cun. Dimensions follow the column centerlines.</small></p>')
+ $$('#parameters input[type=range]').forEach(progress)
+ $$('#parameters [data-choice]').forEach(b=>b.onclick=()=>{
+  const k=b.parentNode.id
+  cfg[k]=['tiers','floors'].includes(k)?Number(b.dataset.choice):b.dataset.choice
+  if(k==='layout'&&cfg.layout==='inner'&&cfg.shape==='rect'){
+   cfg.nx=Math.max(2,cfg.nx);cfg.nz=Math.max(2,cfg.nz)
+  }
+  fields();schedule()
+ })
+}
+$('#parameters').oninput=e=>{
+ const el=e.target
+ cfg[el.id]=el.type==='checkbox'?el.checked:+el.value
+ if(el.type==='range'){
+  progress(el)
+  el.previousElementSibling.querySelector('output').firstChild.nodeValue=el.value+' '
+ }
+ if(cfg.shape==='rect'&&cfg.layout==='inner'&&Math.min(cfg.nx,cfg.nz)===1){
+  cfg.layout='rim'
+  $$('#layout button').forEach(b=>{b.classList.toggle('on',b.dataset.choice==='rim');b.setAttribute('aria-pressed',b.dataset.choice==='rim')})
+ }
+ schedule()
+}
+function previewPlan(){
+ const {posts,bays,cross,outline}=building.plan
+ const points=outline(),maxX=Math.max(...points.map(v=>v.x)),maxZ=Math.max(...points.map(v=>v.z))
+ const f=Math.min(135/(2*maxX),80/(2*maxZ))
+ const xy=p=>[82+p.x*f,53+p.z*f]
+ $('#mini').innerHTML=`<polygon points="${points.map(xy).join(' ')}" fill="#efe5d7" stroke="#88786a"/>
+ ${cross.map(([a,b])=>`<path d="M${xy(a)}L${xy(b)}" fill="none" stroke="#a8937a"/>`).join('')}
+ ${posts.map(({p})=>`<circle cx="${xy(p)[0]}" cy="${xy(p)[1]}" r="3.4" fill="#a63822" stroke="#fff"/>`).join('')}
+ <text x="172" y="43" font-size="23" font-family="Georgia">${posts.length}</text><text x="172" y="62" font-size="13">columns</text>
+ <text x="172" y="81" fill="#736f65" font-size="12">Ø ${+([.6,.55,.5,.48,.44,.4,.35,.3][cfg.grade-1]*36).toFixed(2)} cun</text>`
+ const min=Math.min(...bays.flat().map(([a,b])=>a.distanceTo(b)))
+ const warning=$('#mini').nextElementSibling
+ if(warning.classList.contains('warning'))warning.remove()
+ if(min<3.2*([.6,.55,.5,.48,.44,.4,.35,.3][cfg.grade-1]/.4))$('#mini').insertAdjacentHTML('afterend','<p class="warning">Bracket sets may overlap. Reduce bays or use a smaller timber section.</p>')
+}
+function labels(){
+ const {w,d,posts,rect}=building.plan
+ const names=rect?(cfg.roof==='xie'?['廈兩頭造','Hip & gable']:['四阿殿','Hipped hall']):cfg.shape==='6'?['六角亭','Hexagonal pavilion']:['八角亭','Octagonal pavilion']
+ $('h1').innerHTML=names[0]+'<span>'+names[1]+'</span>'
+ $('#stats').textContent=(rect?2*w+' × '+2*d+' chi':2*w+' chi across flats')+'  ·  '+cfg.floors+' floor'+(cfg.floors>1?'s':'')+'  ·  '+posts.length*cfg.floors+' columns  ·  '+cfg.tiers+' roof tier'+(cfg.tiers>1?'s':'')
+ $('#parts').innerHTML='<div class="row"><b>Layers</b><button id="show">Show all</button></div>'+building.levels.map((l,i)=>`<label><input type="checkbox" data-index="${i}" ${l.visible?'checked':''}><b style="background:#${palette[l.userData.color].toString(16).padStart(6,'0')}"></b>${l.name}</label>`).join('')
+ $('#show').onclick=()=>{hidden.clear();building.levels.forEach(l=>l.visible=true);labels();separate()}
+}
+$('#parts').onchange=e=>{
+ const l=building.levels[e.target.dataset.index]
+ l.visible=e.target.checked
+ if(l.visible)hidden.delete(l.name);else hidden.add(l.name)
+ separate()
+}
+function rebuild(){
+ job=0
+ if(building){
+  scene.remove(building.root)
+  building.root.traverse(m=>{if(m.isInstancedMesh)m.dispose();else if(m.isMesh)m.geometry.dispose()})
+ }
+ building=pavilion(cfg)
+ scene.add(building.root)
+ const bounds=new T.Box3(),mat=new T.Matrix4()
+ for(const l of building.levels){
+  l.visible=!hidden.has(l.name)
+  const extent=new T.Box3()
+  l.anchors=[]
+  for(const mesh of l.children){
+   if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox()
+   const box=mesh.geometry.boundingBox
+   if(mesh.isInstancedMesh){
+    for(let j=0;j<mesh.count;j++){
+     mesh.getMatrixAt(j,mat)
+     const instance=box.clone().applyMatrix4(mat)
+     extent.union(instance)
+     if(j%Math.ceil(mesh.count/12)===0)l.anchors.push(instance.getCenter(V()))
+    }
+   }else extent.union(box)
+  }
+  l.extent=extent;bounds.union(extent)
+ }
+ topY=bounds.max.y
+ span=Math.max(bounds.max.x-bounds.min.x,bounds.max.z-bounds.min.z)
+ if($('#rise'))$('#rise').textContent='Ridge rise · '+((cfg.roof==='xie'?cfg.depth:Math.min(cfg.width,cfg.depth))/3).toFixed(2)+' chi above the column lines'
+ previewPlan();labels();separate()
+ history.replaceState(null,'','#'+new URLSearchParams(cfg))
+}
+function schedule(){
+ if(job)cancelAnimationFrame(job)
+ job=requestAnimationFrame(rebuild)
+}
+const notes={
+ 臺基:['抬高地面，承托柱腳。','The raised base carries the column feet.'],
+ 樓板:['鋪在下層斗栱之上，向外伸成平臺。','The deck extends beyond the posts to form a balcony.'],
+ 鉤闌:['沿外緣設欄，圍護平臺。','Rails enclose the outer walkway.'],
+ 窗牖與壁:['柱間設檻牆與格扇，透光通風。','Lattice screens admit light and air above a low wall.'],
+ 門扇:['兩扇版門繞兩側門軸開合。','Paired plank doors pivot at the jambs.'],
+ 柱:['柱身將上部荷載傳至柱腳。','Posts carry loads down to their bases.'],
+ 闌額:['橫跨柱間，連接柱頭。','Horizontal beams tie the column heads together.'],
+ 斗栱:['枓與栱層疊出挑，承托上部構架。','Interlocking blocks and arms support the frame above.'],
+ 椽架:['檁托住椽，椽向外伸至簷口。','Purlins support rafters that extend to the eaves.'],
+ 屋面:['瓦壟順坡排列，引水至簷口。','Tile courses drain rain toward the eaves.'],
+ 腰簷:['短柱撐起上層屋簷。','Short posts raise the next tier of eaves.'],
+ 山花:['歇山頂兩端的直立三角面。','Vertical gables close the ends above the sloping skirt.']
+}
+let focused=null,stackHeight=0
+const guide=$('#guide'),cards=$('#cards')
+function layerCenter(l){return l.extent.getCenter(V()).add(l.position)}
+function inspect(l){
+ focused=l
+ spin(false)
+ for(const level of building.levels)for(const mesh of level.children)mesh.layers.set(!l||level===l?0:1)
+ for(const btn of cards.children){
+  const active=building.levels[btn.value]===l
+  btn.classList.toggle('on',active);btn.setAttribute('aria-pressed',active)
+ }
+ const target=l?layerCenter(l):V(0,stackHeight/2,0)
+ camera.position.add(target.clone().sub(orbit.target))
+ orbit.target.copy(target)
+ camera.zoom=1
+ renderer.shadowMap.needsUpdate=true
+ resize()
+}
+$('#allLayers').onclick=()=>inspect(null)
+function guideList(){
+ guide.hidden=+$('#gap').value!==100
+ cards.replaceChildren()
+ $('#lines').replaceChildren()
+ if(guide.hidden)return
+ building.levels.forEach((l,i)=>{
+  if(!l.visible)return
+  const key=l.name.replace(/^\dF · /,'').split(' · ')[0]
+  const [zh,en]=key==='牆壁'?['實牆填滿柱間，圍合室內。','Solid panels enclose the bays between posts.']:notes[key]
+  const btn=document.createElement('button')
+  btn.value=i
+  btn.innerHTML='<b>'+l.name+'</b><small lang="zh-Hant">'+zh+'</small><small>'+en+'</small>'
+  btn.onclick=()=>inspect(focused===l?null:l)
+  cards.prepend(btn)
+ })
+ cards.scrollTop=0
+}
+function connectors(){
+ if(guide.hidden)return
+ const bounds=canvas.getBoundingClientRect(),clip=cards.getBoundingClientRect()
+ let svg=''
+ for(const btn of cards.children){
+  const l=building.levels[btn.value],box=btn.getBoundingClientRect(),cy=box.top+box.height/2
+  if(cy<clip.top||cy>clip.bottom||focused&&focused!==l)continue
+  // Follow a real component on the viewer's right as the model rotates.
+  let p=layerCenter(l).project(camera)
+  for(const a of l.anchors){
+   const q=a.clone().add(l.position).project(camera)
+   if(q.x>p.x)p=q
+  }
+  const x=(1+p.x)*bounds.width/2,y=(1-p.y)*bounds.height/2
+  const color=focused?'#af3820':'#856144'
+  svg+='<path stroke="'+color+'" opacity=".65" d="M'+x+' '+y+' L'+(box.left-bounds.left)+' '+(cy-bounds.top)+'"/><circle fill="'+color+'" stroke="white" r="3" cx="'+x+'" cy="'+y+'"/>'
+ }
+ $('#lines').innerHTML=svg
+}
+cards.onscroll=connectors
+function separate(){
+ progress($('#gap'))
+ const gap=+$('#gap').value
+ $('output[for=gap]').textContent=gap+'%'
+ let y=0,prev=0
+ building.levels.forEach((l,i)=>{
+  if(i)y+=Math.max(l.name.startsWith('屋')?6.8:3.6,prev-l.extent.min.y+2)*gap/100
+  prev=l.extent.max.y
+  l.position.y=y
+ })
+ stackHeight=topY+y
+ sun.position.y=78+stackHeight/2;sun.target.position.y=stackHeight/2
+ const reset=focused||gap===100||!guide.hidden
+ guideList()
+ if(reset)inspect(null)
+ else{
+  camera.position.y+=stackHeight/2-orbit.target.y
+  orbit.target.y=stackHeight/2
+  renderer.shadowMap.needsUpdate=true
+  resize()
+ }
+}
+function resize(){
+ const w=canvas.clientWidth,h=canvas.clientHeight
+ if(!w||!h||!building)return
+ renderer.setSize(w,h,false)
+ const reserve=guide.hidden?0:guide.offsetWidth+w*.04
+ const size=focused?.extent.getSize(V())
+ const width=size?Math.hypot(size.x,size.z):span
+ const height=size?size.y:stackHeight,aspect=(w-reserve)/h,plan=$('#camera').value==='Plan'
+ const scale=Math.max((plan?width*1.25:height+width*.275)*(h<500?1.46:1.29),width*(size?1.12:1.4)/aspect)
+ camera.setViewOffset(w,h,reserve/2,h*.022,w,h)
+ camera.left=-scale*w/h/2;camera.right=-camera.left
+ camera.top=scale*.5;camera.bottom=-camera.top
+ camera.updateProjectionMatrix()
+ dirty=true
+}
+function spin(v){
+ orbit.autoRotate=v
+ $('#spin').classList.toggle('on',v)
+ $('#spin').innerHTML=icon(v?'pause':'play')+'Turntable'
+}
+function fit(){
+ if(focused)inspect(null)
+ spin(false)
+ const dir=[[.76,.32,1],[0,0,1],[1,0,0],[0,1,.000001]][$('#camera').selectedIndex]
+ camera.position.copy(V(...dir).setLength(260)).add(orbit.target)
+ camera.zoom=1;orbit.update();resize()
+}
+$('#camera').onchange=fit
+$('#fit').onclick=()=>{$('#camera').selectedIndex=0;fit()}
+$('#spin').onclick=()=>spin(!orbit.autoRotate)
+$('#gap').oninput=separate
+$('#expand').onclick=()=>$('section').classList.toggle('full')
+$('#restore').onclick=()=>{
+ Object.assign(cfg,defaults);hidden.clear();$('#gap').value=0
+ fields();rebuild();$('#fit').click();$('aside').scrollTop=0
+}
+$('#layers').onclick=()=>{$('#parts').hidden=!$('#parts').hidden;$('#layers').classList.toggle('on',!$('#parts').hidden)}
+document.addEventListener('pointerdown',e=>{if(!$('#parts').hidden&&!e.target.closest('#parts,#layers'))$('#layers').click()})
+document.onkeydown=e=>{if(e.key==='Escape'&&focused){inspect(null);return}if(e.key==='Escape'&&!$('dialog').open){$('section').classList.remove('full');if(!$('#parts').hidden)$('#layers').click()}}
+orbit.addEventListener('change',()=>dirty=true)
+orbit.addEventListener('start',()=>spin(false))
+function animate(){
+ requestAnimationFrame(animate);orbit.update()
+ if(dirty){renderer.render(scene,camera);connectors();dirty=false}
+}
+new ResizeObserver(resize).observe(canvas)
+fields();rebuild();fit();animate()
+function show(title,content){$('dialog h2').textContent=title;$('#body').innerHTML=content;$('dialog').showModal()}
+$('#close').onclick=()=>$('dialog').close()
+$('#info').onclick=()=>show('Model notes · 營造法式',`
+<p>This timber building is a design study. Spans, supports, joints and loads have not been validated for construction.</p>
+<h3>Proportions from the atlas</h3>
+<p>Grade sets the size of a modular fen. Each <a href="${atlas}#hall-post" target="_blank">hall column</a> is 36 fen across, with a <a href="${atlas}#base" target="_blank">foot pad</a> and a <a href="${atlas}#dougong" target="_blank">nine-piece bracket set</a>. These use the atlas STL meshes. Column length follows your height setting.</p>
+<h3>Floors and enclosure</h3>
+<p>Each floor repeats the same column plan. The upper decks and balconies are schematic. Stairs and interior partitions are omitted. The paired <a href="${atlas}#leaf" target="_blank">版門 leaves</a> and <a href="${atlas}#lattice-double" target="_blank">格子門 screens</a> use scaled atlas meshes. Using lattice leaves as windows over a sill and the solid wall treatment are design choices.</p>
+<h3>Roof form</h3>
+<p>The <a href="https://zh.wikisource.org/wiki/營造法式/第五卷#陽馬" target="_blank">Song text</a> calls the hip-and-gable form 廈兩頭造 or 九脊殿. The upper end is vertical above a sloping skirt. The gable setback and decoration here are illustrative.</p>
+<h3>Design choices</h3>
+<p>Width and depth measure between column lines. The terrace adds 2.25 chi on each side. The inner polygon follows a 52% radius. Bay counts are per edge. A full rectangular grid needs at least two bays each way.</p>
+<p>Roof tiers mean stacked eaves. Each upper ring uses 68% of the previous short radius. Pitch sets rise divided by horizontal run. The single rectangular roof can use the eight-span 舉折 rule with ridge rise equal to one third of the span across the ridge. Its eaves extend the lowest slope. Free curves, corner lift, posts and hip transitions are interpretations. See the <a href="${atlas}#roof-4" target="_blank">舉折 study</a> for the textual rule.</p>
+<p>Stonework, lintels, railings, tile courses, purlins, upper supports and ornament are generated illustrations. Bracket orientation at corners is simplified. The separation slider is an inspection aid.</p>`)
+function download(blob,name){
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000)
+}
+$('#save').onclick=()=>{
+ show('Export pavilion',`<p>Save the current design with its parameters. The 3D file includes visible layers at their current separation. The display scale uses 0.30 m per chi as an illustrative conversion.</p>
+ <button class="primary" id="glb">Download 3D model · GLB</button>
+ <button id="config">Download parameters · JSON</button>
+ <p>Bookmark the current address to reopen the building with these parameters.</p><div id="result" role="status"></div>`)
+ $('#config').onclick=()=>download(new Blob([JSON.stringify(cfg,null,2)],{type:'application/json'}),'pavilion.json')
+ $('#glb').onclick=async()=>{
+  const button=$('#glb');button.disabled=true;button.textContent='Preparing model…'
+  await new Promise(resolve=>setTimeout(resolve,50))
+  try{
+   const model=new T.Group()
+   model.name='Timber Atlas';model.scale.setScalar(.3);model.userData={parameters:{...cfg},separation:+$('#gap').value}
+   for(const l of building.levels.filter(l=>l.visible)){
+    const part=new T.Group();part.name=l.name;part.position.copy(l.position);model.add(part)
+    for(const node of l.children){
+     if(!node.isInstancedMesh){part.add(node.clone());continue}
+     const matrix=new T.Matrix4()
+     for(let j=0;j<node.count;j++){
+      const m=new T.Mesh(node.geometry,node.material)
+      m.name=node.name;node.getMatrixAt(j,matrix);m.applyMatrix4(matrix);part.add(m)
+     }
+    }
+   }
+   if(!model.children.length)throw Error('Select at least one layer.')
+   const bytes=await new Promise((resolve,reject)=>new T.GLTFExporter().parse(model,resolve,reject,{binary:true}))
+   download(new Blob([bytes],{type:'model/gltf-binary'}),'pavilion.glb')
+   $('#result').textContent='GLB ready.'
+  }catch(e){$('#result').textContent=e.message}
+  button.disabled=false;button.textContent='Download 3D model · GLB'
+ }
+}
