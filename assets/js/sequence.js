@@ -5,7 +5,7 @@ function assemblySteps(levels){
  // Finish the load-bearing frame across all storeys before fitting out
  // the open interior. Keep the generator's order within each roof tier.
  const frame=['臺基','搭頭木','柱腳方','普拍方','平坐鋪作','鋪版方','樓板','叉柱造','纏柱造','廊柱','柱','闌額','斗栱','轉角鋪作','梁栿','橑檐方','腰椽','承座']
- const fittings=['平坐泥壁','平坐壁版','栱眼壁','栱眼壁版','牆壁','窗牖與壁','欞窗','門扇','鉤闌']
+ const fittings=['平坐泥壁','平坐壁版','栱眼壁','栱眼壁版','內圈額上泥壁','內圈額上壁版','牆壁','窗牖與壁','欞窗','門扇','鉤闌']
  const key=l=>l.name.replace(/^\dF · /,'').split(' · ')[0]
  const topFloor=Math.max(...levels.map(l=>Number(l.name.match(/^(\d)F/)?.[1]||1)))
  const floor=l=>Number(l.name.match(/^(\d)F/)?.[1]||(key(l)==='臺基'?1:topFloor))
@@ -80,6 +80,7 @@ function markerSamples(part){
 function stepNote(step){
  if(step.name==='臺基')return ['先安置臺基，按柱網排列柱下櫍。','Start with the platform. Line up the post pads with the column grid.']
  if(step.name==='胡梯')return ['暫隱上方構架，觀察兩段梯與轉折平臺如何連接上下層。','The framing above is temporarily hidden. Follow the two flights around the landing to the next floor.']
+ if(step.name==='內圈額上泥壁'||step.name==='內圈額上壁版')return ['鋪作與梁架就位後，再封閉廊內額上的空隙。此為模型演示次序。','With the brackets and beams in place, close the gap above the inner lintels. This timing is illustrative.']
  if(!step.corner)return notes[step.name]
  if(step.stage===2)return ['在柱頭及補間安放櫨枓，轉角用大櫨枓。','Set the base blocks over and between posts. Use the larger blocks at the corners.']
  if(step.stage===11)return ['沿牆放置泥道栱，與向外出跳的構件相交。','Fit the wall-line arms across the projecting members. Look for the diagonal arm at the corner.']
@@ -145,6 +146,13 @@ function stepPose(step){
   box.getCenter(target)
   direction.set(...(building.well.rotate?[1,.55,-.48]:[-.48,.55,1]))
   height=Math.max(stair.y+.52*Math.hypot(stair.x,stair.z),Math.hypot(stair.x,stair.z)/aspect)*1.3
+ }else if(step.name.startsWith('內圈額上')){
+  // Look under the outer eaves toward the recessed inner wall.
+  const box=step.layers[0].extent
+  box.getCenter(target)
+  target.z=box.max.z
+  direction.set(.28,-.98,1)
+  height=Math.max(14,box.getSize(V()).x*.9/aspect)
  }else if(step.fitting){
   const box=step.layers[0].extent
   target.y=box.getCenter(V()).y

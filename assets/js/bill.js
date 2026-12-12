@@ -43,6 +43,7 @@ const assemblyNotes={
  山花:['歇山屋頂兩端的三角面及飾條合計一組。','Both triangular end panels and their trim form one gable set.']
 }
 const assemblyRefs={
+ 內圈額上泥壁:'infill-double',內圈額上壁版:'infill-double',
  臺基:'base',鉤闌:'railpost',牆壁:'jamb',窗牖與壁:'lattice-double',欞窗:'slat-jamb',門扇:'jamb',
  闌額:'lan',梁栿:'hall',橑檐方:'eave',腰椽:'hip',椽架:'hip',屋面:'roof-4',纏腰:'roof-4',承座:'daitou',
  柱腳方:'foot',平坐鋪作:'dougong',鋪版方:'deck',平坐泥壁:'infill-double',平坐壁版:'infill-double',

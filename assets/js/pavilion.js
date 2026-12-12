@@ -862,11 +862,6 @@ function pavilion(cfg,study=false,instructions=false){
   }
   if(study)course(1,'闌額 · Lintels','jade')
   else layer('闌額 · Lintels','jade')
-  if(!study&&wall&&enclosed){
-   const rise=capSeat+fascia
-   band(wall.outline(),top+rise/2,.25,rise,'deep')
-   band(wall.outline(),top+rise*.32,.32,.13,'gold')
-  }
   const spans=study?[[cut.start,cut.end.clone().addScaledVector(cut.along,18*fen)]]:[...bays.flat(),...(wall?wall.bays.flat():[]),...cross]
   for(const [a,b] of spans){
    for(const [offset,width,height,c] of [[-.68,.68,.98,'deep'],[-1.2,.73,.1,'gold'],[-.17,.84,.15,'wood'],[-.045,.9,.09,'gold'],[-.7,.71,.22,'jade']])
@@ -874,6 +869,13 @@ function pavilion(cfg,study=false,instructions=false){
   }
   brackets(top)
   if(study)break
+  // The enclosed wall inside a gallery has its own head infill. Stop at
+  // the underside of the cross beams and leave the column ties independent.
+  if(wall&&enclosed&&fill!=='open'){
+   const timber=fill==='wood'
+   layer(timber?'內圈額上壁版 · Inner wall-head boards':'內圈額上泥壁 · Inner wall-head plaster',timber?'wood':'cream')
+   band(wall.outline(),top+capSeat/2,.25,capSeat,timber?'wood':'cream')
+  }
   if(storey<floors)roof(true)
  }
  storey=0

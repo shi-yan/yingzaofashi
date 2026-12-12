@@ -383,6 +383,8 @@ const notes={
  闌額:['橫跨柱間，連接柱頭。','Horizontal beams tie the column heads together.'],
  斗栱:['枓承栱或昂，逐跳向外托簷。','Blocks carry horizontal or inclined arms that project toward the eaves.'],
  轉角鋪作:['角柱用大櫨枓，角栱斜出承托兩面簷方。','A larger base and diagonal arms support the meeting eaves beams.'],
+ 內圈額上泥壁:['廊內闌額與梁底之間的泥面封閉層，為示意復原。','A plastered closure between the inner lintels and the beams above the gallery wall. Its form is inferred.'],
+ 內圈額上壁版:['廊內闌額與梁底之間的木版封閉層，為示意復原。','Timber boards close the gap above the inner lintels up to the beams. Their layout is inferred.'],
  栱眼壁:['闌額以上、鋪作之間施粗泥與細泥。','Coarse and fine earthen plaster close the gaps above the lintel.'],
  栱眼壁版:['兩栱間嵌木版，封閉栱眼。','Timber panels fit between neighboring bracket sets.'],
  梁栿:['梁栿橫跨柱列，與柱頭方相交。','Transverse beams span the hall and meet the wall plates.'],
@@ -654,6 +656,8 @@ $('#info').onclick=()=>show('模型說明 · Model notes',`
 <p><a href="https://zh.wikisource.org/wiki/營造法式/第五卷#:~:text=造檐之製" target="_blank">卷五 · 檐 · Eaves</a> measures overhang from the beam center. The default 3.5 chi corresponds to a 3-cun rafter. Other extensions are exploratory. The 檐口 here omits additional fly rafters.</p>
 <p><a href="https://zh.wikisource.org/wiki/營造法式/第四卷#飛昂" target="_blank">卷四 · 飛昂 · Cantilevers</a> describes the descending <a href="${atlas}#xia" target="_blank">下昂 · Descending arm</a> and pointed <a href="${atlas}#pizhu" target="_blank">批竹昂 · Bamboo-cut arm</a>. Select either to see one angled arm for one jump, a rounded arm followed by an angled arm for two, or a rounded arm followed by two angled arms for three. 華栱 repeats horizontal arms for comparison. The atlas study uses a 25° incline. Tail lengths, flat bearing seats and diagonal extensions are schematic. The extra 由昂 and exact joinery remain unmodeled.</p>
 <p><a href="https://zh.wikisource.org/wiki/營造法式/第十三卷#:~:text=若栱眼壁" target="_blank">卷十三 · 泥作 · Plaster</a> specifies coarse and fine plaster coats. <a href="https://zh.wikisource.org/wiki/營造法式/第七卷#:~:text=造栱眼壁版" target="_blank">卷七 · 栱眼壁版 · Infill boards</a> describes fitted boards. Both surfaces are schematic. Open exposes the frame.</p>
+<p>卷五記闌額入柱，卷七記壁版入槽。廊內額上封閉方式及先立架、後封壁的演示次序為模型推定。</p>
+<p><a href="https://zh.wikisource.org/wiki/營造法式/第五卷#闌額" target="_blank">卷五 · Lintels</a> describes lintels mortised into posts. The gallery’s inner wall closure and its placement after framing in this guide are interpretive choices.</p>
 <p><a href="https://www.youtube.com/watch?v=aD90WXdgFxU&amp;t=250s" target="_blank">組裝示範 · Assembly demonstration · 4:10</a> shows a horizontal member resting on paired blocks.</p>
 <h3>樓層與圍護 · Floors and enclosure</h3>
 <p>卷四記「四周安雁翅版」，未明言平坐鋪作間須全部封閉。模型借用卷七、卷十三的栱眼壁做法，在鋪作後方設木版或泥面隔壁。選「敞開」可查看柱腳。</p>

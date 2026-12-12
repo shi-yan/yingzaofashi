@@ -5190,11 +5190,6 @@ function pavilion(cfg,study=false,instructions=false){
   }
   if(study)course(1,'闌額 · Lintels','jade')
   else layer('闌額 · Lintels','jade')
-  if(!study&&wall&&enclosed){
-   const rise=capSeat+fascia
-   band(wall.outline(),top+rise/2,.25,rise,'deep')
-   band(wall.outline(),top+rise*.32,.32,.13,'gold')
-  }
   const spans=study?[[cut.start,cut.end.clone().addScaledVector(cut.along,18*fen)]]:[...bays.flat(),...(wall?wall.bays.flat():[]),...cross]
   for(const [a,b] of spans){
    for(const [offset,width,height,c] of [[-.68,.68,.98,'deep'],[-1.2,.73,.1,'gold'],[-.17,.84,.15,'wood'],[-.045,.9,.09,'gold'],[-.7,.71,.22,'jade']])
@@ -5202,6 +5197,13 @@ function pavilion(cfg,study=false,instructions=false){
   }
   brackets(top)
   if(study)break
+  // The enclosed wall inside a gallery has its own head infill. Stop at
+  // the underside of the cross beams and leave the column ties independent.
+  if(wall&&enclosed&&fill!=='open'){
+   const timber=fill==='wood'
+   layer(timber?'內圈額上壁版 · Inner wall-head boards':'內圈額上泥壁 · Inner wall-head plaster',timber?'wood':'cream')
+   band(wall.outline(),top+capSeat/2,.25,capSeat,timber?'wood':'cream')
+  }
   if(storey<floors)roof(true)
  }
  storey=0
@@ -5764,6 +5766,7 @@ const assemblyNotes={
  山花:['歇山屋頂兩端的三角面及飾條合計一組。','Both triangular end panels and their trim form one gable set.']
 }
 const assemblyRefs={
+ 內圈額上泥壁:'infill-double',內圈額上壁版:'infill-double',
  臺基:'base',鉤闌:'railpost',牆壁:'jamb',窗牖與壁:'lattice-double',欞窗:'slat-jamb',門扇:'jamb',
  闌額:'lan',梁栿:'hall',橑檐方:'eave',腰椽:'hip',椽架:'hip',屋面:'roof-4',纏腰:'roof-4',承座:'daitou',
  柱腳方:'foot',平坐鋪作:'dougong',鋪版方:'deck',平坐泥壁:'infill-double',平坐壁版:'infill-double',
@@ -6319,7 +6322,7 @@ function assemblySteps(levels){
  // Finish the load-bearing frame across all storeys before fitting out
  // the open interior. Keep the generator's order within each roof tier.
  const frame=['臺基','搭頭木','柱腳方','普拍方','平坐鋪作','鋪版方','樓板','叉柱造','纏柱造','廊柱','柱','闌額','斗栱','轉角鋪作','梁栿','橑檐方','腰椽','承座']
- const fittings=['平坐泥壁','平坐壁版','栱眼壁','栱眼壁版','牆壁','窗牖與壁','欞窗','門扇','鉤闌']
+ const fittings=['平坐泥壁','平坐壁版','栱眼壁','栱眼壁版','內圈額上泥壁','內圈額上壁版','牆壁','窗牖與壁','欞窗','門扇','鉤闌']
  const key=l=>l.name.replace(/^\dF · /,'').split(' · ')[0]
  const topFloor=Math.max(...levels.map(l=>Number(l.name.match(/^(\d)F/)?.[1]||1)))
  const floor=l=>Number(l.name.match(/^(\d)F/)?.[1]||(key(l)==='臺基'?1:topFloor))
@@ -6394,6 +6397,7 @@ function markerSamples(part){
 function stepNote(step){
  if(step.name==='臺基')return ['先安置臺基，按柱網排列柱下櫍。','Start with the platform. Line up the post pads with the column grid.']
  if(step.name==='胡梯')return ['暫隱上方構架，觀察兩段梯與轉折平臺如何連接上下層。','The framing above is temporarily hidden. Follow the two flights around the landing to the next floor.']
+ if(step.name==='內圈額上泥壁'||step.name==='內圈額上壁版')return ['鋪作與梁架就位後，再封閉廊內額上的空隙。此為模型演示次序。','With the brackets and beams in place, close the gap above the inner lintels. This timing is illustrative.']
  if(!step.corner)return notes[step.name]
  if(step.stage===2)return ['在柱頭及補間安放櫨枓，轉角用大櫨枓。','Set the base blocks over and between posts. Use the larger blocks at the corners.']
  if(step.stage===11)return ['沿牆放置泥道栱，與向外出跳的構件相交。','Fit the wall-line arms across the projecting members. Look for the diagonal arm at the corner.']
@@ -6459,6 +6463,13 @@ function stepPose(step){
   box.getCenter(target)
   direction.set(...(building.well.rotate?[1,.55,-.48]:[-.48,.55,1]))
   height=Math.max(stair.y+.52*Math.hypot(stair.x,stair.z),Math.hypot(stair.x,stair.z)/aspect)*1.3
+ }else if(step.name.startsWith('內圈額上')){
+  // Look under the outer eaves toward the recessed inner wall.
+  const box=step.layers[0].extent
+  box.getCenter(target)
+  target.z=box.max.z
+  direction.set(.28,-.98,1)
+  height=Math.max(14,box.getSize(V()).x*.9/aspect)
  }else if(step.fitting){
   const box=step.layers[0].extent
   target.y=box.getCenter(V()).y
@@ -7026,6 +7037,8 @@ const notes={
  闌額:['橫跨柱間，連接柱頭。','Horizontal beams tie the column heads together.'],
  斗栱:['枓承栱或昂，逐跳向外托簷。','Blocks carry horizontal or inclined arms that project toward the eaves.'],
  轉角鋪作:['角柱用大櫨枓，角栱斜出承托兩面簷方。','A larger base and diagonal arms support the meeting eaves beams.'],
+ 內圈額上泥壁:['廊內闌額與梁底之間的泥面封閉層，為示意復原。','A plastered closure between the inner lintels and the beams above the gallery wall. Its form is inferred.'],
+ 內圈額上壁版:['廊內闌額與梁底之間的木版封閉層，為示意復原。','Timber boards close the gap above the inner lintels up to the beams. Their layout is inferred.'],
  栱眼壁:['闌額以上、鋪作之間施粗泥與細泥。','Coarse and fine earthen plaster close the gaps above the lintel.'],
  栱眼壁版:['兩栱間嵌木版，封閉栱眼。','Timber panels fit between neighboring bracket sets.'],
  梁栿:['梁栿橫跨柱列，與柱頭方相交。','Transverse beams span the hall and meet the wall plates.'],
@@ -7297,6 +7310,8 @@ $('#info').onclick=()=>show('模型說明 · Model notes',`
 <p><a href="https://zh.wikisource.org/wiki/營造法式/第五卷#:~:text=造檐之製" target="_blank">卷五 · 檐 · Eaves</a> measures overhang from the beam center. The default 3.5 chi corresponds to a 3-cun rafter. Other extensions are exploratory. The 檐口 here omits additional fly rafters.</p>
 <p><a href="https://zh.wikisource.org/wiki/營造法式/第四卷#飛昂" target="_blank">卷四 · 飛昂 · Cantilevers</a> describes the descending <a href="${atlas}#xia" target="_blank">下昂 · Descending arm</a> and pointed <a href="${atlas}#pizhu" target="_blank">批竹昂 · Bamboo-cut arm</a>. Select either to see one angled arm for one jump, a rounded arm followed by an angled arm for two, or a rounded arm followed by two angled arms for three. 華栱 repeats horizontal arms for comparison. The atlas study uses a 25° incline. Tail lengths, flat bearing seats and diagonal extensions are schematic. The extra 由昂 and exact joinery remain unmodeled.</p>
 <p><a href="https://zh.wikisource.org/wiki/營造法式/第十三卷#:~:text=若栱眼壁" target="_blank">卷十三 · 泥作 · Plaster</a> specifies coarse and fine plaster coats. <a href="https://zh.wikisource.org/wiki/營造法式/第七卷#:~:text=造栱眼壁版" target="_blank">卷七 · 栱眼壁版 · Infill boards</a> describes fitted boards. Both surfaces are schematic. Open exposes the frame.</p>
+<p>卷五記闌額入柱，卷七記壁版入槽。廊內額上封閉方式及先立架、後封壁的演示次序為模型推定。</p>
+<p><a href="https://zh.wikisource.org/wiki/營造法式/第五卷#闌額" target="_blank">卷五 · Lintels</a> describes lintels mortised into posts. The gallery’s inner wall closure and its placement after framing in this guide are interpretive choices.</p>
 <p><a href="https://www.youtube.com/watch?v=aD90WXdgFxU&amp;t=250s" target="_blank">組裝示範 · Assembly demonstration · 4:10</a> shows a horizontal member resting on paired blocks.</p>
 <h3>樓層與圍護 · Floors and enclosure</h3>
 <p>卷四記「四周安雁翅版」，未明言平坐鋪作間須全部封閉。模型借用卷七、卷十三的栱眼壁做法，在鋪作後方設木版或泥面隔壁。選「敞開」可查看柱腳。</p>

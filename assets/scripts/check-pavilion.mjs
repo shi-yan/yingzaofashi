@@ -429,3 +429,34 @@ for(const shape of ['rect','6','8'])for(const floors of [1,2,3]){
  assert.deepEqual(totals(plan.flatMap(s=>s.parts)),totals(billOfMaterials(pavilion(options).levels)))
 }
 console.log('9 assembly plans match their full bills of materials')
+
+for(const infill of ['plaster','wood','open']){
+ const options={...cfg,shape:'rect',width:34,layout:'rim',floors:2,tiers:1,
+  porch:'all',galleryDepth:4,walls:'plaster',jumps:2,infill}
+ const model=pavilion(options,false,true)
+ checkBill(model.levels)
+ const plan=assemblySteps(model.levels)
+ const panels=plan.filter(s=>s.name.startsWith('內圈額上'))
+ assert.equal(panels.length,infill==='open'?0:2)
+ for(const panel of panels){
+  assert.ok(plan.indexOf(panel)>plan.findLastIndex(s=>s.name==='斗栱'))
+  assert.ok(panel.fitting)
+  assert.ok([...panel.meshes].every(m=>m.material===materials[infill==='wood'?'wood':'cream']))
+ }
+ // Measure vertical extents of each instance, including rotated ties.
+ const bounds=step=>{
+  const box=new T.Box3(),matrix=new T.Matrix4()
+  for(const mesh of step.meshes)for(let i=0;i<mesh.count;i++){
+   mesh.getMatrixAt(i,matrix)
+   box.union(mesh.geometry.boundingBox.clone().applyMatrix4(matrix))
+  }
+  return box
+ }
+ for(const storey of [1,2]){
+  const floor=plan.filter(s=>s.storey===storey)
+  const lintels=bounds(floor.find(s=>s.name==='闌額'))
+  assert.ok(lintels.max.y-lintels.min.y<2)
+  if(infill!=='open')near(bounds(panels[storey-1]).min.y,lintels.max.y)
+ }
+}
+console.log('Inner gallery infill follows framing for both finishes and disappears in open mode')
