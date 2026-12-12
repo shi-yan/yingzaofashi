@@ -79,6 +79,8 @@ With Node 22, npm and Python 3, run `npm ci` followed by `npm run build`. This r
 
 ## How the roof meets the brackets
 
+Select [聚焦斗栱 · Focus on dougong](https://shi-yan.github.io/yingzaofashi/?study=dougong) to isolate the first-floor corner column and its bracket set, the adjacent straight set, and the connecting beam and infill sections. Zoom out to see the entire column. If every set in the original plan is a corner set, the study adds a labeled midspan example. The separation slider spreads the assembly by course. At 100%, click a bilingual card to inspect a course. **返回全樓 · Back to building** restores the building’s separation and layer selections.
+
 Select **Inspect corner** to look up under the eaves. Switch between one, two and three outward steps (跳). In Layers, hide the roof skin, gable ends and roof frame to inspect the continuous beam ring and transverse beams.
 
 * [Volume 4](https://zh.wikisource.org/wiki/營造法式/第四卷) describes projecting arms, 令栱 supporting 橑檐方, larger 36-fen corner blocks, diagonal extension and intermediate sets. The model uses 30 modular fen per step, the upper limit. It adds intermediate sets where bay clearance allows. The diagonal reaches the intersection of adjacent offset beam lines.

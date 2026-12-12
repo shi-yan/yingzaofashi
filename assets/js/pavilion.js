@@ -127,12 +127,24 @@ function windowPlan(bays,seed=0){
  }
  return plan
 }
-function pavilion(cfg){
+function pavilion(cfg,study=false){
  const plan=footprint(cfg),{rect,n}=plan
  let {outline,w,d,posts,bays,cross}=plan
  const root=new T.Group(),levels=[],batches=new Map(),raw=new Map()
  const pos=new T.Object3D(),axis=V(0,1,0)
- let group,storey=0
+ let group,storey=0,cut
+ // The study shares the assembly routines, but batches each course independently.
+ const courses=new Map()
+ function course(order,name,color,zh,en){
+  if(!study)return
+  if(!courses.has(order)){
+   layer(name,color)
+   group.userData.order=order
+   if(zh)group.userData.note=[zh,en]
+   courses.set(order,group)
+  }
+  group=courses.get(order)
+ }
  function layer(name,color){
   group=new T.Group()
   group.name=(storey&&floors>1?storey+'F · ':'')+name
@@ -141,7 +153,7 @@ function pavilion(cfg){
   root.add(group)
  }
  function place(type,paint,p,x,y,z,rotation=0){
-  const key=levels.length+'-'+type+'-'+paint
+  const key=group.id+'-'+type+'-'+paint
   if(!batches.has(key))batches.set(key,{group,type,paint,matrices:[]})
   pos.position.copy(p)
   pos.scale.set(x,y,z)
@@ -168,6 +180,18 @@ function pavilion(cfg){
  function quad(a,b,c,d,m){face(a,b,c,m);face(a,c,d,m)}
  const up=(p,h)=>V(p.x,h,p.z)
  function band(points,y,width,height,paint){
+  if(study){
+   // Cut each continuous plate at the corner and beyond the adjacent bearing.
+   const start=points[cut.side]
+   const reach=start.clone().sub(cut.start).dot(cut.normal)
+   const end=cut.end.clone().addScaledVector(cut.normal,reach)
+   end.addScaledVector(cut.along,32*fen)
+   rod(up(start,y),up(end,y),width,height,paint,'cube',width*.85)
+   const back=points[(cut.side+n-1)%n].clone().sub(start).normalize()
+   const length=reach*Math.tan(Math.PI/n)+32*fen
+   rod(up(start,y),up(start.clone().addScaledVector(back,length),y),width,height,paint,'cube',width*.85)
+   return
+  }
   points.forEach((a,i)=>rod(up(a,y),up(points[(i+1)%n],y),width,height,paint,'cube',width*.85))
  }
  function slab(extra,y,h,paint,hole=null){
@@ -289,21 +313,23 @@ function pavilion(cfg){
  }
  let deck=1.6,bearing,stairBottom
  const center=V(0,0,0)
- layer('臺基 · Platform','stone')
- slab(2.25,0,.26,'shade')
- slab(2.08,.26,.24,'light')
- slab(1.9,.5,.75,'stone')
- slab(2.02,1.25,.12,'shade')
- slab(2.17,1.37,.23,'light')
- const stepWidth=Math.min(9,bays[0][0][0].distanceTo(bays[0][0][1])*.78)
  const doorIndex=Math.floor((bays[0].length-1)/2)
- const entry=bays[0][doorIndex],front=entry[0].clone().lerp(entry[1],.5)
- for(let i=0;i<5;i++){
-  place('cube',i%2?'stone':'light',V(front.x,(i+1)*.16,front.z+2.32+(4-i)*.64),stepWidth,(i+1)*.32,.68)
- }
- for(const sign of [-1,1]){
-  const x=front.x+sign*(stepWidth/2+.18)
-  rod(V(x,.23,d+5.28),V(x,1.77,d+2.1),.58,.55,'stone')
+ if(!study){
+  layer('臺基 · Platform','stone')
+  slab(2.25,0,.26,'shade')
+  slab(2.08,.26,.24,'light')
+  slab(1.9,.5,.75,'stone')
+  slab(2.02,1.25,.12,'shade')
+  slab(2.17,1.37,.23,'light')
+  const stepWidth=Math.min(9,bays[0][0][0].distanceTo(bays[0][0][1])*.78)
+  const entry=bays[0][doorIndex],front=entry[0].clone().lerp(entry[1],.5)
+  for(let i=0;i<5;i++){
+   place('cube',i%2?'stone':'light',V(front.x,(i+1)*.16,front.z+2.32+(4-i)*.64),stepWidth,(i+1)*.32,.68)
+  }
+  for(const sign of [-1,1]){
+   const x=front.x+sign*(stepWidth/2+.18)
+   rod(V(x,.23,d+5.28),V(x,1.77,d+2.1),.58,.55,'stone')
+  }
  }
  const windows=cfg.walls==='plaster'?windowPlan(bays,cfg.windowSeed):null
  // Local x runs along the bay, local z points out of the building.
@@ -412,14 +438,41 @@ function pavilion(cfg){
   }
  }))
  }
+ function selectPair(top){
+  let i=sets.findIndex((set,k)=>set.corner>=0&&sets[k+1]?.corner===-1)
+  const example=i<0
+  if(example)i=0
+  const first=sets[i],side=first.corner,normal=first.normal
+  const start=first.p,end=example?start.clone().lerp(sets[1].p,.5):sets[i+1].p
+  const along=end.clone().sub(start).normalize()
+  cut={start,end,along,normal,side,example,top}
+  sets=[first,example?{p:end,normal,corner:-1,between:true}:sets[i+1]]
+  panelSpans=[[start,end,normal]]
+ }
  function brackets(top){
   const seat=top+capSeat,wallSeat=top+33*fen
   bearing=seat+fascia
-  layer('斗栱 · Bracket sets','wood')
+  if(!study)layer('斗栱 · Bracket sets','wood')
   function piece(id,c,p,y,angle){
+   if(study){
+    if(id==='lu'||id==='lu-corner')course(2,'櫨枓 · Base blocks','deep','角柱上的大櫨枓承托三向出跳，另一枓承托正身鋪作。','The larger corner block supports three directions. The other carries the straight set.')
+    if(id==='nidao')course(3,'泥道栱 · Wall-line arm','rail','沿牆線橫置，與出跳構件相交。','This arm runs along the wall and crosses the projecting work.')
+    if(id==='san'&&y===27)course(4,'散枓 · Wall blocks','gold','承托泥道栱兩端上方的橫材。','Small blocks transfer the load at both ends of the wall-line arm.')
+    if(id==='jiao')course(12+10*((y-33)/27),'交互枓 · Crossing blocks · '+(1+(y-33)/27),'jade','在出跳處承托交叉的栱。','These blocks seat the crossing arms at each projection.')
+    if(id==='ling')crossCourse(1+(y-39)/27)
+    if(id==='san'&&y>=54)course(14+10*((y-54)/27),'散枓 · Bearing blocks · '+(1+(y-54)/27),'gold','小枓分布在栱端與轉角，承托上方橫材。','Blocks at the arm ends and corner carry the timbers above.')
+   }
    place(id,c,up(p,top+y*fen),factor,factor,factor,angle)
   }
+  function crossCourse(j){
+   course(10*j+3,'令栱 · Transverse arms · '+j,'wood','橫栱與斜向構件在轉角相接。','The transverse arms meet the diagonal work at the corner.')
+  }
+  function armCourse(j){
+   course(10*j+1,(inclined(j)?armType==='xia'?'下昂 · Descending arm':'批竹昂 · Pointed arm':'華栱 · Projecting arm')+' · '+j,'rail',
+    '向外出跳，將承托點移向屋檐。','These arms carry the bearing point outward toward the eaves.')
+  }
   function projecting(start,tip,j,angle,stretch=1){
+   armCourse(j)
    const y=33+27*(j-1)
    if(!inclined(j)){
     place('hua',stretch===1?'wood':'rail',up(start,top+(y-21)*fen),factor*stretch,factor,factor,angle)
@@ -427,6 +480,7 @@ function pavilion(cfg){
    }
    place(armType+'-'+j,'rail',up(tip,top+y*fen),factor*stretch,factor,factor,angle)
    const dir=tip.clone().sub(start).normalize()
+   course(10*j,'華頭子與昂座 · Arm seats · '+j,'wood','昂下的承托木件。','The short head and seat support the inclined arm.')
    if(j===firstAng){
     const cradle=start.clone().addScaledVector(dir,8*fen*stretch)
     place('huatou','wood',up(cradle,top+(y-20)*fen),factor*stretch,factor,factor,angle)
@@ -458,7 +512,7 @@ function pavilion(cfg){
    arms(p,normal,jumps,false)
   }
   // Interior columns carry the cross beams, with no external overhang.
-  for(const {p,angle} of posts.slice(perimeter)){
+  if(!study)for(const {p,angle} of posts.slice(perimeter)){
    for(const [id,x,z,y,rotation] of joint){
     const q=V(x*fen,0,-z*fen).applyAxisAngle(axis,angle).add(p)
     piece(id,({lu:'deep',san:'gold',jiao:'jade',hua:'wood',nidao:'rail',ling:'wood'})[id],q,y,angle+rotation*Math.PI/180)
@@ -470,7 +524,7 @@ function pavilion(cfg){
    const v=V(step,0,0).applyAxisAngle(axis,angle)
    rod(up(p.clone().sub(v),seat+10*fen),up(p.clone().add(v),seat+10*fen),12*fen,20*fen,'wood')
   }
-  layer('轉角鋪作 · Corner sets','jade')
+  if(!study)layer('轉角鋪作 · Corner sets','jade')
   for(const {p,normal,corner} of sets){
    if(corner<0)continue
    const previous=bays[(corner+n-1)%n][0]
@@ -488,6 +542,7 @@ function pavilion(cfg){
     const y=12+27*j
     projecting(start,tip,j+1,angle,stretch)
     piece('jiao','jade',tip,y+21,angle)
+    crossCourse(j+1)
     // Connect the two side stacks to the diagonal at every jump.
     for(const edge of [normal,other]){
      const dir=delta.clone().addScaledVector(edge,-projection).multiplyScalar((j+1)/jumps)
@@ -501,7 +556,8 @@ function pavilion(cfg){
    }
   }
   if(fill!=='open'){
-   layer(fill==='wood'?'栱眼壁版 · Timber panels':'栱眼壁 · Earthen plaster',fill==='wood'?'wood':'cream')
+   if(study)course(5,fill==='wood'?'栱眼壁版 · Timber panel':'栱眼壁 · Earthen plaster',fill==='wood'?'wood':'cream')
+   else layer(fill==='wood'?'栱眼壁版 · Timber panels':'栱眼壁 · Earthen plaster',fill==='wood'?'wood':'cream')
    for(const [a,b,out] of panelSpans){
     const inset=p=>up(p,(top+wallSeat)/2).addScaledVector(out,-5*fen)
     const p=inset(a),q=inset(b)
@@ -509,7 +565,8 @@ function pavilion(cfg){
     if(fill==='wood')place('cube','ox',p,.17,wallSeat-top,.17)
    }
   }
-  layer('梁栿 · Cross beams','wood')
+  if(study)course(10*jumps+4.5,'柱頭方 · Wall plates','deep','沿柱列連接兩組鋪作。','These horizontal timbers tie the two sets together along the wall.')
+  else layer('梁栿 · Cross beams','wood')
   band(outline(),wallSeat+7.5*fen,10*fen,15*fen,'deep')
   // Build the head of the wall up to the underside of the transverse beams.
   const tieBase=wallSeat+15*fen
@@ -517,12 +574,15 @@ function pavilion(cfg){
   for(let j=1;j<jumps;j++)band(outline(),tieBase+27*j*fen,10*fen,9*fen,'deep')
   band(outline(),seat+15*fen,12*fen,30*fen,'deep')
   band(outline(),seat+2*fen,13*fen,3*fen,'gold')
+  course(10*jumps+5,'梁栿 · Cross beams','wood','短樑從柱列向外伸至檐方。','The short beams extend from the column line to the eaves beam.')
   const beam=(a,b)=>tie(up(a,seat+12*fen),up(b,seat+12*fen),12*fen,24*fen,'wood')
-  if(!rect||frames[storey-1].wall)for(const [a,b] of cross)beam(a,b)
-  for(let i=0;i<n/2;i++){
-   for(const [a] of bays[i]){
-    const opposite=rect?(i===0?V(a.x,0,-a.z):V(-a.x,0,a.z)):a.clone().negate()
-    if(!rect||a!==bays[i][0][0])beam(a,opposite)
+  if(!study){
+   if(!rect||frames[storey-1].wall)for(const [a,b] of cross)beam(a,b)
+   for(let i=0;i<n/2;i++){
+    for(const [a] of bays[i]){
+     const opposite=rect?(i===0?V(a.x,0,-a.z):V(-a.x,0,a.z)):a.clone().negate()
+     if(!rect||a!==bays[i][0][0])beam(a,opposite)
+    }
    }
   }
   for(const {p,normal,corner} of sets){
@@ -533,23 +593,27 @@ function pavilion(cfg){
     beam(p,p.clone().addScaledVector(V(v.z,0,-v.x),projection))
    }
   }
-  // A central transverse tie under each pair of opposed roof slopes.
-  for(let i=0;i<n/2;i++){
-   const mid=rim[i].clone().lerp(rim[i+1],.5)
-   beam(mid,mid.clone().negate())
+  if(!study){
+   // A central transverse tie under each pair of opposed roof slopes.
+   for(let i=0;i<n/2;i++){
+    const mid=rim[i].clone().lerp(rim[i+1],.5)
+    beam(mid,mid.clone().negate())
+   }
+   if(well&&storey<floors){
+    well.points.forEach((p,i)=>{
+     const q=well.points[(i+1)%4]
+     rod(up(p,seat+12*fen),up(q,seat+12*fen),.27,24*fen,'ox')
+    })
+   }
   }
-  if(well&&storey<floors){
-   well.points.forEach((p,i)=>{
-    const q=well.points[(i+1)%4]
-    rod(up(p,seat+12*fen),up(q,seat+12*fen),.27,24*fen,'ox')
-   })
-  }
-  layer('橑檐方 · Eaves beam','deep')
+  if(!study)layer('橑檐方 · Eaves beam','deep')
   for(let j=1;j<jumps;j++){
+   course(10*j+6,'挑檐橫材 · Intermediate ties · '+j,'jade','連接同一跳的兩組鋪作。','This tie links the two sets at the same projection.')
    const line=outline(step*j),base=top+(60+27*(j-1))*fen
    band(line,base+7.5*fen,10*fen,15*fen,'jade')
    band(line,base+2*fen,11*fen,2*fen,'gold')
   }
+  course(10*jumps+6,'橑檐方 · Eaves beam','deep')
   band(rim,seat+fascia/2,10*fen,fascia,'deep')
   band(rim,seat+4*fen,11*fen,2*fen,'gold')
   band(rim,bearing-3*fen,11*fen,4*fen,'jade')
@@ -582,53 +646,60 @@ function pavilion(cfg){
    if(well)stairBottom=lower
   }
   const seat=deck+.55+.4*factor,top=seat+cfg.height
-  for(const {p} of posts){
-   place('cube','shade',up(p,deck+.13),dia*1.48,.26,dia*1.48)
-   cyl(p,deck+.26,dia*1.38,.29,'light','cone')
-   place('base','stone',up(p,deck+.55),factor,factor,factor)
+  if(study)selectPair(top)
+  if(!study){
+   for(const {p} of posts){
+    place('cube','shade',up(p,deck+.13),dia*1.48,.26,dia*1.48)
+    cyl(p,deck+.26,dia*1.38,.29,'light','cone')
+    place('base','stone',up(p,deck+.55),factor,factor,factor)
+   }
+   if(storey>1&&well)stairs(stairBottom,deck)
+   layer('鉤闌 · Railings','rail')
+   if(cfg.rails&&(wall||(storey===1?!enclosed:cfg.balcony)))bays.forEach((side,i)=>side.forEach(([a,b],j)=>{
+    if(storey===1&&!i&&j===doorIndex)return
+    if(storey>1){
+     const rim=outline(balcony-.14),v=rim[i],u=rim[(i+1)%n]
+     a=v.clone().lerp(u,j/side.length);b=v.clone().lerp(u,(j+1)/side.length)
+     cyl(a,deck,.35,2.95,'ox');cyl(a,deck+2.95,.39,.28,'gold','ball')
+    }
+    const len=a.distanceTo(b),count=Math.max(2,Math.round(len/2.8))
+    for(const [h,thick,c] of [[.36,.32,'ox'],[1.78,.21,'rail'],[1.94,.08,'gold'],[2.65,.23,'rail']])
+     rod(up(a,deck+h),up(b,deck+h),.31,thick,c)
+    for(let k=1;k<count*3;k++){
+     const p=a.clone().lerp(b,k/(count*3))
+     const large=k%3===0
+     place('cube',large?'ox':'rail',up(p,deck+(large?1.53:1.04)),large?.23:.115,large?2.24:1.4,large?.23:.115)
+     if(large)place('cube','gold',up(p,deck+2.46),.38,.18,.38)
+    }
+   }))
+   if(enclosed){infill(false,top);infill(true,top)}
   }
-  if(storey>1&&well)stairs(stairBottom,deck)
-  layer('鉤闌 · Railings','rail')
-  if(cfg.rails&&(wall||(storey===1?!enclosed:cfg.balcony)))bays.forEach((side,i)=>side.forEach(([a,b],j)=>{
-   if(storey===1&&!i&&j===doorIndex)return
-   if(storey>1){
-    const rim=outline(balcony-.14),v=rim[i],u=rim[(i+1)%n]
-    a=v.clone().lerp(u,j/side.length);b=v.clone().lerp(u,(j+1)/side.length)
-    cyl(a,deck,.35,2.95,'ox');cyl(a,deck+2.95,.39,.28,'gold','ball')
-   }
-   const len=a.distanceTo(b),count=Math.max(2,Math.round(len/2.8))
-   for(const [h,thick,c] of [[.36,.32,'ox'],[1.78,.21,'rail'],[1.94,.08,'gold'],[2.65,.23,'rail']])
-    rod(up(a,deck+h),up(b,deck+h),.31,thick,c)
-   for(let k=1;k<count*3;k++){
-    const p=a.clone().lerp(b,k/(count*3))
-    const large=k%3===0
-    place('cube',large?'ox':'rail',up(p,deck+(large?1.53:1.04)),large?.23:.115,large?2.24:1.4,large?.23:.115)
-    if(large)place('cube','gold',up(p,deck+2.46),.38,.18,.38)
-   }
-  }))
-  if(enclosed){infill(false,top);infill(true,top)}
-  layer(wall?'廊柱 · Outer columns':'柱 · Columns','red')
-  for(const [i,{p}] of posts.entries()){
+  if(study)course(0,'角柱 · Corner column','red','首層角柱承托轉角鋪作。','The first-floor corner post carries the corner set.')
+  else layer(wall?'廊柱 · Outer columns':'柱 · Columns','red')
+  for(const [i,{p}] of (study?[{p:cut.start}]:posts).entries()){
    if(wall&&i===perimeter)layer('柱 · Columns','red')
    place('hall-post','red',up(p,seat),factor,cfg.height/7.2,factor)
    for(const [y,h,c] of [[seat,.23,'ox'],[seat+.22,.07,'gold'],[top-1.05,.075,'gold'],[top-.95,.76,'ox'],[top-.19,.17,'gold']])
     cyl(p,y,dia*1.05,h,c)
   }
-  layer('闌額 · Lintels','jade')
-  if(wall&&enclosed){
+  if(study)course(1,'闌額 · Lintels','jade')
+  else layer('闌額 · Lintels','jade')
+  if(!study&&wall&&enclosed){
    const rise=capSeat+fascia
    band(wall.outline(),top+rise/2,.25,rise,'deep')
    band(wall.outline(),top+rise*.32,.32,.13,'gold')
   }
-  for(const [a,b] of [...bays.flat(),...(wall?wall.bays.flat():[]),...cross]){
+  const spans=study?[[cut.start,cut.end.clone().addScaledVector(cut.along,18*fen)]]:[...bays.flat(),...(wall?wall.bays.flat():[]),...cross]
+  for(const [a,b] of spans){
    for(const [offset,width,height,c] of [[-.68,.68,.98,'deep'],[-1.2,.73,.1,'gold'],[-.17,.84,.15,'wood'],[-.045,.9,.09,'gold'],[-.7,.71,.22,'jade']])
     tie(up(a,top+offset*factor),up(b,top+offset*factor),width*factor,height*factor,c)
   }
   brackets(top)
+  if(study)break
   if(storey<floors)roof(true)
  }
  storey=0
- roof(false)
+ if(!study)roof(false)
  function roof(apron){
  // Each lower apron ends at the bases of the next tier's short posts.
  const span=Math.min(w,d),offset=projection+cfg.eaves
@@ -829,6 +900,14 @@ function pavilion(cfg){
   }
  }
  }
+ if(study){
+  levels.sort((a,b)=>a.userData.order-b.userData.order)
+  // Orient the selected facade toward +Z even when the pair is on a side wall.
+  const middle=cut.start.clone().lerp(cut.end,.5).addScaledVector(cut.normal,projection/2)
+  const transform=new T.Matrix4().makeRotationY(-Math.atan2(cut.normal.x,cut.normal.z))
+   .multiply(new T.Matrix4().makeTranslation(-middle.x,0,-middle.z))
+  for(const batch of batches.values())for(const matrix of batch.matrices)matrix.premultiply(transform)
+ }
  for(const {group,type,paint,matrices} of batches.values()){
   const mesh=new T.InstancedMesh(stock[type],materials[paint],matrices.length)
   matrices.forEach((m,i)=>mesh.setMatrixAt(i,m))
@@ -846,5 +925,5 @@ function pavilion(cfg){
   mesh.castShadow=mesh.receiveShadow=true
   group.add(mesh)
  }
- return {frames,plans,inset,well,windows,projection,sets,offset:projection+cfg.eaves,root,levels:levels.filter(l=>l.children.length),plan}
+ return {cut,frames,plans,inset,well,windows,projection,sets,offset:projection+cfg.eaves,root,levels:levels.filter(l=>l.children.length),plan}
 }

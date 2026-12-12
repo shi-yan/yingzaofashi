@@ -32,7 +32,7 @@
 <div class="tools">
 <select id="projection" aria-label="投影方式 · Projection"><option value="ortho">正交 · Orthographic</option><option value="perspective">透視 · Perspective</option></select>
 <select aria-label="視角 · Camera preset" id="camera"><option value="Oblique">斜視 · Oblique</option><option value="Front">正面 · Front</option><option value="Side">側面 · Side</option><option value="Plan">平面 · Plan</option><option value="Corner">轉角 · Corner</option></select>
-<button data-icon="fit" id="fit" title="全景 · Fit to view"></button>
+<button id="study" aria-pressed="false" title="聚焦斗栱 · Focus on dougong">聚焦斗栱 · Focus on dougong</button>
 <button data-icon="layers" id="layers" title="顯示或隱藏圖層 · Show or hide layers">圖層 · Layers</button>
 </div>
 <div id="parts" hidden></div>
@@ -41,6 +41,7 @@
 <label for="gap" data-icon="stack">拆解 · Separate</label>
 <input id="gap" type="range" min="0" max="100" value="0"><output for="gap">0%</output>
 </div>
+<button data-icon="fit" id="fit" title="全景 · Fit to view"></button>
 <button id="expand" data-icon="full" title="放大檢視 · Expand viewer"></button>
 </section>
 </main>

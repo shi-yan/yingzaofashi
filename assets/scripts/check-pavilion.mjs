@@ -188,3 +188,26 @@ for(const seed of [0,1,2,3,4,5,4294967295]){
  console.log('Landscape passed',species,faces,'triangles')
 }
 assert.equal(pairs.size,6)
+
+// The focused cutaway retains exactly one ground-floor corner and one straight set.
+for(const shape of ['rect','6','8'])for(const jumps of [1,2,3])for(const infill of ['open','wood','plaster']){
+ const arm=['hua','xia','pizhu'][jumps-1]
+ const {levels,sets,cut}=pavilion({...cfg,shape,jumps,arm,infill,porch:'ground',floors:3,layout:'rim'},true)
+ const meshes=levels.flatMap(l=>l.children)
+ const count=id=>meshes.filter(m=>m.name.startsWith(id+' ·')).reduce((n,m)=>n+m.count,0)
+ assert.equal(sets.length,2)
+ assert.equal(cut.example,false)
+ assert.equal(count('hall-post'),1)
+ assert.equal(count('lu-corner'),1)
+ assert.equal(count('lu'),1)
+ assert.equal(count('jiao'),4*jumps)
+ assert.equal(count('ling'),3*jumps)
+ assert.equal(levels.some(l=>l.name.includes('栱眼壁')),infill!=='open')
+ assert.equal(levels.some(l=>l.name.includes('栱眼壁版')),infill==='wood')
+ assert(levels.every((l,i)=>l.name.startsWith('1F')&&(!i||l.userData.order>levels[i-1].userData.order)))
+ assert(meshes.every(m=>m.isInstancedMesh&&m.instanceMatrix.array.every(Number.isFinite)))
+}
+const cornerOnly=pavilion({...cfg,shape:'8',width:18,grade:1,splits:1,layout:'rim'},true)
+assert(cornerOnly.cut.example)
+assert.equal(cornerOnly.sets.length,2)
+console.log('27 first-floor studies and a corner-only plan passed')

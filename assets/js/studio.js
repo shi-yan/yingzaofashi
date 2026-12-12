@@ -74,7 +74,36 @@ const grid=new T.GridHelper(105,42,0xb7ae9d,0xb7ae9d)
 grid.material.transparent=true;grid.material.opacity=.21;grid.position.y=-.05
 scene.add(grid)
 let building,dirty=true,job=0,topY=0,span=0
-const hidden=new Set()
+const buildingHidden=new Set(),studyHidden=new Set()
+let hidden=buildingHidden,study=false,buildingGap=0,studyGap=0,previousView='Oblique'
+let center=V(),bottomY=0
+function toggleStudy(on,view){
+ if(study===on)return
+ if(study){
+  studyGap=+$('#gap').value
+ }else{
+  buildingGap=+$('#gap').value
+  previousView=$('#camera').value
+ }
+ study=on
+ const url=new URL(location.href)
+ if(study)url.searchParams.set('study','dougong')
+ else url.searchParams.delete('study')
+ history.replaceState(null,'',url)
+ hidden=study?studyHidden:buildingHidden
+ $('#gap').value=study?studyGap:buildingGap
+ $('#camera').value=view||(study?'Oblique':previousView)
+ $('#study').setAttribute('aria-pressed',study)
+ $('#study').textContent=study?'返回全樓 · Back to building':'聚焦斗栱 · Focus on dougong'
+ $('#study').title=$('#study').textContent
+ $('#study').classList.toggle('on',study)
+ $('#cornerView').disabled=study
+ floor.visible=!study
+ if(job)cancelAnimationFrame(job)
+ rebuild()
+ fit()
+}
+$('#study').onclick=()=>toggleStudy(!study)
 function progress(input){input.style.setProperty('--pct',(input.value-input.min)/(input.max-input.min)*100+'%')}
 function fields(){
  const r=cfg.shape==='rect'
@@ -123,6 +152,7 @@ function fields(){
   cfg.windowSeed=(crypto.getRandomValues(new Uint32Array(1))[0]&0x7ffffffe)+(1-cfg.windowSeed%2)
   schedule()
  }
+ $('#cornerView').disabled=study
  $('#cornerView').onclick=()=>{$('#camera').value='Corner';fit()}
  $$('#parameters input[type=range]').forEach(progress)
  $$('#parameters [data-choice]').forEach(b=>b.onclick=()=>{
@@ -169,6 +199,11 @@ function labels(){
  const names=rect?(cfg.roof==='xie'?['廈兩頭造','Hip & gable']:['四阿殿','Hipped hall']):cfg.shape==='6'?['六角亭','Hexagonal pavilion']:['八角亭','Octagonal pavilion']
  $('h1').innerHTML=names[0]+'<span>'+names[1]+'</span>'
  $('#stats').textContent=(rect?2*w+' × '+2*d+' 尺 chi':2*w+' 尺 chi across flats')+'  ·  '+cfg.floors+' 層 floor'+(cfg.floors>1?'s':'')+'  ·  '+building.frames.reduce((sum,f)=>sum+f.posts.length,0)+' 柱 columns  ·  '+cfg.tiers+' 簷 top tier'+(cfg.tiers>1?'s':'')
+ if(study){
+  $('h1').innerHTML=building.cut.example?'首層斗栱 · 示意<span>Illustrative pair</span>':'首層斗栱<span>First-floor dougong</span>'
+  $('#stats').textContent=building.cut.example?'補間為示意 · Added midspan example':
+   (building.sets[1].between?'轉角與補間 · Corner & intercolumn':'轉角與柱頭 · Corner & column head')
+ }
  $('#parts').innerHTML='<div class="row"><b>圖層 · Layers</b><button id="show">全選 · Show all</button></div>'+building.levels.map((l,i)=>`<label><input type="checkbox" data-index="${i}" ${l.visible?'checked':''}><b style="background:#${palette[l.userData.color].toString(16).padStart(6,'0')}"></b>${l.name}</label>`).join('')
  $('#show').onclick=()=>{hidden.clear();building.levels.forEach(l=>l.visible=true);labels();separate()}
 }
@@ -180,7 +215,7 @@ $('#parts').onchange=e=>{
 }
 let garden=null,gardenLoading=false
 function updateGarden(){
- const active=cfg.landscape&&+$('#gap').value===0&&$('#camera').value!=='Corner'
+ const active=!study&&cfg.landscape&&+$('#gap').value===0&&$('#camera').value!=='Corner'
  if(garden&&garden.userData.seed!==cfg.treeSeed){
   scene.remove(garden)
   // EZ Tree shares texture maps across generations.
@@ -235,7 +270,7 @@ function rebuild(){
   scene.remove(building.root)
   building.root.traverse(m=>{if(m.isInstancedMesh)m.dispose();else if(m.isMesh)m.geometry.dispose()})
  }
- building=pavilion(cfg)
+ building=pavilion(cfg,study)
  scene.add(building.root)
  if(garden)positionGarden(garden,building)
  const bounds=new T.Box3(),mat=new T.Matrix4()
@@ -259,6 +294,9 @@ function rebuild(){
  }
  topY=bounds.max.y
  span=Math.max(bounds.max.x-bounds.min.x,bounds.max.z-bounds.min.z)
+ bottomY=study?Math.max(bounds.min.y,building.cut.top-2.4):0
+ center=study?bounds.getCenter(V()):V()
+ if(study)span=Math.hypot(bounds.max.x-bounds.min.x,bounds.max.z-bounds.min.z)
  const upper=building.frames.at(-1)
  if($('#sizes')){
   $('#sizes').textContent=building.plans.map(({w,d,rect},i)=>(i+1)+'F '+Number((2*w).toFixed(1))+(rect?' × '+Number((2*d).toFixed(1)):'')).join(' · ')+' 尺 chi · 每側退進 Setback '+building.inset.toFixed(2)+' 尺 chi'
@@ -315,7 +353,7 @@ function inspect(l){
   const active=building.levels[btn.value]===l
   btn.classList.toggle('on',active);btn.setAttribute('aria-pressed',active)
  }
- const target=l?layerCenter(l):V(0,stackHeight/2,0)
+ const target=l?layerCenter(l):center
  camera.position.add(target.clone().sub(orbit.target))
  orbit.target.copy(target)
  camera.position.sub(orbit.target).setLength(fitDistance).add(orbit.target)
@@ -332,7 +370,7 @@ function guideList(){
  building.levels.forEach((l,i)=>{
   if(!l.visible)return
   const key=l.name.replace(/^\dF · /,'').split(' · ')[0]
-  const [zh,en]=key==='樓板'&&!building.well?['整面樓板承托上層。','The continuous deck carries the floor above.']:notes[key]
+  const [zh,en]=l.userData.note||(key==='樓板'&&!building.well?['整面樓板承托上層。','The continuous deck carries the floor above.']:notes[key])
   const btn=document.createElement('button')
   btn.value=i
   btn.innerHTML='<b>'+l.name+'</b><small lang="zh-Hant">'+zh+'</small><small>'+en+'</small>'
@@ -368,20 +406,25 @@ function separate(){
  $('output[for=gap]').textContent=gap+'%'
  let y=0,prev=0
  building.levels.forEach((l,i)=>{
-  if(i)y+=Math.max(l.name.startsWith('屋')?6.8:3.6,prev-l.extent.min.y+2)*gap/100
+  if(i){
+   const overlap=prev-l.extent.min.y
+   const spacing=study?Math.max(.65,overlap+.35):Math.max(l.name.startsWith('屋')?6.8:3.6,overlap+2)
+   y+=spacing*gap/100
+  }
   prev=l.extent.max.y
   l.position.y=y
  })
- stackHeight=topY+y
+ stackHeight=topY+y-bottomY
+ center.y=bottomY+stackHeight/2
  sun.position.y=78+stackHeight/2;sun.target.position.y=stackHeight/2
  const reset=focused||gap===100||!guide.hidden
  guideList()
- if(gap&&$('#camera').value==='Corner')$('#fit').click()
+ if(!study&&gap&&$('#camera').value==='Corner')$('#fit').click()
  if(reset)inspect(null)
- else if($('#camera').value==='Corner')fit()
+ else if(!study&&$('#camera').value==='Corner')fit()
  else{
-  camera.position.y+=stackHeight/2-orbit.target.y
-  orbit.target.y=stackHeight/2
+  camera.position.add(center.clone().sub(orbit.target))
+  orbit.target.copy(center)
   renderer.shadowMap.needsUpdate=true
   resize()
  }
@@ -431,13 +474,13 @@ function fit(){
  if(focused)inspect(null)
  spin(false)
  updateGarden()
- const corner=$('#camera').value==='Corner'
+ const corner=!study&&$('#camera').value==='Corner'
  $('section').classList.toggle('detail',corner)
  if(corner&&+$('#gap').value){
   $('#gap').value=0;separate();return
  }
- const dir=[[.76,.32,1],[0,0,1],[1,0,0],[0,1,.000001],[.67,-.52,1]][$('#camera').selectedIndex]
- orbit.target.set(0,stackHeight/2,0)
+ const dir=[study?[.63,-.24,1]:[.76,.32,1],[0,0,1],[1,0,0],[0,1,.000001],[.67,-.52,1]][$('#camera').selectedIndex]
+ orbit.target.copy(center)
  if(corner){
   const layer=building.levels.findLast(l=>l.name.includes('轉角鋪作'))
   orbit.target.copy(building.frames.at(-1).outline(building.projection*.55)[0])
@@ -451,33 +494,44 @@ function fit(){
   camera.updateProjectionMatrix()
  }
 }
-$('#camera').onchange=fit
+$('#camera').onchange=()=>{
+ if(study&&$('#camera').value==='Corner')toggleStudy(false,'Corner')
+ else fit()
+}
 $('#fit').onclick=()=>{$('#camera').selectedIndex=0;fit()}
 $('#spin').onclick=()=>spin(!orbit.autoRotate)
 $('#gap').oninput=separate
 $('#expand').onclick=()=>$('section').classList.toggle('full')
 $('#restore').onclick=()=>{
+ if(study)toggleStudy(false)
+ studyHidden.clear();studyGap=0
  $('#projection').value=defaults.viewMode;switchProjection()
  Object.assign(cfg,defaults);hidden.clear();$('#gap').value=0
  fields();rebuild();$('#fit').click();$('aside').scrollTop=0
 }
 $('#layers').onclick=()=>{$('#parts').hidden=!$('#parts').hidden;$('#layers').classList.toggle('on',!$('#parts').hidden)}
 document.addEventListener('pointerdown',e=>{if(!$('#parts').hidden&&!e.target.closest('#parts,#layers'))$('#layers').click()})
-document.onkeydown=e=>{if(e.key==='Escape'&&focused){inspect(null);return}if(e.key==='Escape'&&!$('dialog').open){$('section').classList.remove('full');if(!$('#parts').hidden)$('#layers').click()}}
+document.onkeydown=e=>{if(e.key==='Escape'&&focused){inspect(null);return}if(e.key==='Escape'&&!$('dialog').open){if(study&&!$('section').classList.contains('full')){toggleStudy(false);return}$('section').classList.remove('full');if(!$('#parts').hidden)$('#layers').click()}}
 orbit.addEventListener('change',()=>dirty=true)
 orbit.addEventListener('start',()=>spin(false))
 function animate(){
  requestAnimationFrame(animate);orbit.update()
- if(dirty){grid.visible=!garden?.visible&&camera.position.y>0;renderer.render(scene,camera);connectors();dirty=false}
+ if(dirty){grid.visible=!study&&!garden?.visible&&camera.position.y>0;renderer.render(scene,camera);connectors();dirty=false}
 }
 new ResizeObserver(resize).observe(canvas)
-fields();rebuild();fit();animate()
+fields()
+if(new URLSearchParams(location.search).get('study')==='dougong')toggleStudy(true)
+else{rebuild();fit()}
+animate()
 function show(title,content){$('dialog h2').textContent=title;$('#body').innerHTML=content;$('dialog').showModal()}
 $('#close').onclick=()=>$('dialog').close()
 $('#info').onclick=()=>show('模型說明 · Model notes',`
 <p lang="en">Traditional Chinese timber buildings can look intricate, yet many of their parts fit together like LEGO bricks. In the <em>Yingzao Fashi</em> (營造法式, <em>Treatise on Architectural Methods</em>), published in 1103 during the Song dynasty, Li Jie (李誡) described how to size, shape, and assemble these standardized timber parts. This project brings those rules into 3D. Timber Atlas is a digital library of individual components. Pavilion Studio is a parametric building model you can adjust and pull apart to see how the pieces fit together.</p>
 <p lang="zh-Hant">中國傳統木構建築看似繁複，許多構件卻像樂高積木一樣，依照統一的規格彼此組合。北宋李誡所著的《營造法式》於 1103 年刊行，記載了木構件的尺寸、形制與組裝方法。本計畫將這些規則轉化為三維模型。您可以在「構件圖錄」中逐件查看數位化的木構件，也可以在「樓閣工坊」中調整建築參數，逐層拆解模型，觀察各構件如何相互配合。</p>
 <p>This timber building is a design study. Spans, supports, joints and loads have not been validated for construction.</p>
+<h3>聚焦斗栱 · Focus on dougong</h3>
+<p>聚焦首層角柱及相鄰兩組鋪作。拖曳拆解滑桿，逐層查看枓、栱、昂及橫材。若原佈局僅有轉角鋪作，則在跨中增設一組示意鋪作。</p>
+<p>Study the first-floor corner and its neighboring bracket set. Separate the courses to see how the arms, blocks and beams meet. Where a plan has only corner sets, this view adds an illustrative midspan set. The beams are cut short for viewing. Zoom out to see the whole post.</p>
 <h3>構件比例 · Proportions from the atlas</h3>
 <p>Grade sets the size of a modular fen. Each <a href="${atlas}#hall-post" target="_blank">柱 · Hall column</a> is 36 fen across, with a <a href="${atlas}#base" target="_blank">柱下櫍 · Foot pad</a> and a <a href="${atlas}#dougong" target="_blank">斗栱 · Bracket core</a>. These use the atlas STL meshes. Column length follows your height setting.</p>
 <h3>From bracket to roof · 鋪作</h3>
