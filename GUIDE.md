@@ -97,27 +97,7 @@ This working inventory follows [卷四](https://zh.wikisource.org/wiki/營造法
 
 ## Recording the product trailer
 
-Run [the recorder](assets/scripts/trailer.mjs) from the repository root with Node 22, Google Chrome, FFmpeg with libvpx-vp9, Poppler's `pdftoppm` and a Traditional Chinese font. It reads the checked-in `Pavilion.html` and `Timber-Atlas.html`. Rebuild first if you have changed the source viewers. Playwright Core is only needed for recording.
-
-```sh
-npm install --no-save --package-lock=false playwright-core@1.51.1
-node assets/scripts/trailer.mjs
-```
-
-The default is silent 1920 × 1080 at 24 fps. Use `--chrome /path/to/chrome` for a custom executable. For a smaller preview on a machine without a GPU, run the following command. Software rendering can take several minutes.
-
-```sh
-node assets/scripts/trailer.mjs --software --width 1280 --fps 10 --output-fps 30 --out trailer/preview
-```
-
-The recorder advances the real viewers frame by frame. It keeps one crop per turntable shot, measured across the rotation, and overlays the 營造法式 seal after cropping. The remaining shots show the app controls. PDF export runs live with sampled progress. The final scroll uses the downloaded manual, showing pages 1–3 and 84–87 without browser controls.
-
-The edit runs the turntable at 3× and holds the reset view until the ten-second mark. Assembly and PDF export run at 3×. Scrolling runs at 2× and ends with a one-second fade to black. The other scenes play at their original speed. `--fps` controls capture and `--output-fps` controls playback frame rate. It defaults to the capture rate. The preview command above preserves all ten captured frames per second when played at triple speed.
-
-* Edit the retimed WebMs in `clips/` independently or use the assembled `trailer.webm`. The default output folder is `trailer/`. The numbered WebMs in the output root are the original captures. Each join reads those originals so speed changes and fades are applied once. Choose a new `--out` folder to keep a previous take.
-* `timeline.json` gives absolute seconds and frame ranges, including cues for individual assembly steps. Starts are inclusive and ends are exclusive. `clips.txt` is the FFmpeg concat list. The exported PDF is `manual.pdf`.
-* If recording stops, repeat the command with `--resume` to reuse completed clips from the same take. For a previous capture that stopped on pages 80–83, `--resume` automatically records the new page range before joining. Start a new take after changing the app.
-* To redo one group, append `--only model`, `--only studio`, `--only sequence`, `--only atlas`, `--only export` or `--only pages` to the same command. Keep the same output folder, width and frame rate. The pages group needs `manual.pdf`. After all groups finish, run the same command with `--only join` to rebuild the movie and timeline without opening Chrome.
+See [the demo guide](demo/README.md) for recording, checking the trailer and exporting MP4 files for iOS. The recorder and exporter use the ignored `demo/generated/` folder by default.
 
 ## Rebuilding
 

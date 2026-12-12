@@ -3,3 +3,5 @@ node_modules/
 /dist/
 /Timber-Atlas-project.zip
 /trailer/
+
+/demo/generated/

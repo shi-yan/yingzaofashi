@@ -4,11 +4,12 @@ import {copyFileSync, existsSync, mkdirSync, mkdtempSync, writeFileSync, readFil
 import {execFileSync} from 'node:child_process'
 import {tmpdir} from 'node:os'
 import {resolve, join} from 'node:path'
-import {pathToFileURL} from 'node:url'
+import {fileURLToPath, pathToFileURL} from 'node:url'
 import {parseArgs} from 'node:util'
 
+const root=fileURLToPath(new URL('../',import.meta.url))
 const {values:opt}=parseArgs({options:{
- 'output-fps':{type:'string'},out:{type:'string',default:'trailer'},fps:{type:'string',default:'24'},
+ 'output-fps':{type:'string'},out:{type:'string',default:join(root,'demo/generated')},fps:{type:'string',default:'24'},
  width:{type:'string',default:'1920'},only:{type:'string',default:'all'},
  resume:{type:'boolean'},software:{type:'boolean'},chrome:{type:'string'}
 }})
@@ -26,7 +27,7 @@ const wants=g=>opt.only==='all'||opt.only===g
 const out=resolve(opt.out),pdf=join(out,'manual.pdf')
 mkdirSync(out,{recursive:true})
 const temp=mkdtempSync(join(tmpdir(),'pavilion-'))
-const file=name=>pathToFileURL(resolve(name)).href
+const file=name=>pathToFileURL(resolve(root,name)).href
 const encode=(...args)=>execFileSync('ffmpeg',['-loglevel','error','-y',...args],{stdio:'inherit'})
 const seconds=frame=>+(frame/outputFps).toFixed(6)
 const smooth=t=>t*t*(3-2*t)
@@ -93,7 +94,7 @@ function modelFilter(input){
  const h=2*Math.ceil(height*scale/2),w=2*Math.ceil(width*scale/2)
  const y=Math.max(0,Math.min(height-h,2*Math.round(((top+bottom)*height/360-h/2)/2)))
  const size=2*Math.round(height/22),margin=2*Math.round(height/48)
- return ['-i','assets/img/favicon.png','-filter_complex',
+ return ['-i',join(root,'assets/img/favicon.png'),'-filter_complex',
   `[0:v]crop=${w}:${h}:(iw-ow)/2:${y},scale=${width}:${height}:flags=lanczos[shot];`+
   `[1:v]scale=${size}:${size}:flags=lanczos[seal];[shot][seal]overlay=${margin}:${margin}`]
 }
