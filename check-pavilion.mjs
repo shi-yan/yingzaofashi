@@ -10,11 +10,13 @@ for(const shape of ['6','8','rect']){
  for(const tiers of [1,2,3]){
   for(const layout of ['rim','inner']){
    const inner=layout==='inner'
-   const {plan,levels}=pavilion({...cfg,shape,layout,tiers})
+   const {plan,levels,sets}=pavilion({...cfg,shape,layout,tiers})
    const expected=shape==='rect'?(inner?12:10):+shape*(2+Number(inner))
    assert.equal(plan.posts.length,expected)
-   assert.equal(levels.length,5+2*tiers+tiers-1)
-   assert.equal(levels.find(l=>l.name.startsWith('斗')).children.reduce((n,m)=>n+m.count,0),9*expected)
+   assert.equal(levels.length,9+2*tiers+tiers-1)
+   const blocks=id=>levels.flatMap(l=>l.children).filter(m=>m.name.startsWith(id+' ·')).reduce((n,m)=>n+m.count,0)
+   assert.equal(blocks('lu-corner'),plan.n)
+   assert.equal(blocks('lu')+blocks('lu-corner'),expected+sets.filter(s=>s.between).length)
    for(const level of levels)for(const mesh of level.children){
     assert(mesh.geometry.attributes.position.array.every(Number.isFinite))
     assert(mesh.geometry.attributes.normal.array.every(Number.isFinite))
@@ -43,3 +45,35 @@ for(const floors of [1,2,3])for(const shape of ['rect','6','8'])for(const walls 
  }
 }
 console.log('18 enclosed variants passed')
+// Check assembled geometry in chi, including the actual beam and rafter transforms.
+const near=(x,y)=>assert(Math.abs(x-y)<.0001,x+' differs from '+y)
+for(const shape of ['rect','6','8'])for(const jumps of [1,2,3]){
+ const grade=[0,8,6,1][jumps],fen=[0,.03,.04,.06][jumps]
+ const {levels,plan,projection,offset}=pavilion({...cfg,shape,grade,jumps,tiers:1,roof:'xie',eaves:3.5,infill:['','open','wood','plaster'][jumps]})
+ near(projection,30*jumps*fen)
+ near(offset,projection+3.5)
+ const layer=name=>levels.find(l=>l.name.startsWith(name))
+ assert.equal(!!layer('栱眼'),jumps>1)
+ const matrices=(name,part)=>layer(name).children.filter(m=>m.name===part).flatMap(m=>{
+  const result=[]
+  for(let i=0;i<m.count;i++)result.push(m.instanceMatrix.array.slice(i*16,i*16+16))
+  return result
+ })
+ const beam=matrices('橑檐','cube · deep')[0]
+ near(beam[14],plan.d+projection)
+ const top=beam[13]+beam[5]/2
+ const blocks=matrices('轉角','san · gold')
+ for(const corner of plan.outline(projection)){
+  const block=blocks.find(m=>Math.hypot(m[12]-corner.x,m[14]-corner.z)<.0001)
+  assert(block)
+  near(block[13]+6*fen,top-30*fen)
+ }
+ const rafters=matrices('椽架','round · wood')
+ assert(rafters.some(m=>{
+  // Remove the small end overlap and recover the inner end of a tail.
+  const length=Math.hypot(m[4],m[5],m[6]),f=.5-.03/length
+  return Math.abs(m[14]+f*m[6]-beam[14])<.0001&&Math.abs(m[13]+f*m[5]-.15-top)<.0001
+ }))
+ near(Math.max(...matrices('屋面','round · ridge').map(m=>m[14]+Math.abs(m[6])*(.5-.0475/Math.hypot(m[4],m[5],m[6])))),plan.d+offset)
+}
+console.log('9 corner, beam, rafter and eave placements passed')

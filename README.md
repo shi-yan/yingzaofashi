@@ -10,14 +10,14 @@ Open **Pavilion.html** in a WebGL browser, or follow **Pavilion Studio** from th
 
 * Start with the footprint. A rectangle uses front and depth dimensions between the outer column lines. The polygon measurement runs between opposite sides. The terrace, steps and eaves extend beyond those lines.
 * Bay counts subdivide the perimeter. A rectangular grid adds intersections inside the plan. The hexagon and octagon can add a smaller concentric ring. The small diagram shows the resulting column locations and diameter.
-* The grade sets the modular fen, column diameter and bracket size. The column height is independent. The column feet, shafts and nine-piece bracket sets reuse the atlas STL geometry. Other members are generated from the footprint. The railing and finishes are schematic.
+* The grade sets the modular fen, column diameter and bracket size. The column height is independent. The column feet, shafts, bracket arms and blocks reuse the atlas STL geometry. Other members are generated from the footprint. The railing and finishes are schematic.
 * Floors repeats the frame on one to three levels. Upper floors have decks and optional balcony rails. Door leaves swing inward upstairs to clear the rails. Stairs and partitions are omitted.
 * Enclosure adds paired 版門 and either solid panels or 格子門 screens above low walls. The joinery meshes are rescaled to fit each bay. The window arrangement is illustrative.
 * Rectangles offer a hip or a hip-and-gable roof (歇山). [Volume five](https://zh.wikisource.org/wiki/營造法式/第五卷#陽馬) describes 廈兩頭造, also known as 九脊殿. The gable setback and trim are design choices.
 * Single, double and triple refer to tiers of eaves. In a single rectangular hall, 舉折 uses the eight-span calculation of the roof-4 study. Other roof options use an adjustable quadratic curve. The fit between frames and roof skins is illustrative. Corner joints, load paths, overlaps and structural performance are not validated.
 * Drag to orbit, pinch or scroll to zoom, and use the turntable for continuous rotation. Choose Plan and hide the roof, rafters and upper supports in Layers to inspect the framing. Separate moves the assembly vertically by layer. At 100% the bilingual guide follows the visible layers. Click a label to isolate and frame the layer. Choose Full stack to return.
 * The address fragment stores building parameters. Bookmark the URL for a design. The GLB export includes visible layers with their current offsets and a display conversion of 0.30 m per chi. Set Separate to zero and show all layers for an assembled file. JSON export saves the parameters only.
-* Run `node studio-bundle.mjs` to extract the atlas meshes and joint layout from catalog.js and build Pavilion.html. Run `node check-pavilion.mjs` to test column counts, layer counts, bracket multiplicity and finite geometry across 36 designs. The unbundled entry point is building.html.
+* Run `node studio-bundle.mjs` to extract the atlas meshes and joint layout from catalog.js and build Pavilion.html. Run `node check-pavilion.mjs` to test column counts, layer counts, bracket multiplicity and finite geometry across 36 designs plus 9 checks of the corner, eaves beam, rafter seat and roof extent. The unbundled entry point is building.html.
 
 ## Explore the two libraries
 
@@ -61,6 +61,15 @@ This working inventory follows [卷四](https://zh.wikisource.org/wiki/營造法
 The generators are build.mjs and joinery.mjs. sources.mjs and passages.json supply source records. Edit its definitions for lasting changes. Generated models/*.scad are independent and can also be edited separately in OpenSCAD. Back up individual edits before rebuilding, which overwrites generated files.
 
 With Node 22, npm and Python 3, run `npm ci` followed by `npm run build`. This runs OpenSCAD WebAssembly 0.0.4 for each STL, embeds the meshes and sources, bundles the page and runs verify.py. The script checks dimensions of the grades, mesh closure, edge orientation and positive volume. It cannot check historical accuracy. For UI-only edits run node bundle.mjs. Three.js r146, OrbitControls and STLLoader are included under vendor/LICENSE.
+
+## How the roof meets the brackets
+
+Select **Inspect corner** to look up under the eaves. Switch between one, two and three outward steps (跳). In Layers, hide the roof skin, gable ends and roof frame to inspect the continuous beam ring and transverse beams.
+
+* [Volume 4](https://zh.wikisource.org/wiki/營造法式/第四卷) describes projecting arms, 令栱 supporting 橑檐方, larger 36-fen corner blocks, diagonal extension and intermediate sets. The model uses 30 modular fen per step, the upper limit. It adds intermediate sets where bay clearance allows. The diagonal reaches the intersection of adjacent offset beam lines.
+* [Volume 5](https://zh.wikisource.org/wiki/營造法式/第五卷) measures overhang from the beam centerline. The default tail extends 3.5 chi for a 3-cun rafter. At grade VI, two jumps add 2.4 chi from the column to the beam, giving 5.9 chi total. The single-tier folded hall measures its rise from the beam lines.
+* [Volume 13](https://zh.wikisource.org/wiki/營造法式/第十三卷#:~:text=若栱眼壁) describes coarse and fine plaster on 栱眼壁. [Volume 7](https://zh.wikisource.org/wiki/營造法式/第七卷#:~:text=造栱眼壁版) describes boards fitted to grooves. The surface options illustrate these treatments at the wall line. They leave the outward projections exposed.
+* [Assembly video at 4:10](https://www.youtube.com/watch?v=aD90WXdgFxU&t=250s) illustrates bearing on paired blocks. The viewer approximates the courses with horizontal arms. Inclined 昂, precise corner interlocks, local cuts, plaster substrates and fly rafters remain unresolved. Neither the examples nor the geometry checks establish structural capacity.
 
 ## Publishing
 

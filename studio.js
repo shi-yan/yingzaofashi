@@ -15,15 +15,17 @@ const icon=k=>`<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="${['
 $$('[data-icon]').forEach(el=>{el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon));if(el.title)el.setAttribute('aria-label',el.title)})
 const local=location.protocol==='file:',atlas=local?'Timber-Atlas.html':'./'
 $('#atlas').href=atlas
-const defaults={shape:'rect',roof:'xie',walls:'lattice',opening:25,floors:1,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,eaves:4,lift:82,rails:true}
+const defaults={shape:'rect',roof:'xie',walls:'lattice',opening:25,floors:1,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,jumps:2,infill:'plaster',eaves:3.5,lift:82,rails:true}
 const cfg={...defaults}
-const range={floors:[1,3],opening:[0,90],width:[18,44],depth:[16,36],nx:[1,6],nz:[1,5],splits:[1,3],height:[7,17],pitch:[38,90],eaves:[2,7],lift:[0,100],grade:[1,8],tiers:[1,3]}
+const range={floors:[1,3],opening:[0,90],width:[18,44],depth:[16,36],nx:[1,6],nz:[1,5],splits:[1,3],height:[7,17],pitch:[38,90],jumps:[1,3],eaves:[2,7],lift:[0,100],grade:[1,8],tiers:[1,3]}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)))
 function loadSettings(){
  const q=new URLSearchParams(location.hash.slice(1))
  if(q.has('shape')&&!q.has('roof'))Object.assign(cfg,{roof:'hip',walls:'open'})
  for(const [k,v] of q){
   if(Object.hasOwn(range,k)&&Number.isFinite(+v))cfg[k]=clamp(+v,...range[k])
+  if(k==='eaves'&&Number.isFinite(+v))cfg.eaves=clamp(+v*2,4,14)/2
+  if(k==='infill'&&['open','plaster','wood'].includes(v))cfg.infill=v
   if(k==='roof'&&['hip','xie'].includes(v))cfg.roof=v
   if(k==='walls'&&['open','lattice','plaster'].includes(v))cfg.walls=v
   if(k==='profile'&&['fold','smooth'].includes(v))cfg.profile=v
@@ -69,7 +71,7 @@ function fields(){
  const r=cfg.shape==='rect'
  function slider(key,label,unit='chi'){
   const [min,max]=range[key]
-  return `<div class="control"><div class="row"><label for="${key}">${label}</label><output for="${key}">${cfg[key]} <small>${unit}</small></output></div><input type="range" id="${key}" min="${min}" max="${max}" value="${cfg[key]}"></div>`
+  return `<div class="control"><div class="row"><label for="${key}">${label}</label><output for="${key}">${cfg[key]} <small>${unit}</small></output></div><input type="range" id="${key}" step="${key==='eaves'?.5:1}" min="${min}" max="${max}" value="${cfg[key]}"></div>`
  }
  function options(key,opts){
   return `<div class="options" id="${key}">${opts.map(([v,title])=>`<button data-choice="${v}" aria-pressed="${v===cfg[key]}" class="${v===cfg[key]?'on':''}">${key==='shape'?icon(v):''}${title}</button>`).join('')}</div>`
@@ -82,6 +84,12 @@ function fields(){
  +section('Enclosure','小木作',options('walls',[['open','Open'],['lattice','Lattice'],['plaster','Solid walls']])+
  (cfg.walls==='open'?'':slider('opening','Door opening · 版門','°')))
  +section('Roof form','屋頂',r?options('roof',[['hip','四阿 · Hip'],['xie','歇山 · Hip & gable']]):'<small>Polygonal roofs meet at a peak. Choose Rectangle for 歇山.</small>')
+ +section('Bracket projection','出跳',
+  options('jumps',[[1,'1 跳'],[2,'2 跳'],[3,'3 跳']])+
+  slider('eaves','Beyond beam · 出檐')+
+  '<p><small id="reach"></small></p>'+
+  '<button id="cornerView" type="button">Inspect corner · 轉角鋪作 ↗</button>'+
+  '<h3>Bracket infill <span>栱眼壁</span></h3>'+options('infill',[['plaster','Mud plaster'],['wood','Timber'],['open','Open']]))
  +section('Columns','柱網',
   options('layout',[['rim','Perimeter'],['inner',r?'Full grid':'Inner ring']])+
   (r?slider('nx','Bays across','')+slider('nz','Bays deep',''):slider('splits','Bays per side',''))+
@@ -91,12 +99,13 @@ function fields(){
  +section('Eave tiers','簷層',
  options('tiers',[[1,'Single'],[2,'Double'],[3,'Triple']])+
  (r&&cfg.tiers===1?'<div class="control">'+options('profile',[['smooth','Free curve'],['fold','舉折 · 8 spans']])+'</div>':'')+
- (r&&cfg.tiers===1&&cfg.profile==='fold'?'<p><small id="rise">Ridge rise · '+((cfg.roof==='xie'?cfg.depth:Math.min(cfg.width,cfg.depth))/3).toFixed(2)+' chi above the column lines</small></p>':slider('pitch','Rise / run','%'))+slider('eaves','Eave projection')+slider('lift','Corner lift','%'))
+ (r&&cfg.tiers===1&&cfg.profile==='fold'?'<p><small id="rise">Ridge rise · '+(((cfg.roof==='xie'?cfg.depth:Math.min(cfg.width,cfg.depth))+2*(building?.projection||0))/3).toFixed(2)+' chi above the eaves beams</small></p>':slider('pitch','Rise / run','%'))+slider('lift','Corner lift','%'))
  +section('Details','細部','<label><input id="rails" type="checkbox" '+(cfg.rails?'checked':'')+'> Perimeter railings</label><p><small>1 尺 chi = 10 寸 cun. Dimensions follow the column centerlines.</small></p>')
+ $('#cornerView').onclick=()=>{$('#camera').value='Corner';fit()}
  $$('#parameters input[type=range]').forEach(progress)
  $$('#parameters [data-choice]').forEach(b=>b.onclick=()=>{
   const k=b.parentNode.id
-  cfg[k]=['tiers','floors'].includes(k)?Number(b.dataset.choice):b.dataset.choice
+  cfg[k]=['tiers','floors','jumps'].includes(k)?Number(b.dataset.choice):b.dataset.choice
   if(k==='layout'&&cfg.layout==='inner'&&cfg.shape==='rect'){
    cfg.nx=Math.max(2,cfg.nx);cfg.nz=Math.max(2,cfg.nz)
   }
@@ -174,7 +183,8 @@ function rebuild(){
  }
  topY=bounds.max.y
  span=Math.max(bounds.max.x-bounds.min.x,bounds.max.z-bounds.min.z)
- if($('#rise'))$('#rise').textContent='Ridge rise · '+((cfg.roof==='xie'?cfg.depth:Math.min(cfg.width,cfg.depth))/3).toFixed(2)+' chi above the column lines'
+ $('#reach').textContent=building.projection.toFixed(2)+' chi to beam + '+cfg.eaves+' chi beyond = '+building.offset.toFixed(2)+' chi from column to eave.'
+ if($('#rise'))$('#rise').textContent='Ridge rise · '+(((cfg.roof==='xie'?cfg.depth:Math.min(cfg.width,cfg.depth))+2*(building?.projection||0))/3).toFixed(2)+' chi above the eaves beams'
  previewPlan();labels();separate()
  history.replaceState(null,'','#'+new URLSearchParams(cfg))
 }
@@ -191,6 +201,11 @@ const notes={
  柱:['柱身將上部荷載傳至柱腳。','Posts carry loads down to their bases.'],
  闌額:['橫跨柱間，連接柱頭。','Horizontal beams tie the column heads together.'],
  斗栱:['枓與栱層疊出挑，承托上部構架。','Interlocking blocks and arms support the frame above.'],
+ 轉角鋪作:['角柱用大櫨枓，角栱斜出承托兩面簷方。','A larger base and diagonal arms support the meeting eaves beams.'],
+ 栱眼壁:['闌額以上、鋪作之間施粗泥與細泥。','Coarse and fine earthen plaster close the gaps above the lintel.'],
+ 栱眼壁版:['兩栱間嵌木版，封閉栱眼。','Timber panels fit between neighboring bracket sets.'],
+ 梁栿:['梁栿橫跨柱列，與柱頭方相交。','Transverse beams span the hall and meet the wall plates.'],
+ 橑檐方:['令栱上的散枓承托橑檐方，方上架椽。','Blocks on the crowning arms carry the eaves beam beneath the rafters.'],
  椽架:['檁托住椽，椽向外伸至簷口。','Purlins support rafters that extend to the eaves.'],
  屋面:['瓦壟順坡排列，引水至簷口。','Tile courses drain rain toward the eaves.'],
  腰簷:['短柱撐起上層屋簷。','Short posts raise the next tier of eaves.'],
@@ -266,7 +281,9 @@ function separate(){
  sun.position.y=78+stackHeight/2;sun.target.position.y=stackHeight/2
  const reset=focused||gap===100||!guide.hidden
  guideList()
+ if(gap&&$('#camera').value==='Corner')$('#fit').click()
  if(reset)inspect(null)
+ else if($('#camera').value==='Corner')fit()
  else{
   camera.position.y+=stackHeight/2-orbit.target.y
   orbit.target.y=stackHeight/2
@@ -297,9 +314,24 @@ function spin(v){
 function fit(){
  if(focused)inspect(null)
  spin(false)
- const dir=[[.76,.32,1],[0,0,1],[1,0,0],[0,1,.000001]][$('#camera').selectedIndex]
+ const corner=$('#camera').value==='Corner'
+ $('section').classList.toggle('detail',corner)
+ if(corner&&+$('#gap').value){
+  $('#gap').value=0;separate();return
+ }
+ const dir=[[.76,.32,1],[0,0,1],[1,0,0],[0,1,.000001],[.67,-.52,1]][$('#camera').selectedIndex]
+ orbit.target.set(0,stackHeight/2,0)
+ if(corner){
+  const layer=building.levels.findLast(l=>l.name.includes('轉角鋪作'))
+  orbit.target.copy(building.plan.outline(building.projection*.55)[0])
+  orbit.target.y=layerCenter(layer).y
+ }
  camera.position.copy(V(...dir).setLength(260)).add(orbit.target)
  camera.zoom=1;orbit.update();resize()
+ if(corner){
+  camera.zoom=Math.min(15,2*Math.min(camera.right,camera.top)/(9+building.projection*1.8))
+  camera.updateProjectionMatrix()
+ }
 }
 $('#camera').onchange=fit
 $('#fit').onclick=()=>{$('#camera').selectedIndex=0;fit()}
@@ -317,7 +349,7 @@ orbit.addEventListener('change',()=>dirty=true)
 orbit.addEventListener('start',()=>spin(false))
 function animate(){
  requestAnimationFrame(animate);orbit.update()
- if(dirty){renderer.render(scene,camera);connectors();dirty=false}
+ if(dirty){grid.visible=camera.position.y>0;renderer.render(scene,camera);connectors();dirty=false}
 }
 new ResizeObserver(resize).observe(canvas)
 fields();rebuild();fit();animate()
@@ -326,14 +358,19 @@ $('#close').onclick=()=>$('dialog').close()
 $('#info').onclick=()=>show('Model notes · 營造法式',`
 <p>This timber building is a design study. Spans, supports, joints and loads have not been validated for construction.</p>
 <h3>Proportions from the atlas</h3>
-<p>Grade sets the size of a modular fen. Each <a href="${atlas}#hall-post" target="_blank">hall column</a> is 36 fen across, with a <a href="${atlas}#base" target="_blank">foot pad</a> and a <a href="${atlas}#dougong" target="_blank">nine-piece bracket set</a>. These use the atlas STL meshes. Column length follows your height setting.</p>
+<p>Grade sets the size of a modular fen. Each <a href="${atlas}#hall-post" target="_blank">hall column</a> is 36 fen across, with a <a href="${atlas}#base" target="_blank">foot pad</a> and a <a href="${atlas}#dougong" target="_blank">bracket core</a>. These use the atlas STL meshes. Column length follows your height setting.</p>
+<h3>From bracket to roof · 鋪作</h3>
+<p><a href="https://zh.wikisource.org/wiki/營造法式/第四卷#:~:text=自四鋪作至八鋪作" target="_blank">卷四 · 總鋪作次序</a> places the 令栱 beneath the <a href="${atlas}#eave" target="_blank">橑檐方</a>. Here each jump adds 30 modular fen, the stated upper limit. Corner sets use the <a href="${atlas}#lu-corner" target="_blank">36-fen corner block</a> and extend diagonally. Extra sets fit between columns where spacing permits.</p>
+<p><a href="https://zh.wikisource.org/wiki/營造法式/第五卷#:~:text=造檐之製" target="_blank">卷五 · 檐</a> measures overhang from the beam center. The default 3.5 chi corresponds to a 3-cun rafter. Other extensions are exploratory. Repeated horizontal arms simplify the angled 昂, corner joinery and beam seats. Additional fly rafters are omitted.</p>
+<p><a href="https://zh.wikisource.org/wiki/營造法式/第十三卷#:~:text=若栱眼壁" target="_blank">卷十三 · 泥作</a> specifies coarse and fine plaster coats. <a href="https://zh.wikisource.org/wiki/營造法式/第七卷#:~:text=造栱眼壁版" target="_blank">卷七 · 栱眼壁版</a> describes fitted boards. Both surfaces are schematic. Open exposes the frame.</p>
+<p><a href="https://www.youtube.com/watch?v=aD90WXdgFxU&amp;t=250s" target="_blank">Assembly demonstration · 4:10</a> shows a horizontal member resting on paired blocks.</p>
 <h3>Floors and enclosure</h3>
 <p>Each floor repeats the same column plan. The upper decks and balconies are schematic. Stairs and interior partitions are omitted. The paired <a href="${atlas}#leaf" target="_blank">版門 leaves</a> and <a href="${atlas}#lattice-double" target="_blank">格子門 screens</a> use scaled atlas meshes. Using lattice leaves as windows over a sill and the solid wall treatment are design choices.</p>
 <h3>Roof form</h3>
 <p>The <a href="https://zh.wikisource.org/wiki/營造法式/第五卷#陽馬" target="_blank">Song text</a> calls the hip-and-gable form 廈兩頭造 or 九脊殿. The upper end is vertical above a sloping skirt. The gable setback and decoration here are illustrative.</p>
 <h3>Design choices</h3>
 <p>Width and depth measure between column lines. The terrace adds 2.25 chi on each side. The inner polygon follows a 52% radius. Bay counts are per edge. A full rectangular grid needs at least two bays each way.</p>
-<p>Roof tiers mean stacked eaves. Each upper ring uses 68% of the previous short radius. Pitch sets rise divided by horizontal run. The single rectangular roof can use the eight-span 舉折 rule with ridge rise equal to one third of the span across the ridge. Its eaves extend the lowest slope. Free curves, corner lift, posts and hip transitions are interpretations. See the <a href="${atlas}#roof-4" target="_blank">舉折 study</a> for the textual rule.</p>
+<p>Roof tiers mean stacked eaves. Each upper ring uses 68% of the previous short radius. Pitch sets rise divided by horizontal run. The single rectangular roof can use the eight-span 舉折 rule with ridge rise equal to one third of the distance between the eaves beams. Its eaves extend the lowest slope. Free curves, corner lift, posts and hip transitions are interpretations. See the <a href="${atlas}#roof-4" target="_blank">舉折 study</a> for the textual rule.</p>
 <p>Stonework, lintels, railings, tile courses, purlins, upper supports and ornament are generated illustrations. Bracket orientation at corners is simplified. The separation slider is an inspection aid.</p>`)
 function download(blob,name){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000)

@@ -194,14 +194,156 @@ function pavilion(cfg){
    }
   }))
  }
+ // Project along the wall normal. One jump is measured between block centres.
+ const fen=.04*factor,jumps=cfg.jumps||1,step=30*fen,projection=jumps*step
+ const fascia=30*fen,capSeat=(60+27*(jumps-1))*fen
+ const rim=outline(projection),balcony=Math.max(2.1,projection+.55)
+ const fill=cfg.infill||'plaster'
+ const sets=[],panelSpans=[],perimeter=bays.flat().length
+ // Split bays at the infill brackets. Reduce their count where arms would collide.
+ bays.forEach((side,i)=>side.forEach(([a,b],j)=>{
+  const length=a.distanceTo(b),dir=b.clone().sub(a).normalize()
+  const normal=V(dir.z,0,-dir.x)
+  const middle=2*j+1===side.length
+  const extra=Math.max(0,Math.min(middle?2:1,Math.floor(length/(74*fen))-1))
+  for(let k=0;k<=extra;k++){
+   const p=a.clone().lerp(b,k/(extra+1))
+   panelSpans.push([p,a.clone().lerp(b,(k+1)/(extra+1)),normal])
+   sets.push({p,normal,corner:!k&&!j?i:-1,between:k>0})
+  }
+ }))
+ function brackets(top){
+  const seat=top+capSeat,wallSeat=top+33*fen
+  bearing=seat+fascia
+  layer('斗栱 · Bracket sets','wood')
+  function piece(id,c,p,y,angle){
+   place(id,c,up(p,top+y*fen),factor,factor,factor,angle)
+  }
+  function arms(p,out,levels,corner){
+   const angle=Math.atan2(-out.z,out.x),along=V(-out.z,0,out.x)
+   const at=(distance,lateral=0)=>p.clone().addScaledVector(out,distance*fen).addScaledVector(along,lateral*fen)
+   piece('hua','wood',p,12,angle)
+   for(let j=1;j<=levels;j++){
+    const y=33+27*(j-1),x=j*30
+    // Project additional arms from the preceding block. The projecting
+    // sequence is schematic and does not attempt to reproduce inclined ang.
+    if(j>1)piece('hua','wood',at(x-30),y-21,angle)
+    piece('jiao','jade',at(x),y,angle)
+    // A transverse arm crosses the next projecting arm at the same block.
+    piece('ling','wood',at(x),y+6,angle+Math.PI/2)
+    for(const s of [-1,1]){
+     if(!corner||s===corner)piece('san','gold',at(x,s*29),y+21,angle)
+    }
+   }
+   if(!corner){
+    piece('nidao','rail',p,12,angle+Math.PI/2)
+    for(const s of [-1,1])piece('san','gold',at(0,s*25),27,angle)
+   }
+  }
+  for(const {p,normal,corner,between} of sets){
+   if(corner>=0)continue
+   piece('lu',between?'jade':'deep',p,0,Math.atan2(-normal.z,normal.x))
+   arms(p,normal,jumps,false)
+  }
+  // Interior columns carry the cross beams, with no external overhang.
+  for(const {p,angle} of posts.slice(perimeter)){
+   for(const [id,x,z,y,rotation] of joint){
+    const q=V(x*fen,0,-z*fen).applyAxisAngle(axis,angle).add(p)
+    piece(id,({lu:'deep',san:'gold',jiao:'jade',hua:'wood',nidao:'rail',ling:'wood'})[id],q,y,angle+rotation*Math.PI/180)
+   }
+   for(const s of [-1,1]){
+    const q=V(s*step,0,0).applyAxisAngle(axis,angle).add(p)
+    rod(up(q,top+54*fen),up(q,seat+10*fen),10*fen,10*fen,'ox')
+   }
+   const v=V(step,0,0).applyAxisAngle(axis,angle)
+   rod(up(p.clone().sub(v),seat+10*fen),up(p.clone().add(v),seat+10*fen),12*fen,20*fen,'wood')
+  }
+  layer('轉角鋪作 · Corner sets','jade')
+  for(const {p,normal,corner} of sets){
+   if(corner<0)continue
+   const previous=bays[(corner+n-1)%n][0]
+   const v=previous[1].clone().sub(previous[0]).normalize()
+   const other=V(v.z,0,-v.x)
+   piece('lu-corner','deep',p,0,Math.atan2(-normal.z,normal.x))
+   arms(p,normal,jumps,1)
+   arms(p,other,jumps,-1)
+   // Measure the diagonal from the actual miter (sqrt(2) for a rectangle).
+   const delta=rim[corner].clone().sub(p)
+   const angle=Math.atan2(-delta.z,delta.x),stretch=delta.length()/projection
+   for(let j=0;j<jumps;j++){
+    const start=p.clone().addScaledVector(delta,j/jumps)
+    const tip=p.clone().addScaledVector(delta,(j+1)/jumps)
+    const y=12+27*j
+    place('hua','rail',up(start,top+y*fen),factor*stretch,factor,factor,angle)
+    piece('jiao','jade',tip,y+21,angle)
+    // Connect the two side stacks to the diagonal at every jump.
+    for(const edge of [normal,other]){
+     const dir=delta.clone().addScaledVector(edge,-projection).multiplyScalar((j+1)/jumps)
+     if(dir.length()>36*fen){
+      const first=tip.clone().sub(dir)
+      rod(up(first,top+(y+34.5)*fen),up(tip,top+(y+34.5)*fen),10*fen,15*fen,'wood','cube',10*fen)
+     }
+    }
+    place('cube','wood',up(tip,top+(y+34.5)*fen),10*fen,15*fen,10*fen,angle)
+    piece('san','gold',tip,y+42,angle)
+   }
+  }
+  if(fill!=='open'){
+   layer(fill==='wood'?'栱眼壁版 · Timber panels':'栱眼壁 · Earthen plaster',fill==='wood'?'wood':'cream')
+   for(const [a,b,out] of panelSpans){
+    const inset=p=>up(p,(top+wallSeat)/2).addScaledVector(out,-5*fen)
+    const p=inset(a),q=inset(b)
+    rod(p,q,.12,wallSeat-top,fill==='wood'?'wood':'cream','cube',.05)
+    if(fill==='wood')place('cube','ox',p,.17,wallSeat-top,.17)
+   }
+  }
+  layer('梁栿 · Cross beams','wood')
+  band(outline(),wallSeat+7.5*fen,10*fen,15*fen,'deep')
+  // Build the head of the wall up to the underside of the transverse beams.
+  const tieBase=wallSeat+15*fen
+  band(outline(),(tieBase+seat)/2,9*fen,seat-tieBase,'rail')
+  for(let j=1;j<jumps;j++)band(outline(),tieBase+27*j*fen,10*fen,9*fen,'deep')
+  band(outline(),seat+15*fen,12*fen,30*fen,'deep')
+  band(outline(),seat+2*fen,13*fen,3*fen,'gold')
+  const beam=(a,b)=>rod(up(a,seat+12*fen),up(b,seat+12*fen),12*fen,24*fen,'wood')
+  if(!rect)for(const [a,b] of cross)beam(a,b)
+  for(let i=0;i<n/2;i++){
+   for(const [a] of bays[i]){
+    const opposite=rect?(i===0?V(a.x,0,-a.z):V(-a.x,0,a.z)):a.clone().negate()
+    if(!rect||a!==bays[i][0][0])beam(a,opposite)
+   }
+  }
+  for(const {p,normal,corner} of sets){
+   beam(p,p.clone().addScaledVector(normal,projection))
+   if(corner>=0){
+    const previous=rim[(corner+n-1)%n]
+    const v=rim[corner].clone().sub(previous).normalize()
+    beam(p,p.clone().addScaledVector(V(v.z,0,-v.x),projection))
+   }
+  }
+  // A central transverse tie under each pair of opposed roof slopes.
+  for(let i=0;i<n/2;i++){
+   const mid=rim[i].clone().lerp(rim[i+1],.5)
+   beam(mid,mid.clone().negate())
+  }
+  layer('橑檐方 · Eaves beam','deep')
+  for(let j=1;j<jumps;j++){
+   const line=outline(step*j),base=top+(60+27*(j-1))*fen
+   band(line,base+7.5*fen,10*fen,15*fen,'jade')
+   band(line,base+2*fen,11*fen,2*fen,'gold')
+  }
+  band(rim,seat+fascia/2,10*fen,fascia,'deep')
+  band(rim,seat+4*fen,11*fen,2*fen,'gold')
+  band(rim,bearing-3*fen,11*fen,4*fen,'jade')
+ }
  for(storey=1;storey<=floors;storey++){
   if(storey>1){
    layer('樓板 · Floor deck','wood')
    band(outline(),bearing+.21,.8,.42,'deep')
-   slab(2.1,bearing+.42,.4,'wood')
+   slab(balcony,bearing+.42,.4,'wood')
    deck=bearing+.82
-   band(outline(2.1),deck-.2,.23,.4,'red')
-   band(outline(2.1),deck-.08,.25,.08,'gold')
+   band(outline(balcony),deck-.2,.23,.4,'red')
+   band(outline(balcony),deck-.08,.25,.08,'gold')
   }
   const seat=deck+.55+.4*factor,top=seat+cfg.height
   for(const {p} of posts){
@@ -213,7 +355,7 @@ function pavilion(cfg){
   if(cfg.rails&&(!enclosed||storey>1))bays.forEach((side,i)=>side.forEach(([a,b],j)=>{
    if(storey===1&&!i&&j===doorIndex)return
    if(storey>1){
-    const rim=outline(1.96),v=rim[i],u=rim[(i+1)%n]
+    const rim=outline(balcony-.14),v=rim[i],u=rim[(i+1)%n]
     a=v.clone().lerp(u,j/side.length);b=v.clone().lerp(u,(j+1)/side.length)
     cyl(a,deck,.35,2.95,'ox');cyl(a,deck+2.95,.39,.28,'gold','ball')
    }
@@ -239,49 +381,41 @@ function pavilion(cfg){
    for(const [offset,width,height,c] of [[-.68,.68,.98,'deep'],[-1.2,.73,.1,'gold'],[-.17,.84,.15,'wood'],[-.045,.9,.09,'gold'],[-.7,.71,.22,'jade']])
     rod(up(a,top+offset*factor),up(b,top+offset*factor),width*factor,height*factor,c)
   }
-  layer('斗栱 · Bracket sets','wood')
-  for(const {p,angle} of posts){
-   for(const [id,x,z,y,rotation] of joint){
-    const origin=V(x*.04*factor,y*.04*factor,-z*.04*factor).applyAxisAngle(axis,angle).add(up(p,top))
-    place(id,({lu:'deep',san:'gold',jiao:'jade',hua:'wood',nidao:'rail',ling:'wood'})[id],origin,factor,factor,factor,angle+rotation*Math.PI/180)
-   }
-  }
-  bearing=top+2.16*factor
+  brackets(top)
  }
  storey=0
  // Each lower apron ends at the bases of the next tier's short posts.
- const span=Math.min(w,d),offset=cfg.eaves
+ const span=Math.min(w,d),offset=projection+cfg.eaves
  const folded=rect&&cfg.tiers===1&&cfg.profile==='fold'
  const ordinates=foldLine(4)
  const slope=folded?2/3:cfg.pitch/100
  for(let tier=0;tier<cfg.tiers;tier++){
   const last=tier===cfg.tiers-1
-  const ring=span*Math.pow(.68,tier)
-  const eave=ring+offset*Math.pow(.76,tier)
+  const ring=(span+projection)*Math.pow(.68,tier)
+  const eave=ring+cfg.eaves*Math.pow(.76,tier)
   const inner=last?0:ring*.68
   // The end slopes stop at the gable sill. The long slopes then
   // continue to the ridge at constant width.
   const xie=last&&rect&&cfg.roof==='xie'
   const run=xie?d+eave-span:eave-inner
-  const half=w+eave-span,stop=xie?Math.min(.36,half*.48/run):1
-  const gableX=half-run*stop,foldSpan=xie?d:ring
+  const half=w+eave-span,stop=xie?Math.max((eave-ring)/run,Math.min(.36,half*.48/run)):1
+  const gableX=half-run*stop,foldSpan=xie?d+projection:ring
   const height=(folded?foldSpan:run)*slope
-  const base=bearing+.78
-  function elevation(t){
-   if(!folded)return base+height*(.5*t+.5*t*t)
+  const support=(eave-ring)/run
+  function rise(t){
+   if(!folded)return height*(.5*t+.5*t*t)
    const x=4*(1-(1-t)*run/foldSpan)
    const j=Math.max(0,Math.min(3,Math.floor(x)))
-   return base+height*(ordinates[j]+(ordinates[j+1]-ordinates[j])*(x-j))
+   return height*(ordinates[j]+(ordinates[j+1]-ordinates[j])*(x-j))
   }
+  // Seat the underside of the rafter on the eaves beam. Curve only the
+  // projecting tail upward at the corners, keeping the bearing line level.
+  const base=bearing+.44-rise(support)
+  const elevation=t=>base+rise(t)
   const start=outline(eave-span),finish=outline(inner-span)
   const lift=Math.min(2.15,eave*.13)*cfg.lift/100
   const panels=[]
   layer('椽架 · Roof frame '+(tier+1),'wood')
-  if(tier===0){
-   band(outline(0),bearing+.18,.58,.36,'deep')
-   band(outline(0),bearing+.4,.61,.09,'gold')
-   cross.forEach(([a,b])=>rod(up(a,bearing+.18),up(b,bearing+.18),.48,.36,'wood'))
-  }
   for(let side=0;side<n;side++){
    const next=(side+1)%n, a=start[side],b=start[next],c=finish[side],f=finish[next]
    const length=a.distanceTo(b),endLength=c.distanceTo(f)
@@ -292,7 +426,7 @@ function pavilion(cfg){
      p.x*=1-run*Math.min(t,stop)/half
      p.z*=1-t
     }else p.lerp(c.clone().lerp(f,s),t)
-    p.y=elevation(t)+lift*Math.pow(Math.abs(2*s-1),4)*Math.pow(Math.max(0,1-t/stop),3)+dy
+    p.y=elevation(t)+lift*Math.pow(Math.abs(2*s-1),4)*Math.pow(Math.max(0,1-t/support),3)+dy
     return p
    }
    // A fixed lateral offset keeps rafter and tile courses parallel until the hip.
@@ -308,47 +442,51 @@ function pavilion(cfg){
    const rafterCount=Math.ceil(length/.88)
    for(let k=0;k<rafterCount;k++){
     const u=length*((k+.5)/rafterCount-.5),tmax=limit(u)
-    for(let j=0;j<5;j++){
-     const aa=course(u,tmax*j/5,-.29),bb=course(u,tmax*(j+1)/5,-.29)
-     rod(aa,bb,.245,.245,'wood','round',.06)
+    const cuts=[0,...(support<tmax?[support]:[]),tmax]
+    for(let j=1;j<5;j++)cuts.push(tmax*j/5)
+    cuts.sort((a,b)=>a-b)
+    for(let j=1;j<cuts.length;j++){
+     const aa=course(u,cuts[j-1],-.29),bb=course(u,cuts[j],-.29)
+     rod(aa,bb,.3,.3,'wood','round',.06)
     }
     rod(course(u,0,-.29),course(u,.02,-.29),.255,.255,'cream','round',.07)
    }
    for(let k=0;k<8;k++){
     rod(point(0,k*stop/8,-.33),point(0,(k+1)*stop/8,-.33),.46,.46,'ox','cube',.13)
    }
-   const purlins=folded?[.25,.5,.75].map(x=>1-(1-x)*foldSpan/run):[.12,.45,.75]
+   const purlins=[.25,.5,.75].map(x=>support+(1-support)*x)
+   const tieY=tier===0?bearing-6*fen:bearing
+   if(tier>0&&side<n/2){
+    const mid=point(.5,support)
+    rod(up(mid,bearing-.18),up(mid.clone().negate(),bearing-.18),.5,.36,'wood')
+   }
    for(const t of purlins){
     if(t>maxT)continue
-    for(let j=0;j<12;j++)rod(point(j/12,t,-.56),point((j+1)/12,t,-.56),.34,.35,'ox','cube',.08)
+    rod(point(0,t,-.59),point(1,t,-.59),.36,.36,'ox','round')
+    const head=point(.5,t,-.72)
+    if(head.y>tieY)rod(up(head,tieY),head,.38,.38,'wood')
    }
-   const eaveSupport=Math.min(maxT,(eave-ring)/run)
-   // Short posts and cross-ties connect the upper purlin line to the bearing ring.
    if(tier===0){
-    const a=point(0,eaveSupport,-.52)
-    const connections=[...bays[side].map(([p],i)=>i/bays[side].length),.5]
-    for(const s of new Set(connections)){
-     const foot=point(s,eaveSupport,-.48)
-     const brace=point(s,Math.min(.93,maxT,eaveSupport+.24),-.48)
-     if(foot.y>bearing+.3)place('cube','red',up(foot,(bearing+foot.y)/2),.47,foot.y-bearing,.47)
-     rod(up(foot,bearing+.23),brace,.32,.32,'wood')
-    }
-    if(side<n/2){
-     const first=rect?point(.5,eaveSupport,-.52):a
-     rod(up(first,bearing+.25),up(first.clone().negate(),bearing+.25),.46,.51,'wood')
-    }
+    // Close the wall head up to the rafters along the column line.
+    const wallT=Math.min(maxT,offset/run)
+    const railY=elevation(wallT)-.44
+    const a=outline()[side],b=outline()[next]
+    if(railY>bearing)rod(up(a,(railY+bearing)/2),up(b,(railY+bearing)/2),10*fen,railY-bearing,'ox','cube',10*fen)
    }
-   for(let j=0;j<12;j++){
-    const p=point(j/12,eaveSupport,-.51),q=point((j+1)/12,eaveSupport,-.51)
-    rod(p,q,.48,.43,'deep','cube',.05)
-    if(tier>0&&j%3===0&&p.y>bearing+.25)place('cube','wood',up(p,(bearing+p.y)/2),.51,p.y-bearing,.51)
-   }
+  }
+  if(last){
+   const a=panels[0].point(0,1,-.59),b=panels[0].point(1,1,-.59)
+   const end=panels[1].point(1,1,-.59)
+   const c=a.distanceTo(b)>.01?b:end
+   rod(a,c,.4,.4,'ox','round')
+   const head=a.clone().lerp(c,.5)
+   rod(up(head,tier===0?bearing-6*fen:bearing),head,.5,.5,'wood')
   }
   layer('屋面 · Roof '+(tier+1),'cap')
   for(const {point,course,limit,length,maxT} of panels){
    const count=Math.ceil(length/.53),spacing=length/count
    const samples=folded?[0,...Array.from({length:17},(_,i)=>1-(1-i/16)*foldSpan/run)]:Array.from({length:15},(_,i)=>i/14)
-   const rows=[...new Set([...samples,stop])].filter(t=>t<=maxT).sort((a,b)=>a-b)
+   const rows=[...new Set([...samples,stop,support])].filter(t=>t<=maxT).sort((a,b)=>a-b)
    for(let j=0;j<24;j++){
     const s=j/24,r=(j+1)/24
     for(let k=0;k<rows.length-1;k++){
@@ -452,5 +590,5 @@ function pavilion(cfg){
   mesh.castShadow=mesh.receiveShadow=true
   group.add(mesh)
  }
- return {root,levels:levels.filter(l=>l.children.length),plan}
+ return {projection,sets,offset,root,levels:levels.filter(l=>l.children.length),plan}
 }
