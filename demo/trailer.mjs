@@ -1,4 +1,5 @@
 // Capture the offline apps one animation frame at a time. No recorder code ships to visitors.
+import {captions,overlay,projectURL,subtitles} from './titles.mjs'
 import {chromium} from 'playwright-core'
 import {copyFileSync, existsSync, mkdirSync, mkdtempSync, writeFileSync, readFileSync, rmSync, linkSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
@@ -17,7 +18,7 @@ const width=Number(opt.width),height=width*9/16,fps=Number(opt.fps)
 if(!Number.isInteger(fps)||fps<1||fps>60||width<960||width%32||!Number.isInteger(width))throw Error('Use 1–60 fps and a width divisible by 32, at least 960.')
 const outputFps=Number(opt['output-fps']??fps)
 if(!Number.isInteger(outputFps)||outputFps<1||outputFps>120)throw Error('Use 1–120 output fps.')
-const speed={model:3,sequence:3,export:3,pages:2}
+const speed={model:3,sequence:3,atlas:2,export:9,pages:2}
 const assemblyPage=84,fadeSeconds=1
 const groups=['model','studio','sequence','atlas','export','pages']
 if(!['all','join',...groups].includes(opt.only))throw Error('Unknown group '+opt.only)
@@ -28,7 +29,7 @@ const out=resolve(opt.out),pdf=join(out,'manual.pdf')
 mkdirSync(out,{recursive:true})
 const temp=mkdtempSync(join(tmpdir(),'pavilion-'))
 const file=name=>pathToFileURL(resolve(root,name)).href
-const encode=(...args)=>execFileSync('ffmpeg',['-loglevel','error','-y',...args],{stdio:'inherit'})
+const encode=(...args)=>execFileSync('ffmpeg',['-loglevel','error','-y',...args],{stdio:'inherit',cwd:temp})
 const seconds=frame=>+(frame/outputFps).toFixed(6)
 const smooth=t=>t*t*(3-2*t)
 let saved=[],replay=false
@@ -110,7 +111,9 @@ async function clip(name,record){
   clips.push(previous)
   return
  }
- folder=join(temp,name);mkdirSync(folder)
+ const cutaway=name.endsWith('-section')
+ folder=cutaway?join(out,'.frames',name+'-'+width+'-'+fps):join(temp,name)
+ mkdirSync(folder,{recursive:true})
  await record()
  const input=['-framerate',String(fps),'-i',join(folder,'%d.jpg')]
  const filter=group==='model'?modelFilter(input):[]
@@ -140,6 +143,13 @@ async function draw({angle=0,gap,t=1,scroll}={}){
   if(flight)flight.start=0
   if(scroll==null||angle||gap!=null||flight)dirty=true
   animate(t*1500)
+  // On software WebGL the multi-pass cutaway can exceed the screenshot
+  // compositor's timeout. Wait for the final draw to finish first.
+  if(cfg.sectionView){
+   const gl=renderer.getContext()
+   gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))
+   if(gl.isContextLost())throw Error('WebGL context lost during cutaway')
+  }
  },{angle,gap,t,scroll})
 }
 async function configure(patch){
@@ -163,16 +173,35 @@ async function model(){
   ['10a-two-tiers',{tiers:2}],['10b-three-tiers',{tiers:3},2.5]
  ]){
   await clip(name,async()=>{
-   await configure(patch)
+   if(replay)await page.evaluate(patch=>Object.assign(cfg,patch),patch)
+   else await configure(patch)
    await motion(duration,async()=>{
     azimuth+=.24/fps*(replay?Math.round(duration*fps):1)
-    await draw({angle:frames ? .24/fps : azimuth})
+    if(!replay)await draw({angle:frames ? .24/fps : azimuth})
    })
   })
  }
+ // Keep the previous azimuth through the cut, then make a full revolution.
+ for(const reset of [false,true]){
+  await clip(reset?'10d-default-section':'10c-tower-section',async()=>{
+   if(reset){
+    await page.evaluate(()=>$('#restore').click())
+    azimuth=0
+   }
+   await configure({finish:'plain',tone:'dark',sectionView:true})
+   let previous=0
+   if(replay)return
+   for(let i=1;i<=10*fps;i++){
+    if(opt.resume&&existsSync(join(folder,(i-1)+'.jpg'))){frames++;continue}
+    const angle=azimuth+i/(10*fps)*2*Math.PI
+    await draw({angle:angle-previous})
+    await capture()
+    previous=angle
+   }
+  })
+ }
  await clip('11-reset',async()=>{
-  await page.evaluate(()=>$('#restore').click())
-  await configure({finish:'plain',tone:'dark'})
+  await configure({sectionView:false})
   await draw();await capture();hold(1)
  })
 }
@@ -353,53 +382,78 @@ function readGroup(g){
  return data.clips
 }
 function complete(g,items){
+ if(g==='model'&&!items.some(c=>c.file==='10d-default-section.webm'))return false
  if(g==='pages'&&!items[0]?.marks.some(m=>m.name==='Page '+assemblyPage))return false
  return items.at(-1)?.file===ending[g]+'.webm'
 }
-// Always edit from the original captures. Joining again never compounds speed or fades.
-function editClip(g,file,frames){
- const input=join(out,file),dest=join(out,'clips',file)
- const rate=speed[g]??1
- if(rate===1&&outputFps===fps)return copyFileSync(input,dest)
+// Keep the raw footage intact. Each edit starts from the original WebMs.
+function playbackRate(g,file){
+ // Keep the establishing shot long enough to read the first line.
+ if(file==='01-landscape.webm')return 1
+ if(file==='18-controls.webm')return 3
+ if(file==='19-materials.webm'||file==='20-close-materials.webm')return 2
+ return speed[g]??1
+}
+function editClip(shot,cues){
+ const {file,startFrame,endFrame,rate}=shot
+ const frames=endFrame-startFrame
+ const input=join(out,file.slice('clips/'.length)),dest=join(out,file)
+ const text=overlay(cues,shot)
+ const title=file==='clips/25-url.webm'
+ if(!title&&!text&&rate===1&&outputFps===fps)return copyFileSync(input,dest)
+ const args=title?['-f','lavfi','-i',`color=black:s=${width}x${height}:r=${outputFps}`]:['-i',input]
  // Assign timestamps by frame index to avoid WebM millisecond rounding.
- // Pad the final still before trimming to the exact timeline frame count.
- const filters=[`settb=1/${fps*rate}`,'setpts=N',`tpad=stop_mode=clone:stop_duration=2`,
-  `fps=${outputFps}:round=up`,`trim=end_frame=${frames}`]
- if(g==='pages'){
+ const filters=title?[]:[`settb=1/${fps*rate}`,'setpts=N','tpad=stop_mode=clone:stop_duration=2',
+  `fps=${outputFps}:round=up`]
+ filters.push(`trim=end_frame=${frames}`,'setsar=1')
+ // Match Chrome's full-range JPEG captures across the cut to the end card.
+ // A colour range change can restart the MP4 frame-rate filter mid-stream.
+ if(title)filters.push('scale=in_range=tv:out_range=pc','setparams=colorspace=bt470bg')
+ if(text){
+  writeFileSync(join(temp,'titles.ass'),text)
+  filters.push('ass=titles.ass')
+ }
+ if(file==='clips/24-manual.webm'){
   const fade=Math.round(fadeSeconds*outputFps)
   filters.push(`fade=t=out:s=${frames-1-fade}:n=${fade}:color=black`)
  }
- encode('-i',input,'-vf',filters.join(','),'-an','-c:v','libvpx-vp9','-deadline','realtime',
+ encode(...args,'-vf',filters.join(','),'-an','-c:v','libvpx-vp9','-deadline','realtime',
   '-cpu-used','5','-threads','4','-row-mt','1','-crf','17','-b:v','0','-pix_fmt','yuv420p',dest)
 }
 function stitch(){
  mkdirSync(join(out,'clips'),{recursive:true})
  let total=0
  const timeline=[],list=[]
+ function add(file,rate,duration,marks=[]){
+  // Round cumulative boundaries so short shots cannot accumulate drift.
+  const startFrame=Math.round(total*outputFps)
+  const frameAt=n=>Math.round((total+n/(fps*rate))*outputFps)
+  const endFrame=Math.round((total+duration)*outputFps)
+  if(endFrame<=startFrame)throw Error('Increase output fps to retain '+file)
+  const cues=marks.map(({name,frame},i)=>({name,start:seconds(frameAt(frame)),
+   end:seconds(i+1<marks.length?frameAt(marks[i+1].frame):endFrame)}))
+  timeline.push({file:'clips/'+file,rate,startFrame,endFrame,start:seconds(startFrame),end:seconds(endFrame),cues})
+  list.push('file clips/'+file,'duration '+seconds(endFrame-startFrame))
+  total+=duration
+ }
  for(const g of groups){
   const recorded=readGroup(g)
   if(!complete(g,recorded))throw Error('Incomplete group '+g)
-  const base=total
-  let source=0
-  // Round cumulative boundaries so many short shots cannot accumulate drift.
-  const frameAt=n=>base+Math.round(n*outputFps/(fps*(speed[g]??1)))
   for(const {file,frames,marks} of recorded){
-   const start=total
-   // The spin ends on a still of the reset model. Hold it to the ten-second cut.
-   total=g==='model'&&file==='11-reset.webm'?10*outputFps:frameAt(source+frames)
-   if(total<=start)throw Error('Increase output fps to retain '+file)
-   editClip(g,file,total-start)
-   const cues=marks.map(({name,frame},i)=>({name,start:seconds(frameAt(source+frame)),
-    end:seconds(i+1<marks.length?frameAt(source+marks[i+1].frame):total)}))
-   timeline.push({file:'clips/'+file,startFrame:start,endFrame:total,start:seconds(start),end:seconds(total),cues})
-   list.push('file clips/'+file,'duration '+seconds(total-start))
-   source+=frames
+   const rate=playbackRate(g,file)
+   add(file,rate,file==='11-reset.webm' ? .55 : frames/(fps*rate),marks)
   }
  }
+ add('25-url.webm',1,2.5)
+ const titles=captions(timeline)
+ const card=timeline.at(-1)
+ const cues=[...titles,{start:card.start,end:card.end,text:projectURL}]
+ for(const shot of timeline)editClip(shot,cues)
+ writeFileSync(join(out,'captions.srt'),subtitles(titles))
  writeFileSync(join(out,'clips.txt'),list.join('\n')+'\n')
  encode('-f','concat','-i',join(out,'clips.txt'),'-c','copy',join(out,'trailer.webm'))
- writeFileSync(join(out,'timeline.json'),JSON.stringify({width,height,fps:outputFps,seconds:seconds(total),timeline},null,2))
- console.log('Trailer duration',seconds(total),'seconds')
+ writeFileSync(join(out,'timeline.json'),JSON.stringify({width,height,fps:outputFps,seconds:card.end,timeline,captions:titles,projectURL},null,2))
+ console.log('Trailer duration',card.end,'seconds')
 }
 try{
  if(opt.only!=='join')browser=await chromium.launch({

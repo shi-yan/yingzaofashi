@@ -39,7 +39,7 @@ try{
     `scale=${width}:${height}:flags=lanczos:out_color_matrix=bt709:out_range=tv`,
     'setsar=1','format=yuv420p'
    ]
-   encode(silent,['-i',source,'-map','0:v:0','-an','-vf',filters.join(','),
+   encode(silent,['-i',source,'-map','0:v:0','-an','-vf',filters.join(','),'-fps_mode','cfr','-r','30',
     '-c:v','libx264','-preset','medium','-crf','17','-profile:v','high','-level:v',level,
     '-maxrate',peak,'-bufsize',buffer,'-tag:v','avc1',
     '-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv'])

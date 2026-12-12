@@ -20,6 +20,16 @@ def probe(path):
 
 def check_movie(folder):
     timeline = json.loads((folder / "timeline.json").read_text())
+    shots = [Path(c["file"]).stem for c in timeline["timeline"]]
+    cut = shots.index("10b-three-tiers")
+    require(shots[cut:cut+5] == ["10b-three-tiers", "10c-tower-section", "10d-default-section",
+                                 "11-reset", "12-explode"], "Cutaway sequence is incomplete")
+    require(shots[-2:] == ["24-manual", "25-url"], "Missing end card")
+    captions = timeline["captions"]
+    require(len(captions) == 11 and "1103" in captions[1]["text"] and "AI" in captions[2]["text"], "Expected separate history and digitization captions")
+    for i, caption in enumerate(captions):
+        limit = captions[i+1]["start"] if i+1 < len(captions) else timeline["seconds"]
+        require(0 <= caption["start"] < caption["end"] <= limit, "Invalid caption timing")
     previous = 0
     for clip in timeline["timeline"]:
         path = folder / clip["file"]
@@ -29,8 +39,6 @@ def check_movie(folder):
         require(clip["endFrame"] == previous, f"Frame count mismatch in {path}")
         require((video["width"], video["height"]) == (timeline["width"], timeline["height"]),
                 f"Unexpected resolution in {path}")
-        if path.stem == "11-reset":
-            require(clip["end"] == 10, "Opening must last ten seconds")
         if path.stem == "21-sequence":
             require(len(clip["cues"]) == 53, "Expected 53 assembly steps")
         if path.stem == "24-manual":
@@ -39,10 +47,15 @@ def check_movie(folder):
     movie = folder / "trailer.webm"
     require(int(probe(movie)["streams"][0]["nb_read_packets"]) == previous, "Joined frame count mismatch")
     last = subprocess.check_output([
-        "ffmpeg", "-v", "error", "-sseof", "-1.5", "-i", movie, "-vf",
+        "ffmpeg", "-v", "error", "-sseof", "-1.5", "-i", folder / "clips/24-manual.webm", "-vf",
         "scale=1:1,format=gray", "-f", "rawvideo", "pipe:1",
     ])
     require(last and last[0] > 150 and last[-1] < 4, "Missing closing fade")
+    title = subprocess.check_output([
+        "ffmpeg", "-v", "error", "-sseof", "-1", "-i", movie, "-frames:v", "1",
+        "-vf", "scale=480:270,format=gray", "-f", "rawvideo", "pipe:1",
+    ])
+    require(title and max(title) > 160 and sum(title)/len(title) < 20, "Missing light URL on black")
     print(f"Verified {len(timeline['timeline'])} clips and {previous} joined frames")
 
 
