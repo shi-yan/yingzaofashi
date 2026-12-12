@@ -83,24 +83,20 @@ scene.add(grid)
 const groundBox=new T.Box3().setFromObject(floor).expandByObject(grid)
 let building,dirty=true,job=0,topY=0,span=0
 const buildingHidden=new Set(),studyHidden=new Set()
-let hidden=buildingHidden,study=false,buildingGap=0,studyGap=0,previousView='Oblique'
+let hidden=buildingHidden,study=false
 let center=V(),bottomY=0
 function toggleStudy(on,view){
  if(study===on)return
- if(study){
-  studyGap=+$('#gap').value
- }else{
-  buildingGap=+$('#gap').value
-  previousView=$('#camera').value
- }
+ endFlight()
+ const previous=building,from=previous&&pose()
  study=on
  const url=new URL(location.href)
  if(study)url.searchParams.set('study','dougong')
  else url.searchParams.delete('study')
  history.replaceState(null,'',url)
  hidden=study?studyHidden:buildingHidden
- $('#gap').value=study?studyGap:buildingGap
- $('#camera').value=view||(study?'Oblique':previousView)
+ $('#gap').value=0
+ $('#camera').value=view||'Oblique'
  $('#study').setAttribute('aria-pressed',study)
  $('#study').textContent=study?'返回全樓 · Back to building':'聚焦斗栱 · Focus on dougong'
  $('#study').title=$('#study').textContent
@@ -108,8 +104,9 @@ function toggleStudy(on,view){
  $('#cornerView').disabled=study
  floor.visible=!study
  if(job)cancelAnimationFrame(job)
- rebuild()
+ rebuild(true)
  fit()
+ if(previous)studyFlight(previous,from,on)
 }
 $('#study').onclick=()=>toggleStudy(!study)
 function progress(input){input.style.setProperty('--pct',(input.value-input.min)/(input.max-input.min)*100+'%')}
@@ -236,7 +233,7 @@ $('#parts').onchange=e=>{
 }
 let garden=null,gardenLoading=false
 function updateGarden(){
- const active=!study&&cfg.landscape&&+$('#gap').value===0&&$('#camera').value!=='Corner'
+ const active=!inventoryOpen&&!study&&cfg.landscape&&+$('#gap').value===0&&$('#camera').value!=='Corner'
  if(garden&&garden.userData.seed!==cfg.treeSeed){
   scene.remove(garden)
   // EZ Tree shares texture maps across generations.
@@ -302,11 +299,12 @@ for(const b of $$('#finishes [data-choice]'))b.onclick=()=>{
  labels()
  history.replaceState(null,'','#'+new URLSearchParams(cfg))
 }
-function rebuild(){
+function rebuild(keepPrevious=false){
+ endFlight()
  job=0
  if(building){
-  scene.remove(building.root)
-  building.root.traverse(m=>{if(m.isInstancedMesh)m.dispose();else if(m.isMesh)m.geometry.dispose()})
+  if(keepPrevious)scene.remove(building.root)
+  else disposeModel(building)
  }
  building=pavilion(cfg,study)
  refreshFinish()
@@ -353,7 +351,7 @@ function rebuild(){
 }
 function schedule(){
  if(job)cancelAnimationFrame(job)
- job=requestAnimationFrame(rebuild)
+ job=requestAnimationFrame(()=>rebuild())
 }
 const notes={
  搭頭木:['承接下層支柱，托住普拍方。','Ties transfer the platform bearing to the supports below.'],
@@ -553,13 +551,26 @@ $('#camera').onchange=()=>{
  else fit()
 }
 $('#exitCorner').onclick=()=>$('#fit').click()
-$('#fit').onclick=()=>{$('#camera').selectedIndex=0;fit()}
+$('#fit').onclick=()=>{
+ if(inventoryOpen&&selectedPart)return selectPart(null)
+ $('#camera').selectedIndex=0;fit()
+}
+$('#bill').onclick=()=>toggleBill(true)
+$('#closeBill').onclick=()=>toggleBill(false)
+$('#showBuilding').onclick=()=>selectPart(null)
+$('#findPart').oninput=renderBill
+// Finish a pending transition before a new interaction changes the model.
+for(const event of ['pointerdown','wheel','input','click','keydown']){
+ document.addEventListener(event,e=>{
+  if(flight&&!e.target.closest('#findPart'))endFlight()
+ },true)
+}
 $('#spin').onclick=()=>spin(!orbit.autoRotate)
 $('#gap').oninput=separate
 $('#expand').onclick=()=>$('section').classList.toggle('full')
 $('#restore').onclick=()=>{
  if(study)toggleStudy(false)
- studyHidden.clear();studyGap=0
+ studyHidden.clear()
  $('#projection').value=defaults.viewMode;switchProjection()
  Object.assign(cfg,defaults);hidden.clear();$('#gap').value=0
  fields();rebuild();$('#fit').click();$('aside').scrollTop=0
@@ -568,6 +579,7 @@ $('#layers').onclick=()=>{$('#parts').hidden=!$('#parts').hidden;$('#layers').cl
 document.addEventListener('pointerdown',e=>{if(!$('#parts').hidden&&!e.target.closest('#parts,#layers'))$('#layers').click()})
 document.onkeydown=e=>{
  if(e.key!=='Escape'||$('dialog').open)return
+ if(inventoryOpen)return toggleBill(false)
  if(!$('#parts').hidden)return $('#layers').click()
  if(focused)return inspect(null)
  if($('#camera').value==='Corner')return $('#fit').click()
@@ -576,15 +588,23 @@ document.onkeydown=e=>{
 }
 orbit.addEventListener('change',()=>dirty=true)
 orbit.addEventListener('start',()=>spin(false))
-function animate(){
- requestAnimationFrame(animate);orbit.update()
+function animate(now){
+ requestAnimationFrame(animate)
+ if(flight)advanceFlight(now??performance.now())
+ else orbit.update()
  if(dirty){
-  grid.visible=!study&&!garden?.visible&&camera.position.y>0
+  grid.visible=!flight&&!selectedPart&&!study&&!garden?.visible&&camera.position.y>0
   fitDepth(camera,orbit.target,building.levels,focused,garden,groundBox)
+  if(flight){
+   // During a cutaway dissolve the outgoing hall extends past the new bounds.
+   camera.near=Math.min(camera.near,.08*camera.position.distanceTo(orbit.target))
+   camera.far+=500
+   camera.updateProjectionMatrix()
+  }
   renderer.render(scene,camera);connectors();dirty=false
  }
 }
-new ResizeObserver(resize).observe(canvas)
+new ResizeObserver(()=>{endFlight();resize()}).observe(canvas)
 fields()
 if(new URLSearchParams(location.search).get('study')==='dougong')toggleStudy(true)
 else{rebuild();fit()}

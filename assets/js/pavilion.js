@@ -218,9 +218,9 @@ function pavilion(cfg,study=false){
   levels.push(group)
   root.add(group)
  }
- function place(type,paint,p,x,y,z,rotation=0){
-  const key=group.id+'-'+type+'-'+paint
-  if(!batches.has(key))batches.set(key,{group,type,paint,matrices:[]})
+ function place(type,paint,p,x,y,z,rotation=0,part=''){
+  const key=group.id+'-'+type+'-'+paint+'-'+part
+  if(!batches.has(key))batches.set(key,{group,type,paint,part,matrices:[]})
   pos.position.copy(p)
   pos.scale.set(x,y,z)
   if(typeof rotation==='number')pos.rotation.set(0,rotation,0)
@@ -229,12 +229,12 @@ function pavilion(cfg,study=false){
   batches.get(key).matrices.push(pos.matrix.clone())
   group.userData.count++
  }
- function rod(a,b,width,depth,c,type='cube',over=0){
+ function rod(a,b,width,depth,c,type='cube',over=0,part=''){
   const dir=b.clone().sub(a),len=dir.length()
   if(len<1e-5)return
   const mid=a.clone().lerp(b,.5)
-  if(type==='cube'&&Math.abs(dir.y)<1e-6)place(type,c,mid,len+over,depth,width,-Math.atan2(dir.z,dir.x))
-  else place(type,c,mid,width,len+over,depth,dir.normalize())
+  if(type==='cube'&&Math.abs(dir.y)<1e-6)place(type,c,mid,len+over,depth,width,-Math.atan2(dir.z,dir.x),part)
+  else place(type,c,mid,width,len+over,depth,dir.normalize(),part)
  }
  function cyl(p,y,r,h,c,type='round'){place(type,c,V(p.x,y+h/2,p.z),r,h,r)}
  function face(a,b,c,m){
@@ -338,7 +338,7 @@ function pavilion(cfg,study=false){
   layer('胡梯 · Interior stairs','wood')
   const {x0,z0,scale:s,rotate}=well
   const at=(x,y,z)=>V(x0+s*(rotate?z:x),y,z0+s*(rotate?x:z))
-  const box=(x,y,z,l,h,w,c)=>place('cube',c,at(x,y,z),s*(rotate?w:l),h,s*(rotate?l:w))
+  const box=(x,y,z,l,h,w,c,part)=>place('cube',c,at(x,y,z),s*(rotate?w:l),h,s*(rotate?l:w),0,part)
   const mid=(bottom+top)/2,count=Math.ceil((top-bottom)*.6)
   const dy=(top-bottom)/(2*count),run=8.8
   box(10.35,mid-.12,3.3,3.1,.24,6.35,'wood')
@@ -347,8 +347,8 @@ function pavilion(cfg,study=false){
    const x=t=>second?run*(1-t):run*t
    for(let i=0;i<count;i++){
     const h=y+(i+1)*dy
-    box(x((i+.5)/count),h-.07,z,run/count+.04,.14,3,'wood')
-    box(x(i/count),h-dy/2,z,.11,dy,3,'ox')
+    box(x((i+.5)/count),h-.07,z,run/count+.04,.14,3,'wood','tread')
+    box(x(i/count),h-dy/2,z,.11,dy,3,'ox','riser')
    }
    for(const sign of [-1,1]){
     const p=(t,h)=>at(x(t),y+t*(mid-bottom)+h,z+sign*1.46)
@@ -364,8 +364,8 @@ function pavilion(cfg,study=false){
   for(const z of [.3,6.3])rod(at(11.7,bottom,z),at(11.7,mid,z),.25,.25,'ox')
  }
  // Split horizontal framing at shaft headers, leaving the stair route open.
- function tie(a,b,width,height,paint){
-  const draw=(p,q)=>rod(p,q,width,height,paint)
+ function tie(a,b,width,height,paint,part){
+  const draw=(p,q)=>rod(p,q,width,height,paint,'cube',0,part)
   if(!well||storey===floors)return draw(a,b)
   let lo=0,hi=1
   for(const axis of ['x','z']){
@@ -630,7 +630,7 @@ function pavilion(cfg,study=false){
     const inset=p=>up(p,(top+wallSeat)/2).addScaledVector(out,-5*fen)
     const p=inset(a),q=inset(b)
     rod(p,q,.12,wallSeat-top,fill==='wood'?'wood':'cream','cube',.05)
-    if(fill==='wood')place('cube','ox',p,.17,wallSeat-top,.17)
+    if(fill==='wood')place('cube','ox',p,.17,wallSeat-top,.17,0,'batten')
    }
   }
   if(study)course(10*jumps+4.5,'柱頭方 · Wall plates','deep','沿柱列連接兩組鋪作。','These horizontal timbers tie the two sets together along the wall.')
@@ -643,7 +643,7 @@ function pavilion(cfg,study=false){
   band(outline(),seat+15*fen,12*fen,30*fen,'deep')
   band(outline(),seat+2*fen,13*fen,3*fen,'gold')
   course(10*jumps+5,'梁栿 · Cross beams','wood','短樑從柱列向外伸至檐方。','The short beams extend from the column line to the eaves beam.')
-  const beam=(a,b)=>tie(up(a,seat+12*fen),up(b,seat+12*fen),12*fen,24*fen,'wood')
+  const beam=(a,b)=>tie(up(a,seat+12*fen),up(b,seat+12*fen),12*fen,24*fen,'wood','beam')
   if(!study){
    if(!rect||frames[storey-1].wall)for(const [a,b] of cross)beam(a,b)
    for(let i=0;i<n/2;i++){
@@ -863,7 +863,7 @@ function pavilion(cfg,study=false){
   const spans=study?[[cut.start,cut.end.clone().addScaledVector(cut.along,18*fen)]]:[...bays.flat(),...(wall?wall.bays.flat():[]),...cross]
   for(const [a,b] of spans){
    for(const [offset,width,height,c] of [[-.68,.68,.98,'deep'],[-1.2,.73,.1,'gold'],[-.17,.84,.15,'wood'],[-.045,.9,.09,'gold'],[-.7,.71,.22,'jade']])
-    tie(up(a,top+offset*factor),up(b,top+offset*factor),width*factor,height*factor,c)
+    tie(up(a,top+offset*factor),up(b,top+offset*factor),width*factor,height*factor,c,c==='deep'?'lan':'')
   }
   brackets(top)
   if(study)break
@@ -904,6 +904,8 @@ function pavilion(cfg,study=false){
   const lift=Math.min(2.15,eave*.13)*cfg.lift/100
   const panels=[]
   layer(apron?'腰椽 · Apron rafters':'椽架 · Roof frame '+(tier+1),'wood')
+  // Keep each curved rafter as one member even though it uses several rods.
+  group.userData.rafters=[]
   for(let side=0;side<n;side++){
    const next=(side+1)%n, a=start[side],b=start[next],c=finish[side],f=finish[next]
    const length=a.distanceTo(b),endLength=c.distanceTo(f)
@@ -933,11 +935,14 @@ function pavilion(cfg,study=false){
     const cuts=[0,...(support<tmax?[support]:[]),tmax]
     for(let j=1;j<5;j++)cuts.push(tmax*j/5)
     cuts.sort((a,b)=>a-b)
+    let lengthAlong=0
     for(let j=1;j<cuts.length;j++){
      const aa=course(u,cuts[j-1],-.29),bb=course(u,cuts[j],-.29)
-     rod(aa,bb,.3,.3,'wood','round',.06)
+     lengthAlong+=aa.distanceTo(bb)
+     rod(aa,bb,.3,.3,'wood','round',.06,'rafter')
     }
-    rod(course(u,0,-.29),course(u,.02,-.29),.255,.255,'rafterEnd','round',.07)
+    group.userData.rafters.push({point:course(u,tmax/2,-.29),length:lengthAlong})
+    rod(course(u,0,-.29),course(u,.02,-.29),.255,.255,'rafterEnd','round',.07,'rafter')
    }
    for(let k=0;k<8;k++){
     rod(point(0,k*stop/8,-.33),point(0,(k+1)*stop/8,-.33),.46,.46,'ox','cube',.13)
@@ -951,7 +956,7 @@ function pavilion(cfg,study=false){
    for(const t of purlins){
     if(t>maxT)continue
     const tuck=xie&&!endPanel&&t>=stop?-.24:0
-    rod(point(0,t,-.59),point(1,t,-.59),.36,.36,'ox','round',tuck)
+    rod(point(0,t,-.59),point(1,t,-.59),.36,.36,'ox','round',tuck,'purlin')
     const head=point(.5,t,-.72)
     if(head.y>tieY)rod(up(head,tieY),head,.38,.38,'wood')
    }
@@ -967,7 +972,7 @@ function pavilion(cfg,study=false){
    const a=panels[0].point(0,1,-.59),b=panels[0].point(1,1,-.59)
    const end=panels[1].point(1,1,-.59)
    const c=a.distanceTo(b)>.01?b:end
-   rod(a,c,.4,.4,'ox','round',xie?-.24:0)
+   rod(a,c,.4,.4,'ox','round',xie?-.24:0,'purlin')
    const head=a.clone().lerp(c,.5)
    rod(up(head,tier===0?bearing-6*fen:bearing),head,.5,.5,'wood')
   }
@@ -1079,12 +1084,14 @@ function pavilion(cfg,study=false){
   const middle=cut.start.clone().lerp(cut.end,.5).addScaledVector(cut.normal,projection/2)
   const transform=new T.Matrix4().makeRotationY(-Math.atan2(cut.normal.x,cut.normal.z))
    .multiply(new T.Matrix4().makeTranslation(-middle.x,0,-middle.z))
+  cut.transform=transform
   for(const batch of batches.values())for(const matrix of batch.matrices)matrix.premultiply(transform)
  }
- for(const {group,type,paint,matrices} of batches.values()){
+ for(const {group,type,paint,part,matrices} of batches.values()){
   const mesh=new T.InstancedMesh(stock[type],materials[paint],matrices.length)
   matrices.forEach((m,i)=>mesh.setMatrixAt(i,m))
   mesh.name=type+' · '+paint
+  mesh.userData.part=part||type
   mesh.castShadow=mesh.receiveShadow=true
   mesh.frustumCulled=false
   group.add(mesh)

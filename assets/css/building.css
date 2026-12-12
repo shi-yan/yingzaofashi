@@ -208,3 +208,49 @@ section.detail #exitCorner:hover{background:#892e1c}
 #finish [data-choice=plain]{--sample:linear-gradient(120deg,#f6eedc 50%,#a96e45 50%)}
 #tone [data-choice=light]{--sample:linear-gradient(115deg,#d29c66,#bb7e46)}
 #tone [data-choice=dark]{--sample:linear-gradient(115deg,#78482e,#47251b)}
+
+/* Bill of materials replaces the parameters without covering the model. */
+#bill{margin:0 0 16px;border:1px solid #d5c5b6;width:100%;color:var(--red);font-size:14px;padding:11px;background:#faf5ee}
+#bill:hover{background:#faeade}
+#bill span{margin-left:auto;font-size:18px}
+#inventory{padding-bottom:36px;scrollbar-gutter:stable}
+.bill-head{position:sticky;top:0;background:var(--paper);z-index:1;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.bill-head h2{font:600 19px var(--serif);margin:14px 0;line-height:1.25}
+.bill-head h2 span{font:18px Georgia}
+#closeBill{border:1px solid var(--line);width:34px;height:34px}
+#findPart{width:100%;border-radius:6px;border:1px solid var(--line);padding:9px 11px;font:14px Arial;background:white;color:var(--ink)}
+#billTotal{font-size:13px;margin-top:10px;color:var(--muted)}
+#billRows h3{margin:18px 0 8px}
+#billRows>div{border-bottom:1px solid #ede7df}
+#billRows button{width:100%;padding:10px 9px;text-align:left;font-size:15px;font-weight:600}
+#billRows button small{display:block;font-size:13px;margin-top:2px}
+#billRows button b{margin-left:auto;white-space:nowrap;font:600 14px Arial;font-variant-numeric:tabular-nums}
+#billRows button:after{content:'+';color:var(--muted)}
+#billRows button[aria-expanded=true]:after{content:'−'}
+#billRows button[aria-expanded=true]{color:var(--red);background:#f9ede3}
+.bill-detail{padding:1px 10px 12px;font-size:13px;line-height:1.45;background:#fdf8f1}
+.bill-detail p{margin:8px 0}
+.bill-detail strong{font:600 12px Arial;letter-spacing:0;color:var(--muted)}
+.sizes{max-height:112px;overflow:auto;margin:5px 0 8px;font-variant-numeric:tabular-nums}
+.sizes .row{padding:4px 0;border-top:1px solid #e9dfd2}
+.bill-detail a{font-weight:600;color:var(--red);display:inline;padding:0}
+.billing .tools,.billing .bar,.billing #expand,.billing #fit{display:none}
+#showBuilding:not([hidden]){position:absolute;bottom:22px;left:50%;transform:translateX(-50%);white-space:nowrap;color:white;background:var(--red);font-size:14px;box-shadow:0 3px 12px #39291025}
+@media(max-width:830px){
+ .bill-head{padding:6px 0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px}
+ .bill-head .row{display:contents}
+ .bill-head h2{font-size:15px;margin:0}
+ .bill-head h2 br{display:none}
+ .bill-head h2 span{font-size:14px;margin-left:7px}
+ #findPart{grid-column:1/3}
+ #billTotal{margin:0;grid-column:1/3;font-size:12px}
+ #showBuilding:not([hidden]){bottom:10px;font-size:12px}
+}
+#showBuilding[hidden]{display:none}
+#locator{position:absolute;width:32px;height:32px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 2px var(--red),0 2px 10px #27130070;pointer-events:none;transform:translate(-50%,-50%)}
+#locator:before{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--red);border:2px solid white}
+.travelling .title,.billing .title{background:#fffefaed;padding:7px 10px;border-radius:6px}
+.billing .title{max-width:85%;top:14px;left:14px}
+.billing h1{font-size:18px;letter-spacing:0;margin:0}
+.billing #stats{max-width:none;margin-top:4px;font-size:12px}
+@media(max-width:830px){.billing .title{left:8px;top:8px}.billing h1{font-size:14px}.billing #stats{display:none}}

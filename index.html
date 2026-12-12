@@ -17,8 +17,9 @@
 <button id="save" data-icon="down">匯出 · Export</button>
 </header>
 <main>
-<aside>
+<aside id="settings">
 <div class="row intro"><h2>參數 · Parameters</h2><button id="restore" data-icon="undo">重設 · Reset</button></div>
+<button id="bill" type="button" aria-controls="inventory" aria-expanded="false"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M15 4v16"/></svg>用料清單 · Bill of materials <span>→</span></button>
 <label class="landscape"><input id="landscape" type="checkbox"> 景觀 · Landscape</label>
 <button id="shuffleTrees" hidden>更換樹種 · Shuffle trees</button>
 <small id="gardenStatus" role="status"></small>
@@ -38,6 +39,14 @@
 </fieldset>
 <div id="parameters"></div>
 </aside>
+<aside id="inventory" hidden>
+<div class="bill-head">
+<div class="row"><h2>用料清單<br><span>Bill of materials</span></h2><button id="closeBill" data-icon="close" title="返回參數 · Back to parameters"></button></div>
+<input id="findPart" type="search" aria-label="搜尋構件 · Search parts" placeholder="搜尋構件 · Search parts">
+<div id="billTotal" role="status"></div>
+</div>
+<div id="billRows"></div>
+</aside>
 <section>
 <div id="canvas"></div>
 <svg id="lines" aria-hidden="true"></svg>
@@ -49,6 +58,8 @@
 <button id="study" aria-pressed="false" title="聚焦斗栱 · Focus on dougong">聚焦斗栱 · Focus on dougong</button>
 <button data-icon="layers" id="layers" title="顯示或隱藏圖層 · Show or hide layers">圖層 · Layers</button>
 </div>
+<div id="locator" hidden aria-hidden="true"></div>
+<button id="showBuilding" hidden>← 全樓 · Show building</button>
 <div id="parts" hidden></div>
 <div class="bar">
 <button data-icon="play" id="spin">旋轉 · Turntable</button><i></i>
@@ -69,5 +80,7 @@
 <script src="assets/js/pavilion.js"></script>
 <!-- EZ Tree offline bundle -->
 <script src="assets/js/garden.js"></script>
+<script src="assets/js/bill.js"></script>
+<script src="assets/js/navigation.js"></script>
 <script src="assets/js/studio.js"></script>
 </html>

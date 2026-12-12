@@ -2,8 +2,27 @@
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import assert from 'node:assert/strict'
-const js=['assets/js/vendor/three.min.js','assets/js/vendor/STLLoader.js','assets/js/building-data.js','assets/js/pavilion.js','assets/js/garden.js']
-const {T,applyFinish,materials,fitDepth,pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden}=runInNewContext(js.map(p=>readFileSync(p,'utf8')).join(';\n')+';({T,applyFinish,materials,fitDepth,pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden})',{atob,console,TextDecoder,structuredClone,timberTexture:()=>new T.Texture()})
+const js=['assets/js/vendor/three.min.js','assets/js/vendor/STLLoader.js','assets/js/building-data.js','assets/js/pavilion.js','assets/js/garden.js','assets/js/bill.js']
+const {T,billOfMaterials,applyFinish,materials,fitDepth,pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden}=runInNewContext(js.map(p=>readFileSync(p,'utf8')).join(';\n')+';({T,billOfMaterials,applyFinish,materials,fitDepth,pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden})',{atob,console,TextDecoder,structuredClone,timberTexture:()=>new T.Texture()})
+const atlasIds=new Set(JSON.parse(readFileSync('assets/js/catalog.js','utf8').split('const catalog=')[1]).items.map(p=>p.id))
+function checkBill(levels){
+ const rows=billOfMaterials(levels),meshes=levels.flatMap(l=>l.children)
+ const assigned=rows.flatMap(r=>[...r.meshes])
+ assert.equal(assigned.length,meshes.length)
+ assert.equal(new Set(assigned).size,meshes.length)
+ for(const r of rows){
+  assert(atlasIds.has(r.ref),r.title)
+  assert(r.samples.length>0&&r.samples.every(s=>Number.isFinite(s.point.length())&&s.span>0))
+  assert.equal([...r.sizes.values()].reduce((a,b)=>a+b,0),r.samples.length)
+ }
+ const count=id=>rows.find(r=>r.id===id)?.samples.length||0
+ const instances=key=>meshes.filter(m=>m.name.startsWith(key+' ·')).reduce((n,m)=>n+m.count,0)
+ for(const key of ['lu','lu-corner','san','jiao','hall-post','leaf','triangle','slat','curve','lattice-double']){
+  assert.equal(count(key),instances(key))
+ }
+ assert.equal(count('rafter'),meshes.filter(m=>m.name==='round · rafterEnd').reduce((n,m)=>n+m.count,0))
+ assert.equal(count('tread'),count('riser'))
+}
 const cfg={width:24,depth:22,nx:3,nz:2,splits:2,height:11,grade:6,pitch:64,eaves:4,lift:82,rails:true,profile:'fold'}
 // The browser supplies the grain canvas. Check the finish mapping and UVs
 // on the same model across switches, including the wood-coloured rafter tips.
@@ -82,6 +101,7 @@ for(const floors of [1,2,3])for(const shape of ['rect','6','8'])for(const walls 
  const {levels}=pavilion({...cfg,shape,layout:'inner',tiers:floors,floors,walls,roof:'xie',opening:45*(floors-1)})
  const meshes=levels.flatMap(l=>l.children)
  const instances=part=>meshes.filter(m=>m.name.startsWith(part+' ·')).reduce((n,m)=>n+m.count,0)
+ checkBill(levels)
  assert.equal(instances('leaf'),2)
  assert.equal(instances('lattice-double')>0,walls==='lattice')
  assert.equal(levels.filter(l=>l.name.includes('Floor deck')).length,floors-1)
@@ -267,6 +287,7 @@ console.log('27 first-floor studies and a corner-only plan passed')
 // Inspect generated meshes at every interface instead of assuming a stone base upstairs.
 function checkUpperDecks(options){
  const {frames,levels,well}=pavilion(options)
+ checkBill(levels)
  const f=[0,.06,.055,.05,.048,.044,.04,.035,.03][options.grade]
  const wrapped=options.postJoint==='wrapped'
  for(const [i,frame] of frames.entries()){
