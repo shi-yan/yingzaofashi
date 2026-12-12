@@ -65,7 +65,7 @@ a[download]{text-decoration:none;padding:8px 15px}
 #details{padding-top:23px;line-height:1.6;color:#625e55}
 .metrics{display:grid;grid-template-columns:repeat(3,1fr) 1.2fr;margin-bottom:18px}
 .metrics>div+div{padding-left:17%;border-left:1px solid var(--line)}
-.metrics span{font:27px/1.6 Georgia;color:var(--ink)}
+.metrics>div>span{font:27px/1.6 Georgia;color:var(--ink)}
 .metrics small{font-size:13px;margin-left:6px}
 .tag{display:inline-block;color:#915128;background:#f7eee1;padding:2px 7px;border-radius:4px;font-size:12px;margin-right:6px}
 pre{overflow:auto;background:#f6f4ee;padding:16px;font-size:13px}
@@ -128,3 +128,9 @@ header strong{display:none}
 #explode input{width:25vw}
 }
 @media(max-width:370px){.toolbar button{padding:3px}.toolbar select{max-width:30%}#tabs button{font-size:10px}}
+#details .reading,#content .reading{margin:10px 0 4px;max-width:78ch}
+#details .translation,#content .translation{margin:0 0 18px;max-width:45em;line-height:1.85;font-family:var(--serif)}
+#details footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
+#details .part-title{font:600 18px/1.5 var(--serif);color:var(--ink);text-wrap:balance}
+.metrics .label{letter-spacing:.65px}
+.metrics .unit{white-space:nowrap;font-style:normal}

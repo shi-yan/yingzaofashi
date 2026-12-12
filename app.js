@@ -252,12 +252,12 @@ function list(){
 $('#search').oninput=list
 $('#menu').onclick=()=>$('aside').classList.toggle('visible')
 const guide=[
- '材 defines a cross-section shared by many members. Divide the tall face into 15 equal parts to get a modular fen. The narrow face is always 10 of those parts. Changing grade rescales both faces together.',
- '華栱 projects from the wall. 泥道栱 runs along it. Their opposing notches allow them to cross at a bearing block. The other arms spread loads at different levels of the stack.',
+ 'The timber module (材) defines a cross-section shared by many members. Divide the tall face into 15 equal parts to get a modular fen. The narrow face is always 10 of those parts. Changing grade rescales both faces together.',
+ 'The projecting arm (華栱) extends perpendicular to the wall. The wall-line arm (泥道栱) runs along it. Their opposing notches allow them to cross on a bearing block (枓). The other arms spread loads at different levels of the stack.',
  'An angled timber reaches through the bracket set. Its slope and rear support depend on the surrounding roof structure.',
- 'The carved end projects beyond the bracket set and crosses a 令栱. The 25-fen dimension starts at the supporting block center.',
+ 'The carved end projects beyond the bracket set and crosses a crowning arm (令栱). The 25-fen dimension starts at the supporting block center.',
  'A bearing block supports the next timber. The raised corners beside the slots are called ears. Two ears form one channel and four ears form a crossing.',
- 'Count outward projections from the base block. One projection gives 四鋪作, two give 五鋪作, and so on up to five. The joint study models the lower courses of a single projection.',
+ 'Count outward projections from the base block. One projection gives a four-course set (四鋪作), two give a five-course set (五鋪作), and so on up to five. The joint study models the lower courses of a single projection.',
  'The projecting balcony has its own bracket sets. The book reduces their reach by one or two steps relative to the upper building.',
  'A beam carries roof framing across supports. The rafter count describes the span in roof bays. The actual length depends on the building.',
  'Lintels run between column heads. Their ends are reduced to enter the columns. These samples show the stock before joint cutting.',
@@ -272,28 +272,51 @@ const guide=[
 ]
 guide.push('The roof profile is constructed from ridge to eave. The first drop is one tenth of the rise. Subsequent corrections halve at each step.',...catalog.chapters.map(c=>c.note))
 const gradeUse=['Main hall of nine to eleven bays','Main hall of five to seven bays','Three to five bays in a palace hall or seven in a hall','Three bays in a palace hall or five in a hall','Small three-bay palace hall or large three-bay hall','Pavilions or small halls','Small halls and pavilions','Caissons or small pavilions with many bracket sets']
+function parallel(en,zh){
+ return '<p class="reading" lang="en">'+en+'</p><p class="translation" lang="zh-Hant">'+zh+'</p>'
+}
+function pending(g){
+ return parallel(...(pendingText[g]||[gaps[g],pendingZh[groups[g][0]]||'其餘構件、榫卯切削及裝飾輪廓']))
+}
+function introduction(item){
+ if(item.id==='hua-single')return parallel(
+  'The intercolumn projecting arm (華栱) projects from the wall. The wall-line arm (泥道栱) runs along it. Their opposing notches allow them to cross on a bearing block (枓). The other arms spread loads at different levels of the stack.',
+  '補間鋪作中的華栱垂直於牆面向外挑出，泥道栱則沿牆面橫向安放。兩栱的槽口一上一下，彼此咬合，在枓上交叉。其餘各栱在鋪作的不同層次分散荷載。')
+ return parallel(guide[item.g],guideZh[groups[item.g][0]])
+}
 function details(){
  const {g,ref,code,dims,note}=current
  const status=({Section:'截面',Study:'示意',Profile:'輪廓',Assembly:'組合'})[current.status]||'模型'
  const badge=status+' · '+current.status
  const modular=current.id==='infill-single'||current.id==='infill-double'
  const u=g>=18&&!modular ? 0.1 : current.id.startsWith('cai-')?+code.match(/fen = ([.\d]+)/)[1]:.4
+ const ordinary=g>=18&&!modular
+ const units=ordinary?'ordinary fen <span class="unit">(分)</span>':'modular fen <span class="unit">(材分)</span>'
+ const title=current.en+' ('+current.zh.replace(/（(.+)）$/,' · $1')+')'
+ const interpretation=parallel(sizeReading(note),modelZh[note])
  const d=$('#details')
  all('#tabs button').forEach((b,i)=>b.classList.toggle('active',tab===i))
  all('#tabs button')[2].textContent='來源 · Sources ('+current.sources.length+')'
  if(tab===0){
- d.innerHTML='<div class="metrics">'+['長 Length · X','寬 Width · Y','高 Height · Z',g>=18&&!modular?'一分 · ordinary fen':'一材分 · modular fen'].map((label,i)=>`<div><div class="label">${label}</div><span>${i===3?u:dims[i]}</span><small>寸 cun</small>${i===3?'':'<div>'+ +(dims[i]/u).toFixed(2)+' 分 fen</div>'}</div>`).join('')+'</div><span class="tag">'+badge+'</span>'+(current.caution?'<b>異文 · Source discrepancy · </b>':'')+note+'<br><small>STL 外框尺寸 · STL bounds in cun · '+ (modular?'Grade 6 · fixed 1.2 cun thickness':g>=18?'10 cun = 1 chi':current.id.startsWith('cai-')?current.en.split(' · ')[1]:'Grade 6')+' · Each view fits the selected part.</small>'
+ const grade=current.id.startsWith('cai-')?Number(current.id.slice(4)):6
+ const scale=ordinary?'10 cun = 1 chi':'Grade '+grade+(modular?' with a fixed thickness of 1.2 cun':'')
+ const scaleZh=ordinary?'10 寸為 1 尺':'第 '+grade+' 等材'+(modular?'，厚度固定為 1.2 寸':'')
+ d.innerHTML='<div class="metrics">'+['Length (長) · X','Width (寬) · Y','Height (高) · Z','1 '+units].map((label,i)=>
+  `<div><div class="label">${label}</div><span>${i===3?u:dims[i]}</span><small>cun (寸)</small>${i===3?'':'<div>'+ +(dims[i]/u).toFixed(2)+' fen ('+(ordinary?'分':'材分')+')</div>'}</div>`).join('')+
+  '</div><b class="part-title">'+title+'</b> <span class="tag">'+badge+'</span>'+(current.caution?'<b>Source discrepancy · 異文</b>':'')+interpretation+
+  '<footer>'+parallel('STL bounds in cun (寸) · '+scale+'. Each view fits the selected part.','STL 外框尺寸以寸計，'+scaleZh+'。視圖依所選構件自動縮放。')+'</footer>'
  }else if(tab===1){
  d.innerHTML='<button id="copy">複製 · Copy code</button><pre></pre>'
  d.querySelector('pre').textContent=code
  $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(code);$('#copy').textContent='已複製 · Copied'}catch{window.getSelection().selectAllChildren($('pre'))}}
  }else{
- d.innerHTML='<div class="evidence"><h3>'+current.zh+' · '+current.en+' · '+badge+'</h3>'+
-  (current.caution?'<p class="caution">'+current.caution+'</p>':'')+
-  '<p>'+guide[g]+'</p>'+(current.id.startsWith('cai-')?'<p>常見用途 · Typical use — '+gradeUse[items.indexOf(current)]+'.</p>':'')+
-  '<b>模型解讀 · Model interpretation</b><p>'+note+'</p><h3>出處與對照 · Sources & comparisons</h3>'+
+ d.innerHTML='<div class="evidence"><h3>'+title+' · '+badge+'</h3>'+
+  (current.caution?'<section class="caution">'+parallel(current.caution,modelZh[current.caution])+'</section>':'')+
+  introduction(current)+(current.id.startsWith('cai-')?'<b>Typical use · 常見用途</b>'+parallel(gradeUse[items.indexOf(current)],gradeUseZh[items.indexOf(current)]):'')+
+  '<b>Model interpretation · 模型解讀</b>'+interpretation+'<h3>Sources & comparisons · 出處與對照</h3>'+
   current.sources.map(s=>'<div>'+link(s.url,s.title)+'<span>'+s.detail+'</span></div>').join('')+
-  '<p>These two transcriptions may share a textual tradition. If highlighting is unavailable, find the phrase shown above in the linked volume.</p><b>待考 · Still to audit in this section</b><p>'+gaps[g]+'</p></div>'
+  parallel('These two transcriptions may share a textual tradition. If highlighting is unavailable, search the linked volume for the quoted phrase.','兩種錄文可能出自同一傳本系統。若連結沒有標示原句，可在該卷搜尋上列引文。')+
+  '<b>Still to audit in this section · 本節待考</b>'+pending(g)+'</div>'
  }
 }
 all('#tabs button').forEach((b,i)=>b.onclick=()=>{tab=i;details();if(i)$('#info').scrollIntoView({block:'start'})})
@@ -374,9 +397,9 @@ function modal(title,body){
 }
 $('#close').onclick=()=>dialog.close()
 function audit(g){
- modal('構件清單 · Inventory',`<p>${items.filter(a=>a.g<18).length} 大木作 and ${items.filter(a=>a.g>=18).length} 小木作 models, including layout and assembly studies. This is a working reconstruction. All modeled entries have source links. 拒馬義子 has a separate historical record. Named gaps below are examples, not a complete list.</p>
- <p>Section models show stock dimensions. Profiles include shaped cuts. Studies include inferred geometry. Joinery and assembly fit remain unverified.</p>`+
- groups.map(([z,e],i)=>i===recordGroup?'<button id="readRecord">卷八 · 拒馬義子 · Read historical record</button>':`<div id="g${i}"><b>卷${vol(i)} · ${z} · ${e} (${items.filter(a=>a.g===i).length})</b><p>待補 · Pending — ${gaps[i]}</p></div>`).join('')+'<button id="allParts">全部構件 · Show all models ↓</button>')
+ modal('構件清單 · Inventory',`<p>${items.filter(a=>a.g<18).length} structural timber (大木作) and ${items.filter(a=>a.g>=18).length} joinery (小木作) models, including layout and assembly studies. This is a working reconstruction. All modeled entries have source links. The historical entry (拒馬義子) is listed separately. The list below gives examples of outstanding work.</p><p lang="zh-Hant">圖錄包含大木作與小木作的構件、佈局及組合模型。各模型均附出處，拒馬義子另列史料條目。下列待考項目為例舉。</p>
+ <p>Section models show stock dimensions. Profiles include shaped cuts. Studies include inferred geometry. Joinery and assembly fit remain unverified.</p><p lang="zh-Hant">截面模型顯示原材尺寸，輪廓模型包含切削形狀，示意模型含推定的部分。榫卯及組合後的密合度仍待驗證。</p>`+
+ groups.map(([z,e],i)=>i===recordGroup?'<button id="readRecord">卷八 · 拒馬義子 · Read historical record</button>':`<div id="g${i}"><b>卷${vol(i)} · ${z} · ${e} (${items.filter(a=>a.g===i).length})</b> · Pending · 待補${pending(i)}</div>`).join('')+'<button id="allParts">全部構件 · Show all models ↓</button>')
  $('#readRecord').onclick=showRecord
  $('#allParts').onclick=()=>{
   $('#allParts').replaceWith(...items.map(item=>{
