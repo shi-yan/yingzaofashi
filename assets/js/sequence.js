@@ -183,6 +183,11 @@ function frameStep(){
  orbit.update()
  dirty=true
 }
+// Zero-based part references restart at A on each step, then AA after Z.
+function partLetter(index){
+ const prefix=index<26?'':partLetter(Math.floor(index/26)-1)
+ return prefix+String.fromCharCode(65+index%26)
+}
 function showStep(index){
  if(index<0||index>=steps.length)return
  endFlight()
@@ -204,7 +209,7 @@ function showStep(index){
  $('#stepParts').innerHTML=step.parts.map((part,i)=>{
   const [cn,english]=stockNotes[part.id]?.slice(1)||assemblyNotes[part.id]||notes[part.id]
   const link=part.ref===part.id?'構件圖錄 · Timber Atlas':'圖錄參照 · Related atlas study'
-  return '<a class="step-card" href="'+atlas+'#'+part.ref+'" target="_blank" rel="noopener"><div><b>'+(i+1)+'</b><strong>'+part.title+'</strong><em>× '+part.samples.length+'</em></div><p>'+cn+'</p><p>'+english+'</p><span>'+icon('book')+link+' ↗</span></a>'
+  return '<a class="step-card" href="'+atlas+'#'+part.ref+'" target="_blank" rel="noopener"><div><b>'+partLetter(i)+'</b><strong>'+part.title+'</strong><em>× '+part.samples.length+'</em></div><p>'+cn+'</p><p>'+english+'</p><span>'+icon('book')+link+' ↗</span></a>'
  }).join('')
  $('#manual').scrollTop=0
  const back=previous===index+1
@@ -265,7 +270,7 @@ function stepMarkers(){
    const a=Math.min(w-16,Math.max(16,x+sign*42)),b=Math.max(78,Math.min(h-18,y+offset))
    if(used.some(p=>Math.hypot(p.x-a,p.y-b)<31))continue
    used.push({x:a,y:b})
-   markup+='<path d="M'+x+' '+y+' L'+a+' '+b+'" stroke="#813417" stroke-width="1.5"/><circle cx="'+x+'" cy="'+y+'" r="3" fill="#813417" stroke="white"/><circle cx="'+a+'" cy="'+b+'" r="12" fill="#98351e" stroke="white" stroke-width="2"/><text x="'+a+'" y="'+(b+4)+'" text-anchor="middle" font-size="12" font-weight="bold" fill="white">'+(i+1)+'</text>'
+   markup+='<path d="M'+x+' '+y+' L'+a+' '+b+'" stroke="#813417" stroke-width="1.5"/><circle cx="'+x+'" cy="'+y+'" r="3" fill="#813417" stroke="white"/><circle cx="'+a+'" cy="'+b+'" r="12" fill="#98351e" stroke="white" stroke-width="2"/><text x="'+a+'" y="'+(b+4)+'" text-anchor="middle" font-size="12" font-weight="bold" fill="white">'+partLetter(i)+'</text>'
    break
   }
  }
