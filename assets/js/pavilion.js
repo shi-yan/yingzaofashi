@@ -2,7 +2,7 @@
 const T=THREE, V=(x,y,z)=>new T.Vector3(x,y,z), tau=Math.PI*2
 const palette={
  stone:0xb8afa0,light:0xd0c9bb,shade:0x958976,base:0x88765f,
- red:0xa63820,ox:0x71261c,rail:0xbc4928,cream:0xf1ce8c,wood:0xb56a37,
+ red:0xa63820,ox:0x71261c,rail:0xbc4928,cream:0xf1ce8c,rafterEnd:0xf1ce8c,wood:0xb56a37,
  gold:0xd39b47,deep:0x1f4847,jade:0x37766c,blue:0x356061,
  roof:0x344753,cap:0x4b616e,edge:0x25313a,ridge:0x47606a,finial:0xc58939
 }
@@ -68,6 +68,47 @@ stock['platform-hua']=stock.hua.clone()
 const materials={}
 for(const [key,color] of Object.entries(palette)){
  materials[key]=new T.MeshStandardMaterial({color:new T.Color(color).convertSRGBToLinear(),roughness:.83,metalness:key==='finial'?.38:0,side:T.DoubleSide})
+}
+// Each paint used on timber shares one grain map in the plain finish.
+// Small differences in board value keep adjoining pieces legible in shade.
+const timberValue={red:.89,ox:.63,rail:.79,wood:1,gold:1.18,deep:.68,jade:.94,blue:.81,rafterEnd:1.1}
+let grain
+function applyFinish(root,cfg){
+ const plain=cfg.finish==='plain',dark=cfg.tone==='dark'
+ if(plain&&!grain){
+  grain=timberTexture()
+  grain.encoding=T.sRGBEncoding
+ }
+ for(const [key,mat] of Object.entries(materials)){
+  const timber=plain&&Object.hasOwn(timberValue,key)
+  let color=palette[key]
+  if(timber)color=dark?0x976f63:0xffffff
+  if(plain&&key==='cream')color=0xf7f1e3
+  if(plain&&key==='finial')color=0x655347
+  mat.color.setHex(color).convertSRGBToLinear()
+  if(timber)mat.color.multiplyScalar(Math.min(timberValue[key],dark?1.18:1))
+  mat.roughness=timber&&dark ? .55 : .83
+  const map=timber?grain:null
+  if(mat.map!==map){mat.map=map;mat.needsUpdate=true}
+ }
+ if(!plain)return
+ // STL parts and custom faces have no UVs. Project along the long axis
+ // in local coordinates so the grain moves with each exploded part.
+ root.traverse(mesh=>{
+  if(!mesh.isMesh||!mesh.material.map)return
+  const g=mesh.geometry,{position,normal,uv}=g.attributes
+  if(uv)return
+  if(!g.boundingBox)g.computeBoundingBox()
+  const size=g.boundingBox.getSize(V()),upright=size.y>Math.max(size.x,size.z)
+  const coords=new T.BufferAttribute(new Float32Array(position.count*2),2)
+  for(let i=0;i<position.count;i++){
+   const x=position.getX(i),y=position.getY(i),z=position.getZ(i)
+   const u=upright?y:Math.abs(normal.getX(i))>.85?z:x
+   const v=upright?x+z:Math.abs(normal.getY(i))>.75?z:y
+   coords.setXY(i,u/6+.5,v/3+.5)
+  }
+  g.setAttribute('uv',coords)
+ })
 }
 function footprint(cfg){
  const rect=cfg.shape==='rect', n=rect?4:+cfg.shape
@@ -896,7 +937,7 @@ function pavilion(cfg,study=false){
      const aa=course(u,cuts[j-1],-.29),bb=course(u,cuts[j],-.29)
      rod(aa,bb,.3,.3,'wood','round',.06)
     }
-    rod(course(u,0,-.29),course(u,.02,-.29),.255,.255,'cream','round',.07)
+    rod(course(u,0,-.29),course(u,.02,-.29),.255,.255,'rafterEnd','round',.07)
    }
    for(let k=0;k<8;k++){
     rod(point(0,k*stop/8,-.33),point(0,(k+1)*stop/8,-.33),.46,.46,'ox','cube',.13)

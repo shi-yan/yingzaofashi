@@ -22,13 +22,27 @@
 <label class="landscape"><input id="landscape" type="checkbox"> 景觀 · Landscape</label>
 <button id="shuffleTrees" hidden>更換樹種 · Shuffle trees</button>
 <small id="gardenStatus" role="status"></small>
+<fieldset id="finishes">
+<h3>裝飾風格 <span>Finish</span></h3>
+<div class="options" id="finish">
+<button data-choice="painted">彩繪 <span>Painted</span></button>
+<button data-choice="plain">素面 <span>Plain</span></button>
+</div>
+<div id="tones" hidden>
+<h3>木色 <span>Timber tone</span></h3>
+<div class="options" id="tone">
+<button data-choice="light">淺木色 <span>Light</span></button>
+<button data-choice="dark">深木色 <span>Dark</span></button>
+</div>
+</div>
+</fieldset>
 <div id="parameters"></div>
 </aside>
 <section>
 <div id="canvas"></div>
 <svg id="lines" aria-hidden="true"></svg>
 <div id="guide" hidden><button id="allLayers">全覽 · Full stack</button><div id="cards"></div></div>
-<div class="title"><h1></h1><div id="stats"></div></div>
+<div class="title"><button id="exitCorner">← 返回全樓 · Back to building</button><h1></h1><div id="stats"></div></div>
 <div class="tools">
 <select id="projection" aria-label="投影方式 · Projection"><option value="ortho">正交 · Orthographic</option><option value="perspective">透視 · Perspective</option></select>
 <select aria-label="視角 · Camera preset" id="camera"><option value="Oblique">斜視 · Oblique</option><option value="Front">正面 · Front</option><option value="Side">側面 · Side</option><option value="Plan">平面 · Plan</option><option value="Corner">轉角 · Corner</option></select>
@@ -51,6 +65,7 @@
 <script src="assets/js/vendor/STLLoader.js"></script>
 <script src="assets/js/vendor/GLTFExporter.js"></script>
 <script src="assets/js/building-data.js"></script>
+<script src="assets/js/timber-texture.js"></script>
 <script src="assets/js/pavilion.js"></script>
 <!-- EZ Tree offline bundle -->
 <script src="assets/js/garden.js"></script>

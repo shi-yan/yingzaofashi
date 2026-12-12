@@ -3,8 +3,29 @@ import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import assert from 'node:assert/strict'
 const js=['assets/js/vendor/three.min.js','assets/js/vendor/STLLoader.js','assets/js/building-data.js','assets/js/pavilion.js','assets/js/garden.js']
-const {T,fitDepth,pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden}=runInNewContext(js.map(p=>readFileSync(p,'utf8')).join(';\n')+';({T,fitDepth,pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden})',{atob,console,TextDecoder,structuredClone})
+const {T,applyFinish,materials,fitDepth,pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden}=runInNewContext(js.map(p=>readFileSync(p,'utf8')).join(';\n')+';({T,applyFinish,materials,fitDepth,pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden})',{atob,console,TextDecoder,structuredClone,timberTexture:()=>new T.Texture()})
 const cfg={width:24,depth:22,nx:3,nz:2,splits:2,height:11,grade:6,pitch:64,eaves:4,lift:82,rails:true,profile:'fold'}
+// The browser supplies the grain canvas. Check the finish mapping and UVs
+// on the same model across switches, including the wood-coloured rafter tips.
+{
+ const {root}=pavilion({...cfg,shape:'rect',layout:'rim',tiers:1,walls:'plaster'})
+ const original=Object.values(materials).map(m=>m.color.clone())
+ for(const tone of ['light','dark']){
+  applyFinish(root,{finish:'plain',tone})
+  for(const key of ['stone','light','base','shade','roof','cap','edge','ridge']){
+   assert(materials[key].color.equals(original[Object.keys(materials).indexOf(key)]))
+   assert(!materials[key].map)
+  }
+  for(const key of ['wood','red','gold','deep','jade','rafterEnd'])assert(materials[key].map)
+  assert(!materials.cream.map&&materials.cream.color.b>.7)
+  assert.equal(materials.wood.color.r<.6,tone==='dark')
+  root.traverse(m=>{
+   if(m.isMesh&&m.material.map)assert(m.geometry.attributes.uv.array.every(Number.isFinite))
+  })
+ }
+ applyFinish(root,{finish:'painted'})
+ Object.values(materials).forEach((m,i)=>assert(!m.map&&m.color.equals(original[i])))
+}
 // A distant exploded model must still resolve the .14-chi gap between
 // tiles and roof lining, even with a 16-bit depth buffer.
 {

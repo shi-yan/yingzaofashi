@@ -15,18 +15,20 @@ const icon=k=>`<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="${['
 $$('[data-icon]').forEach(el=>{el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon));if(el.title)el.setAttribute('aria-label',el.title)})
 const local=location.protocol==='file:',atlas=local?'Timber-Atlas.html':'atlas.html'
 $('#atlas').href=atlas
-const defaults={postJoint:'forked',landscape:false,treeSeed:0,shape:'rect',roof:'xie',walls:'plaster',windowSeed:0,opening:25,floors:2,viewMode:'perspective',porch:'ground',galleryDepth:4,stairs:true,balcony:false,setback:16,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,jumps:2,arm:'xia',infill:'plaster',eaves:3.5,lift:82,rails:true}
+const defaults={finish:'painted',tone:'light',postJoint:'forked',landscape:false,treeSeed:0,shape:'rect',roof:'xie',walls:'plaster',windowSeed:0,opening:25,floors:2,viewMode:'perspective',porch:'ground',galleryDepth:4,stairs:true,balcony:false,setback:16,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,jumps:2,arm:'xia',infill:'plaster',eaves:3.5,lift:82,rails:true}
 const cfg={...defaults}
 const range={galleryDepth:[3,7],setback:[0,22],treeSeed:[0,4294967295],windowSeed:[0,4294967295],floors:[1,3],opening:[0,90],width:[18,44],depth:[16,36],nx:[1,6],nz:[1,5],splits:[1,3],height:[7,17],pitch:[38,90],jumps:[1,3],eaves:[2,7],lift:[0,100],grade:[1,8],tiers:[1,3]}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)))
 function loadSettings(){
  const q=new URLSearchParams(location.hash.slice(1))
  // Older shared URLs sometimes specify only a subset of the parameters.
- if([...q.keys()].some(k=>k!=='landscape'&&k!=='treeSeed'&&k!=='postJoint'))Object.assign(cfg,{walls:'lattice',floors:1,viewMode:'ortho',porch:'none'})
+ if([...q.keys()].some(k=>k!=='landscape'&&k!=='treeSeed'&&k!=='postJoint'&&k!=='finish'&&k!=='tone'))Object.assign(cfg,{walls:'lattice',floors:1,viewMode:'ortho',porch:'none'})
  if(q.has('shape')&&!q.has('roof'))Object.assign(cfg,{roof:'hip',walls:'open'})
  for(const [k,v] of q){
   if(Object.hasOwn(range,k)&&Number.isFinite(+v))cfg[k]=clamp(+v,...range[k])
   if(k==='eaves'&&Number.isFinite(+v))cfg.eaves=clamp(+v*2,4,14)/2
+  if(k==='finish'&&['painted','plain'].includes(v))cfg.finish=v
+  if(k==='tone'&&['light','dark'].includes(v))cfg.tone=v
   if(k==='postJoint'&&['forked','wrapped'].includes(v))cfg.postJoint=v
   if(k==='arm'&&['hua','xia','pizhu'].includes(v))cfg.arm=v
   if(k==='infill'&&['open','plaster','wood'].includes(v))cfg.infill=v
@@ -69,6 +71,10 @@ sun.shadow.bias=-.00016
 scene.add(sun,sun.target,new T.HemisphereLight(0xfffcf4,0xe4d4bd,.53))
 const rim=new T.DirectionalLight(0xe9f2ff,.23)
 rim.position.set(-45,46,-57);scene.add(rim)
+// Light reflected from the ground reveals the underside of unpainted arms.
+const bounce=new T.DirectionalLight(0xfff1df,.48)
+bounce.position.set(-40,-26,19)
+scene.add(bounce)
 const floor=new T.Mesh(new T.PlaneGeometry(170,170),new T.ShadowMaterial({opacity:.21,color:0x432918}))
 floor.rotation.x=-Math.PI/2;floor.position.y=-.04;floor.receiveShadow=true;scene.add(floor)
 const grid=new T.GridHelper(105,42,0xb7ae9d,0xb7ae9d)
@@ -158,7 +164,11 @@ function fields(){
   schedule()
  }
  $('#cornerView').disabled=study
- $('#cornerView').onclick=()=>{$('#camera').value='Corner';fit()}
+ updateCornerButton()
+ $('#cornerView').onclick=()=>{
+  if($('#camera').value==='Corner')return $('#fit').click()
+  $('#camera').value='Corner';fit()
+ }
  $$('#parameters input[type=range]').forEach(progress)
  $$('#parameters [data-choice]').forEach(b=>b.onclick=()=>{
   const k=b.parentNode.id
@@ -199,6 +209,12 @@ function previewPlan(){
  if(warning.classList.contains('warning'))warning.remove()
  if(min<3.2*([.6,.55,.5,.48,.44,.4,.35,.3][cfg.grade-1]/.4))$('#mini').insertAdjacentHTML('afterend','<p class="warning">鋪作可能相撞，請減少間數或縮小用材。<br>Bracket sets may overlap. Reduce bays or use a smaller timber section.</p>')
 }
+function layerColor(key){
+ const {color,map}=materials[key]
+ const sample=color.clone()
+ if(map)sample.multiply(new T.Color(0xc38953).convertSRGBToLinear())
+ return sample.convertLinearToSRGB().getHexString()
+}
 function labels(){
  const {w,d,rect}=building.plan
  const names=rect?(cfg.roof==='xie'?['廈兩頭造','Hip & gable']:['四阿殿','Hipped hall']):cfg.shape==='6'?['六角亭','Hexagonal pavilion']:['八角亭','Octagonal pavilion']
@@ -209,7 +225,7 @@ function labels(){
   $('#stats').textContent=building.cut.example?'補間為示意 · Added midspan example':
    (building.sets[1].between?'轉角與補間 · Corner & intercolumn':'轉角與柱頭 · Corner & column head')
  }
- $('#parts').innerHTML='<div class="row"><b>圖層 · Layers</b><button id="show">全選 · Show all</button></div>'+building.levels.map((l,i)=>`<label><input type="checkbox" data-index="${i}" ${l.visible?'checked':''}><b style="background:#${palette[l.userData.color].toString(16).padStart(6,'0')}"></b>${l.name}</label>`).join('')
+ $('#parts').innerHTML='<div class="row"><b>圖層 · Layers</b><button id="show">全選 · Show all</button></div>'+building.levels.map((l,i)=>`<label><input type="checkbox" data-index="${i}" ${l.visible?'checked':''}><b style="background:#${layerColor(l.userData.color)}"></b>${l.name}</label>`).join('')
  $('#show').onclick=()=>{hidden.clear();building.levels.forEach(l=>l.visible=true);labels();separate()}
 }
 $('#parts').onchange=e=>{
@@ -269,6 +285,23 @@ $('#landscape').onchange=e=>{
  resize()
  history.replaceState(null,'','#'+new URLSearchParams(cfg))
 }
+function refreshFinish(){
+ bounce.visible=cfg.finish==='plain'
+ applyFinish(building.root,cfg)
+ $('#tones').hidden=cfg.finish!=='plain'
+ for(const b of $$('#finishes [data-choice]')){
+  const active=cfg[b.parentNode.id]===b.dataset.choice
+  b.classList.toggle('on',active)
+  b.setAttribute('aria-pressed',active)
+ }
+ dirty=true
+}
+for(const b of $$('#finishes [data-choice]'))b.onclick=()=>{
+ cfg[b.parentNode.id]=b.dataset.choice
+ refreshFinish()
+ labels()
+ history.replaceState(null,'','#'+new URLSearchParams(cfg))
+}
 function rebuild(){
  job=0
  if(building){
@@ -276,6 +309,7 @@ function rebuild(){
   building.root.traverse(m=>{if(m.isInstancedMesh)m.dispose();else if(m.isMesh)m.geometry.dispose()})
  }
  building=pavilion(cfg,study)
+ refreshFinish()
  scene.add(building.root)
  if(garden)positionGarden(garden,building)
  const bounds=new T.Box3(),mat=new T.Matrix4()
@@ -484,12 +518,18 @@ function spin(v){
  $('#spin').classList.toggle('on',v)
  $('#spin').innerHTML=icon(v?'pause':'play')+(v?'暫停 · Pause':'旋轉 · Turntable')
 }
+function updateCornerButton(){
+ const corner=!study&&$('#camera').value==='Corner'
+ $('#cornerView').textContent=corner?'← 返回全樓 · Back to building':'轉角鋪作 · Inspect corner ↗'
+ $('#cornerView').classList.toggle('on',corner)
+ $('section').classList.toggle('detail',corner)
+}
 function fit(){
  if(focused)inspect(null)
  spin(false)
  updateGarden()
  const corner=!study&&$('#camera').value==='Corner'
- $('section').classList.toggle('detail',corner)
+ updateCornerButton()
  if(corner&&+$('#gap').value){
   $('#gap').value=0;separate();return
  }
@@ -512,6 +552,7 @@ $('#camera').onchange=()=>{
  if(study&&$('#camera').value==='Corner')toggleStudy(false,'Corner')
  else fit()
 }
+$('#exitCorner').onclick=()=>$('#fit').click()
 $('#fit').onclick=()=>{$('#camera').selectedIndex=0;fit()}
 $('#spin').onclick=()=>spin(!orbit.autoRotate)
 $('#gap').oninput=separate
@@ -525,7 +566,14 @@ $('#restore').onclick=()=>{
 }
 $('#layers').onclick=()=>{$('#parts').hidden=!$('#parts').hidden;$('#layers').classList.toggle('on',!$('#parts').hidden)}
 document.addEventListener('pointerdown',e=>{if(!$('#parts').hidden&&!e.target.closest('#parts,#layers'))$('#layers').click()})
-document.onkeydown=e=>{if(e.key==='Escape'&&focused){inspect(null);return}if(e.key==='Escape'&&!$('dialog').open){if(study&&!$('section').classList.contains('full')){toggleStudy(false);return}$('section').classList.remove('full');if(!$('#parts').hidden)$('#layers').click()}}
+document.onkeydown=e=>{
+ if(e.key!=='Escape'||$('dialog').open)return
+ if(!$('#parts').hidden)return $('#layers').click()
+ if(focused)return inspect(null)
+ if($('#camera').value==='Corner')return $('#fit').click()
+ if(study&&!$('section').classList.contains('full'))return toggleStudy(false)
+ $('section').classList.remove('full')
+}
 orbit.addEventListener('change',()=>dirty=true)
 orbit.addEventListener('start',()=>spin(false))
 function animate(){
