@@ -8,6 +8,10 @@
 
 ## Timber Atlas
 
+**標尺寸 · Measure** places X, Y and Z dimensions on the model. For uniformly modular parts, change **材等 · Grade** to compare the eight timber grades described in [Volume 4](https://zh.wikisource.org/wiki/營造法式/第四卷#材). A 72 材分 arm measures 28.8 寸 at Grade 6 and 43.2 寸 at Grade 1. Changing the grade previews the conversion while keeping the model fitted to the screen. The eight 材 samples each open their own entry.
+
+Ordinary joinery uses 分 (one tenth of a 寸). Layouts, corner posts with a fixed rise and boards with a fixed thickness retain their sample dimensions. The assembled bracket displays its assembled bounds. Exploding it hides those measurements. Downloaded SCAD and STL files keep their original sample sizes.
+
 Open **Timber-Atlas.html** directly in a WebGL-capable browser. It is self-contained. The modular version is atlas.html. Drag to orbit, scroll or pinch to zoom, use the arrow keys for adjacent models and / to search. Inventory lists gaps. Sources explains the selected family and links to the text.
 
 ## Pavilion Studio

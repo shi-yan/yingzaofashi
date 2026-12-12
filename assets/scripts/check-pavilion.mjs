@@ -2,8 +2,27 @@
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import assert from 'node:assert/strict'
-const js=['assets/js/vendor/three.min.js','assets/js/vendor/STLLoader.js','assets/js/building-data.js','assets/js/pavilion.js','assets/js/garden.js','assets/js/bill.js','assets/js/section.js','assets/js/sequence.js','assets/js/drafting.js','assets/js/manual-data.js']
-const {T,labelBill,dimensions,atlasReadings,assemblySteps,sectionNormal,sectionInstances,billOfMaterials,applyFinish,materials,fitDepth,pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden}=runInNewContext(js.map(p=>readFileSync(p,'utf8')).join(';\n')+';({T,labelBill,dimensions,atlasReadings,assemblySteps,sectionNormal,sectionInstances,billOfMaterials,applyFinish,materials,fitDepth,pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden})',{atob,console,TextDecoder,structuredClone,timberTexture:()=>new T.Texture()})
+const js=['assets/js/vendor/three.min.js','assets/js/vendor/STLLoader.js','assets/js/building-data.js','assets/js/pavilion.js','assets/js/garden.js','assets/js/bill.js','assets/js/section.js','assets/js/sequence.js','assets/js/measurements.js','assets/js/drafting.js','assets/js/manual-data.js']
+const {T,sectionEdges,stock,labelBill,dimensions,atlasReadings,assemblySteps,sectionNormal,sectionInstances,billOfMaterials,applyFinish,materials,fitDepth,pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden}=runInNewContext(js.map(p=>readFileSync(p,'utf8')).join(';\n')+';({T,sectionEdges,stock,labelBill,dimensions,atlasReadings,assemblySteps,sectionNormal,sectionInstances,billOfMaterials,applyFinish,materials,fitDepth,pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden})',{atob,console,TextDecoder,structuredClone,timberTexture:()=>new T.Texture()})
+// The STL pad and the rotated rafter in the PDF each need two continuous
+// sides. Their rim creases alone leave both sides of the drawing open.
+for(const [shape,matrix] of [
+ [stock.base,new T.Matrix4()],
+ [stock.round,new T.Matrix4().makeRotationZ(-Math.PI/2).scale(new T.Vector3(.3,12,.3))]
+]){
+ const {faceA,faceB,position}=sectionEdges(shape)
+ const eye=new T.Vector3(.85,.8,1.2).transformDirection(matrix.invert())
+ let coverage=0
+ for(let i=0;i<faceA.count;i+=2){
+  const dot=attr=>new T.Vector3().fromBufferAttribute(attr,i).dot(eye)
+  if(dot(faceA)*dot(faceB)<0)coverage+=Math.abs(position.getY(i)-position.getY(i+1))
+ }
+ shape.computeBoundingBox()
+ const {min,max}=shape.boundingBox
+ assert(Math.abs(coverage-2*(max.y-min.y))<1e-5)
+}
+assert.equal(sectionEdges(stock.cube).position.count,24)
+
 // The section follows azimuth only, even as the view approaches plan.
 for(const camera of [new T.PerspectiveCamera(),new T.OrthographicCamera()]){
  for(const angle of [0,Math.PI/4,Math.PI,Math.PI*1.9]){

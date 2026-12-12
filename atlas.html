@@ -20,6 +20,11 @@
 <article>
 <section id="stage">
 <div id="scene"></div>
+<svg id="measures" aria-hidden="true"></svg>
+<div id="ruler">
+<label><input type="checkbox" id="measure" checked> 標尺寸 · Measure</label>
+<select id="materialGrade" aria-label="材等 · Timber grade"></select>
+</div>
 <div class="headline"><div id="crumb"></div><h1></h1><div id="english"></div></div>
 <div class="step"><button data-i="left" id="prev" title="上一件 · Previous model"></button><span id="counter"></span><button data-i="right" id="next" title="下一件 · Next model"></button></div>
 <label id="explode" hidden>組合 · Assembled <input id="gap" type="range" min="0" max="14" value="0" aria-label="拆解構件 · Explode assembly"> 拆解 · Exploded</label>
@@ -39,5 +44,6 @@
 </main>
 <dialog><div class="row"><h2></h2><div class="spacer"></div><button id="close" data-i="close" aria-label="關閉 · Close"></button></div><div id="content"></div></dialog>
 <script src="assets/js/vendor/three.min.js"></script><script src="assets/js/vendor/OrbitControls.js"></script><script src="assets/js/vendor/STLLoader.js"></script><script src="assets/js/catalog.js"></script><script src="assets/js/atlas-text.js"></script><script src="assets/js/timber-texture.js"></script>
+<script src="assets/js/measurements.js"></script>
 <script src="assets/js/app.js"></script>
 </html>

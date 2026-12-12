@@ -28,25 +28,48 @@ function sectionShell(geometry,gable){
  return new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(vertices,3))
 }
 
-// Extract hard edges like the illustrated-materials study. Smooth round
-// shafts also need the two view-dependent silhouette edges between the rims.
+// Hard creases and open boundaries are always candidates. A smooth edge
+// becomes a contour only when its adjacent faces straddle the view ray.
+// Match positions because STL faces and cylinder seams duplicate vertices.
 function sectionEdges(g,ribs){
- if(ribs)return {position:new T.Float32BufferAttribute(ribs,3),radial:new T.BufferAttribute(new Float32Array(ribs.length),3)}
- const positions=Array.from(new T.EdgesGeometry(g,38).attributes.position.array)
- const normals=new Array(positions.length).fill(0)
- if(g.type==='CylinderGeometry'||g===stock['hall-post']){
-  if(!g.boundingBox)g.computeBoundingBox()
-  const {min,max}=g.boundingBox
-  const radius=(max.x-min.x)/2
-  const count=g.parameters?.radialSegments||48
-  for(let i=0;i<count;i++){
-   const a=i*tau/count,x=Math.cos(a),z=Math.sin(a)
-   const top=g.parameters?.radiusTop??radius
-   positions.push(x*radius,min.y,z*radius,x*top,max.y,z*top)
-   normals.push(x,Math.sin(Math.PI/count),z,x,Math.sin(Math.PI/count),z)
+ const positions=[],left=[],right=[]
+ function edge(a,b,n1,n2){
+  positions.push(a.x,a.y,a.z,b.x,b.y,b.z)
+  for(const [values,n] of [[left,n1],[right,n2]]){
+   if(n)values.push(n.x,n.y,n.z,n.x,n.y,n.z)
+   else values.push(0,0,0,0,0,0)
   }
  }
- return {position:new T.Float32BufferAttribute(positions,3),radial:new T.Float32BufferAttribute(normals,3)}
+ if(ribs){
+  const zeros=new T.BufferAttribute(new Float32Array(ribs.length),3)
+  return {position:new T.Float32BufferAttribute(ribs,3),faceA:zeros,faceB:zeros}
+ }
+ const pos=g.attributes.position,indices=g.index
+ const vertices=new Map(),pending=new Map(),crease=Math.cos(38*Math.PI/180)
+ function vertex(i){
+  const p=V().fromBufferAttribute(pos,indices?indices.getX(i):i)
+  const key=p.toArray().map(x=>Math.round(x*1e5)).join(',')
+  if(!vertices.has(key))vertices.set(key,{id:vertices.size,p})
+  return vertices.get(key)
+ }
+ function side(a,b,n){
+  const key=a.id<b.id?a.id+':'+b.id:b.id+':'+a.id
+  const prior=pending.get(key)
+  if(!prior){pending.set(key,{a,b,n});return}
+  pending.delete(key)
+  const dot=n.dot(prior.n)
+  if(dot<=crease)edge(a.p,b.p)
+  else if(dot<1-1e-9)edge(a.p,b.p,prior.n,n)
+ }
+ for(let i=0;i<(indices||pos).count;i+=3){
+  const a=vertex(i),b=vertex(i+1),c=vertex(i+2)
+  const n=T.Triangle.getNormal(a.p,b.p,c.p,V())
+  if(!n.lengthSq())continue
+  side(a,b,n);side(b,c,n);side(c,a,n)
+ }
+ for(const {a,b} of pending.values())edge(a.p,b.p)
+ const attribute=values=>new T.Float32BufferAttribute(values,3)
+ return {position:attribute(positions),faceA:attribute(left),faceB:attribute(right)}
 }
 
 // Exploded layers move vertically only. Precompute the plan bounds once,
@@ -94,17 +117,19 @@ function sectionDrawing(model,instructions=false,print=false){
   uniforms:{section:{value:other.normal},weight:{value:1}},
   vertexShader:`
    attribute mat4 placement;
-   attribute vec3 radial;
+   attribute vec3 faceA,faceB;
    uniform vec3 section;
    varying float distanceToCut;
    void main(){
     vec4 p=modelMatrix*placement*vec4(position,1.);
     distanceToCut=dot(p.xyz,section);
-    if(radial.y>0.){
+    if(dot(faceA,faceA)>0.){
      vec3 eye=projectionMatrix[2][3]==0. ? vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]) : cameraPosition-p.xyz;
-     vec3 x=normalize(mat3(placement)[0]),z=normalize(mat3(placement)[2]);
-     vec2 ray=vec2(dot(eye,x),dot(eye,z));
-     if(abs(dot(radial.xz,ray))>radial.y*length(ray))distanceToCut=-1.;
+     // Transform the ray to local coordinates, including nonuniform
+     // scale and rotation. The common determinant cancels in the sign test.
+     mat3 m=mat3(modelMatrix*placement);
+     vec3 ray=vec3(dot(eye,cross(m[1],m[2])),dot(eye,cross(m[2],m[0])),dot(eye,cross(m[0],m[1])));
+     if(dot(faceA,ray)*dot(faceB,ray)>0.)distanceToCut=-1.;
     }
     gl_Position=projectionMatrix*viewMatrix*p;
    }`,
@@ -150,8 +175,7 @@ function sectionDrawing(model,instructions=false,print=false){
   }
   const geo=new T.InstancedBufferGeometry()
   if(!cache.has(g))cache.set(g,sectionEdges(g,m.name==='cap'?l.userData.tileLines:null))
-  const {position,radial}=cache.get(g)
-  geo.setAttribute('position',position);geo.setAttribute('radial',radial)
+  for(const [name,attribute] of Object.entries(cache.get(g)))geo.setAttribute(name,attribute)
   geo.setAttribute('placement',m.isInstancedMesh?m.instanceMatrix.clone():new T.InstancedBufferAttribute(new Float32Array(new T.Matrix4().elements),16))
   geo.instanceCount=m.isInstancedMesh?m.count:1
   const line=new T.LineSegments(geo,ink)

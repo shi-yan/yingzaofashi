@@ -6156,25 +6156,48 @@ function sectionShell(geometry,gable){
  return new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(vertices,3))
 }
 
-// Extract hard edges like the illustrated-materials study. Smooth round
-// shafts also need the two view-dependent silhouette edges between the rims.
+// Hard creases and open boundaries are always candidates. A smooth edge
+// becomes a contour only when its adjacent faces straddle the view ray.
+// Match positions because STL faces and cylinder seams duplicate vertices.
 function sectionEdges(g,ribs){
- if(ribs)return {position:new T.Float32BufferAttribute(ribs,3),radial:new T.BufferAttribute(new Float32Array(ribs.length),3)}
- const positions=Array.from(new T.EdgesGeometry(g,38).attributes.position.array)
- const normals=new Array(positions.length).fill(0)
- if(g.type==='CylinderGeometry'||g===stock['hall-post']){
-  if(!g.boundingBox)g.computeBoundingBox()
-  const {min,max}=g.boundingBox
-  const radius=(max.x-min.x)/2
-  const count=g.parameters?.radialSegments||48
-  for(let i=0;i<count;i++){
-   const a=i*tau/count,x=Math.cos(a),z=Math.sin(a)
-   const top=g.parameters?.radiusTop??radius
-   positions.push(x*radius,min.y,z*radius,x*top,max.y,z*top)
-   normals.push(x,Math.sin(Math.PI/count),z,x,Math.sin(Math.PI/count),z)
+ const positions=[],left=[],right=[]
+ function edge(a,b,n1,n2){
+  positions.push(a.x,a.y,a.z,b.x,b.y,b.z)
+  for(const [values,n] of [[left,n1],[right,n2]]){
+   if(n)values.push(n.x,n.y,n.z,n.x,n.y,n.z)
+   else values.push(0,0,0,0,0,0)
   }
  }
- return {position:new T.Float32BufferAttribute(positions,3),radial:new T.Float32BufferAttribute(normals,3)}
+ if(ribs){
+  const zeros=new T.BufferAttribute(new Float32Array(ribs.length),3)
+  return {position:new T.Float32BufferAttribute(ribs,3),faceA:zeros,faceB:zeros}
+ }
+ const pos=g.attributes.position,indices=g.index
+ const vertices=new Map(),pending=new Map(),crease=Math.cos(38*Math.PI/180)
+ function vertex(i){
+  const p=V().fromBufferAttribute(pos,indices?indices.getX(i):i)
+  const key=p.toArray().map(x=>Math.round(x*1e5)).join(',')
+  if(!vertices.has(key))vertices.set(key,{id:vertices.size,p})
+  return vertices.get(key)
+ }
+ function side(a,b,n){
+  const key=a.id<b.id?a.id+':'+b.id:b.id+':'+a.id
+  const prior=pending.get(key)
+  if(!prior){pending.set(key,{a,b,n});return}
+  pending.delete(key)
+  const dot=n.dot(prior.n)
+  if(dot<=crease)edge(a.p,b.p)
+  else if(dot<1-1e-9)edge(a.p,b.p,prior.n,n)
+ }
+ for(let i=0;i<(indices||pos).count;i+=3){
+  const a=vertex(i),b=vertex(i+1),c=vertex(i+2)
+  const n=T.Triangle.getNormal(a.p,b.p,c.p,V())
+  if(!n.lengthSq())continue
+  side(a,b,n);side(b,c,n);side(c,a,n)
+ }
+ for(const {a,b} of pending.values())edge(a.p,b.p)
+ const attribute=values=>new T.Float32BufferAttribute(values,3)
+ return {position:attribute(positions),faceA:attribute(left),faceB:attribute(right)}
 }
 
 // Exploded layers move vertically only. Precompute the plan bounds once,
@@ -6222,17 +6245,19 @@ function sectionDrawing(model,instructions=false,print=false){
   uniforms:{section:{value:other.normal},weight:{value:1}},
   vertexShader:`
    attribute mat4 placement;
-   attribute vec3 radial;
+   attribute vec3 faceA,faceB;
    uniform vec3 section;
    varying float distanceToCut;
    void main(){
     vec4 p=modelMatrix*placement*vec4(position,1.);
     distanceToCut=dot(p.xyz,section);
-    if(radial.y>0.){
+    if(dot(faceA,faceA)>0.){
      vec3 eye=projectionMatrix[2][3]==0. ? vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]) : cameraPosition-p.xyz;
-     vec3 x=normalize(mat3(placement)[0]),z=normalize(mat3(placement)[2]);
-     vec2 ray=vec2(dot(eye,x),dot(eye,z));
-     if(abs(dot(radial.xz,ray))>radial.y*length(ray))distanceToCut=-1.;
+     // Transform the ray to local coordinates, including nonuniform
+     // scale and rotation. The common determinant cancels in the sign test.
+     mat3 m=mat3(modelMatrix*placement);
+     vec3 ray=vec3(dot(eye,cross(m[1],m[2])),dot(eye,cross(m[2],m[0])),dot(eye,cross(m[0],m[1])));
+     if(dot(faceA,ray)*dot(faceB,ray)>0.)distanceToCut=-1.;
     }
     gl_Position=projectionMatrix*viewMatrix*p;
    }`,
@@ -6278,8 +6303,7 @@ function sectionDrawing(model,instructions=false,print=false){
   }
   const geo=new T.InstancedBufferGeometry()
   if(!cache.has(g))cache.set(g,sectionEdges(g,m.name==='cap'?l.userData.tileLines:null))
-  const {position,radial}=cache.get(g)
-  geo.setAttribute('position',position);geo.setAttribute('radial',radial)
+  for(const [name,attribute] of Object.entries(cache.get(g)))geo.setAttribute(name,attribute)
   geo.setAttribute('placement',m.isInstancedMesh?m.instanceMatrix.clone():new T.InstancedBufferAttribute(new Float32Array(new T.Matrix4().elements),16))
   geo.instanceCount=m.isInstancedMesh?m.count:1
   const line=new T.LineSegments(geo,ink)
@@ -7483,7 +7507,66 @@ function dimensions(chi){
  const cm=chi*30,inches=cm/2.54,ft=Math.floor(n(inches)/12)
  return [+chi.toFixed(5)+' 尺',cm>=100?n(cm/100)+' m':n(cm)+' cm',(ft?ft+'′ ':'')+n(inches-ft*12)+'″']
 }
-function labelBill(rows){
+// Project dimension lines from the actual local axes of the selected
+// instance. Choose the outermost parallel edge as the camera orbits.
+function drawMeasurements({svg,camera,point,size,rotation,path,labels,top,bottom}){
+ const w=svg.clientWidth,h=svg.clientHeight
+ const project=p=>{
+  const q=p.clone().project(camera)
+  return new T.Vector2((q.x+1)*w/2,(1-q.y)*h/2)
+ }
+ const center=project(point)
+ const axes=[new T.Vector3(1),new T.Vector3(0,1),new T.Vector3(0,0,1)]
+ if(rotation)axes.forEach(v=>v.applyQuaternion(rotation))
+ const used=[],lines=[],tags=[]
+ const small=w<600,boxH=small?42:48
+ const at=(base,i,amount)=>base.clone().addScaledVector(axes[i],amount*size[i]/2)
+ function draw(i,points,axis){
+  const a=points[0],b=points.at(-1)
+  const vec=b.clone().sub(a).normalize(),normal=new T.Vector2(-vec.y,vec.x)
+  const mid=a.clone().lerp(b,.5)
+  if(normal.dot(mid.clone().sub(center))<0)normal.negate()
+  if(!normal.length())normal.set(0,1)
+  const shifted=points.map(p=>p.clone().addScaledVector(normal,small?19:30))
+  const l=shifted[0],r=shifted.at(-1)
+  const xy=p=>p.x+','+p.y
+  const tick=p=>'M'+xy(p.clone().addScaledVector(normal,-6).addScaledVector(vec,-4))+' L'+xy(p.clone().addScaledVector(normal,6).addScaledVector(vec,4))
+  lines.push('<path d="M'+xy(a)+' L'+xy(l)+' L'+shifted.slice(1).map(xy).join(' ')+' L'+xy(b)+tick(l)+tick(r)+'"/>')
+  const anchor=l.clone().lerp(r,.5)
+  const [title,value]=labels(i,axis)
+  const boxW=Math.min(w-8,Math.max(small?122:142,Math.max(title.length+4,value.length+2)*(small?6.2:7.2)))
+  let x,y
+  for(const shift of [0,-1,1,-2,2,-3,3]){
+   x=Math.max(boxW/2+4,Math.min(w-boxW/2-4,anchor.x+normal.x*(boxW/2+8)))
+   y=Math.max(top??(small?64:103),Math.min(h-(bottom??(small?82:100)),anchor.y+normal.y*40+shift*(boxH+5)))
+   if(!used.some(p=>Math.abs(p.x-x)<(p.width+boxW)/2+3&&Math.abs(p.y-y)<boxH+3))break
+  }
+  used.push({x,y,width:boxW})
+  lines.push('<path d="M'+xy(anchor)+' L'+x+','+y+'"/>')
+  tags.push('<g transform="translate('+x+' '+y+')"><rect x="'+(-boxW/2)+'" y="'+(-boxH/2)+'" rx="5" width="'+boxW+'" height="'+boxH+'"/><text y="-4">'+title+'</text><text y="13">'+value+'</text></g>')
+ }
+ if(path){
+  draw(0,path.map(project),'L')
+  const tangent=path.at(-1).clone().sub(path[0]).normalize()
+  const radius=tangent.cross(new T.Vector3(0,1,0)).normalize().multiplyScalar(size[1]/2)
+  draw(1,[project(path[0].clone().sub(radius)),project(path[0].clone().add(radius))],'Ø')
+ }else for(let i=0;i<3;i++){
+  const candidates=[]
+  for(const u of [-1,1])for(const v of [-1,1]){
+   const p=at(at(point,(i+1)%3,u),(i+2)%3,v)
+   const a=project(at(p,i,-1)),b=project(at(p,i,1))
+   const dir=b.clone().sub(a).normalize()
+   const delta=a.clone().lerp(b,.5).sub(center)
+   const preference=i===1?delta.x:i===0?-delta.y:delta.y
+   candidates.push({a,b,score:Math.abs(dir.cross(delta))+.18*preference})
+  }
+  const edge=candidates.sort((a,b)=>b.score-a.score)[0]
+  draw(i,[edge.a,edge.b],'XYZ'[i])
+ }
+ svg.innerHTML='<g class="extensions">'+lines.join('')+'</g>'+tags.join('')
+}
+</script>
+<script>function labelBill(rows){
  rows.forEach((row,i)=>{
   row.code=partLetter(i)
   let n=0
@@ -7513,70 +7596,18 @@ function sizeSelector(detail,row){
  }
 }
 
-// Project dimension lines from the actual local axes of the selected
-// instance. Choose the outermost parallel edge as the camera orbits.
 function dimensionOverlay(){
  const svg=$('#measures')
  if(!inventoryOpen||!selectedPart||flight||!measuredSample){
   if(svg.firstChild)svg.replaceChildren()
   return
  }
- const w=canvas.clientWidth,h=canvas.clientHeight
  const {point,label,rotation,path}=measuredSample
  const {size,code}=selectedPart.variants.get(label)
- const project=p=>{
-  const q=p.clone().project(camera)
-  return new T.Vector2((q.x+1)*w/2,(1-q.y)*h/2)
- }
- const center=project(point)
- const axes=[V(1),V(0,1),V(0,0,1)]
- if(rotation)axes.forEach(v=>v.applyQuaternion(rotation))
- const used=[],lines=[],tags=[]
- const small=w<600,boxH=small?42:48
- const at=(base,i,amount)=>base.clone().addScaledVector(axes[i],amount*size[i]/2)
- function draw(i,points,axis){
-  const a=points[0],b=points.at(-1)
-  const vec=b.clone().sub(a).normalize(),normal=new T.Vector2(-vec.y,vec.x)
-  const mid=a.clone().lerp(b,.5)
-  if(normal.dot(mid.clone().sub(center))<0)normal.negate()
-  if(!normal.length())normal.set(0,1)
-  const shifted=points.map(p=>p.clone().addScaledVector(normal,small?19:30))
-  const l=shifted[0],r=shifted.at(-1)
-  const xy=p=>p.x+','+p.y
-  const tick=p=>'M'+xy(p.clone().addScaledVector(normal,-6).addScaledVector(vec,-4))+' L'+xy(p.clone().addScaledVector(normal,6).addScaledVector(vec,4))
-  lines.push('<path d="M'+xy(a)+' L'+xy(l)+' L'+shifted.slice(1).map(xy).join(' ')+' L'+xy(b)+tick(l)+tick(r)+'"/>')
-  const anchor=l.clone().lerp(r,.5)
+ drawMeasurements({svg,camera,point,size,rotation,path,labels:(i,axis)=>{
   const [chi,metric,us]=dimensions(size[i])
-  const boxW=Math.min(w-8,Math.max(small?122:142,(metric.length+us.length+3)*(small?6.2:7.2)))
-  let x,y
-  for(const shift of [0,-1,1,-2,2,-3,3]){
-   x=Math.max(boxW/2+4,Math.min(w-boxW/2-4,anchor.x+normal.x*(boxW/2+8)))
-   y=Math.max(small?64:103,Math.min(h-(small?82:100),anchor.y+normal.y*40+shift*(boxH+5)))
-   if(!used.some(p=>Math.abs(p.x-x)<(p.width+boxW)/2+3&&Math.abs(p.y-y)<boxH+3))break
-  }
-  used.push({x,y,width:boxW})
-  lines.push('<path d="M'+xy(anchor)+' L'+x+','+y+'"/>')
-  tags.push('<g transform="translate('+x+' '+y+')"><rect x="'+(-boxW/2)+'" y="'+(-boxH/2)+'" rx="5" width="'+boxW+'" height="'+boxH+'"/><text y="-4">'+code+' · '+axis+'   '+chi+'</text><text y="13">'+metric+' · '+us+'</text></g>')
- }
- if(path){
-  draw(0,path.map(project),'L')
-  const tangent=path.at(-1).clone().sub(path[0]).normalize()
-  const radius=tangent.cross(V(0,1,0)).normalize().multiplyScalar(size[1]/2)
-  draw(1,[project(path[0].clone().sub(radius)),project(path[0].clone().add(radius))],'Ø')
- }else for(let i=0;i<3;i++){
-  const candidates=[]
-  for(const u of [-1,1])for(const v of [-1,1]){
-   const p=at(at(point,(i+1)%3,u),(i+2)%3,v)
-   const a=project(at(p,i,-1)),b=project(at(p,i,1))
-   const dir=b.clone().sub(a).normalize()
-   const delta=a.clone().lerp(b,.5).sub(center)
-   const preference=i===1?delta.x:i===0?-delta.y:delta.y
-   candidates.push({a,b,score:Math.abs(dir.cross(delta))+.18*preference})
-  }
-  const edge=candidates.sort((a,b)=>b.score-a.score)[0]
-  draw(i,[edge.a,edge.b],'XYZ'[i])
- }
- svg.innerHTML='<g class="extensions">'+lines.join('')+'</g>'+tags.join('')
+  return [code+' · '+axis+'   '+chi,metric+' · '+us]
+ }})
 }
 
 const manualScripts=new Map()

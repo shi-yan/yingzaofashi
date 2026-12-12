@@ -112,7 +112,7 @@ function pose(){
  const size=current.dims.map(d=>d*5/Math.max(...current.dims))
  const radius=Math.hypot(...size)/2
  const tall=size[2]>2 || $('#view').selectedIndex===3 && size[1]>2
- const distance=Math.max(radius/.26/(camera.aspect*.82),radius/.26*(tall?1.6:0.88))
+ const distance=Math.max(radius/.26/(camera.aspect*.82),radius/.26*(tall?1.6:0.88))*($('#measure').checked?1.19:1)
  camera.position.set(...[[.57,.52,1],[0,0,1],[1,0,0],[0,1,.0001]][$('#view').selectedIndex]).setLength(distance)
  fit()
  controls.maxDistance=distance*3
@@ -158,6 +158,7 @@ function animate(){
  scene.fog.near=distance+1;scene.fog.far=distance+12
  renderer.render(scene,camera)
  drawAxis()
+ drawAtlasDimensions()
 }
 const vol=g=>g>=18?catalog.chapters[g-18].vol:g<7?'四':'五'
 const roman={'四':'IV','五':'V','六':'VI','七':'VII','八':'VIII','九':'IX','十':'X','十一':'XI'}
@@ -261,13 +262,59 @@ function introduction(item){
   '補間鋪作中的華栱垂直於牆面向外挑出，泥道栱則沿牆面橫向安放。兩栱的槽口一上一下，彼此咬合，在枓上交叉。其餘各栱在鋪作的不同層次分散荷載。')
  return parallel(guide[item.g],guideZh[groups[item.g][0]])
 }
+// Only a solid defined throughout in modular fen can be compared by
+// changing its grade alone. Layouts and mixed fixed/modular study models
+// keep their recorded dimensions, as do ordinary joinery examples.
+const gradeMenu=$('#materialGrade')
+const gradeUnits=Array.from({length:8},(_,i)=>{
+ const sample=items.find(item=>item.id==='cai-'+(i+1))
+ gradeMenu.add(new Option('材等 · Grade '+(i+1),i+1))
+ return +sample.code.match(/fen = ([.\d]+)/)[1]
+})
+let previewGrade=6
+function atlasScale(item){
+ const infill=['infill-single','infill-double'].includes(item.id)
+ const ordinary=item.g>=18&&!infill
+ const mixed=infill||item.g===17||item.id.startsWith('corner-')
+ const fixed=item.id.startsWith('cai-')
+ const grade=fixed?Number(item.id.slice(4)):mixed||ordinary?6:previewGrade
+ const unit=ordinary ? .1 : gradeUnits[grade-1]
+ const ratio=fixed||mixed||ordinary?1:unit/gradeUnits[5]
+ return {ordinary,mixed,infill,unit,grade,values:item.dims.map(n=>+(n*ratio).toFixed(5))}
+}
+function atlasUnit(item,i){
+ const {values,ordinary,mixed,infill,unit}=atlasScale(item)
+ if(mixed&&!(infill&&i===2))return values[i]+' 寸 cun'
+ return +(values[i]/unit).toFixed(2)+(ordinary?' 分 fen':' 材分 fen')
+}
+function drawAtlasDimensions(){
+ const svg=$('#measures')
+ if(!$('#measure').checked||current.layout&&+$('#gap').value){
+  if(svg.firstChild)svg.replaceChildren()
+  return
+ }
+ const {values}=atlasScale(current)
+ // STL Z is up. The viewer rotates it to world Y and maps STL Y to -Z.
+ const order=[0,2,1],max=Math.max(...current.dims)
+ const size=order.map(i=>current.dims[i]*5/max)
+ drawMeasurements({svg,camera,point:new T.Vector3(),size,top:128,bottom:current.layout?145:105,labels:j=>{
+  const i=order[j]
+  const [chi,metric,us]=dimensions(values[i]/10)
+  return ['XYZ'[i]+' · '+atlasUnit(current,i)+' · '+chi,metric+' · '+us]
+ }})
+}
+$('#measure').onchange=pose
+gradeMenu.onchange=()=>{
+ previewGrade=+gradeMenu.value
+ if(current.id.startsWith('cai-'))choose(items.find(a=>a.id==='cai-'+previewGrade))
+ else{details();dirty=true}
+}
+
 function details(){
  const {g,ref,code,dims,note}=current
  const status=({Section:'截面',Study:'示意',Profile:'輪廓',Assembly:'組合'})[current.status]||'模型'
  const badge=status+' · '+current.status
- const modular=current.id==='infill-single'||current.id==='infill-double'
- const u=g>=18&&!modular ? 0.1 : current.id.startsWith('cai-')?+code.match(/fen = ([.\d]+)/)[1]:.4
- const ordinary=g>=18&&!modular
+ const {grade,unit,ordinary,values,mixed}=atlasScale(current)
  const units=ordinary?'ordinary fen <span class="unit">(分)</span>':'modular fen <span class="unit">(材分)</span>'
  const title=current.en+' ('+current.zh.replace(/（(.+)）$/,' · $1')+')'
  const interpretation=parallel(sizeReading(note),modelZh[note])
@@ -276,13 +323,12 @@ function details(){
  all('#tabs button').forEach((b,i)=>b.classList.toggle('active',tab===i))
  all('#tabs button')[2].innerHTML='來源 · Sources<span class="source-count"> ('+current.sources.length+')</span>'
  if(tab===0){
- const grade=current.id.startsWith('cai-')?Number(current.id.slice(4)):6
- const scale=ordinary?'10 cun = 1 chi':'Grade '+grade+(modular?' with a fixed thickness of 1.2 cun':'')
- const scaleZh=ordinary?'10 寸為 1 尺':'第 '+grade+' 等材'+(modular?'，厚度固定為 1.2 寸':'')
+ const scale=ordinary?'Sample in cun':mixed?'Mixed dimensions · Grade 6 sample':'Grade '+grade
+ const scaleZh=ordinary?'樣件以寸計':mixed?'混合尺寸 · 六等材樣件':'第 '+grade+' 等材'
  d.innerHTML='<div class="metrics">'+['Length (長) · X','Width (寬) · Y','Height (高) · Z','1 '+units].map((label,i)=>
-  `<div><div class="label">${label}</div><span>${i===3?u:dims[i]}</span><small>cun (寸)</small>${i===3?'':'<div>'+ +(dims[i]/u).toFixed(2)+' fen ('+(ordinary?'分':'材分')+')</div>'}</div>`).join('')+
+  `<div><div class="label">${label}</div><span>${i===3?unit:values[i]}</span><small>cun (寸)</small>${i===3?'':('<div>'+atlasUnit(current,i)+'</div>')}</div>`).join('')+
   '</div><b class="part-title">'+title+'</b> <span class="tag">'+badge+'</span>'+(current.caution?'<b>Source discrepancy · 異文</b>':'')+interpretation+
-  '<footer>'+parallel('STL bounds in cun (寸) · '+scale+'. Each view fits the selected part.','STL 外框尺寸以寸計，'+scaleZh+'。視圖依所選構件自動縮放。')+'</footer>'
+  '<footer>'+parallel(scale+'. Model bounds at 1 chi ≈ 30 cm. Grade changes are a preview. Downloads retain the original sample. Spans may be illustrative.',scaleZh+'。模型外廓以 1 尺約 30 公分換算。材等僅供預覽，下載保留原樣件，部分長度為示例。')+'</footer>'
  }else if(tab===1){
  d.innerHTML='<button id="copy">複製 · Copy code</button><pre></pre>'
  d.querySelector('pre').textContent=code
@@ -337,6 +383,9 @@ function separate(){
 $('#gap').oninput=separate
 function choose(item){
  current=item;open=item.g
+ const scale=atlasScale(item)
+ gradeMenu.hidden=scale.ordinary||scale.mixed
+ gradeMenu.value=scale.grade
  history.replaceState(null,'','#'+item.id)
  $('aside').classList.remove('visible')
  $('#crumb').textContent='卷'+vol(open)+'   /   '+groups[open][0]+'   /   '+groups[open][1]
