@@ -3,8 +3,31 @@ import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import assert from 'node:assert/strict'
 const js=['assets/js/vendor/three.min.js','assets/js/vendor/STLLoader.js','assets/js/building-data.js','assets/js/pavilion.js','assets/js/garden.js']
-const {pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden}=runInNewContext(js.map(p=>readFileSync(p,'utf8')).join(';\n')+';({pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden})',{atob,console,TextDecoder,structuredClone})
+const {T,fitDepth,pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden}=runInNewContext(js.map(p=>readFileSync(p,'utf8')).join(';\n')+';({T,fitDepth,pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden})',{atob,console,TextDecoder,structuredClone})
 const cfg={width:24,depth:22,nx:3,nz:2,splits:2,height:11,grade:6,pitch:64,eaves:4,lift:82,rails:true,profile:'fold'}
+// A distant exploded model must still resolve the .14-chi gap between
+// tiles and roof lining, even with a 16-bit depth buffer.
+{
+ const v=(...args)=>new T.Vector3(...args)
+ const ground=new T.Box3(v(-85,-.05,-85),v(85,0,85))
+ const extent=new T.Box3(v(-24,0,-18),v(24,12,18))
+ const levels=[0,280].map(y=>({visible:true,extent,position:v(0,y,0)}))
+ const target=v(0,146,0)
+ for(const camera of [new T.PerspectiveCamera(32),new T.OrthographicCamera()]){
+  for(const offset of [v(0,0,460),v(900,1500,850),v(0,0,5100)]){
+   camera.position.copy(target).add(offset)
+   camera.lookAt(target)
+   fitDepth(camera,target,levels,null,null,ground)
+   for(const l of levels)for(const corner of [extent.min,extent.max]){
+    const p=corner.clone().add(l.position)
+    const z=p.clone().project(camera).z
+    assert(Math.abs(z)<1)
+    const lining=p.addScaledVector(camera.getWorldDirection(v()),.14)
+    assert((lining.project(camera).z-z)*65535/2>1)
+   }
+  }
+ }
+}
 assert.equal(foldLine(4)[3],.65)
 for(const shape of ['6','8','rect']){
  for(const tiers of [1,2,3]){

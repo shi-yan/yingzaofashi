@@ -123,4 +123,5 @@ function positionGarden(group,building){
   if(i<2)plant.position.set(side*x,0,-side*d*(i?.69:1.08))
   else plant.position.set(side*(w*.77+2),0,d+4.6)
  })
+ group.userData.extent=new T.Box3().setFromObject(group)
 }

@@ -1057,3 +1057,32 @@ function pavilion(cfg,study=false){
  }
  return {cut,frames,plans,inset,well,windows,projection,sets,offset:projection+cfg.eaves,root,levels:levels.filter(l=>l.children.length),plan}
 }
+
+// Depth precision falls quadratically with perspective distance. Reuse the
+// measured layer bounds, including their current exploded-view translations.
+const depthBox=new T.Box3()
+function fitDepth(camera,target,levels,focused,garden,groundBox){
+ camera.updateMatrixWorld()
+ const view=camera.matrixWorldInverse
+ const distance=camera.position.distanceTo(target)
+ depthBox.copy(groundBox).applyMatrix4(view)
+ // The decorative ground can extend behind the eye. Don't let its unseen
+ // foreground force the perspective near plane back to the camera.
+ const groundNear=camera.isPerspectiveCamera ? distance*.2 : 0
+ let near=Math.min(distance,Math.max(groundNear,-depthBox.max.z))
+ let far=Math.max(distance,-depthBox.min.z)
+ for(const layer of levels){
+  if(!layer.visible||(focused&&layer!==focused))continue
+  depthBox.copy(layer.extent).translate(layer.position).applyMatrix4(view)
+  near=Math.min(near,-depthBox.max.z)
+  far=Math.max(far,-depthBox.min.z)
+ }
+ if(garden?.visible){
+  depthBox.copy(garden.userData.extent).applyMatrix4(view)
+  near=Math.min(near,-depthBox.max.z)
+  far=Math.max(far,-depthBox.min.z)
+ }
+ camera.near=Math.max(camera.isPerspectiveCamera ? .05 : 0,near-1)
+ camera.far=far+1
+ camera.updateProjectionMatrix()
+}

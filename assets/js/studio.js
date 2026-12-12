@@ -42,8 +42,8 @@ function loadSettings(){
 }
 loadSettings()
 const canvas=$('#canvas'),scene=new T.Scene()
-const ortho=new T.OrthographicCamera(-1,1,1,-1,.1,4000)
-const perspective=new T.PerspectiveCamera(32,1,.05,4000)
+const ortho=new T.OrthographicCamera()
+const perspective=new T.PerspectiveCamera(32)
 $('#projection').value=cfg.viewMode
 let camera=cfg.viewMode==='ortho'?ortho:perspective,fitDistance=260
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true})
@@ -74,6 +74,7 @@ floor.rotation.x=-Math.PI/2;floor.position.y=-.04;floor.receiveShadow=true;scene
 const grid=new T.GridHelper(105,42,0xb7ae9d,0xb7ae9d)
 grid.material.transparent=true;grid.material.opacity=.21;grid.position.y=-.05
 scene.add(grid)
+const groundBox=new T.Box3().setFromObject(floor).expandByObject(grid)
 let building,dirty=true,job=0,topY=0,span=0
 const buildingHidden=new Set(),studyHidden=new Set()
 let hidden=buildingHidden,study=false,buildingGap=0,studyGap=0,previousView='Oblique'
@@ -529,7 +530,11 @@ orbit.addEventListener('change',()=>dirty=true)
 orbit.addEventListener('start',()=>spin(false))
 function animate(){
  requestAnimationFrame(animate);orbit.update()
- if(dirty){grid.visible=!study&&!garden?.visible&&camera.position.y>0;renderer.render(scene,camera);connectors();dirty=false}
+ if(dirty){
+  grid.visible=!study&&!garden?.visible&&camera.position.y>0
+  fitDepth(camera,orbit.target,building.levels,focused,garden,groundBox)
+  renderer.render(scene,camera);connectors();dirty=false
+ }
 }
 new ResizeObserver(resize).observe(canvas)
 fields()
