@@ -231,10 +231,12 @@ $('#parts').onchange=e=>{
  if(l.visible)hidden.delete(l.name);else hidden.add(l.name)
  separate()
 }
+const setAmbience=createAmbience()
 let garden=null,gardenLoading=false
 function updateGarden(){
  $('#sectionView').checked=cfg.sectionView
  const active=!sequenceOpen&&!cfg.sectionView&&!inventoryOpen&&!study&&cfg.landscape&&+$('#gap').value===0&&$('#camera').value!=='Corner'
+ setAmbience(active)
  if(garden&&garden.userData.seed!==cfg.treeSeed){
   scene.remove(garden)
   // EZ Tree shares texture maps across generations.
@@ -254,6 +256,7 @@ function updateGarden(){
    console.error(error)
    gardenLoading=false
    cfg.landscape=false
+   setAmbience(false)
    $('#shuffleTrees').hidden=true
    $('#landscape').checked=false
    $('#gardenStatus').textContent='景觀載入失敗 · Landscape unavailable'

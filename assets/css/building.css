@@ -288,3 +288,9 @@ section.detail #exitCorner:hover{background:#892e1c}
  #stepNav:not([hidden]){top:6px;left:2%;right:2%}
  .step-count{margin-top:10px}
 }
+
+#ambience{margin:0 0 14px;padding:7px 10px 10px;border:1px solid var(--line);border-radius:6px;background:#faf8f2;font-size:13px}
+#ambience label{white-space:nowrap}
+#soundToggle{margin-left:auto;padding:5px;color:var(--red);font-weight:600}
+#soundLevel{font:13px Arial;color:var(--muted);font-variant-numeric:tabular-nums}
+#soundStatus:not(:empty){display:block;margin-top:7px;color:var(--muted)}

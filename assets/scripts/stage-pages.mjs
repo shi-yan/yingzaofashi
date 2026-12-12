@@ -1,4 +1,4 @@
-import {mkdirSync,copyFileSync,readFileSync,writeFileSync} from 'node:fs'
+import {cpSync,mkdirSync,copyFileSync,readFileSync,writeFileSync} from 'node:fs'
 
 const base='https://shi-yan.github.io/yingzaofashi/'
 const image=base+'assets/img/pavilion-card.png'
@@ -42,6 +42,7 @@ mkdirSync('dist',{recursive:true})
 for(const [source,target] of [['Timber-Atlas.html','atlas.html'],['Pavilion.html','index.html']]){
  let page=published(readFileSync(source,'utf8'),target==='atlas.html')
  if(target==='index.html')page=page.replace(/<script type="text\/plain" id="ez-source">[\s\S]*?<\/script>/,'')
+ if(target==='index.html')page=page.replace(/<script type="application\/json" id="ambient-data">[\s\S]*?<\/script>/,'')
  if(process.env.GITHUB_ACTIONS==='true'){
   const title='</title>'
   if(!page.includes(title))throw Error('Missing title in '+source)
@@ -49,6 +50,7 @@ for(const [source,target] of [['Timber-Atlas.html','atlas.html'],['Pavilion.html
  }
  writeFileSync('dist/'+target,page)
 }
+cpSync('assets/sounds','dist/assets/sounds',{recursive:true})
 mkdirSync('dist/assets/js/vendor',{recursive:true})
 copyFileSync('assets/js/vendor/ez-tree.umd.js','dist/assets/js/vendor/ez-tree.umd.js')
 writeFileSync('dist/building.html',published(readFileSync('building.html','utf8')))
