@@ -1,0 +1,202 @@
+// The horizontal right axis survives even at the pole, where projecting the
+// camera's forward vector onto the ground would give a zero-length vector.
+function sectionNormal(camera,out=V()){
+ const m=camera.matrixWorld.elements
+ return out.set(m[0]-m[2],0,m[2]+m[0]).normalize()
+}
+
+// A pair of open roof skins would leave the winding stencil unbalanced.
+// Build a closed, stencil-only shell from the upper skin, including the
+// sloping verges. Interior edges cancel, so only boundary edges need sides.
+function sectionShell(geometry,gable){
+ const pos=geometry.attributes.position,vertices=[],edges=new Map()
+ const key=p=>p.toArray().map(n=>Math.round(1e5*n)).join(',')
+ const back=p=>gable?V(p.x-Math.sign(p.x)*.06,p.y,p.z):V(p.x,p.y-.14,p.z)
+ function triangle(a,b,c){vertices.push(a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z)}
+ function side(a,b){
+  const u=key(a),v=key(b)
+  if(!edges.delete(v+'|'+u))edges.set(u+'|'+v,[a,b])
+ }
+ for(let i=0;i<pos.count;i+=3){
+  const a=V().fromBufferAttribute(pos,i),b=V().fromBufferAttribute(pos,i+(gable?1:2)),c=V().fromBufferAttribute(pos,i+(gable?2:1))
+  triangle(a,b,c);triangle(back(c),back(b),back(a))
+  side(a,b);side(b,c);side(c,a)
+ }
+ for(const [a,b] of edges.values()){
+  triangle(b,a,back(a));triangle(b,back(a),back(b))
+ }
+ return new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+}
+
+// Extract hard edges like the illustrated-materials study. Smooth round
+// shafts also need the two view-dependent silhouette edges between the rims.
+function sectionEdges(g,ribs){
+ if(ribs)return {position:new T.Float32BufferAttribute(ribs,3),radial:new T.BufferAttribute(new Float32Array(ribs.length),3)}
+ const positions=Array.from(new T.EdgesGeometry(g,38).attributes.position.array)
+ const normals=new Array(positions.length).fill(0)
+ if(g.type==='CylinderGeometry'||g===stock['hall-post']){
+  if(!g.boundingBox)g.computeBoundingBox()
+  const {min,max}=g.boundingBox
+  const radius=(max.x-min.x)/2
+  const count=g.parameters?.radialSegments||48
+  for(let i=0;i<count;i++){
+   const a=i*tau/count,x=Math.cos(a),z=Math.sin(a)
+   const top=g.parameters?.radiusTop??radius
+   positions.push(x*radius,min.y,z*radius,x*top,max.y,z*top)
+   normals.push(x,Math.sin(Math.PI/count),z,x,Math.sin(Math.PI/count),z)
+  }
+ }
+ return {position:new T.Float32BufferAttribute(positions,3),radial:new T.Float32BufferAttribute(normals,3)}
+}
+
+// Exploded layers move vertically only. Precompute the plan bounds once,
+// then submit only instances that can cross the rotating plane to the two
+// stencil passes. Never compact the live model's instance buffer.
+function sectionInstances(source,body){
+ const bounds=new Float32Array(source.count*4)
+ const box=new T.Box3(),matrix=new T.Matrix4()
+ if(!source.geometry.boundingBox)source.geometry.computeBoundingBox()
+ for(let i=0;i<source.count;i++){
+  source.getMatrixAt(i,matrix)
+  box.copy(source.geometry.boundingBox).applyMatrix4(matrix)
+  const {min,max}=box
+  bounds.set([min.x+max.x,min.z+max.z,max.x-min.x,max.z-min.z],4*i)
+ }
+ const from=source.instanceMatrix.array,to=body.instanceMatrix.array
+ body.instanceMatrix.setUsage(T.DynamicDrawUsage)
+ return ({x,z})=>{
+  let count=0
+  for(let i=0;i<source.count;i++){
+   const j=i*4
+   if(Math.abs(x*bounds[j]+z*bounds[j+1])>Math.abs(x)*bounds[j+2]+Math.abs(z)*bounds[j+3]+1e-4)continue
+   to.set(from.subarray(i*16,i*16+16),count++*16)
+  }
+  body.count=count
+  body.instanceMatrix.needsUpdate=true
+ }
+}
+
+function sectionDrawing(model){
+ const cut=new T.Plane(),other=new T.Plane(V())
+ const lines=new T.Scene(),mask=new T.Scene(),caps=new T.Scene()
+ const pairs=[],cache=new Map(),owned=[]
+ const basic=opts=>new T.MeshBasicMaterial(opts)
+ const winding={depthWrite:false,depthTest:false,colorWrite:false,stencilWrite:true,stencilFunc:T.AlwaysStencilFunc}
+ const enter=basic({...winding,side:T.BackSide,stencilZPass:T.IncrementWrapStencilOp})
+ const exit=basic({...winding,side:T.FrontSide,stencilZPass:T.DecrementWrapStencilOp})
+ const fill=basic({color:new T.Color(0xffbd24).convertSRGBToLinear(),side:T.DoubleSide,toneMapped:false,
+  stencilWrite:true,stencilFunc:T.NotEqualStencilFunc,stencilRef:0})
+ const plane=new T.Mesh(new T.PlaneGeometry(400,1600),fill)
+ caps.add(plane)
+ const hidden=basic({colorWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2})
+ const ink=new T.ShaderMaterial({
+  transparent:true,depthWrite:false,
+  uniforms:{section:{value:other.normal}},
+  vertexShader:`
+   attribute mat4 placement;
+   attribute vec3 radial;
+   uniform vec3 section;
+   varying float distanceToCut;
+   void main(){
+    vec4 p=modelMatrix*placement*vec4(position,1.);
+    distanceToCut=dot(p.xyz,section);
+    if(radial.y>0.){
+     vec3 eye=projectionMatrix[2][3]==0. ? vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]) : cameraPosition-p.xyz;
+     vec3 x=normalize(mat3(placement)[0]),z=normalize(mat3(placement)[2]);
+     vec2 ray=vec2(dot(eye,x),dot(eye,z));
+     if(abs(dot(radial.xz,ray))>radial.y*length(ray))distanceToCut=-1.;
+    }
+    gl_Position=projectionMatrix*viewMatrix*p;
+   }`,
+  fragmentShader:`
+   varying float distanceToCut;
+   void main(){
+    if(distanceToCut<0.)discard;
+    vec3 blue=vec3(.065,.235,.38);
+    #ifdef PAPER
+     gl_FragColor=vec4(blue*.78,.78);
+    #else
+     gl_FragColor=vec4(blue,.24);
+    #endif
+   }`
+ })
+ // The canvas is transparent outside the shaded half. Lay most ink behind
+ // the model and just a faint tracing in front, preserving the cut faces.
+ const paper=ink.clone()
+ paper.uniforms=ink.uniforms
+ paper.defines={PAPER:1}
+ paper.blending=T.CustomBlending
+ paper.blendSrc=T.OneMinusDstAlphaFactor
+ paper.blendDst=T.OneFactor
+ for(const l of model.levels)for(const m of l.children){
+  const g=m.geometry
+  const roofSkin=!m.isInstancedMesh&&l.userData.color==='cap'
+  let body=null
+  if(!roofSkin||m.name==='roof'){
+   if(m.isInstancedMesh)body=m.clone()
+   else{
+    const shell=roofSkin||m.name==='gable'?sectionShell(g,m.name==='gable'):g
+    if(shell!==g)owned.push(shell)
+    body=new T.Mesh(shell,enter)
+   }
+   body.material=enter
+   body.matrixAutoUpdate=false;body.frustumCulled=false
+   mask.add(body)
+  }
+  const geo=new T.InstancedBufferGeometry()
+  if(!cache.has(g))cache.set(g,sectionEdges(g,m.name==='cap'?l.userData.tileLines:null))
+  const {position,radial}=cache.get(g)
+  geo.setAttribute('position',position);geo.setAttribute('radial',radial)
+  geo.setAttribute('placement',m.isInstancedMesh?m.instanceMatrix.clone():new T.InstancedBufferAttribute(new Float32Array(new T.Matrix4().elements),16))
+  geo.instanceCount=m.isInstancedMesh?m.count:1
+  const line=new T.LineSegments(geo,ink)
+  line.matrixAutoUpdate=false;line.frustumCulled=false
+  lines.add(line);owned.push(geo)
+  pairs.push({l,m,body,line,filter:m.isInstancedMesh?sectionInstances(m,body):null})
+ }
+ function render(renderer,scene,camera){
+  const previous=other.normal.clone()
+  sectionNormal(camera,other.normal)
+  const rotated=!previous.equals(other.normal)
+  cut.normal.copy(other.normal).negate()
+  plane.quaternion.setFromUnitVectors(V(0,0,1),other.normal)
+  const clip=renderer.clippingPlanes,clear=renderer.autoClear,override=scene.overrideMaterial
+  try{
+   renderer.clippingPlanes=[cut]
+   renderer.render(scene,camera)
+   renderer.autoClear=false
+   for(const {l,m,body,line,filter} of pairs){
+    line.visible=l.visible&&m.visible&&camera.layers.test(m.layers)
+    line.matrix.copy(m.matrixWorld);line.matrixWorldNeedsUpdate=true
+    if(body){
+     if(rotated&&filter)filter(other.normal)
+     body.visible=line.visible&&body.count!==0
+     body.matrix.copy(m.matrixWorld);body.matrixWorldNeedsUpdate=true
+    }
+   }
+   // Nonzero winding fills overlapping solids as a union, leaving voids open.
+   mask.overrideMaterial=enter;renderer.render(mask,camera)
+   mask.overrideMaterial=exit;renderer.render(mask,camera)
+   renderer.clippingPlanes=[]
+   renderer.render(caps,camera)
+   // The drawing half contributes depth but no surface colour.
+   renderer.clippingPlanes=[other]
+   scene.overrideMaterial=hidden
+   renderer.render(scene,camera)
+   renderer.clippingPlanes=[]
+   lines.overrideMaterial=paper
+   renderer.render(lines,camera)
+   lines.overrideMaterial=null
+   renderer.render(lines,camera)
+  }finally{
+   scene.overrideMaterial=override
+   renderer.clippingPlanes=clip
+   renderer.autoClear=clear
+  }
+ }
+ function dispose(){
+  for(const {body} of pairs)if(body?.isInstancedMesh)body.dispose()
+  for(const obj of [...owned,plane.geometry,enter,exit,fill,hidden,ink,paper])obj.dispose()
+ }
+ return {render,dispose}
+}

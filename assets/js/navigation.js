@@ -80,6 +80,7 @@ function advanceFlight(now){
 }
 function meshesOf(model){return model.levels.flatMap(l=>l.children)}
 function disposeModel(model){
+ model.drawing?.dispose()
  scene.remove(model.root)
  for(const m of meshesOf(model)){
   if(m.isInstancedMesh)m.dispose()

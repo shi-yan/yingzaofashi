@@ -310,6 +310,8 @@ section.detail #exitCorner:hover{background:#892e1c}
 .billing h1{font-size:18px;letter-spacing:0;margin:0}
 .billing #stats{max-width:none;margin-top:4px;font-size:12px}
 @media(max-width:830px){.billing .title{left:8px;top:8px}.billing h1{font-size:14px}.billing #stats{display:none}}
+.view-switches{display:flex;flex-wrap:wrap;gap:0 13px}
+.view-switches label{font-size:13px;gap:5px}
 </style>
 <header>
 <div class="seal">營造<br>法式</div><strong>營造法式</strong><span class="brand">樓閣工坊 · Pavilion Studio</span>
@@ -320,7 +322,10 @@ section.detail #exitCorner:hover{background:#892e1c}
 <main>
 <aside id="settings">
 <div class="row intro"><h2>參數 · Parameters</h2><button id="restore" data-icon="undo">重設 · Reset</button></div>
+<div class="view-switches">
+<label class="landscape"><input id="sectionView" type="checkbox"> 剖面 · Cross section</label>
 <label class="landscape"><input id="landscape" type="checkbox"> 景觀 · Landscape</label>
+</div>
 <button id="shuffleTrees" hidden>更換樹種 · Shuffle trees</button>
 <small id="gardenStatus" role="status"></small>
 <fieldset id="finishes">
@@ -4535,7 +4540,8 @@ function pavilion(cfg,study=false){
    face(up(p,y),up(q,y),up(r,y),paint)
    face(up(p,y+h),up(r,y+h),up(q,y+h),paint)
   }
-  for(const ring of [pts,...holes])ring.forEach((p,i)=>{
+  // Wind voids opposite to the perimeter for a closed section stencil.
+  for(const ring of [pts,...holes.map(h=>h.slice().reverse())])ring.forEach((p,i)=>{
    const q=ring[(i+1)%ring.length]
    quad(up(p,y),up(p,y+h),up(q,y+h),up(q,y),paint)
   })
@@ -5244,6 +5250,7 @@ function pavilion(cfg,study=false){
    rod(up(head,tier===0?bearing-6*fen:bearing),head,.5,.5,'wood')
   }
   layer(apron?'纏腰 · Interfloor eaves':'屋面 · Roof '+(tier+1),'cap')
+  const tileLines=group.userData.tileLines=[]
   for(const {point,course,limit,length,maxT} of panels){
    const count=Math.ceil(length/.53),spacing=length/count
    const samples=folded?[0,...Array.from({length:17},(_,i)=>1-(1-i/16)*foldSpan/run)]:Array.from({length:15},(_,i)=>i/14)
@@ -5266,7 +5273,9 @@ function pavilion(cfg,study=false){
      const t=j/ribs*end,v=(j+1)/ribs*end
      for(let k=0;k<4;k++){
       const roll=(a,b)=>course(u+Math.cos(a*Math.PI/4)*.115,b,.022+Math.sin(a*Math.PI/4)*.115)
-      quad(roll(k,t),roll(k+1,t),roll(k+1,v),roll(k,v),'cap')
+      const start=roll(k,t),end=roll(k,v)
+      if(k===2)tileLines.push(start.x,start.y,start.z,end.x,end.y,end.z)
+      quad(start,roll(k+1,t),roll(k+1,v),end,'cap')
      }
     }
     rod(course(u,0,.01),course(u,.015,.01),.27,.27,'ridge','round',.095)
@@ -5836,6 +5845,7 @@ function advanceFlight(now){
 }
 function meshesOf(model){return model.levels.flatMap(l=>l.children)}
 function disposeModel(model){
+ model.drawing?.dispose()
  scene.remove(model.root)
  for(const m of meshesOf(model)){
   if(m.isInstancedMesh)m.dispose()
@@ -6003,6 +6013,209 @@ function renderBill(){
  if(!list.length)rows.textContent='沒有相符的構件 · No matching parts'
 }
 </script>
+<script>// The horizontal right axis survives even at the pole, where projecting the
+// camera's forward vector onto the ground would give a zero-length vector.
+function sectionNormal(camera,out=V()){
+ const m=camera.matrixWorld.elements
+ return out.set(m[0]-m[2],0,m[2]+m[0]).normalize()
+}
+
+// A pair of open roof skins would leave the winding stencil unbalanced.
+// Build a closed, stencil-only shell from the upper skin, including the
+// sloping verges. Interior edges cancel, so only boundary edges need sides.
+function sectionShell(geometry,gable){
+ const pos=geometry.attributes.position,vertices=[],edges=new Map()
+ const key=p=>p.toArray().map(n=>Math.round(1e5*n)).join(',')
+ const back=p=>gable?V(p.x-Math.sign(p.x)*.06,p.y,p.z):V(p.x,p.y-.14,p.z)
+ function triangle(a,b,c){vertices.push(a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z)}
+ function side(a,b){
+  const u=key(a),v=key(b)
+  if(!edges.delete(v+'|'+u))edges.set(u+'|'+v,[a,b])
+ }
+ for(let i=0;i<pos.count;i+=3){
+  const a=V().fromBufferAttribute(pos,i),b=V().fromBufferAttribute(pos,i+(gable?1:2)),c=V().fromBufferAttribute(pos,i+(gable?2:1))
+  triangle(a,b,c);triangle(back(c),back(b),back(a))
+  side(a,b);side(b,c);side(c,a)
+ }
+ for(const [a,b] of edges.values()){
+  triangle(b,a,back(a));triangle(b,back(a),back(b))
+ }
+ return new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+}
+
+// Extract hard edges like the illustrated-materials study. Smooth round
+// shafts also need the two view-dependent silhouette edges between the rims.
+function sectionEdges(g,ribs){
+ if(ribs)return {position:new T.Float32BufferAttribute(ribs,3),radial:new T.BufferAttribute(new Float32Array(ribs.length),3)}
+ const positions=Array.from(new T.EdgesGeometry(g,38).attributes.position.array)
+ const normals=new Array(positions.length).fill(0)
+ if(g.type==='CylinderGeometry'||g===stock['hall-post']){
+  if(!g.boundingBox)g.computeBoundingBox()
+  const {min,max}=g.boundingBox
+  const radius=(max.x-min.x)/2
+  const count=g.parameters?.radialSegments||48
+  for(let i=0;i<count;i++){
+   const a=i*tau/count,x=Math.cos(a),z=Math.sin(a)
+   const top=g.parameters?.radiusTop??radius
+   positions.push(x*radius,min.y,z*radius,x*top,max.y,z*top)
+   normals.push(x,Math.sin(Math.PI/count),z,x,Math.sin(Math.PI/count),z)
+  }
+ }
+ return {position:new T.Float32BufferAttribute(positions,3),radial:new T.Float32BufferAttribute(normals,3)}
+}
+
+// Exploded layers move vertically only. Precompute the plan bounds once,
+// then submit only instances that can cross the rotating plane to the two
+// stencil passes. Never compact the live model's instance buffer.
+function sectionInstances(source,body){
+ const bounds=new Float32Array(source.count*4)
+ const box=new T.Box3(),matrix=new T.Matrix4()
+ if(!source.geometry.boundingBox)source.geometry.computeBoundingBox()
+ for(let i=0;i<source.count;i++){
+  source.getMatrixAt(i,matrix)
+  box.copy(source.geometry.boundingBox).applyMatrix4(matrix)
+  const {min,max}=box
+  bounds.set([min.x+max.x,min.z+max.z,max.x-min.x,max.z-min.z],4*i)
+ }
+ const from=source.instanceMatrix.array,to=body.instanceMatrix.array
+ body.instanceMatrix.setUsage(T.DynamicDrawUsage)
+ return ({x,z})=>{
+  let count=0
+  for(let i=0;i<source.count;i++){
+   const j=i*4
+   if(Math.abs(x*bounds[j]+z*bounds[j+1])>Math.abs(x)*bounds[j+2]+Math.abs(z)*bounds[j+3]+1e-4)continue
+   to.set(from.subarray(i*16,i*16+16),count++*16)
+  }
+  body.count=count
+  body.instanceMatrix.needsUpdate=true
+ }
+}
+
+function sectionDrawing(model){
+ const cut=new T.Plane(),other=new T.Plane(V())
+ const lines=new T.Scene(),mask=new T.Scene(),caps=new T.Scene()
+ const pairs=[],cache=new Map(),owned=[]
+ const basic=opts=>new T.MeshBasicMaterial(opts)
+ const winding={depthWrite:false,depthTest:false,colorWrite:false,stencilWrite:true,stencilFunc:T.AlwaysStencilFunc}
+ const enter=basic({...winding,side:T.BackSide,stencilZPass:T.IncrementWrapStencilOp})
+ const exit=basic({...winding,side:T.FrontSide,stencilZPass:T.DecrementWrapStencilOp})
+ const fill=basic({color:new T.Color(0xffbd24).convertSRGBToLinear(),side:T.DoubleSide,toneMapped:false,
+  stencilWrite:true,stencilFunc:T.NotEqualStencilFunc,stencilRef:0})
+ const plane=new T.Mesh(new T.PlaneGeometry(400,1600),fill)
+ caps.add(plane)
+ const hidden=basic({colorWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2})
+ const ink=new T.ShaderMaterial({
+  transparent:true,depthWrite:false,
+  uniforms:{section:{value:other.normal}},
+  vertexShader:`
+   attribute mat4 placement;
+   attribute vec3 radial;
+   uniform vec3 section;
+   varying float distanceToCut;
+   void main(){
+    vec4 p=modelMatrix*placement*vec4(position,1.);
+    distanceToCut=dot(p.xyz,section);
+    if(radial.y>0.){
+     vec3 eye=projectionMatrix[2][3]==0. ? vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]) : cameraPosition-p.xyz;
+     vec3 x=normalize(mat3(placement)[0]),z=normalize(mat3(placement)[2]);
+     vec2 ray=vec2(dot(eye,x),dot(eye,z));
+     if(abs(dot(radial.xz,ray))>radial.y*length(ray))distanceToCut=-1.;
+    }
+    gl_Position=projectionMatrix*viewMatrix*p;
+   }`,
+  fragmentShader:`
+   varying float distanceToCut;
+   void main(){
+    if(distanceToCut<0.)discard;
+    vec3 blue=vec3(.065,.235,.38);
+    #ifdef PAPER
+     gl_FragColor=vec4(blue*.78,.78);
+    #else
+     gl_FragColor=vec4(blue,.24);
+    #endif
+   }`
+ })
+ // The canvas is transparent outside the shaded half. Lay most ink behind
+ // the model and just a faint tracing in front, preserving the cut faces.
+ const paper=ink.clone()
+ paper.uniforms=ink.uniforms
+ paper.defines={PAPER:1}
+ paper.blending=T.CustomBlending
+ paper.blendSrc=T.OneMinusDstAlphaFactor
+ paper.blendDst=T.OneFactor
+ for(const l of model.levels)for(const m of l.children){
+  const g=m.geometry
+  const roofSkin=!m.isInstancedMesh&&l.userData.color==='cap'
+  let body=null
+  if(!roofSkin||m.name==='roof'){
+   if(m.isInstancedMesh)body=m.clone()
+   else{
+    const shell=roofSkin||m.name==='gable'?sectionShell(g,m.name==='gable'):g
+    if(shell!==g)owned.push(shell)
+    body=new T.Mesh(shell,enter)
+   }
+   body.material=enter
+   body.matrixAutoUpdate=false;body.frustumCulled=false
+   mask.add(body)
+  }
+  const geo=new T.InstancedBufferGeometry()
+  if(!cache.has(g))cache.set(g,sectionEdges(g,m.name==='cap'?l.userData.tileLines:null))
+  const {position,radial}=cache.get(g)
+  geo.setAttribute('position',position);geo.setAttribute('radial',radial)
+  geo.setAttribute('placement',m.isInstancedMesh?m.instanceMatrix.clone():new T.InstancedBufferAttribute(new Float32Array(new T.Matrix4().elements),16))
+  geo.instanceCount=m.isInstancedMesh?m.count:1
+  const line=new T.LineSegments(geo,ink)
+  line.matrixAutoUpdate=false;line.frustumCulled=false
+  lines.add(line);owned.push(geo)
+  pairs.push({l,m,body,line,filter:m.isInstancedMesh?sectionInstances(m,body):null})
+ }
+ function render(renderer,scene,camera){
+  const previous=other.normal.clone()
+  sectionNormal(camera,other.normal)
+  const rotated=!previous.equals(other.normal)
+  cut.normal.copy(other.normal).negate()
+  plane.quaternion.setFromUnitVectors(V(0,0,1),other.normal)
+  const clip=renderer.clippingPlanes,clear=renderer.autoClear,override=scene.overrideMaterial
+  try{
+   renderer.clippingPlanes=[cut]
+   renderer.render(scene,camera)
+   renderer.autoClear=false
+   for(const {l,m,body,line,filter} of pairs){
+    line.visible=l.visible&&m.visible&&camera.layers.test(m.layers)
+    line.matrix.copy(m.matrixWorld);line.matrixWorldNeedsUpdate=true
+    if(body){
+     if(rotated&&filter)filter(other.normal)
+     body.visible=line.visible&&body.count!==0
+     body.matrix.copy(m.matrixWorld);body.matrixWorldNeedsUpdate=true
+    }
+   }
+   // Nonzero winding fills overlapping solids as a union, leaving voids open.
+   mask.overrideMaterial=enter;renderer.render(mask,camera)
+   mask.overrideMaterial=exit;renderer.render(mask,camera)
+   renderer.clippingPlanes=[]
+   renderer.render(caps,camera)
+   // The drawing half contributes depth but no surface colour.
+   renderer.clippingPlanes=[other]
+   scene.overrideMaterial=hidden
+   renderer.render(scene,camera)
+   renderer.clippingPlanes=[]
+   lines.overrideMaterial=paper
+   renderer.render(lines,camera)
+   lines.overrideMaterial=null
+   renderer.render(lines,camera)
+  }finally{
+   scene.overrideMaterial=override
+   renderer.clippingPlanes=clip
+   renderer.autoClear=clear
+  }
+ }
+ function dispose(){
+  for(const {body} of pairs)if(body?.isInstancedMesh)body.dispose()
+  for(const obj of [...owned,plane.geometry,enter,exit,fill,hidden,ink,paper])obj.dispose()
+ }
+ return {render,dispose}
+}
+</script>
 <script>const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
 const icons={
  book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14',
@@ -6020,14 +6233,14 @@ const icon=k=>`<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="${['
 $$('[data-icon]').forEach(el=>{el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon));if(el.title)el.setAttribute('aria-label',el.title)})
 const local=location.protocol==='file:',atlas=local?'Timber-Atlas.html':'atlas.html'
 $('#atlas').href=atlas
-const defaults={finish:'painted',tone:'light',postJoint:'forked',landscape:false,treeSeed:0,shape:'rect',roof:'xie',walls:'plaster',windowSeed:0,opening:25,floors:2,viewMode:'perspective',porch:'ground',galleryDepth:4,stairs:true,balcony:false,setback:16,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,jumps:2,arm:'xia',infill:'plaster',eaves:3.5,lift:82,rails:true}
+const defaults={sectionView:false,finish:'painted',tone:'light',postJoint:'forked',landscape:false,treeSeed:0,shape:'rect',roof:'xie',walls:'plaster',windowSeed:0,opening:25,floors:2,viewMode:'perspective',porch:'ground',galleryDepth:4,stairs:true,balcony:false,setback:16,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,jumps:2,arm:'xia',infill:'plaster',eaves:3.5,lift:82,rails:true}
 const cfg={...defaults}
 const range={galleryDepth:[3,7],setback:[0,22],treeSeed:[0,4294967295],windowSeed:[0,4294967295],floors:[1,3],opening:[0,90],width:[18,44],depth:[16,36],nx:[1,6],nz:[1,5],splits:[1,3],height:[7,17],pitch:[38,90],jumps:[1,3],eaves:[2,7],lift:[0,100],grade:[1,8],tiers:[1,3]}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)))
 function loadSettings(){
  const q=new URLSearchParams(location.hash.slice(1))
  // Older shared URLs sometimes specify only a subset of the parameters.
- if([...q.keys()].some(k=>k!=='landscape'&&k!=='treeSeed'&&k!=='postJoint'&&k!=='finish'&&k!=='tone'))Object.assign(cfg,{walls:'lattice',floors:1,viewMode:'ortho',porch:'none'})
+ if([...q.keys()].some(k=>k!=='sectionView'&&k!=='landscape'&&k!=='treeSeed'&&k!=='postJoint'&&k!=='finish'&&k!=='tone'))Object.assign(cfg,{walls:'lattice',floors:1,viewMode:'ortho',porch:'none'})
  if(q.has('shape')&&!q.has('roof'))Object.assign(cfg,{roof:'hip',walls:'open'})
  for(const [k,v] of q){
   if(Object.hasOwn(range,k)&&Number.isFinite(+v))cfg[k]=clamp(+v,...range[k])
@@ -6044,7 +6257,7 @@ function loadSettings(){
   if(k==='layout'&&['inner','rim'].includes(v))cfg.layout=v
   if(k==='viewMode'&&['ortho','perspective'].includes(v))cfg.viewMode=v
   if(k==='porch'&&['none','ground','all'].includes(v))cfg.porch=v
-  if(k==='landscape'||k==='rails'||k==='balcony'||k==='stairs')cfg[k]=v==='true'
+  if(k==='sectionView'||k==='landscape'||k==='rails'||k==='balcony'||k==='stairs')cfg[k]=v==='true'
  }
 }
 loadSettings()
@@ -6053,7 +6266,7 @@ const ortho=new T.OrthographicCamera()
 const perspective=new T.PerspectiveCamera(32)
 $('#projection').value=cfg.viewMode
 let camera=cfg.viewMode==='ortho'?ortho:perspective,fitDistance=260
-const renderer=new T.WebGLRenderer({antialias:true,alpha:true})
+const renderer=new T.WebGLRenderer({antialias:true,alpha:true,stencil:true})
 renderer.setPixelRatio(Math.min(2,window.devicePixelRatio))
 renderer.outputEncoding=T.sRGBEncoding
 renderer.shadowMap.enabled=true
@@ -6238,7 +6451,8 @@ $('#parts').onchange=e=>{
 }
 let garden=null,gardenLoading=false
 function updateGarden(){
- const active=!inventoryOpen&&!study&&cfg.landscape&&+$('#gap').value===0&&$('#camera').value!=='Corner'
+ $('#sectionView').checked=cfg.sectionView
+ const active=!cfg.sectionView&&!inventoryOpen&&!study&&cfg.landscape&&+$('#gap').value===0&&$('#camera').value!=='Corner'
  if(garden&&garden.userData.seed!==cfg.treeSeed){
   scene.remove(garden)
   // EZ Tree shares texture maps across generations.
@@ -6267,7 +6481,7 @@ function updateGarden(){
  $('#shuffleTrees').hidden=!active||gardenLoading
  const names={Pine:'松樹',Oak:'橡樹',Aspen:'山楊',Ash:'梣樹'}
  const pair=treePair(cfg.treeSeed)
- $('#gardenStatus').textContent=!active?'':gardenLoading?'載入樹木中… · Loading trees…':
+ $('#gardenStatus').textContent=cfg.sectionView&&cfg.landscape?'剖面暫隱景觀 · Landscape hidden in section':!active?'':gardenLoading?'載入樹木中… · Loading trees…':
   pair.map(k=>names[k]).join('、')+' · '+pair.join(' & ')
  if(garden)garden.visible=active
  $('#landscape').checked=cfg.landscape
@@ -6281,8 +6495,8 @@ $('#shuffleTrees').onclick=()=>{
  updateGarden()
  history.replaceState(null,'','#'+new URLSearchParams(cfg))
 }
-$('#landscape').onchange=e=>{
- cfg.landscape=e.target.checked
+$('#sectionView').onchange=$('#landscape').onchange=e=>{
+ cfg[e.target.id]=e.target.checked
  updateGarden()
  resize()
  history.replaceState(null,'','#'+new URLSearchParams(cfg))
@@ -6606,7 +6820,14 @@ function animate(now){
    camera.far+=500
    camera.updateProjectionMatrix()
   }
-  renderer.render(scene,camera);connectors();dirty=false
+  if(cfg.sectionView&&!inventoryOpen&&!flight){
+   const wasVisible=floor.visible
+   floor.visible=grid.visible=false
+   building.drawing??=sectionDrawing(building)
+   try{building.drawing.render(renderer,scene,camera)}
+   finally{floor.visible=wasVisible}
+  }else renderer.render(scene,camera)
+  connectors();dirty=false
  }
 }
 new ResizeObserver(()=>{endFlight();resize()}).observe(canvas)

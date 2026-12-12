@@ -2,8 +2,36 @@
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import assert from 'node:assert/strict'
-const js=['assets/js/vendor/three.min.js','assets/js/vendor/STLLoader.js','assets/js/building-data.js','assets/js/pavilion.js','assets/js/garden.js','assets/js/bill.js']
-const {T,billOfMaterials,applyFinish,materials,fitDepth,pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden}=runInNewContext(js.map(p=>readFileSync(p,'utf8')).join(';\n')+';({T,billOfMaterials,applyFinish,materials,fitDepth,pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden})',{atob,console,TextDecoder,structuredClone,timberTexture:()=>new T.Texture()})
+const js=['assets/js/vendor/three.min.js','assets/js/vendor/STLLoader.js','assets/js/building-data.js','assets/js/pavilion.js','assets/js/garden.js','assets/js/bill.js','assets/js/section.js']
+const {T,sectionNormal,sectionInstances,billOfMaterials,applyFinish,materials,fitDepth,pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden}=runInNewContext(js.map(p=>readFileSync(p,'utf8')).join(';\n')+';({T,sectionNormal,sectionInstances,billOfMaterials,applyFinish,materials,fitDepth,pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden})',{atob,console,TextDecoder,structuredClone,timberTexture:()=>new T.Texture()})
+// The section follows azimuth only, even as the view approaches plan.
+for(const camera of [new T.PerspectiveCamera(),new T.OrthographicCamera()]){
+ for(const angle of [0,Math.PI/4,Math.PI,Math.PI*1.9]){
+  const back=new T.Vector3(Math.sin(angle),0,Math.cos(angle))
+  for(const y of [-1,.4,1e6]){
+   camera.position.copy(back).setY(y)
+   camera.lookAt(0,0,0);camera.updateMatrixWorld()
+   const normal=sectionNormal(camera)
+   assert.equal(normal.y,0)
+   assert(Math.abs(normal.dot(back)-Math.SQRT1_2)<1e-6)
+   assert(Math.abs(normal.dot(new T.Vector3(back.z,0,-back.x))-Math.SQRT1_2)<1e-6)
+  }
+ }
+}
+{
+ const source=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),3)
+ source.setMatrixAt(0,new T.Matrix4().makeTranslation(4,0,0))
+ source.setMatrixAt(1,new T.Matrix4().makeTranslation(0,10,4))
+ source.setMatrixAt(2,new T.Matrix4().makeTranslation(.4,0,.4))
+ const body=source.clone(),filter=sectionInstances(source,body)
+ filter({x:1,z:0})
+ assert.equal(body.count,2)
+ assert.equal(body.instanceMatrix.array[14],4)
+ filter({x:0,z:1})
+ assert.equal(body.count,2)
+ assert.equal(body.instanceMatrix.array[12],4)
+ assert.equal(source.instanceMatrix.array[12],4)
+}
 const atlasIds=new Set(JSON.parse(readFileSync('assets/js/catalog.js','utf8').split('const catalog=')[1]).items.map(p=>p.id))
 function checkBill(levels){
  const rows=billOfMaterials(levels),meshes=levels.flatMap(l=>l.children)

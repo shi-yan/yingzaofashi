@@ -254,3 +254,5 @@ section.detail #exitCorner:hover{background:#892e1c}
 .billing h1{font-size:18px;letter-spacing:0;margin:0}
 .billing #stats{max-width:none;margin-top:4px;font-size:12px}
 @media(max-width:830px){.billing .title{left:8px;top:8px}.billing h1{font-size:14px}.billing #stats{display:none}}
+.view-switches{display:flex;flex-wrap:wrap;gap:0 13px}
+.view-switches label{font-size:13px;gap:5px}

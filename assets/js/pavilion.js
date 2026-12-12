@@ -268,7 +268,8 @@ function pavilion(cfg,study=false){
    face(up(p,y),up(q,y),up(r,y),paint)
    face(up(p,y+h),up(r,y+h),up(q,y+h),paint)
   }
-  for(const ring of [pts,...holes])ring.forEach((p,i)=>{
+  // Wind voids opposite to the perimeter for a closed section stencil.
+  for(const ring of [pts,...holes.map(h=>h.slice().reverse())])ring.forEach((p,i)=>{
    const q=ring[(i+1)%ring.length]
    quad(up(p,y),up(p,y+h),up(q,y+h),up(q,y),paint)
   })
@@ -977,6 +978,7 @@ function pavilion(cfg,study=false){
    rod(up(head,tier===0?bearing-6*fen:bearing),head,.5,.5,'wood')
   }
   layer(apron?'纏腰 · Interfloor eaves':'屋面 · Roof '+(tier+1),'cap')
+  const tileLines=group.userData.tileLines=[]
   for(const {point,course,limit,length,maxT} of panels){
    const count=Math.ceil(length/.53),spacing=length/count
    const samples=folded?[0,...Array.from({length:17},(_,i)=>1-(1-i/16)*foldSpan/run)]:Array.from({length:15},(_,i)=>i/14)
@@ -999,7 +1001,9 @@ function pavilion(cfg,study=false){
      const t=j/ribs*end,v=(j+1)/ribs*end
      for(let k=0;k<4;k++){
       const roll=(a,b)=>course(u+Math.cos(a*Math.PI/4)*.115,b,.022+Math.sin(a*Math.PI/4)*.115)
-      quad(roll(k,t),roll(k+1,t),roll(k+1,v),roll(k,v),'cap')
+      const start=roll(k,t),end=roll(k,v)
+      if(k===2)tileLines.push(start.x,start.y,start.z,end.x,end.y,end.z)
+      quad(start,roll(k+1,t),roll(k+1,v),end,'cap')
      }
     }
     rod(course(u,0,.01),course(u,.015,.01),.27,.27,'ridge','round',.095)

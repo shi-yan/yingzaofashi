@@ -15,14 +15,14 @@ const icon=k=>`<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="${['
 $$('[data-icon]').forEach(el=>{el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon));if(el.title)el.setAttribute('aria-label',el.title)})
 const local=location.protocol==='file:',atlas=local?'Timber-Atlas.html':'atlas.html'
 $('#atlas').href=atlas
-const defaults={finish:'painted',tone:'light',postJoint:'forked',landscape:false,treeSeed:0,shape:'rect',roof:'xie',walls:'plaster',windowSeed:0,opening:25,floors:2,viewMode:'perspective',porch:'ground',galleryDepth:4,stairs:true,balcony:false,setback:16,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,jumps:2,arm:'xia',infill:'plaster',eaves:3.5,lift:82,rails:true}
+const defaults={sectionView:false,finish:'painted',tone:'light',postJoint:'forked',landscape:false,treeSeed:0,shape:'rect',roof:'xie',walls:'plaster',windowSeed:0,opening:25,floors:2,viewMode:'perspective',porch:'ground',galleryDepth:4,stairs:true,balcony:false,setback:16,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,jumps:2,arm:'xia',infill:'plaster',eaves:3.5,lift:82,rails:true}
 const cfg={...defaults}
 const range={galleryDepth:[3,7],setback:[0,22],treeSeed:[0,4294967295],windowSeed:[0,4294967295],floors:[1,3],opening:[0,90],width:[18,44],depth:[16,36],nx:[1,6],nz:[1,5],splits:[1,3],height:[7,17],pitch:[38,90],jumps:[1,3],eaves:[2,7],lift:[0,100],grade:[1,8],tiers:[1,3]}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)))
 function loadSettings(){
  const q=new URLSearchParams(location.hash.slice(1))
  // Older shared URLs sometimes specify only a subset of the parameters.
- if([...q.keys()].some(k=>k!=='landscape'&&k!=='treeSeed'&&k!=='postJoint'&&k!=='finish'&&k!=='tone'))Object.assign(cfg,{walls:'lattice',floors:1,viewMode:'ortho',porch:'none'})
+ if([...q.keys()].some(k=>k!=='sectionView'&&k!=='landscape'&&k!=='treeSeed'&&k!=='postJoint'&&k!=='finish'&&k!=='tone'))Object.assign(cfg,{walls:'lattice',floors:1,viewMode:'ortho',porch:'none'})
  if(q.has('shape')&&!q.has('roof'))Object.assign(cfg,{roof:'hip',walls:'open'})
  for(const [k,v] of q){
   if(Object.hasOwn(range,k)&&Number.isFinite(+v))cfg[k]=clamp(+v,...range[k])
@@ -39,7 +39,7 @@ function loadSettings(){
   if(k==='layout'&&['inner','rim'].includes(v))cfg.layout=v
   if(k==='viewMode'&&['ortho','perspective'].includes(v))cfg.viewMode=v
   if(k==='porch'&&['none','ground','all'].includes(v))cfg.porch=v
-  if(k==='landscape'||k==='rails'||k==='balcony'||k==='stairs')cfg[k]=v==='true'
+  if(k==='sectionView'||k==='landscape'||k==='rails'||k==='balcony'||k==='stairs')cfg[k]=v==='true'
  }
 }
 loadSettings()
@@ -48,7 +48,7 @@ const ortho=new T.OrthographicCamera()
 const perspective=new T.PerspectiveCamera(32)
 $('#projection').value=cfg.viewMode
 let camera=cfg.viewMode==='ortho'?ortho:perspective,fitDistance=260
-const renderer=new T.WebGLRenderer({antialias:true,alpha:true})
+const renderer=new T.WebGLRenderer({antialias:true,alpha:true,stencil:true})
 renderer.setPixelRatio(Math.min(2,window.devicePixelRatio))
 renderer.outputEncoding=T.sRGBEncoding
 renderer.shadowMap.enabled=true
@@ -233,7 +233,8 @@ $('#parts').onchange=e=>{
 }
 let garden=null,gardenLoading=false
 function updateGarden(){
- const active=!inventoryOpen&&!study&&cfg.landscape&&+$('#gap').value===0&&$('#camera').value!=='Corner'
+ $('#sectionView').checked=cfg.sectionView
+ const active=!cfg.sectionView&&!inventoryOpen&&!study&&cfg.landscape&&+$('#gap').value===0&&$('#camera').value!=='Corner'
  if(garden&&garden.userData.seed!==cfg.treeSeed){
   scene.remove(garden)
   // EZ Tree shares texture maps across generations.
@@ -262,7 +263,7 @@ function updateGarden(){
  $('#shuffleTrees').hidden=!active||gardenLoading
  const names={Pine:'松樹',Oak:'橡樹',Aspen:'山楊',Ash:'梣樹'}
  const pair=treePair(cfg.treeSeed)
- $('#gardenStatus').textContent=!active?'':gardenLoading?'載入樹木中… · Loading trees…':
+ $('#gardenStatus').textContent=cfg.sectionView&&cfg.landscape?'剖面暫隱景觀 · Landscape hidden in section':!active?'':gardenLoading?'載入樹木中… · Loading trees…':
   pair.map(k=>names[k]).join('、')+' · '+pair.join(' & ')
  if(garden)garden.visible=active
  $('#landscape').checked=cfg.landscape
@@ -276,8 +277,8 @@ $('#shuffleTrees').onclick=()=>{
  updateGarden()
  history.replaceState(null,'','#'+new URLSearchParams(cfg))
 }
-$('#landscape').onchange=e=>{
- cfg.landscape=e.target.checked
+$('#sectionView').onchange=$('#landscape').onchange=e=>{
+ cfg[e.target.id]=e.target.checked
  updateGarden()
  resize()
  history.replaceState(null,'','#'+new URLSearchParams(cfg))
@@ -601,7 +602,14 @@ function animate(now){
    camera.far+=500
    camera.updateProjectionMatrix()
   }
-  renderer.render(scene,camera);connectors();dirty=false
+  if(cfg.sectionView&&!inventoryOpen&&!flight){
+   const wasVisible=floor.visible
+   floor.visible=grid.visible=false
+   building.drawing??=sectionDrawing(building)
+   try{building.drawing.render(renderer,scene,camera)}
+   finally{floor.visible=wasVisible}
+  }else renderer.render(scene,camera)
+  connectors();dirty=false
  }
 }
 new ResizeObserver(()=>{endFlight();resize()}).observe(canvas)
