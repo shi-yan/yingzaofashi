@@ -295,6 +295,7 @@ function details(){
  const title=current.en+' ('+current.zh.replace(/（(.+)）$/,' · $1')+')'
  const interpretation=parallel(sizeReading(note),modelZh[note])
  const d=$('#details')
+ d.scrollTop=0
  all('#tabs button').forEach((b,i)=>b.classList.toggle('active',tab===i))
  all('#tabs button')[2].textContent='來源 · Sources ('+current.sources.length+')'
  if(tab===0){
@@ -319,7 +320,7 @@ function details(){
   '<b>Still to audit in this section · 本節待考</b>'+pending(g)+'</div>'
  }
 }
-all('#tabs button').forEach((b,i)=>b.onclick=()=>{tab=i;details();if(i)$('#info').scrollIntoView({block:'start'})})
+all('#tabs button').forEach((b,i)=>b.onclick=()=>{tab=i;details()})
 const layers=new T.Group()
 scene.add(layers)
 function assemble(){
@@ -361,7 +362,6 @@ function choose(item){
  current=item;open=item.g
  history.replaceState(null,'','#'+item.id)
  $('aside').classList.remove('visible')
- $('article').scrollTop=0
  $('#crumb').textContent='卷'+vol(open)+'   /   '+groups[open][0]+'   /   '+groups[open][1]
  $('h1').textContent=item.zh
  $('#english').textContent=item.en

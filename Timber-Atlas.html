@@ -64,8 +64,8 @@ nav{overflow:auto;padding:0 11px 40px;scrollbar-width:thin;scrollbar-color:#ddd9
 .part span{font:600 14px var(--serif)}
 .part small{display:block;color:var(--muted);font:12px/1.4 Arial;margin-top:2px}
 .part.active small{color:#95432d}
-article{overflow:auto;min-width:0}
-#stage{height:clamp(465px,62dvh,900px);position:relative;isolation:isolate;background:radial-gradient(ellipse at 54% 40%,#fffef9,#f3f1e9);border-bottom:1px solid var(--line)}
+article{display:grid;grid-template-rows:minmax(0,1fr) min(32dvh,300px);min-width:0;min-height:0}
+#stage{min-height:0;position:relative;isolation:isolate;background:radial-gradient(ellipse at 54% 40%,#fffef9,#f3f1e9);border-bottom:1px solid var(--line)}
 #stage.full{position:fixed;inset:0;height:100dvh;z-index:5}
 #scene,#scene canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
 #scene canvas:active{cursor:grabbing}
@@ -82,7 +82,8 @@ select{padding:8px 5px;font-size:13px}
 #axis,#expand{bottom:23px;right:4%;position:absolute}
 #axis{left:3%;height:76px;width:76px;pointer-events:none}
 #expand{padding:12px}
-#info{padding:0 4% 28px}
+#info{grid-row:2;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr)}
+#info .row{min-height:44px;margin:0 3%;gap:6px}
 .row{gap:9px;border-bottom:1px solid var(--line);min-height:70px}
 #tabs{gap:26px;align-self:stretch}
 #tabs button{border-radius:0;height:100%;padding:0 2px;font-size:14px;color:var(--muted);border-bottom:2px solid transparent}
@@ -91,13 +92,14 @@ a{color:var(--red);text-underline-offset:3px}
 a[download]{text-decoration:none;padding:8px 15px}
 #stl{background:var(--red);color:white;border-color:var(--red)}
 #stl:hover{background:#8c2d1b}
-#details{padding-top:23px;line-height:1.6;color:#625e55}
-.metrics{display:grid;grid-template-columns:repeat(3,1fr) 1.2fr;margin-bottom:18px}
-.metrics>div+div{padding-left:17%;border-left:1px solid var(--line)}
-.metrics>div>span{font:27px/1.6 Georgia;color:var(--ink)}
-.metrics small{font-size:13px;margin-left:6px}
+#details{overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#b4ac9f #f5f3ee;padding:11px 3% 14px;font-size:13px;line-height:1.45;color:#514e47;overflow-wrap:anywhere}
+#details:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr) 1.2fr;margin-bottom:9px}
+.metrics>div+div{padding-left:10%;border-left:1px solid var(--line)}
+.metrics>div>span{font:20px/1.35 Georgia;color:var(--ink)}
+.metrics small{font-size:12px;margin-left:6px}
 .tag{display:inline-block;color:#915128;background:#f7eee1;padding:2px 7px;border-radius:4px;font-size:12px;margin-right:6px}
-pre{overflow:auto;background:#f6f4ee;padding:16px;font-size:13px}
+pre{margin:6px 0;background:#f6f4ee;padding:10px;font-size:12px}
 dialog{border:1px solid var(--line);padding:0 26px 24px;background:var(--paper);color:inherit;border-radius:12px;width:min(690px,95%);max-height:84dvh}
 dialog::backdrop{background:#25241f66}
 dialog .row{position:sticky;top:0;background:var(--paper)}
@@ -119,8 +121,8 @@ header button{font-size:0;gap:0;padding:8px}.seal{font-size:12px;line-height:13p
 .headline{top:23px}h1{margin-top:18px;font-size:24px}#english{font-size:17px}
 #expand{bottom:74px;padding:8px}
 .toolbar button{padding:8px}.toolbar{padding:3px}#spin{font-size:0;gap:0}
-#info .row{flex-wrap:wrap;padding:8px 0}#tabs{width:100%;height:42px;gap:20px}
-.metrics{grid-template-columns:repeat(2,1fr);row-gap:13px}.metrics>div:nth-child(3){border:0;padding:0}
+
+.metrics{grid-template-columns:repeat(2,1fr);row-gap:7px}.metrics>div:nth-child(3){border:0;padding:0}
 }
 #libraries{margin:16px 16px 6px;display:flex;gap:6px}
 #libraries button{flex:1;display:block;border:1px solid var(--line);font:700 16px var(--serif);padding:6px}
@@ -131,9 +133,9 @@ header button{font-size:0;gap:0;padding:8px}.seal{font-size:12px;line-height:13p
 #explode:not([hidden]){position:absolute;bottom:84px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;font-size:12px;padding:6px 12px;background:#fffefaed;border:1px solid var(--line);border-radius:8px}
 #gap{width:120px;height:20px;accent-color:var(--red)}
 @media(max-width:600px){#explode:not([hidden]){bottom:72px;left:44%;gap:4px}#gap{width:95px}}
-.evidence{max-width:880px;padding-bottom:20px}
-.evidence h3{font:600 18px var(--serif);margin:0 0 12px;color:var(--ink)}
-.evidence>div{display:grid;grid-template-columns:minmax(180px,32%) 1fr;gap:16px;border-top:1px solid var(--line);padding:13px 0}
+.evidence{max-width:1060px}
+.evidence h3{font:600 15px var(--serif);margin:0 0 5px;color:var(--ink)}
+.evidence>div{display:grid;grid-template-columns:minmax(180px,32%) 1fr;gap:16px;border-top:1px solid var(--line);padding:7px 0}
 .evidence .caution{border-left:3px solid var(--red);padding:10px 15px;background:#f9efe7}
 .evidence a{font-weight:600}
 pre{white-space:pre-wrap;overflow-wrap:anywhere}
@@ -143,8 +145,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:380px){.seal{display:none}}
 #tabs{gap:14px}
 #tabs button{font-size:13px}
-a[download]{padding:7px}
-@media(max-width:1250px){.brand,#axis{display:none}#info .row{flex-wrap:wrap}#tabs{width:100%;height:40px}#info .row{padding-block:6px}}
+a[download]{padding:5px 7px;gap:4px;font-size:12px}
+@media(max-width:1250px){.brand,#axis{display:none}}
 @media(max-width:1060px){.toolbar #spin{font-size:0;gap:0}#expand{bottom:80px}header{gap:6px;padding-inline:12px}}
 @media(max-width:850px){header button{font-size:0;gap:0}.toolbar button,.toolbar select{padding:5px}.toolbar select{font-size:12px}.toolbar b{margin:0}}
 @media(max-width:540px){
@@ -157,12 +159,40 @@ header strong{display:none}
 #explode input{width:25vw}
 }
 @media(max-width:370px){.toolbar button{padding:3px}.toolbar select{max-width:30%}#tabs button{font-size:10px}}
-#details .reading,#content .reading{margin:10px 0 4px;max-width:78ch}
-#details .translation,#content .translation{margin:0 0 18px;max-width:45em;line-height:1.85;font-family:var(--serif)}
-#details footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
-#details .part-title{font:600 18px/1.5 var(--serif);color:var(--ink);text-wrap:balance}
+#content .reading{margin:10px 0 4px;max-width:78ch}
+#content .translation{margin:0 0 18px;max-width:45em;line-height:1.85;font-family:var(--serif)}
+#details .reading{margin:5px 0 3px;max-width:120ch}
+#details .translation{margin:0 0 10px;max-width:65em;line-height:1.55}
+#details footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line)}
+#details .part-title{font:600 15px/1.4 var(--serif);color:var(--ink);text-wrap:balance}
 .metrics .label{letter-spacing:.65px}
 .metrics .unit{white-space:nowrap;font-style:normal}
+@media(max-width:970px) and (min-width:851px), (max-width:660px){
+ #info .row{gap:4px;min-height:40px;margin-inline:2%}
+ #tabs{gap:9px}
+ #tabs button{padding:0;font-size:11px}
+ a[download]{font-size:0;gap:0;padding:6px}
+}
+@media(max-width:540px){
+ #info .row{overflow-x:auto}
+ #details{padding:9px 4% 12px}
+ .metrics>div>span{font-size:18px}
+ .metrics .label{font-size:10px;letter-spacing:.3px}
+ .metrics{font-size:12px}
+}
+@media(max-width:390px){#tabs{gap:6px}#tabs button{font-size:10px}}
+@media(max-height:530px){
+ .headline{top:9px}h1{font-size:20px;margin:3px 0}#english{font-size:14px}
+ .step{top:9px}.toolbar{bottom:6px}#expand{bottom:54px;padding:6px}
+ #info .row{min-height:36px}
+}
+@media(max-width:970px) and (min-width:851px), (max-width:660px){
+ a[download]{padding:7px 5px}
+ a[download] svg{display:none}
+ a[download]::after{font:600 11px Arial}
+ #scad::after{content:"SCAD"}
+ #stl::after{content:"STL"}
+}
 </style>
 <header>
 <button id="menu" aria-label="構件清單 · Open component list" data-i="menu"></button>
@@ -191,8 +221,8 @@ header strong{display:none}
 <button id="expand" data-i="expand" title="放大檢視 · Expand viewer"></button>
 </section>
 <section id="info">
-<div class="row"><div id="tabs"><button class="active">尺寸 · Dimensions</button><button>程式碼 · OpenSCAD</button><button>來源 · Sources</button></div><div class="spacer"></div><a id="scad" data-i="down" download>下載 · SCAD</a><a id="stl" data-i="down" download>下載 · STL</a></div>
-<div id="details"></div>
+<div class="row"><div id="tabs"><button class="active">尺寸 · Dimensions</button><button>程式碼 · OpenSCAD</button><button>來源 · Sources</button></div><div class="spacer"></div><a id="scad" title="下載 · Download SCAD" aria-label="下載 · Download SCAD" data-i="down" download>下載 · SCAD</a><a id="stl" title="下載 · Download STL" aria-label="下載 · Download STL" data-i="down" download>下載 · STL</a></div>
+<div id="details" tabindex="0" role="region" aria-label="構件資料 · Part information"></div>
 </section>
 </article>
 </main>
@@ -2140,6 +2170,7 @@ function details(){
  const title=current.en+' ('+current.zh.replace(/（(.+)）$/,' · $1')+')'
  const interpretation=parallel(sizeReading(note),modelZh[note])
  const d=$('#details')
+ d.scrollTop=0
  all('#tabs button').forEach((b,i)=>b.classList.toggle('active',tab===i))
  all('#tabs button')[2].textContent='來源 · Sources ('+current.sources.length+')'
  if(tab===0){
@@ -2164,7 +2195,7 @@ function details(){
   '<b>Still to audit in this section · 本節待考</b>'+pending(g)+'</div>'
  }
 }
-all('#tabs button').forEach((b,i)=>b.onclick=()=>{tab=i;details();if(i)$('#info').scrollIntoView({block:'start'})})
+all('#tabs button').forEach((b,i)=>b.onclick=()=>{tab=i;details()})
 const layers=new T.Group()
 scene.add(layers)
 function assemble(){
@@ -2206,7 +2237,6 @@ function choose(item){
  current=item;open=item.g
  history.replaceState(null,'','#'+item.id)
  $('aside').classList.remove('visible')
- $('article').scrollTop=0
  $('#crumb').textContent='卷'+vol(open)+'   /   '+groups[open][0]+'   /   '+groups[open][1]
  $('h1').textContent=item.zh
  $('#english').textContent=item.en
