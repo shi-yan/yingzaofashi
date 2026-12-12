@@ -95,6 +95,28 @@ This working inventory follows [卷四](https://zh.wikisource.org/wiki/營造法
 * The STL format is unitless. Here one coordinate unit represents one historical cun (寸). A modular fen (材分) depends on grade. For non-grade structural specimens the baseline is grade VI, 0.4 cun per modular fen. There is no assumed modern conversion. To change grade in a downloaded SCAD file, set the coefficient in the fen assignment to 0.6, 0.55, 0.5, 0.48, 0.44, 0.4, 0.35 or 0.3 respectively. To export in another unit set cun to the desired number of those units per cun.
 * For example, a 72-fen arm at grade VI spans 28.8 cun. The crossing arm uses an 8-fen slot. The 10-fen projecting arm has two 1-fen cheek cuts. This nominal width check alone does not establish assembly fit.
 
+## Recording the product trailer
+
+Run [the recorder](assets/scripts/trailer.mjs) from the repository root with Node 22, Google Chrome, FFmpeg with libvpx-vp9, Poppler's `pdftoppm` and a Traditional Chinese font. It reads the checked-in `Pavilion.html` and `Timber-Atlas.html`. Rebuild first if you have changed the source viewers. Playwright Core is only needed for recording.
+
+```sh
+npm install --no-save --package-lock=false playwright-core@1.51.1
+node assets/scripts/trailer.mjs
+```
+
+The default is silent 1920 × 1080 at 24 fps. Use `--chrome /path/to/chrome` for a custom executable. For a smaller preview on a machine without a GPU, run the following command. Software rendering can take several minutes.
+
+```sh
+node assets/scripts/trailer.mjs --software --width 1280 --fps 10 --out trailer/preview
+```
+
+The recorder advances the real viewers frame by frame. It keeps one crop per turntable shot, measured across the rotation, and overlays the 營造法式 seal after cropping. The remaining shots show the app controls. PDF export runs live with sampled progress. The final scroll uses the downloaded manual, showing pages 1–3 and 80–83 without browser controls.
+
+* Edit the numbered WebMs independently or use the assembled `trailer.webm`. The default output folder is `trailer/`. Choose a new `--out` folder to keep a previous take.
+* `timeline.json` gives absolute seconds and frame ranges, including cues for individual assembly steps. Starts are inclusive and ends are exclusive. `clips.txt` is the FFmpeg concat list. The exported PDF is `manual.pdf`.
+* If recording stops, repeat the command with `--resume` to reuse completed clips from the same take. Start a new take after changing the script or app.
+* To redo one group, append `--only model`, `--only studio`, `--only sequence`, `--only atlas`, `--only export` or `--only pages` to the same command. Keep the same output folder, width and frame rate. The pages group needs `manual.pdf`. After all groups finish, run the same command with `--only join` to rebuild the movie and timeline without opening Chrome.
+
 ## Rebuilding
 
 Run build commands from the repository root. The HTML entry points stay there. Browser code lives in `assets/js/`, third-party libraries in `assets/js/vendor/`, styles in `assets/css/`, and images in `assets/img/`. The build and verification scripts use `assets/scripts/` and read reference data from `assets/data/`.
