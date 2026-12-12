@@ -211,3 +211,36 @@ const cornerOnly=pavilion({...cfg,shape:'8',width:18,grade:1,splits:1,layout:'ri
 assert(cornerOnly.cut.example)
 assert.equal(cornerOnly.sets.length,2)
 console.log('27 first-floor studies and a corner-only plan passed')
+
+// Measure the generated slab and the actual pad instances, including diagonal edges.
+function checkUpperDecks({frames,levels,well}){
+ for(const [i,frame] of frames.entries()){
+  if(!i)continue
+  const deck=levels.find(l=>l.name.startsWith((i+1)+'F · 樓板'))
+  const surface=deck.children.find(m=>!m.isInstancedMesh&&m.name==='wood').geometry.attributes.position
+  const pads=deck.children.find(m=>m.name==='cube · shade')
+  assert.equal(pads.count,frame.posts.length)
+  const normals=frame.bays.map(([[a,b]])=>{
+   const edge=b.clone().sub(a).normalize()
+   const project=(x,z)=>x*edge.z-z*edge.x
+   let outer=-Infinity
+   for(let k=0;k<surface.count;k++)outer=Math.max(outer,project(surface.getX(k),surface.getZ(k)))
+   return (x,z)=>outer-project(x,z)
+  })
+  let top=-Infinity
+  for(let k=0;k<surface.count;k++)top=Math.max(top,surface.getY(k))
+  for(let j=0;j<pads.count;j++){
+   const m=pads.instanceMatrix.array.subarray(j*16,j*16+16)
+   near(m[13]-m[5]/2,top)
+   const x=m[12],z=m[14],rx=m[0]/2,rz=m[10]/2
+   for(const distance of normals)for(const dx of [-rx,rx])for(const dz of [-rz,rz])
+    assert(distance(x+dx,z+dz)>=.22-1e-4,'Upper column pad too close to deck edge')
+   if(well)assert(x+rx<=well.x0||x-rx>=well.x1||z+rz<=well.z0||z-rz>=well.z1)
+  }
+ }
+}
+checkUpperDecks(pavilion({...cfg,width:34,shape:'rect',layout:'rim',tiers:1,floors:2,porch:'ground',galleryDepth:4,balcony:false,jumps:2,roof:'xie',walls:'plaster'}))
+for(const shape of ['rect','6','8'])for(const grade of [1,6,8])for(const balcony of [false,true]){
+ checkUpperDecks(pavilion({...cfg,shape,grade,balcony,layout:'inner',tiers:1,floors:3,porch:'all',galleryDepth:4,stairs:false}))
+}
+console.log('Default and 18 upper deck clearance variants passed')

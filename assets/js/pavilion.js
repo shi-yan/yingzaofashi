@@ -220,7 +220,14 @@ function pavilion(cfg,study=false){
  const factor=[0,.6,.55,.5,.48,.44,.4,.35,.3][cfg.grade]/.4
  const dia=1.44*factor, floors=cfg.floors||1,enclosed=cfg.walls&&cfg.walls!=='open'
  // A uniform inset keeps each apron parallel to both adjoining walls.
- const balcony=cfg.balcony?2.4:.22
+ // The pads are axis-aligned squares. An oblique edge needs the projection
+ // of a pad corner onto its outward normal, not simply half its side.
+ const padSide=dia*1.48
+ const padReach=Math.max(...bays.map(([[a,b]])=>{
+  const edge=b.clone().sub(a).normalize()
+  return padSide/2*(Math.abs(edge.x)+Math.abs(edge.z))
+ }))
+ const deckOffset=Math.max(cfg.balcony?2.4:0,padReach+.22)
  const short=Math.min(w,d),requested=short*(cfg.setback??16)/100
  const minBay=Math.min(...bays.flat().map(([a,b])=>a.distanceTo(b)))
  const inset=Math.max(0,Math.min(requested,(short-5.6)/Math.max(1,floors-1),
@@ -632,24 +639,27 @@ function pavilion(cfg,study=false){
     }
    }
    band(outline(),bearing+.21,.8,.42,'deep')
-   if(cfg.balcony){
-    for(const [a,b] of bays.flat())for(const t of [0,.5]){
-     const p=a.clone().lerp(b,t),v=b.clone().sub(a).normalize()
-     const out=V(v.z,0,-v.x)
-     rod(up(p.clone().addScaledVector(out,-.6),bearing+.21),up(p.clone().addScaledVector(out,balcony),bearing+.21),.38,.42,'wood')
+   // Carry the deck edge back to the column line at each post and mid-bay.
+   const edge=outline(deckOffset-.2)
+   band(edge,bearing+.21,.38,.42,'deep')
+   bays.forEach((side,i)=>side.forEach(([a,b],j)=>{
+    for(const t of [0,.5]){
+     const p=a.clone().lerp(b,t)
+     const q=edge[i].clone().lerp(edge[(i+1)%n],(j+t)/side.length)
+     rod(up(p,bearing+.21),up(q,bearing+.21),.38,.42,'wood')
     }
-   }
-   slab(balcony,bearing+.42,.4,'wood',well)
+   }))
+   slab(deckOffset,bearing+.42,.4,'wood',well)
    deck=bearing+.82
-   band(outline(balcony),deck-.2,.23,.4,'red')
-   band(outline(balcony),deck-.08,.25,.08,'gold')
+   band(outline(deckOffset),deck-.2,.23,.4,'red')
+   band(outline(deckOffset),deck-.08,.25,.08,'gold')
    if(well)stairBottom=lower
   }
   const seat=deck+.55+.4*factor,top=seat+cfg.height
   if(study)selectPair(top)
   if(!study){
    for(const {p} of posts){
-    place('cube','shade',up(p,deck+.13),dia*1.48,.26,dia*1.48)
+    place('cube','shade',up(p,deck+.13),padSide,.26,padSide)
     cyl(p,deck+.26,dia*1.38,.29,'light','cone')
     place('base','stone',up(p,deck+.55),factor,factor,factor)
    }
@@ -658,7 +668,7 @@ function pavilion(cfg,study=false){
    if(cfg.rails&&(wall||(storey===1?!enclosed:cfg.balcony)))bays.forEach((side,i)=>side.forEach(([a,b],j)=>{
     if(storey===1&&!i&&j===doorIndex)return
     if(storey>1){
-     const rim=outline(balcony-.14),v=rim[i],u=rim[(i+1)%n]
+     const rim=outline(deckOffset-.14),v=rim[i],u=rim[(i+1)%n]
      a=v.clone().lerp(u,j/side.length);b=v.clone().lerp(u,(j+1)/side.length)
      cyl(a,deck,.35,2.95,'ox');cyl(a,deck+2.95,.39,.28,'gold','ball')
     }

@@ -4376,7 +4376,14 @@ function pavilion(cfg,study=false){
  const factor=[0,.6,.55,.5,.48,.44,.4,.35,.3][cfg.grade]/.4
  const dia=1.44*factor, floors=cfg.floors||1,enclosed=cfg.walls&&cfg.walls!=='open'
  // A uniform inset keeps each apron parallel to both adjoining walls.
- const balcony=cfg.balcony?2.4:.22
+ // The pads are axis-aligned squares. An oblique edge needs the projection
+ // of a pad corner onto its outward normal, not simply half its side.
+ const padSide=dia*1.48
+ const padReach=Math.max(...bays.map(([[a,b]])=>{
+  const edge=b.clone().sub(a).normalize()
+  return padSide/2*(Math.abs(edge.x)+Math.abs(edge.z))
+ }))
+ const deckOffset=Math.max(cfg.balcony?2.4:0,padReach+.22)
  const short=Math.min(w,d),requested=short*(cfg.setback??16)/100
  const minBay=Math.min(...bays.flat().map(([a,b])=>a.distanceTo(b)))
  const inset=Math.max(0,Math.min(requested,(short-5.6)/Math.max(1,floors-1),
@@ -4788,24 +4795,27 @@ function pavilion(cfg,study=false){
     }
    }
    band(outline(),bearing+.21,.8,.42,'deep')
-   if(cfg.balcony){
-    for(const [a,b] of bays.flat())for(const t of [0,.5]){
-     const p=a.clone().lerp(b,t),v=b.clone().sub(a).normalize()
-     const out=V(v.z,0,-v.x)
-     rod(up(p.clone().addScaledVector(out,-.6),bearing+.21),up(p.clone().addScaledVector(out,balcony),bearing+.21),.38,.42,'wood')
+   // Carry the deck edge back to the column line at each post and mid-bay.
+   const edge=outline(deckOffset-.2)
+   band(edge,bearing+.21,.38,.42,'deep')
+   bays.forEach((side,i)=>side.forEach(([a,b],j)=>{
+    for(const t of [0,.5]){
+     const p=a.clone().lerp(b,t)
+     const q=edge[i].clone().lerp(edge[(i+1)%n],(j+t)/side.length)
+     rod(up(p,bearing+.21),up(q,bearing+.21),.38,.42,'wood')
     }
-   }
-   slab(balcony,bearing+.42,.4,'wood',well)
+   }))
+   slab(deckOffset,bearing+.42,.4,'wood',well)
    deck=bearing+.82
-   band(outline(balcony),deck-.2,.23,.4,'red')
-   band(outline(balcony),deck-.08,.25,.08,'gold')
+   band(outline(deckOffset),deck-.2,.23,.4,'red')
+   band(outline(deckOffset),deck-.08,.25,.08,'gold')
    if(well)stairBottom=lower
   }
   const seat=deck+.55+.4*factor,top=seat+cfg.height
   if(study)selectPair(top)
   if(!study){
    for(const {p} of posts){
-    place('cube','shade',up(p,deck+.13),dia*1.48,.26,dia*1.48)
+    place('cube','shade',up(p,deck+.13),padSide,.26,padSide)
     cyl(p,deck+.26,dia*1.38,.29,'light','cone')
     place('base','stone',up(p,deck+.55),factor,factor,factor)
    }
@@ -4814,7 +4824,7 @@ function pavilion(cfg,study=false){
    if(cfg.rails&&(wall||(storey===1?!enclosed:cfg.balcony)))bays.forEach((side,i)=>side.forEach(([a,b],j)=>{
     if(storey===1&&!i&&j===doorIndex)return
     if(storey>1){
-     const rim=outline(balcony-.14),v=rim[i],u=rim[(i+1)%n]
+     const rim=outline(deckOffset-.14),v=rim[i],u=rim[(i+1)%n]
      a=v.clone().lerp(u,j/side.length);b=v.clone().lerp(u,(j+1)/side.length)
      cyl(a,deck,.35,2.95,'ox');cyl(a,deck+2.95,.39,.28,'gold','ball')
     }
@@ -5869,9 +5879,10 @@ $('#info').onclick=()=>show('模型說明 · Model notes',`
 <p><a href="https://zh.wikisource.org/wiki/營造法式/第十三卷#:~:text=若栱眼壁" target="_blank">卷十三 · 泥作 · Plaster</a> specifies coarse and fine plaster coats. <a href="https://zh.wikisource.org/wiki/營造法式/第七卷#:~:text=造栱眼壁版" target="_blank">卷七 · 栱眼壁版 · Infill boards</a> describes fitted boards. Both surfaces are schematic. Open exposes the frame.</p>
 <p><a href="https://www.youtube.com/watch?v=aD90WXdgFxU&amp;t=250s" target="_blank">組裝示範 · Assembly demonstration · 4:10</a> shows a horizontal member resting on paired blocks.</p>
 <h3>樓層與圍護 · Floors and enclosure</h3>
-<p><a href="https://zh.wikisource.org/wiki/營造法式/第四卷#平坐" target="_blank">卷四 · 平坐 · Platforms</a> describes projecting platforms and permits fewer bracket courses above. Here the same bracket count is used on all floors. The setback is a design choice measured as a percentage of half the shorter ground-floor span on each side, capped for clearance. Balconies enable upper doors. <a href="https://zh.wikisource.org/wiki/營造法式/第五卷#:~:text=纏腰" target="_blank">卷五 · 舉折 · Roof rise</a> gives a half-run rise for 纏腰, applied to the intermediate roofs separately from the top tiers.</p>
+<p><a href="https://zh.wikisource.org/wiki/營造法式/第四卷#平坐" target="_blank">卷四 · 平坐 · Platforms</a> specifies one or two fewer outward bracket steps for the platform than for the building above. Here the same bracket count is used on all floors. The setback is a design choice measured as a percentage of half the shorter ground-floor span on each side, capped for clearance. Balconies enable upper doors. <a href="https://zh.wikisource.org/wiki/營造法式/第五卷#:~:text=纏腰" target="_blank">卷五 · 舉折 · Roof rise</a> gives a half-run rise for 纏腰, applied to the intermediate roofs separately from the top tiers.</p>
 <p><a href="https://zh.wikisource.org/wiki/營造法式/第七卷#:~:text=凡胡梯" target="_blank">卷七 · 胡梯 · Stairs</a> describes stairs in towers and two or three flights for tall ascents. The stair study uses two flights and adapts tread count and width to fit. Where no shaft fits, the stair is omitted. Interior partitions, connections and headroom remain unverified. The paired <a href="${atlas}#leaf" target="_blank">版門 · Door leaves</a> and <a href="${atlas}#lattice-double" target="_blank">格子門 · Lattice screens</a> use scaled atlas meshes. Using lattice leaves as windows over a sill and the solid wall treatment are design choices.</p>
 <p><a href="https://zh.wikisource.org/wiki/營造法式/第六卷#:~:text=凡安窗" target="_blank">卷六 · 窗 · Windows</a> gives <a href="${atlas}#triangle" target="_blank">破子欞窗 · Split bars</a> a sill 3–4 chi above the floor and aligns window and door heads. Short openings and sides use <a href="${atlas}#slat" target="_blank">版欞窗 · Flat bars</a>. High rear openings use <a href="${atlas}#curve" target="_blank">睒電窗 · Curved bars</a>. Mirrored bay selection, widths, vertical repetition and fitted bar spacing are viewer choices. Shuffle changes the pattern stored in the address.</p>
+<p>卷四記載平坐的柱腳承托與四周收邊。模型依方形柱礎的外緣另留 0.22 尺，這是示意尺寸。<br>The upper deck extends at least 0.22 chi beyond the outermost square pad. This clearance and the simplified supports are modeling choices. Volume 4 describes the column seats and perimeter boards separately.</p>
 <h3>屋頂形式 · Roof form</h3>
 <p>The <a href="https://zh.wikisource.org/wiki/營造法式/第五卷#陽馬" target="_blank">宋本 · Song text</a> calls the hip-and-gable form 廈兩頭造 or 九脊殿. The upper end is vertical above a sloping skirt. The gable setback and decoration here are illustrative.</p>
 <h3>景觀 · Landscape</h3>
