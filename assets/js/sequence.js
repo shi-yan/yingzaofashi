@@ -2,13 +2,21 @@
 // batched separately here so a new bearing can land before the next arm.
 function assemblySteps(levels){
  const plan=[],brackets=new Set()
- const order=['臺基','承座','搭頭木','柱腳方','普拍方','平坐鋪作','鋪版方','平坐泥壁','平坐壁版','樓板','叉柱造','纏柱造','胡梯','廊柱','柱','闌額','牆壁','窗牖與壁','欞窗','門扇','鉤闌','斗栱','轉角鋪作','栱眼壁','栱眼壁版','梁栿','橑檐方','腰椽','纏腰']
+ // Finish the load-bearing frame across all storeys before fitting out
+ // the open interior. Keep the generator's order within each roof tier.
+ const frame=['臺基','搭頭木','柱腳方','普拍方','平坐鋪作','鋪版方','樓板','叉柱造','纏柱造','廊柱','柱','闌額','斗栱','轉角鋪作','梁栿','橑檐方','腰椽','承座']
+ const fittings=['平坐泥壁','平坐壁版','栱眼壁','栱眼壁版','牆壁','窗牖與壁','欞窗','門扇','鉤闌']
  const key=l=>l.name.replace(/^\dF · /,'').split(' · ')[0]
- const floor=l=>Number(l.name.match(/^(\d)F/)?.[1]||1)
- // Keep the generator's roof-tier order and put columns before enclosure.
- const rank=l=>key(l)==='臺基'?0:!order.includes(key(l))?1000:
-  floor(l)*100+(key(l)==='承座'?99:order.indexOf(key(l)))
- const topFloor=Math.max(...levels.map(floor))
+ const topFloor=Math.max(...levels.map(l=>Number(l.name.match(/^(\d)F/)?.[1]||1)))
+ const floor=l=>Number(l.name.match(/^(\d)F/)?.[1]||(key(l)==='臺基'?1:topFloor))
+ function rank(layer){
+  const name=key(layer),level=floor(layer)
+  if(frame.includes(name))return level*100+frame.indexOf(name)
+  if(name==='椽架'||name==='腰簷')return 1000
+  if(name==='胡梯')return 2000+level
+  if(fittings.includes(name))return 3000+level*100+fittings.indexOf(name)
+  return 4000
+ }
  const sorted=levels.slice().sort((a,b)=>rank(a)-rank(b))
  for(const layer of sorted){
   const name=key(layer),storey=floor(layer)
@@ -39,7 +47,7 @@ function assemblySteps(levels){
    }
   }else{
    const title=layer.name.replace(/^\dF · /,'')
-   plan.push({name,title,storey:rank(layer)===1000?topFloor:storey,
+   plan.push({name,title,storey,fitting:fittings.includes(name),
     meshes:new Set(layer.children),layers:[layer]})
   }
  }
@@ -71,6 +79,7 @@ function markerSamples(part){
 
 function stepNote(step){
  if(step.name==='臺基')return ['先安置臺基，按柱網排列柱下櫍。','Start with the platform. Line up the post pads with the column grid.']
+ if(step.name==='胡梯')return ['暫隱上方構架，觀察兩段梯與轉折平臺如何連接上下層。','The framing above is temporarily hidden. Follow the two flights around the landing to the next floor.']
  if(!step.corner)return notes[step.name]
  if(step.stage===2)return ['在柱頭及補間安放櫨枓，轉角用大櫨枓。','Set the base blocks over and between posts. Use the larger blocks at the corners.']
  if(step.stage===11)return ['沿牆放置泥道栱，與向外出跳的構件相交。','Fit the wall-line arms across the projecting members. Look for the diagonal arm at the corner.']
@@ -131,7 +140,17 @@ function stepPose(step){
  const direction=V(.72,.48,1)
  const width=Math.hypot(size.x,size.z)
  let height=Math.max(size.y+width*.43,width/aspect)*1.28
- if(step.corner||step.name==='平坐鋪作'){
+ if(step.name==='胡梯'){
+  const box=step.layers[0].extent,stair=box.getSize(V())
+  box.getCenter(target)
+  direction.set(...(building.well.rotate?[1,.55,-.48]:[-.48,.55,1]))
+  height=Math.max(stair.y+.52*Math.hypot(stair.x,stair.z),Math.hypot(stair.x,stair.z)/aspect)*1.3
+ }else if(step.fitting){
+  const box=step.layers[0].extent
+  target.y=box.getCenter(V()).y
+  direction.set(.32,.08,1)
+  height=Math.max(box.getSize(V()).y+6,width*.35,width/aspect)*1.16
+ }else if(step.corner||step.name==='平坐鋪作'){
   const pivot=step.corner||step.parts.find(e=>e.id==='lu-corner').samples[0].point
   target.copy(pivot)
   const frame=building.frames[step.storey-1]
@@ -184,13 +203,17 @@ function showStep(index){
  const stop=back?previous:index
  for(const l of building.levels)l.visible=false
  steps.forEach((s,i)=>{
-  if(i<=stop)for(const l of s.layers)l.visible=true
+  // For a stair cutaway, keep the departure floor and its columns.
+  // Recompute on every step so jumps and reverse playback restore the frame.
+  const overhead=step.name==='胡梯'&&s.name!=='胡梯'&&
+   (s.storey>=step.storey||s.storey===step.storey-1&&['闌額','斗栱','梁栿','橑檐方','腰椽','承座'].includes(s.name))
+  if(i<=stop&&!overhead)for(const l of s.layers)l.visible=true
   for(const m of s.meshes){
    m.visible=i<=stop
    m.position.y=0
   }
  })
- const lift=to.height*(step.corner ? .9 : 1.1)
+ const lift=moving.fitting?Math.min(3,cfg.height*.25):to.height*(step.corner ? .9 : 1.1)
  const translate=h=>{
   for(const m of moving.meshes)m.position.y=h
   stepLift=back?0:h
@@ -205,7 +228,7 @@ function showStep(index){
   translate(0)
   if(back){
    for(const m of moving.meshes)m.visible=false
-   for(const l of moving.layers)l.visible=l.children.some(m=>m.visible)
+   for(const l of moving.layers)l.visible=l.visible&&l.children.some(m=>m.visible)
   }
  })
 }

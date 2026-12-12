@@ -405,6 +405,15 @@ for(const shape of ['rect','6','8'])for(const floors of [1,2,3]){
   walls:'plaster',layout:'rim',postJoint:floors===3?'wrapped':'forked',roof:shape==='rect'?'xie':'hip'}
  const model=pavilion(options,false,true)
  const plan=assemblySteps(model.levels)
+ const roofFrame=plan.findLastIndex(s=>s.name==='椽架')
+ const roofCover=plan.findIndex(s=>s.name==='屋面')
+ const walls=plan.findIndex(s=>s.name==='牆壁')
+ assert.ok(roofFrame>0&&walls>roofFrame&&roofCover>walls)
+ plan.forEach((s,i)=>{
+  if(s.name==='胡梯')assert.ok(i>roofFrame&&i<walls)
+  if(s.fitting)assert.ok(i>roofFrame&&i<roofCover)
+ })
+ if(model.well)assert.equal(plan.filter(s=>s.name==='胡梯').length,floors-1)
  const meshes=plan.flatMap(s=>[...s.meshes])
  assert.equal(plan[0].name,'臺基')
  assert.ok(plan.findIndex(s=>s.name==='柱')<plan.findIndex(s=>s.name==='斗栱'))
