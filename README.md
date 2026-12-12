@@ -1,5 +1,7 @@
 # 營造法式 · Yingzao Fashi
 
+[![營造法式 · Two-story timber pavilion with a pine and an oak](docs/pavilion.png)](https://shi-yan.github.io/yingzaofashi/#landscape=true)
+
 [Open Pavilion Studio](https://shi-yan.github.io/yingzaofashi/) · [Browse Timber Atlas](https://shi-yan.github.io/yingzaofashi/atlas.html)
 
 Traditional Chinese timber buildings can look intricate, yet many of their parts fit together like LEGO bricks. In the *Yingzao Fashi* (營造法式, *Treatise on Architectural Methods*), published in 1103 during the Song dynasty, Li Jie (李誡) described how to size, shape, and assemble these standardized timber parts. This project brings those rules into 3D. Timber Atlas is a digital library of individual components. Pavilion Studio is a parametric building model you can adjust and pull apart to see how the pieces fit together.
