@@ -390,6 +390,7 @@ function audit(g){
 }
 $('#audit').onclick=()=>audit()
 $('#refs').onclick=()=>modal('文獻 · References',
+ '<p>原創建築模型、圖樣與說明 · Original architectural models, drawings and documentation © shi-yan and contributors · <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a></p>'+
  '<p>Open Sources on a part for its text, parallel reading and available illustrations. Scan numbers count the cover. NTUT viewers are for comparison. No external geometry was copied.</p>'+
  link('https://commons.wikimedia.org/wiki/File:CADAL06051724_營造法式·卷三十~卷三十二.djvu','圖樣 · CADAL 06051724 · Illustrated volumes 30–32')+
  [20,21,22].map(n=>link('https://zh.wikisource.org/wiki/營造法式_(四庫全書本)/卷'+n,'小木作功限 · Volume '+n)).join('')+

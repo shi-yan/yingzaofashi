@@ -83,3 +83,11 @@ Select **Inspect corner** to look up under the eaves. Switch between one, two an
 Every push to `main` runs [Deploy to GitHub Pages](https://github.com/shi-yan/yingzaofashi/actions/workflows/deploy.yml). You can also run the workflow manually. The build regenerates the catalog from the source definitions, verifies the meshes and pavilion variants, and stages both standalone viewers in `dist/`. GitHub Pages publishes that directory only after the checks pass.
 
 To preview the same output locally, run `python3 -m http.server 8080 --directory dist` after building.
+
+GitHub Actions includes Google Tag Manager (`GTM-N3VDGGNN`) on the published studio and atlas. Local builds and the standalone HTML files omit analytics.
+
+## 授權 · License
+
+Original architectural models (OpenSCAD definitions and STL geometry), drawings and documentation are licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Credit [shi-yan and contributors](https://github.com/shi-yan/yingzaofashi), link to the license and indicate changes. Reuse must be noncommercial. Share adaptations under the same license.
+
+See [LICENSE](LICENSE) for the scope and full terms. The application and build software are outside this grant. Historical texts and third-party materials retain their existing status. See the [Three.js](vendor/LICENSE) and [EZ Tree](tools/trees/LICENSE) notices.

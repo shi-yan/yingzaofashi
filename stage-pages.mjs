@@ -1,7 +1,21 @@
-import {mkdirSync,copyFileSync} from 'node:fs'
+import {mkdirSync,copyFileSync,readFileSync,writeFileSync} from 'node:fs'
 
-// Both bundles include their assets. Keep the relative links used by the LAN site.
+// Only published viewers include Tag Manager. Keep offline bundles self-contained.
+const analytics=`<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-N3VDGGNN"></script>`
 mkdirSync('dist',{recursive:true})
-copyFileSync('Timber-Atlas.html','dist/atlas.html')
-copyFileSync('Pavilion.html','dist/index.html')
+for(const [source,target] of [['Timber-Atlas.html','atlas.html'],['Pavilion.html','index.html']]){
+ let page=readFileSync(source,'utf8')
+ if(process.env.GITHUB_ACTIONS==='true'){
+  const title='</title>'
+  if(!page.includes(title))throw Error('Missing title in '+source)
+  page=page.replace(title,title+'\n'+analytics)
+ }
+ writeFileSync('dist/'+target,page)
+}
 copyFileSync('building.html','dist/building.html')
+copyFileSync('LICENSE','dist/LICENSE.txt')
