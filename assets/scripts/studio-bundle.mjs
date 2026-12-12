@@ -19,7 +19,8 @@ const references=Object.fromEntries(parts.map(({id,g,zh,en,note,dims,sources})=>
 fs.writeFileSync('assets/js/manual-data.js','const atlasReadings='+JSON.stringify(references))
 const manuals=['vendor/jspdf.umd.min.js','manual-data.js','manual.js'].map(path=>
  '<script type="text/plain" data-manual="'+path+'">'+read('assets/js/'+path).replaceAll('</script','<\\/script').replace(/[ \t]+$/gm,'')+'</script>').join('\n')
-const page=read('index.html').replace('assets/img/favicon.png','data:image/png;base64,'+fs.readFileSync('assets/img/favicon.png').toString('base64'))
+const page=read('index.html').replace('assets/img/github.svg','data:image/svg+xml;base64,'+fs.readFileSync('assets/img/github.svg').toString('base64'))
+ .replace('assets/img/favicon.png','data:image/png;base64,'+fs.readFileSync('assets/img/favicon.png').toString('base64'))
  .replace('<link rel="stylesheet" href="assets/css/building.css">',()=>'<style>'+read('assets/css/building.css')+'</style>')
 .replace(/<script src="(.*?)"><\/script>/g,(_,src)=>'<script>'+read(src).replaceAll('</script','<\\/script')+'</script>')
 const sounds=Object.fromEntries(fs.readdirSync('assets/sounds').filter(name=>name.endsWith('.mp3'))

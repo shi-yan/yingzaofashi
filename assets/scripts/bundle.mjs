@@ -8,6 +8,7 @@ for(const item of items){
 }
 for(const [zh] of groups)if(!guideZh[zh])throw Error('Missing Traditional Chinese introduction for '+zh)
 const page=read('atlas.html')
+ .replace('assets/img/github.svg','data:image/svg+xml;base64,'+fs.readFileSync('assets/img/github.svg').toString('base64'))
  .replace('assets/img/favicon.png','data:image/png;base64,'+fs.readFileSync('assets/img/favicon.png').toString('base64'))
  .replace('<link rel="stylesheet" href="assets/css/style.css">',()=>'<style>'+read('assets/css/style.css')+'</style>')
  .replace(/<script src="(.*?)"><\/script>/g,(_,src)=>'<script>'+read(src).replaceAll('</script','<\\/script')+'</script>')

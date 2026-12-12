@@ -82,6 +82,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 body{margin:0;font:14px Arial,sans-serif;color:var(--ink);background:var(--paper)}
 header,button,.row,a,.tools,.bar,label{display:flex;align-items:center}
 header{height:72px;border-bottom:1px solid var(--line);padding:0 25px;gap:13px}
+.github{display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;border-radius:6px}
+.github:hover,.github:focus-visible{background:#ae88661a}
 .seal{font:700 15px/16px var(--serif);padding:2px;background:var(--red);color:white;border:1px solid var(--red);outline:1px solid #fff9;outline-offset:-3px;border-radius:4px;letter-spacing:1px}
 strong{font:700 26px var(--serif);letter-spacing:4px}
 .brand{font:20px Georgia;border-left:1px solid var(--line);padding:2px 0 2px 20px}
@@ -382,6 +384,7 @@ section.detail #exitCorner:hover{background:#892e1c}
 #cancelPDF,#againPDF{margin-top:16px;border:1px solid var(--line)}
 .plate{margin:8px 0;font-size:12px;font-variant-numeric:tabular-nums}
 .plate select{width:100%;display:block;background:white}
+@media(min-width:831px) and (max-width:920px){header{gap:6px;padding-inline:12px}}
 @media(max-width:1200px){#importDesign{font-size:0;gap:0;padding:7px}}
 @media(max-width:450px){header{padding-inline:4px;gap:3px}#save{font-size:0;padding:8px;gap:0}header strong{font-size:16px}}
 #measures{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;font:13px Arial;text-anchor:middle}
@@ -406,6 +409,7 @@ section.detail #exitCorner:hover{background:#892e1c}
 </style>
 <header>
 <div class="seal">營造<br>法式</div><strong>營造法式</strong><span class="brand">樓閣工坊 · Pavilion Studio</span>
+<a class="github" href="https://github.com/shi-yan/yingzaofashi" target="_blank" rel="noopener noreferrer" aria-label="GitHub 專案 · GitHub repository" title="GitHub 專案 · GitHub repository"><img src="data:image/svg+xml;base64,PCEtLSBodHRwczovL2dpdGh1Yi5jb20vcHJpbWVyL29jdGljb25zL2Jsb2IvbWFpbi9pY29ucy9tYXJrLWdpdGh1Yi0xNi5zdmcKTUlUIExpY2Vuc2UKCkNvcHlyaWdodCAoYykgMjAyNiBHaXRIdWIgSW5jLgoKUGVybWlzc2lvbiBpcyBoZXJlYnkgZ3JhbnRlZCwgZnJlZSBvZiBjaGFyZ2UsIHRvIGFueSBwZXJzb24gb2J0YWluaW5nIGEgY29weQpvZiB0aGlzIHNvZnR3YXJlIGFuZCBhc3NvY2lhdGVkIGRvY3VtZW50YXRpb24gZmlsZXMgKHRoZSAiU29mdHdhcmUiKSwgdG8gZGVhbAppbiB0aGUgU29mdHdhcmUgd2l0aG91dCByZXN0cmljdGlvbiwgaW5jbHVkaW5nIHdpdGhvdXQgbGltaXRhdGlvbiB0aGUgcmlnaHRzCnRvIHVzZSwgY29weSwgbW9kaWZ5LCBtZXJnZSwgcHVibGlzaCwgZGlzdHJpYnV0ZSwgc3VibGljZW5zZSwgYW5kL29yIHNlbGwKY29waWVzIG9mIHRoZSBTb2Z0d2FyZSwgYW5kIHRvIHBlcm1pdCBwZXJzb25zIHRvIHdob20gdGhlIFNvZnR3YXJlIGlzCmZ1cm5pc2hlZCB0byBkbyBzbywgc3ViamVjdCB0byB0aGUgZm9sbG93aW5nIGNvbmRpdGlvbnM6CgpUaGUgYWJvdmUgY29weXJpZ2h0IG5vdGljZSBhbmQgdGhpcyBwZXJtaXNzaW9uIG5vdGljZSBzaGFsbCBiZSBpbmNsdWRlZCBpbiBhbGwKY29waWVzIG9yIHN1YnN0YW50aWFsIHBvcnRpb25zIG9mIHRoZSBTb2Z0d2FyZS4KClRIRSBTT0ZUV0FSRSBJUyBQUk9WSURFRCAiQVMgSVMiLCBXSVRIT1VUIFdBUlJBTlRZIE9GIEFOWSBLSU5ELCBFWFBSRVNTIE9SCklNUExJRUQsIElOQ0xVRElORyBCVVQgTk9UIExJTUlURUQgVE8gVEhFIFdBUlJBTlRJRVMgT0YgTUVSQ0hBTlRBQklMSVRZLApGSVRORVNTIEZPUiBBIFBBUlRJQ1VMQVIgUFVSUE9TRSBBTkQgTk9OSU5GUklOR0VNRU5ULiBJTiBOTyBFVkVOVCBTSEFMTCBUSEUKQVVUSE9SUyBPUiBDT1BZUklHSFQgSE9MREVSUyBCRSBMSUFCTEUgRk9SIEFOWSBDTEFJTSwgREFNQUdFUyBPUiBPVEhFUgpMSUFCSUxJVFksIFdIRVRIRVIgSU4gQU4gQUNUSU9OIE9GIENPTlRSQUNULCBUT1JUIE9SIE9USEVSV0lTRSwgQVJJU0lORyBGUk9NLApPVVQgT0YgT1IgSU4gQ09OTkVDVElPTiBXSVRIIFRIRSBTT0ZUV0FSRSBPUiBUSEUgVVNFIE9SIE9USEVSIERFQUxJTkdTIElOIFRIRQpTT0ZUV0FSRS4KLS0+CjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZD0iTTYuNzY2IDExLjMyOGMtMi4wNjMtLjI1LTMuNTE2LTEuNzM0LTMuNTE2LTMuNjU2IDAtLjc4MS4yODEtMS42MjUuNzUtMi4xODgtLjIwMy0uNTE1LS4xNzItMS42MDkuMDYzLTIuMDYyLjYyNS0uMDc4IDEuNDY4LjI1IDEuOTY4LjcwMy41OTQtLjE4NyAxLjIxOS0uMjgxIDEuOTg1LS4yODEuNzY1IDAgMS4zOS4wOTQgMS45NTMuMjY1LjQ4NC0uNDM3IDEuMzQ0LS43NjUgMS45NjktLjY4Ny4yMTguNDIyLjI1IDEuNTE1LjA0NiAyLjA0Ny41LjU5My43NjYgMS4zOS43NjYgMi4yMDMgMCAxLjkyMi0xLjQ1MyAzLjM3NS0zLjU0NyAzLjY0LjUzMS4zNDQuODkgMS4wOTQuODkgMS45NTR2MS42MjVjMCAuNDY4LjM5MS43MzQuODYuNTQ3QzEzLjc4MSAxNC4zNTkgMTYgMTEuNTMgMTYgOC4wMyAxNiAzLjYxIDEyLjQwNiAwIDcuOTg0IDAgMy41NjMgMCAwIDMuNjEgMCA4LjAzMWE3Ljg4IDcuODggMCAwIDAgNS4xNzIgNy40MjJjLjQyMi4xNTYuODI4LS4xMjUuODI4LS41NDd2LTEuMjVjLS4yMTkuMDk0LS41LjE1Ni0uNzUuMTU2LTEuMDMxIDAtMS42NC0uNTYyLTIuMDc4LTEuNjA5LS4xNzItLjQyMi0uMzYtLjY3Mi0uNzE5LS43MTktLjE4Ny0uMDE1LS4yNS0uMDkzLS4yNS0uMTg3IDAtLjE4OC4zMTMtLjMyOC42MjUtLjMyOC40NTMgMCAuODQ0LjI4MSAxLjI1Ljg2LjMxMy40NTIuNjQuNjU1IDEuMDMxLjY1NXMuNjQxLS4xNCAxLS41Yy4yNjYtLjI2NS40Ny0uNS42NTctLjY1NiIvPjwvc3ZnPgo=" alt="" width="21" height="21"></a>
 <a id="atlas" href="atlas.html" data-icon="book">構件圖錄 · Timber Atlas</a>
 <button id="info" data-icon="info" aria-label="模型說明 · Model notes">模型說明 · Model notes</button>
 <input id="designFile" type="file" accept=".json,application/json" hidden>
