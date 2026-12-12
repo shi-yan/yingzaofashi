@@ -4212,7 +4212,7 @@ function timberTexture(){
 const T=THREE, V=(x,y,z)=>new T.Vector3(x,y,z), tau=Math.PI*2
 const palette={
  stone:0xb8afa0,light:0xd0c9bb,shade:0x958976,base:0x88765f,
- red:0xa63820,ox:0x71261c,rail:0xbc4928,cream:0xf1ce8c,rafterEnd:0xf1ce8c,wood:0xb56a37,
+ red:0xa63820,gable:0xa63820,ox:0x71261c,rail:0xbc4928,cream:0xf1ce8c,rafterEnd:0xf1ce8c,wood:0xb56a37,
  gold:0xd39b47,deep:0x1f4847,jade:0x37766c,blue:0x356061,
  roof:0x344753,cap:0x4b616e,edge:0x25313a,ridge:0x47606a,finial:0xc58939
 }
@@ -4293,7 +4293,7 @@ function applyFinish(root,cfg){
   const timber=plain&&Object.hasOwn(timberValue,key)
   let color=palette[key]
   if(timber)color=dark?0x976f63:0xffffff
-  if(plain&&key==='cream')color=0xf7f1e3
+  if(plain&&(key==='cream'||key==='gable'))color=0xf7f1e3
   if(plain&&key==='finial')color=0x655347
   mat.color.setHex(color).convertSRGBToLinear()
   if(timber)mat.color.multiplyScalar(Math.min(timberValue[key],dark?1.18:1))
@@ -5160,7 +5160,8 @@ function pavilion(cfg,study=false){
    }
    for(const t of purlins){
     if(t>maxT)continue
-    rod(point(0,t,-.59),point(1,t,-.59),.36,.36,'ox','round')
+    const tuck=xie&&!endPanel&&t>=stop?-.24:0
+    rod(point(0,t,-.59),point(1,t,-.59),.36,.36,'ox','round',tuck)
     const head=point(.5,t,-.72)
     if(head.y>tieY)rod(up(head,tieY),head,.38,.38,'wood')
    }
@@ -5176,7 +5177,7 @@ function pavilion(cfg,study=false){
    const a=panels[0].point(0,1,-.59),b=panels[0].point(1,1,-.59)
    const end=panels[1].point(1,1,-.59)
    const c=a.distanceTo(b)>.01?b:end
-   rod(a,c,.4,.4,'ox','round')
+   rod(a,c,.4,.4,'ox','round',xie?-.24:0)
    const head=a.clone().lerp(c,.5)
    rod(up(head,tier===0?bearing-6*fen:bearing),head,.5,.5,'wood')
   }
@@ -5256,17 +5257,18 @@ function pavilion(cfg,study=false){
    }
   }
   if(xie){
-   layer('山花 · Gable ends','red')
+   layer('山花 · Gable ends','gable')
    const sill=elevation(stop),halfBase=run*(1-stop)
    for(const sign of [-1,1]){
     const g=(z,y,offset=0)=>V(sign*(gableX+offset),y,z)
     rod(g(-halfBase,sill+.1),g(halfBase,sill+.1),.45,.3,'ridge')
     for(const side of [-1,1]){
-     const edge=(t,dy=0)=>g(side*run*(1-t),elevation(t)+dy)
+     const edge=(t,dy=0,offset=0)=>g(side*run*(1-t),elevation(t)+dy,offset)
      for(let i=0;i<20;i++){
       const t=stop+(1-stop)*i/20,u=stop+(1-stop)*(i+1)/20
-      const a=edge(t),b=edge(u)
-      quad(up(a,sill),a,b,up(b,sill),'red')
+      // Clear the purlin end caps and wind both halves toward the exterior.
+      const a=edge(side===sign?u:t,0,.03),b=edge(side===sign?t:u,0,.03)
+      quad(up(a,sill),a,b,up(b,sill),'gable')
       rod(edge(t,.15),edge(u,.15),.48,.48,'ridge','round',.05)
       rod(edge(t,-.14),edge(u,-.14),.35,.35,'ox','round',.05)
       if(i>=3)rod(edge(t,-.31),edge(u,-.31),.16,.16,'gold','round',.04)
@@ -5274,7 +5276,7 @@ function pavilion(cfg,study=false){
     }
     const radius=(height+base-sill)*.22
     for(const scale of [1,.56]){
-     const pts=Array.from({length:5},(_,i)=>g(Math.sin(i*Math.PI/2)*radius*scale,sill+radius*(1.6+Math.cos(i*Math.PI/2)*scale),.04))
+     const pts=Array.from({length:5},(_,i)=>g(Math.sin(i*Math.PI/2)*radius*scale,sill+radius*(1.6+Math.cos(i*Math.PI/2)*scale),.07))
      for(let i=0;i<4;i++)rod(pts[i],pts[i+1],radius*.1,radius*.1,'gold','round',.04)
     }
    }

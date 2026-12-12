@@ -8,7 +8,13 @@ const cfg={width:24,depth:22,nx:3,nz:2,splits:2,height:11,grade:6,pitch:64,eaves
 // The browser supplies the grain canvas. Check the finish mapping and UVs
 // on the same model across switches, including the wood-coloured rafter tips.
 {
- const {root}=pavilion({...cfg,shape:'rect',layout:'rim',tiers:1,walls:'plaster'})
+ const {root,levels}=pavilion({...cfg,shape:'rect',layout:'rim',tiers:1,walls:'plaster',roof:'xie'})
+ const gable=levels.find(l=>l.name.includes('山花'))
+ const panel=gable.children.find(m=>!m.isInstancedMesh)
+ const trim=gable.children.find(m=>m.name==='round · gold')
+ assert(panel.material.color.equals(materials.red.color))
+ const {position,normal}=panel.geometry.attributes
+ for(let i=0;i<position.count;i++)assert(position.getX(i)*normal.getX(i)>0)
  const original=Object.values(materials).map(m=>m.color.clone())
  for(const tone of ['light','dark']){
   applyFinish(root,{finish:'plain',tone})
@@ -17,6 +23,8 @@ const cfg={width:24,depth:22,nx:3,nz:2,splits:2,height:11,grade:6,pitch:64,eaves
    assert(!materials[key].map)
   }
   for(const key of ['wood','red','gold','deep','jade','rafterEnd'])assert(materials[key].map)
+  assert(!panel.material.map&&panel.material.color.equals(materials.cream.color))
+  assert(trim.material.map)
   assert(!materials.cream.map&&materials.cream.color.b>.7)
   assert.equal(materials.wood.color.r<.6,tone==='dark')
   root.traverse(m=>{
