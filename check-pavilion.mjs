@@ -59,6 +59,17 @@ for(const shape of ['rect','6','8'])for(const jumps of [1,2,3]){
   for(let i=0;i<m.count;i++)result.push(m.instanceMatrix.array.slice(i*16,i*16+16))
   return result
  })
+ const firstAng=jumps===1?1:2
+ for(let j=1;j<=jumps;j++){
+  const heads=matrices('轉角','xia-'+j+' · rail')
+  assert.equal(heads.length,j<firstAng?0:plan.n*3)
+  if(j>=firstAng){
+   const tip=plan.outline(j*30*fen)[0]
+   const shoulder=heads.find(m=>Math.hypot(m[12]-tip.x,m[14]-tip.z)<.0001)
+   assert(shoulder)
+   assert(matrices('轉角','jiao · jade').some(m=>Math.hypot(m[12]-shoulder[12],m[13]-shoulder[13],m[14]-shoulder[14])<.0001))
+  }
+ }
  const beam=matrices('橑檐','cube · deep')[0]
  near(beam[14],plan.d+projection)
  const top=beam[13]+beam[5]/2
@@ -77,3 +88,13 @@ for(const shape of ['rect','6','8'])for(const jumps of [1,2,3]){
  near(Math.max(...matrices('屋面','round · ridge').map(m=>m[14]+Math.abs(m[6])*(.5-.0475/Math.hypot(m[4],m[5],m[6])))),plan.d+offset)
 }
 console.log('9 corner, beam, rafter and eave placements passed')
+
+for(const arm of ['hua','pizhu']){
+ const {levels}=pavilion({...cfg,shape:'rect',tiers:1,jumps:3,arm})
+ const parts=levels.find(l=>l.name.startsWith('斗')).children
+ assert.equal(parts.some(m=>m.name.startsWith('xia-')),false)
+ assert.equal(parts.some(m=>m.name.startsWith('pizhu-')),arm==='pizhu')
+ assert.equal(parts.some(m=>m.name.startsWith('huatou')),arm==='pizhu')
+ assert.equal(parts.some(m=>m.name.startsWith('hua ·')),true)
+}
+console.log('Rounded and bamboo-cut alternatives passed')

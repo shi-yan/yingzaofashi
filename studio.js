@@ -15,7 +15,7 @@ const icon=k=>`<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="${['
 $$('[data-icon]').forEach(el=>{el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon));if(el.title)el.setAttribute('aria-label',el.title)})
 const local=location.protocol==='file:',atlas=local?'Timber-Atlas.html':'./'
 $('#atlas').href=atlas
-const defaults={shape:'rect',roof:'xie',walls:'lattice',opening:25,floors:1,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,jumps:2,infill:'plaster',eaves:3.5,lift:82,rails:true}
+const defaults={shape:'rect',roof:'xie',walls:'lattice',opening:25,floors:1,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,jumps:2,arm:'xia',infill:'plaster',eaves:3.5,lift:82,rails:true}
 const cfg={...defaults}
 const range={floors:[1,3],opening:[0,90],width:[18,44],depth:[16,36],nx:[1,6],nz:[1,5],splits:[1,3],height:[7,17],pitch:[38,90],jumps:[1,3],eaves:[2,7],lift:[0,100],grade:[1,8],tiers:[1,3]}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)))
@@ -25,6 +25,7 @@ function loadSettings(){
  for(const [k,v] of q){
   if(Object.hasOwn(range,k)&&Number.isFinite(+v))cfg[k]=clamp(+v,...range[k])
   if(k==='eaves'&&Number.isFinite(+v))cfg.eaves=clamp(+v*2,4,14)/2
+  if(k==='arm'&&['hua','xia','pizhu'].includes(v))cfg.arm=v
   if(k==='infill'&&['open','plaster','wood'].includes(v))cfg.infill=v
   if(k==='roof'&&['hip','xie'].includes(v))cfg.roof=v
   if(k==='walls'&&['open','lattice','plaster'].includes(v))cfg.walls=v
@@ -86,6 +87,8 @@ function fields(){
  +section('Roof form','屋頂',r?options('roof',[['hip','四阿 · Hip'],['xie','歇山 · Hip & gable']]):'<small>Polygonal roofs meet at a peak. Choose Rectangle for 歇山.</small>')
  +section('Bracket projection','出跳',
   options('jumps',[[1,'1 跳'],[2,'2 跳'],[3,'3 跳']])+
+  '<div class="control">'+options('arm',[['hua','華栱'],['xia','下昂'],['pizhu','批竹昂']])+'</div>'+
+  '<p><small>'+(cfg.arm==='hua'?'Rounded arms · '+cfg.jumps+' 抄':(cfg.arm==='xia'?'Descending':'Pointed')+' · '+['','一昂','一抄一昂','一抄兩昂'][cfg.jumps])+'</small></p>'+
   slider('eaves','Beyond beam · 出檐')+
   '<p><small id="reach"></small></p>'+
   '<button id="cornerView" type="button">Inspect corner · 轉角鋪作 ↗</button>'+
@@ -200,7 +203,7 @@ const notes={
  門扇:['兩扇版門繞兩側門軸開合。','Paired plank doors pivot at the jambs.'],
  柱:['柱身將上部荷載傳至柱腳。','Posts carry loads down to their bases.'],
  闌額:['橫跨柱間，連接柱頭。','Horizontal beams tie the column heads together.'],
- 斗栱:['枓與栱層疊出挑，承托上部構架。','Interlocking blocks and arms support the frame above.'],
+ 斗栱:['枓承栱或昂，逐跳向外托簷。','Blocks carry horizontal or inclined arms that project toward the eaves.'],
  轉角鋪作:['角柱用大櫨枓，角栱斜出承托兩面簷方。','A larger base and diagonal arms support the meeting eaves beams.'],
  栱眼壁:['闌額以上、鋪作之間施粗泥與細泥。','Coarse and fine earthen plaster close the gaps above the lintel.'],
  栱眼壁版:['兩栱間嵌木版，封閉栱眼。','Timber panels fit between neighboring bracket sets.'],
@@ -361,7 +364,8 @@ $('#info').onclick=()=>show('Model notes · 營造法式',`
 <p>Grade sets the size of a modular fen. Each <a href="${atlas}#hall-post" target="_blank">hall column</a> is 36 fen across, with a <a href="${atlas}#base" target="_blank">foot pad</a> and a <a href="${atlas}#dougong" target="_blank">bracket core</a>. These use the atlas STL meshes. Column length follows your height setting.</p>
 <h3>From bracket to roof · 鋪作</h3>
 <p><a href="https://zh.wikisource.org/wiki/營造法式/第四卷#:~:text=自四鋪作至八鋪作" target="_blank">卷四 · 總鋪作次序</a> places the 令栱 beneath the <a href="${atlas}#eave" target="_blank">橑檐方</a>. Here each jump adds 30 modular fen, the stated upper limit. Corner sets use the <a href="${atlas}#lu-corner" target="_blank">36-fen corner block</a> and extend diagonally. Extra sets fit between columns where spacing permits.</p>
-<p><a href="https://zh.wikisource.org/wiki/營造法式/第五卷#:~:text=造檐之製" target="_blank">卷五 · 檐</a> measures overhang from the beam center. The default 3.5 chi corresponds to a 3-cun rafter. Other extensions are exploratory. Repeated horizontal arms simplify the angled 昂, corner joinery and beam seats. Additional fly rafters are omitted.</p>
+<p><a href="https://zh.wikisource.org/wiki/營造法式/第五卷#:~:text=造檐之製" target="_blank">卷五 · 檐</a> measures overhang from the beam center. The default 3.5 chi corresponds to a 3-cun rafter. Other extensions are exploratory. The 檐口 here omits additional fly rafters.</p>
+<p><a href="https://zh.wikisource.org/wiki/營造法式/第四卷#飛昂" target="_blank">卷四 · 飛昂</a> describes the descending <a href="${atlas}#xia" target="_blank">下昂</a> and pointed <a href="${atlas}#pizhu" target="_blank">批竹昂</a>. Select either to see one angled arm for one jump, a rounded arm followed by an angled arm for two, or a rounded arm followed by two angled arms for three. 華栱 repeats horizontal arms for comparison. The atlas study uses a 25° incline. Tail lengths, flat bearing seats and diagonal extensions are schematic. The extra 由昂 and exact joinery remain unmodeled.</p>
 <p><a href="https://zh.wikisource.org/wiki/營造法式/第十三卷#:~:text=若栱眼壁" target="_blank">卷十三 · 泥作</a> specifies coarse and fine plaster coats. <a href="https://zh.wikisource.org/wiki/營造法式/第七卷#:~:text=造栱眼壁版" target="_blank">卷七 · 栱眼壁版</a> describes fitted boards. Both surfaces are schematic. Open exposes the frame.</p>
 <p><a href="https://www.youtube.com/watch?v=aD90WXdgFxU&amp;t=250s" target="_blank">Assembly demonstration · 4:10</a> shows a horizontal member resting on paired blocks.</p>
 <h3>Floors and enclosure</h3>

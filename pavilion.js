@@ -13,6 +13,25 @@ const stock={
 for(const [id,b64] of Object.entries(timber)){
  const g=new T.STLLoader().parse(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)).buffer)
  stock[id]=g.rotateX(-Math.PI/2).scale(.1,.1,.1)
+ // Register the descending arm at the shoulder directly below its block.
+ // The source study is 90 fen long including a 23-fen head, inclined 25°.
+ if(id==='xia'||id==='pizhu'){
+  const pitch=25*Math.PI/180
+  g.rotateZ(pitch).translate(-67*.04,-15*.04,-5*.04).rotateZ(-pitch)
+  // Keep the nose fixed and extend only the inboard tail through the wall.
+  for(let j=1;j<=3;j++){
+   const arm=g.clone(),pts=arm.attributes.position
+   for(let k=0;k<pts.count;k++){
+    const x=pts.getX(k)
+    if(x>-1)continue
+    const dx=-(30*j+24)*.04+67*.04*Math.cos(pitch)
+    pts.setXYZ(k,x+dx,pts.getY(k)-dx*Math.tan(pitch),pts.getZ(k))
+   }
+   arm.computeVertexNormals()
+   stock[id+'-'+j]=arm
+  }
+ }
+ if(id==='huatou')g.translate(0,0,-.2)
  // Fit joinery to the clear opening. Structural meshes retain their origins.
  if(id==="leaf"||id==="lattice-double"){
   g.center();g.computeBoundingBox()
@@ -198,6 +217,9 @@ function pavilion(cfg){
  const fen=.04*factor,jumps=cfg.jumps||1,step=30*fen,projection=jumps*step
  const fascia=30*fen,capSeat=(60+27*(jumps-1))*fen
  const rim=outline(projection),balcony=Math.max(2.1,projection+.55)
+ const armType=cfg.arm||'xia'
+ const firstAng=jumps===1?1:2
+ const inclined=j=>armType!=='hua'&&j>=firstAng
  const fill=cfg.infill||'plaster'
  const sets=[],panelSpans=[],perimeter=bays.flat().length
  // Split bays at the infill brackets. Reduce their count where arms would collide.
@@ -219,15 +241,27 @@ function pavilion(cfg){
   function piece(id,c,p,y,angle){
    place(id,c,up(p,top+y*fen),factor,factor,factor,angle)
   }
+  function projecting(start,tip,j,angle,stretch=1){
+   const y=33+27*(j-1)
+   if(!inclined(j)){
+    place('hua',stretch===1?'wood':'rail',up(start,top+(y-21)*fen),factor*stretch,factor,factor,angle)
+    return
+   }
+   place(armType+'-'+j,'rail',up(tip,top+y*fen),factor*stretch,factor,factor,angle)
+   const dir=tip.clone().sub(start).normalize()
+   if(j===firstAng){
+    const cradle=start.clone().addScaledVector(dir,8*fen*stretch)
+    place('huatou','wood',up(cradle,top+(y-20)*fen),factor*stretch,factor,factor,angle)
+   }
+   // Simplified bearing at the previous seat. The sloping mortise is omitted.
+   place('cube','wood',up(start,top+(y-9)*fen),10*fen,14*fen,10*fen,angle)
+  }
   function arms(p,out,levels,corner){
    const angle=Math.atan2(-out.z,out.x),along=V(-out.z,0,out.x)
    const at=(distance,lateral=0)=>p.clone().addScaledVector(out,distance*fen).addScaledVector(along,lateral*fen)
-   piece('hua','wood',p,12,angle)
    for(let j=1;j<=levels;j++){
     const y=33+27*(j-1),x=j*30
-    // Project additional arms from the preceding block. The projecting
-    // sequence is schematic and does not attempt to reproduce inclined ang.
-    if(j>1)piece('hua','wood',at(x-30),y-21,angle)
+    projecting(at(x-30),at(x),j,angle)
     piece('jiao','jade',at(x),y,angle)
     // A transverse arm crosses the next projecting arm at the same block.
     piece('ling','wood',at(x),y+6,angle+Math.PI/2)
@@ -274,7 +308,7 @@ function pavilion(cfg){
     const start=p.clone().addScaledVector(delta,j/jumps)
     const tip=p.clone().addScaledVector(delta,(j+1)/jumps)
     const y=12+27*j
-    place('hua','rail',up(start,top+y*fen),factor*stretch,factor,factor,angle)
+    projecting(start,tip,j+1,angle,stretch)
     piece('jiao','jade',tip,y+21,angle)
     // Connect the two side stacks to the diagonal at every jump.
     for(const edge of [normal,other]){
