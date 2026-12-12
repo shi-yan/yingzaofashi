@@ -1,6 +1,6 @@
 // Bake a small, static group for each planting. All coordinates here are in chi.
 // Ground cover only. The trees use EZ Tree’s own geometry and materials.
-function makePlanting(pine,seed){
+function makePlanting(hasTree,seed){
  let state=seed
  const rand=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296)
  const positions=[],colors=[]
@@ -19,7 +19,7 @@ function makePlanting(pine,seed){
   }
   for(let i=0;i<faces.count;i+=3)triangle(vertex(i),vertex(i+1),vertex(i+2),tint(paint,.28))
  }
- const radius=pine?5.4:3.1
+ const radius=hasTree?5.4:3.1
  const edge=Array.from({length:36},(_,i)=>{
   const a=tau*i/36,r=radius*(.83+.17*rand()+.1*Math.sin(a*3))
   return V(r*Math.sin(a),.012,.72*r*Math.cos(a))
@@ -46,7 +46,7 @@ function makePlanting(pine,seed){
  return geometry
 }
 // The standalone viewer embeds the same UMD file that Pages loads on demand.
-async function loadGarden(){
+async function loadGarden(seed){
  if(!window['@dgreenheck/ez-tree']){
   await new Promise((resolve,reject)=>{
    const script=document.createElement('script')
@@ -63,7 +63,7 @@ async function loadGarden(){
    }
   })
  }
- const group=createGarden(window['@dgreenheck/ez-tree'].Tree)
+ const group=createGarden(window['@dgreenheck/ez-tree'],seed)
  const maps=new Set()
  group.traverse(mesh=>{
   if(mesh.material)for(const texture of Object.values(mesh.material)){
@@ -82,17 +82,28 @@ async function loadGarden(){
  })))
  return group
 }
-function createGarden(Tree){
+// Each consecutive set of six seeds covers every pair of species.
+function treePair(seed){
+ const species=['Pine','Oak','Aspen','Ash']
+ const pair=[[0,1],[2,3],[0,2],[1,3],[1,2],[0,3]][seed%6]
+ return pair.map((_,i)=>species[pair[(i+(seed>>>3))%2]])
+}
+function createGarden({Tree,TreePreset},seed){
+ const pair=treePair(seed)
  const group=new T.Group()
+ group.userData.seed=seed
  const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
  for(let i=0;i<4;i++){
-  const pine=i<2
-  const mesh=new T.Mesh(makePlanting(pine,23+i),material)
+  const hasTree=i<2
+  const mesh=new T.Mesh(makePlanting(hasTree,23+i),material)
   mesh.castShadow=mesh.receiveShadow=true
-  if(pine){
+  if(hasTree){
    const tree=new Tree()
-   tree.loadPreset('Pine Medium')
-   tree.scale.setScalar(.34)
+   const preset=TreePreset[pair[i]+' Medium']
+   const treeSeed=(Math.imul(seed,1664525)+1013904223+i*2654435761)>>>0
+   tree.loadFromJson({...structuredClone(preset),seed:treeSeed})
+   const size=new T.Box3().setFromObject(tree).getSize(V())
+   tree.scale.setScalar(Math.min(17.5/size.y,14/Math.max(size.x,size.z)))
    tree.rotation.y=i*2.4
    // Three r146 uses encoding instead of colorSpace for color maps.
    for(const part of [tree.branchesMesh,tree.leavesMesh])part.material.map.encoding=T.sRGBEncoding

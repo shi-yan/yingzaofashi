@@ -151,3 +151,7 @@ h1{font-size:16px;letter-spacing:0}
 #restore{font-size:12px;gap:3px}
 @media(max-width:560px){section:not(:has(#guide:not([hidden]))) h1 span{display:inline;font-size:14px;margin-left:6px}}
 .landscape{margin:0 0 14px;gap:7px;font-size:14px;color:var(--ink);cursor:pointer}.landscape input{width:16px;height:16px;margin:0}
+
+#shuffleTrees[hidden]{display:none}
+#shuffleTrees{width:100%;border:1px solid var(--line);color:var(--red);margin-bottom:6px}
+#gardenStatus:not(:empty){display:block;margin:0 0 14px;text-align:center}

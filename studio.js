@@ -15,14 +15,14 @@ const icon=k=>`<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="${['
 $$('[data-icon]').forEach(el=>{el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon));if(el.title)el.setAttribute('aria-label',el.title)})
 const local=location.protocol==='file:',atlas=local?'Timber-Atlas.html':'atlas.html'
 $('#atlas').href=atlas
-const defaults={landscape:false,shape:'rect',roof:'xie',walls:'plaster',windowSeed:0,opening:25,floors:2,viewMode:'perspective',porch:'ground',galleryDepth:4,stairs:true,balcony:false,setback:16,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,jumps:2,arm:'xia',infill:'plaster',eaves:3.5,lift:82,rails:true}
+const defaults={landscape:false,treeSeed:0,shape:'rect',roof:'xie',walls:'plaster',windowSeed:0,opening:25,floors:2,viewMode:'perspective',porch:'ground',galleryDepth:4,stairs:true,balcony:false,setback:16,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,jumps:2,arm:'xia',infill:'plaster',eaves:3.5,lift:82,rails:true}
 const cfg={...defaults}
-const range={galleryDepth:[3,7],setback:[0,22],windowSeed:[0,4294967295],floors:[1,3],opening:[0,90],width:[18,44],depth:[16,36],nx:[1,6],nz:[1,5],splits:[1,3],height:[7,17],pitch:[38,90],jumps:[1,3],eaves:[2,7],lift:[0,100],grade:[1,8],tiers:[1,3]}
+const range={galleryDepth:[3,7],setback:[0,22],treeSeed:[0,4294967295],windowSeed:[0,4294967295],floors:[1,3],opening:[0,90],width:[18,44],depth:[16,36],nx:[1,6],nz:[1,5],splits:[1,3],height:[7,17],pitch:[38,90],jumps:[1,3],eaves:[2,7],lift:[0,100],grade:[1,8],tiers:[1,3]}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)))
 function loadSettings(){
  const q=new URLSearchParams(location.hash.slice(1))
  // Older shared URLs sometimes specify only a subset of the parameters.
- if([...q.keys()].some(k=>k!=='landscape'))Object.assign(cfg,{walls:'lattice',floors:1,viewMode:'ortho',porch:'none'})
+ if([...q.keys()].some(k=>k!=='landscape'&&k!=='treeSeed'))Object.assign(cfg,{walls:'lattice',floors:1,viewMode:'ortho',porch:'none'})
  if(q.has('shape')&&!q.has('roof'))Object.assign(cfg,{roof:'hip',walls:'open'})
  for(const [k,v] of q){
   if(Object.hasOwn(range,k)&&Number.isFinite(+v))cfg[k]=clamp(+v,...range[k])
@@ -181,9 +181,15 @@ $('#parts').onchange=e=>{
 let garden=null,gardenLoading=false
 function updateGarden(){
  const active=cfg.landscape&&+$('#gap').value===0&&$('#camera').value!=='Corner'
+ if(garden&&garden.userData.seed!==cfg.treeSeed){
+  scene.remove(garden)
+  // EZ Tree shares texture maps across generations.
+  garden.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.dispose()}})
+  garden=null
+ }
  if(active&&!garden&&!gardenLoading){
   gardenLoading=true
-  loadGarden().then(group=>{
+  loadGarden(cfg.treeSeed).then(group=>{
    garden=group
    gardenLoading=false
    positionGarden(garden,building)
@@ -194,16 +200,28 @@ function updateGarden(){
    console.error(error)
    gardenLoading=false
    cfg.landscape=false
+   $('#shuffleTrees').hidden=true
    $('#landscape').checked=false
    $('#gardenStatus').textContent='景觀載入失敗 · Landscape unavailable'
    history.replaceState(null,'','#'+new URLSearchParams(cfg))
   })
  }
- $('#gardenStatus').textContent=active&&gardenLoading?'載入松樹中… · Loading pines…':''
+ $('#shuffleTrees').hidden=!active||gardenLoading
+ const names={Pine:'松樹',Oak:'橡樹',Aspen:'山楊',Ash:'梣樹'}
+ const pair=treePair(cfg.treeSeed)
+ $('#gardenStatus').textContent=!active?'':gardenLoading?'載入樹木中… · Loading trees…':
+  pair.map(k=>names[k]).join('、')+' · '+pair.join(' & ')
  if(garden)garden.visible=active
  $('#landscape').checked=cfg.landscape
  renderer.shadowMap.needsUpdate=true
  dirty=true
+}
+$('#shuffleTrees').onclick=()=>{
+ let seed
+ do{seed=crypto.getRandomValues(new Uint32Array(1))[0]}while(seed%6===cfg.treeSeed%6)
+ cfg.treeSeed=seed
+ updateGarden()
+ history.replaceState(null,'','#'+new URLSearchParams(cfg))
 }
 $('#landscape').onchange=e=>{
  cfg.landscape=e.target.checked
@@ -474,7 +492,7 @@ $('#info').onclick=()=>show('模型說明 · Model notes',`
 <p>The <a href="https://zh.wikisource.org/wiki/營造法式/第五卷#陽馬" target="_blank">宋本 · Song text</a> calls the hip-and-gable form 廈兩頭造 or 九脊殿. The upper end is vertical above a sloping skirt. The gable setback and decoration here are illustrative.</p>
 <h3>景觀 · Landscape</h3>
 <p>原創建築模型、圖樣與說明 · Original architectural models, drawings and documentation © shi-yan and contributors · <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a></p>
-<p>松樹由 <a href="https://github.com/dgreenheck/ez-tree" target="_blank">EZ Tree · 樹木生成器</a> 即時生成。 Landscape uses the original Pine Medium preset and textures. It hides in corner and separated views and is excluded from GLB exports.</p>
+<p>樹木由 <a href="https://github.com/dgreenheck/ez-tree" target="_blank">EZ Tree · 樹木生成器</a> 即時生成。 更換樹種後可用網址分享。 Shuffle trees to mix pine, oak, aspen and ash. The URL saves the tree seed. It hides in corner and separated views and is excluded from GLB exports.</p>
 <h3>設計取捨 · Design choices</h3>
 <p>外廊沿牆外增設柱列，廊深從牆柱中心量至廊柱中心。 The optional gallery adds an outer bearing line beyond the wall posts. Width and depth still measure between the original column lines. The terrace adds 2.25 chi on each side. The inner polygon follows a 52% radius. Bay counts are per edge. A full rectangular grid needs at least two bays each way.</p>
 <p>Roof tiers mean stacked eaves. Each upper ring uses 68% of the previous short radius. Pitch sets rise divided by horizontal run. The single rectangular roof can use the eight-span 舉折 rule with ridge rise equal to one third of the distance between the eaves beams. Its eaves extend the lowest slope. Free curves, corner lift, posts and hip transitions are interpretations. See the <a href="${atlas}#roof-4" target="_blank">舉折 · Roof profile</a> for the textual rule.</p>
