@@ -164,3 +164,10 @@ header strong{display:none}
  #scad::after{content:"SCAD"}
  #stl::after{content:"STL"}
 }
+@media(max-width:390px){
+ #info .row{gap:2px}
+ #info .spacer{display:none}
+ #tabs{flex:1;gap:3px;margin-right:3px}
+ a[download]{padding-inline:3px}
+ #tabs .source-count{display:none}
+}

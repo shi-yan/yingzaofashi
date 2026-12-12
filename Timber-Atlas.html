@@ -193,6 +193,13 @@ header strong{display:none}
  #scad::after{content:"SCAD"}
  #stl::after{content:"STL"}
 }
+@media(max-width:390px){
+ #info .row{gap:2px}
+ #info .spacer{display:none}
+ #tabs{flex:1;gap:3px;margin-right:3px}
+ a[download]{padding-inline:3px}
+ #tabs .source-count{display:none}
+}
 </style>
 <header>
 <button id="menu" aria-label="構件清單 · Open component list" data-i="menu"></button>
@@ -2172,7 +2179,7 @@ function details(){
  const d=$('#details')
  d.scrollTop=0
  all('#tabs button').forEach((b,i)=>b.classList.toggle('active',tab===i))
- all('#tabs button')[2].textContent='來源 · Sources ('+current.sources.length+')'
+ all('#tabs button')[2].innerHTML='來源 · Sources<span class="source-count"> ('+current.sources.length+')</span>'
  if(tab===0){
  const grade=current.id.startsWith('cai-')?Number(current.id.slice(4)):6
  const scale=ordinary?'10 cun = 1 chi':'Grade '+grade+(modular?' with a fixed thickness of 1.2 cun':'')

@@ -297,7 +297,7 @@ function details(){
  const d=$('#details')
  d.scrollTop=0
  all('#tabs button').forEach((b,i)=>b.classList.toggle('active',tab===i))
- all('#tabs button')[2].textContent='來源 · Sources ('+current.sources.length+')'
+ all('#tabs button')[2].innerHTML='來源 · Sources<span class="source-count"> ('+current.sources.length+')</span>'
  if(tab===0){
  const grade=current.id.startsWith('cai-')?Number(current.id.slice(4)):6
  const scale=ordinary?'10 cun = 1 chi':'Grade '+grade+(modular?' with a fixed thickness of 1.2 cun':'')
