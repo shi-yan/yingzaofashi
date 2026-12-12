@@ -950,7 +950,7 @@ function pavilion(cfg,study=false,instructions=false){
      lengthAlong+=aa.distanceTo(bb)
      rod(aa,bb,.3,.3,'wood','round',.06,'rafter')
     }
-    group.userData.rafters.push({point:course(u,tmax/2,-.29),length:lengthAlong})
+    group.userData.rafters.push({point:course(u,tmax/2,-.29),length:lengthAlong,path:cuts.map(t=>course(u,t,-.29))})
     rod(course(u,0,-.29),course(u,.02,-.29),.255,.255,'rafterEnd','round',.07,'rafter')
    }
    for(let k=0;k<8;k++){

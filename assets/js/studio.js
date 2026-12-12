@@ -2,6 +2,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
 const icons={
  book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14',
  info:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v5m0-9v.5',
+ upload:'M4 15v5h16v-5M12 17V3m-5 5 5-5 5 5',
  down:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
  undo:'M4 4v6h6M4 10a8.4 8.4 0 1 1 .5 6',close:'M5 5l14 14M19 5L5 19',
  layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
@@ -24,22 +25,25 @@ function loadSettings(){
  // Older shared URLs sometimes specify only a subset of the parameters.
  if([...q.keys()].some(k=>k!=='sectionView'&&k!=='landscape'&&k!=='treeSeed'&&k!=='postJoint'&&k!=='finish'&&k!=='tone'))Object.assign(cfg,{walls:'lattice',floors:1,viewMode:'ortho',porch:'none'})
  if(q.has('shape')&&!q.has('roof'))Object.assign(cfg,{roof:'hip',walls:'open'})
+ readParameters(q,cfg)
+}
+function readParameters(q,target){
  for(const [k,v] of q){
-  if(Object.hasOwn(range,k)&&Number.isFinite(+v))cfg[k]=clamp(+v,...range[k])
-  if(k==='eaves'&&Number.isFinite(+v))cfg.eaves=clamp(+v*2,4,14)/2
-  if(k==='finish'&&['painted','plain'].includes(v))cfg.finish=v
-  if(k==='tone'&&['light','dark'].includes(v))cfg.tone=v
-  if(k==='postJoint'&&['forked','wrapped'].includes(v))cfg.postJoint=v
-  if(k==='arm'&&['hua','xia','pizhu'].includes(v))cfg.arm=v
-  if(k==='infill'&&['open','plaster','wood'].includes(v))cfg.infill=v
-  if(k==='roof'&&['hip','xie'].includes(v))cfg.roof=v
-  if(k==='walls'&&['open','lattice','plaster'].includes(v))cfg.walls=v
-  if(k==='profile'&&['fold','smooth'].includes(v))cfg.profile=v
-  if(k==='shape'&&['rect','6','8'].includes(v))cfg.shape=v
-  if(k==='layout'&&['inner','rim'].includes(v))cfg.layout=v
-  if(k==='viewMode'&&['ortho','perspective'].includes(v))cfg.viewMode=v
-  if(k==='porch'&&['none','ground','all'].includes(v))cfg.porch=v
-  if(k==='sectionView'||k==='landscape'||k==='rails'||k==='balcony'||k==='stairs')cfg[k]=v==='true'
+  if(Object.hasOwn(range,k)&&Number.isFinite(+v))target[k]=clamp(+v,...range[k])
+  if(k==='eaves'&&Number.isFinite(+v))target.eaves=clamp(+v*2,4,14)/2
+  if(k==='finish'&&['painted','plain'].includes(v))target.finish=v
+  if(k==='tone'&&['light','dark'].includes(v))target.tone=v
+  if(k==='postJoint'&&['forked','wrapped'].includes(v))target.postJoint=v
+  if(k==='arm'&&['hua','xia','pizhu'].includes(v))target.arm=v
+  if(k==='infill'&&['open','plaster','wood'].includes(v))target.infill=v
+  if(k==='roof'&&['hip','xie'].includes(v))target.roof=v
+  if(k==='walls'&&['open','lattice','plaster'].includes(v))target.walls=v
+  if(k==='profile'&&['fold','smooth'].includes(v))target.profile=v
+  if(k==='shape'&&['rect','6','8'].includes(v))target.shape=v
+  if(k==='layout'&&['inner','rim'].includes(v))target.layout=v
+  if(k==='viewMode'&&['ortho','perspective'].includes(v))target.viewMode=v
+  if(k==='porch'&&['none','ground','all'].includes(v))target.porch=v
+  if(k==='sectionView'||k==='landscape'||k==='rails'||k==='balcony'||k==='stairs')target[k]=v==='true'
  }
 }
 loadSettings()
@@ -632,7 +636,7 @@ function animate(now){
    try{building.drawing.render(renderer,scene,camera)}
    finally{floor.visible=wasVisible}
   }else renderer.render(scene,camera)
-  connectors();dirty=false
+  dimensionOverlay();connectors();dirty=false
  }
 }
 new ResizeObserver(()=>{endFlight();resize();if(sequenceOpen)frameStep()}).observe(canvas)
@@ -679,11 +683,42 @@ $('#info').onclick=()=>show('模型說明 · Model notes',`
 function download(blob,name){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000)
 }
+$('#manualPDF').onclick=exportManual
+$('#importDesign').onclick=()=>$('#designFile').click()
+$('#designFile').onchange=async e=>{
+ const file=e.target.files[0]
+ if(!file)return
+ e.target.value=''
+ try{
+  if(file.size>65536)throw Error()
+  const data=JSON.parse(await file.text())
+  if(!data||Array.isArray(data)||typeof data!=='object'||!Object.keys(data).length)throw Error()
+  const next={}
+  readParameters(new URLSearchParams(data),next)
+  const invalid=Object.keys(data).filter(k=>!Object.hasOwn(defaults,k)||data[k]!==next[k])
+  if(invalid.length)throw Error()
+  endFlight()
+  if(sequenceOpen)toggleSequence(false)
+  if(inventoryOpen){toggleBill(false);endFlight()}
+  if(study){toggleStudy(false);endFlight()}
+  if(job)cancelAnimationFrame(job)
+  if(focused)inspect(null)
+  Object.assign(cfg,defaults,next)
+  hidden.clear();studyHidden.clear()
+  $('#gap').value=0;$('#camera').value='Oblique'
+  $('#projection').value=cfg.viewMode
+  switchProjection();fields();rebuild();fit()
+ }catch{
+  show('無法匯入 · Import failed','<p>請選擇有效的參數檔。 · Choose a Pavilion Studio JSON file with valid parameter names, types and ranges.</p>')
+ }
+}
 $('#save').onclick=()=>{
  show('匯出樓閣 · Export pavilion',`<p>Save the current design with its parameters. The 3D file includes visible layers at their current separation. The display scale uses 0.30 m per chi as an illustrative conversion.</p>
- <button class="primary" id="glb">下載模型 · Download 3D model · GLB</button>
+ <button class="primary" id="pdfExport">搭建手冊 · Building manual · PDF</button>
+ <button id="glb">下載模型 · Download 3D model · GLB</button>
  <button id="config">下載參數 · Download parameters · JSON</button>
  <p>Bookmark the current address to reopen the building with these parameters.</p><div id="result" role="status"></div>`)
+ $('#pdfExport').onclick=exportManual
  $('#config').onclick=()=>download(new Blob([JSON.stringify(cfg,null,2)],{type:'application/json'}),'pavilion.json')
  $('#glb').onclick=async()=>{
   const button=$('#glb');button.disabled=true;button.textContent='準備中 · Preparing model…'

@@ -76,7 +76,7 @@ function sectionInstances(source,body){
  }
 }
 
-function sectionDrawing(model,instructions=false){
+function sectionDrawing(model,instructions=false,print=false){
  const cut=new T.Plane(),other=new T.Plane(V())
  const lines=new T.Scene(),mask=new T.Scene(),caps=new T.Scene()
  const pairs=[],cache=new Map(),owned=[]
@@ -91,7 +91,7 @@ function sectionDrawing(model,instructions=false){
  const hidden=basic({colorWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2})
  const ink=new T.ShaderMaterial({
   transparent:true,depthWrite:false,
-  uniforms:{section:{value:other.normal}},
+  uniforms:{section:{value:other.normal},weight:{value:1}},
   vertexShader:`
    attribute mat4 placement;
    attribute vec3 radial;
@@ -109,11 +109,14 @@ function sectionDrawing(model,instructions=false){
     gl_Position=projectionMatrix*viewMatrix*p;
    }`,
   fragmentShader:`
+   uniform float weight;
    varying float distanceToCut;
    void main(){
     if(distanceToCut<0.)discard;
     vec3 blue=vec3(.065,.235,.38);
-    #ifdef INSTRUCTIONS
+    #ifdef PRINT_LINES
+     gl_FragColor=vec4(0.,0.,0.,weight);
+    #elif defined(INSTRUCTIONS)
      gl_FragColor=vec4(blue,.72);
     #elif defined(PAPER)
      gl_FragColor=vec4(blue*.78,.78);
@@ -159,10 +162,10 @@ function sectionDrawing(model,instructions=false){
  // Opaque, offset surfaces occlude rear linework in the assembly guide.
  const faces=[]
  if(instructions){
-  ink.defines={INSTRUCTIONS:1}
+  ink.defines=print?{PRINT_LINES:1}:{INSTRUCTIONS:1}
   other.normal.set(0,0,0)
   for(const hex of [0xcadbe1,0xffac46]){
-   faces.push(new T.MeshLambertMaterial({color:new T.Color(hex).convertSRGBToLinear(),side:T.DoubleSide,
+   faces.push(print?basic({side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2}):new T.MeshLambertMaterial({color:new T.Color(hex).convertSRGBToLinear(),side:T.DoubleSide,
     polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2}))
   }
  }
@@ -179,6 +182,13 @@ function sectionDrawing(model,instructions=false){
    for(const {l,m,line} of pairs){
     line.visible=l.visible&&m.visible
     line.matrix.copy(m.matrixWorld);line.matrixWorldNeedsUpdate=true
+   }
+   if(print&&active.size){
+    ink.uniforms.weight.value=.46
+    for(const {line,m} of pairs)if(active.has(m))line.visible=false
+    renderer.render(lines,camera)
+    ink.uniforms.weight.value=1
+    for(const {line,m,l} of pairs)line.visible=l.visible&&m.visible&&active.has(m)
    }
    renderer.render(lines,camera)
   }finally{

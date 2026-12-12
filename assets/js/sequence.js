@@ -135,8 +135,8 @@ function toggleSequence(open){
  showStep(0)
  $('#closeSequence').focus({preventScroll:true})
 }
-function stepPose(step){
- const size=step.bounds.getSize(V()),aspect=canvas.clientWidth/canvas.clientHeight
+function stepPose(step,buildingModel=building,aspect=canvas.clientWidth/canvas.clientHeight){
+ const size=step.bounds.getSize(V())
  const target=step.bounds.getCenter(V())
  const direction=V(.72,.48,1)
  const width=Math.hypot(size.x,size.z)
@@ -144,7 +144,7 @@ function stepPose(step){
  if(step.name==='胡梯'){
   const box=step.layers[0].extent,stair=box.getSize(V())
   box.getCenter(target)
-  direction.set(...(building.well.rotate?[1,.55,-.48]:[-.48,.55,1]))
+  direction.set(...(buildingModel.well.rotate?[1,.55,-.48]:[-.48,.55,1]))
   height=Math.max(stair.y+.52*Math.hypot(stair.x,stair.z),Math.hypot(stair.x,stair.z)/aspect)*1.3
  }else if(step.name.startsWith('內圈額上')){
   // Look under the outer eaves toward the recessed inner wall.
@@ -161,12 +161,12 @@ function stepPose(step){
  }else if(step.corner||step.name==='平坐鋪作'){
   const pivot=step.corner||step.parts.find(e=>e.id==='lu-corner').samples[0].point
   target.copy(pivot)
-  const frame=building.frames[step.storey-1]
+  const frame=buildingModel.frames[step.storey-1]
   const along=frame.bays[0][0][1].clone().sub(frame.bays[0][0][0]).normalize()
   target.addScaledVector(along,2)
-  target.y+=building.projection*.48
+  target.y+=buildingModel.projection*.48
   direction.set(.52,.32,1)
-  height=(10+building.projection*1.2)/Math.min(1,aspect)
+  height=(10+buildingModel.projection*1.2)/Math.min(1,aspect)
  }
  // Leave headroom for the step strip and the descending layer.
  target.y+=height*.05
@@ -215,18 +215,7 @@ function showStep(index){
  const back=previous===index+1
  const moving=back?steps[previous]:step
  const stop=back?previous:index
- for(const l of building.levels)l.visible=false
- steps.forEach((s,i)=>{
-  // For a stair cutaway, keep the departure floor and its columns.
-  // Recompute on every step so jumps and reverse playback restore the frame.
-  const overhead=step.name==='胡梯'&&s.name!=='胡梯'&&
-   (s.storey>=step.storey||s.storey===step.storey-1&&['闌額','斗栱','梁栿','橑檐方','腰椽','承座'].includes(s.name))
-  if(i<=stop&&!overhead)for(const l of s.layers)l.visible=true
-  for(const m of s.meshes){
-   m.visible=i<=stop
-   m.position.y=0
-  }
- })
+ setStepVisibility(building,steps,step,stop)
  const lift=moving.fitting?Math.min(3,cfg.height*.25):to.height*(step.corner ? .9 : 1.1)
  const translate=h=>{
   for(const m of moving.meshes)m.position.y=h
@@ -275,4 +264,19 @@ function stepMarkers(){
   }
  }
  svg.innerHTML=markup
+}
+
+function setStepVisibility(model,plan,step,stop){
+ for(const l of model.levels)l.visible=false
+ plan.forEach((s,i)=>{
+  // For a stair cutaway, keep the departure floor and its columns.
+  // Recompute on every step so jumps and reverse playback restore the frame.
+  const overhead=step.name==='胡梯'&&s.name!=='胡梯'&&
+   (s.storey>=step.storey||s.storey===step.storey-1&&['闌額','斗栱','梁栿','橑檐方','腰椽','承座'].includes(s.name))
+  if(i<=stop&&!overhead)for(const l of s.layers)l.visible=true
+  for(const m of s.meshes){
+   m.visible=i<=stop
+   m.position.y=0
+  }
+ })
 }

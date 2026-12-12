@@ -114,13 +114,15 @@ function studyFlight(previous,from,entering){
 }
 
 let inventoryOpen=false,selectedPart=null,entries=[]
-function partPose(entry,full){
+let measuredSample=null
+function partPose(entry,full,key){
  // Prefer a near-facing example. Keep the camera outside the roof while
  // narrowing the field of view, so it never travels through other parts.
  const eye=full.target.clone().add(full.offset)
- const sample=entry.samples.reduce((a,b)=>a.point.distanceToSquared(eye)<b.point.distanceToSquared(eye)?a:b)
+ const sample=entry.samples.filter(s=>!key||s.label===key).reduce((a,b)=>a.point.distanceToSquared(eye)<b.point.distanceToSquared(eye)?a:b)
+ measuredSample=sample
  const aspect=canvas.clientWidth/canvas.clientHeight
- const height=Math.max(3.2,sample.span*1.65)/Math.min(1,aspect)
+ const height=Math.max(3.2,sample.span*1.98)/Math.min(1,aspect)
  return {target:sample.point.clone(),offset:full.offset.clone(),height:Math.min(full.height,height)}
 }
 function locate(target,t){
@@ -133,7 +135,7 @@ function locate(target,t){
  dot.style.top=(1-p.y)*50+'%'
  dot.style.opacity=ease(t/.14)*ease((1-t)/.22)
 }
-function selectPart(next,close=false){
+function selectPart(next,close=false,key){
  endFlight()
  const prev=selectedPart
  selectedPart=next
@@ -146,10 +148,12 @@ function selectPart(next,close=false){
   const active=next?.id===b.dataset.id
   b.setAttribute('aria-expanded',active)
   b.nextElementSibling.hidden=!active
+
  }
  const from=pose()
  fit()
- const full=pose(),to=next?partPose(next,full):full
+ const full=pose(),to=next?partPose(next,full,key):full
+ if(next)sizeSelector(document.querySelector('#billRows button[aria-expanded=true]')?.nextElementSibling,next)
  const meshes=meshesOf(building)
  const restore=fadeSet(prev?meshes.filter(m=>!prev.meshes.has(m)):[])
  const hide=fadeSet(next?meshes.filter(m=>!next.meshes.has(m)):[])
@@ -194,7 +198,7 @@ function toggleBill(open){
   $('#gap').value=0
   $('#camera').value='Oblique'
   if(!flight){separate();fit()}
-  entries=billOfMaterials(building.levels)
+  entries=labelBill(billOfMaterials(building.levels))
   $('#findPart').value=''
   renderBill()
   $('#inventory').scrollTop=0
@@ -230,13 +234,12 @@ function renderBill(){
   btn.dataset.id=e.id
   btn.setAttribute('aria-expanded',active)
   const [zh,en]=e.title.split(' · ')
-  btn.innerHTML='<span>'+zh+'<small>'+en+'</small></span><b>× '+e.samples.length+'</b>'
+  btn.innerHTML='<span>'+e.code+' · '+zh+'<small>'+en+'</small></span><b>× '+e.samples.length+'</b>'
   const [cn,english]=stockNotes[e.id]?.slice(1)||assemblyNotes[e.id]||notes[e.id]
-  const sizes=[...e.sizes].sort((a,b)=>b[1]-a[1])
-  const dims=sizes.map(([size,count])=>'<div class="row"><span>'+size+'</span><b>× '+count+'</b></div>').join('')
   detail.hidden=!active
   detail.className='bill-detail'
-  detail.innerHTML='<p>'+cn+'</p><p>'+english+'</p><strong>'+(e.assembly?'整組外廓 · Set bounds':e.id==='rafter'?'長 × 徑 × 徑 · L × Ø × Ø':'局部外廓 · Local X × Y × Z')+' (尺 chi)</strong><div class="sizes">'+dims+'</div><a target="_blank" rel="noopener" href="'+atlas+'#'+e.ref+'">構件圖錄 · '+(stockNotes[e.id]&&!stockNotes[e.id][3]?'Timber Atlas':'Related atlas study')+' ↗</a>'
+  detail.innerHTML='<p>'+cn+'</p><p>'+english+'</p><strong>'+(e.assembly?'整組外廓 · Set bounds':e.id==='rafter'?'長 × 徑 × 徑 · L × Ø × Ø':'局部外廓 · Local X × Y × Z')+'</strong><div class="plate"></div><small>1 尺 ≈ 30 cm · 示意比例 / Model scale</small><br><a target="_blank" rel="noopener" href="'+atlas+'#'+e.ref+'">構件圖錄 · '+(stockNotes[e.id]&&!stockNotes[e.id][3]?'Timber Atlas':'Related atlas study')+' ↗</a>'
+  if(active)sizeSelector(detail,e)
   btn.onclick=()=>{
    selectPart(selectedPart===e?null:e)
    const pane=$('#inventory')

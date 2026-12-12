@@ -53,12 +53,13 @@ const memberRefs={搭頭木:'daitou',普拍方:'pu',栱眼壁:'infill-double',�
 function billOfMaterials(levels){
  const rows=new Map(),matrix=new T.Matrix4(),scale=V()
  function row(id,title,ref,assembly=false){
-  if(!rows.has(id))rows.set(id,{id,title,ref,assembly,meshes:new Set(),samples:[],sizes:new Map()})
+  if(!rows.has(id))rows.set(id,{id,title,ref,assembly,meshes:new Set(),samples:[],sizes:new Map(),variants:new Map()})
   return rows.get(id)
  }
- function add(entry,point,size){
-  entry.samples.push({point,span:Math.max(...size)})
-  const label=size.map(n=>+n.toFixed(2)).join(' × ')
+ function add(entry,point,size,mesh,transform,path){
+  const label=size.map(n=>+n.toFixed(5)).join(' × ')
+  entry.samples.push({point,span:Math.max(...size),label,path,rotation:transform?new T.Quaternion().setFromRotationMatrix(new T.Matrix4().extractRotation(transform)):null})
+  if(!entry.variants.has(label))entry.variants.set(label,{size,mesh,transform:transform?.clone()})
   entry.sizes.set(label,(entry.sizes.get(label)||0)+1)
  }
  for(const l of levels){
@@ -94,12 +95,12 @@ function billOfMaterials(levels){
     if(entry.assembly)groupBox.union(box.clone().applyMatrix4(matrix))
     else{
      const size=box.getSize(V()).multiply(scale.setFromMatrixScale(matrix))
-     add(entry,box.getCenter(V()).applyMatrix4(matrix),size.toArray())
+     add(entry,box.getCenter(V()).applyMatrix4(matrix),size.toArray(),mesh,matrix)
     }
    }
   }
-  if(assembly)add(assembly,groupBox.getCenter(V()),groupBox.getSize(V()).toArray())
-  for(const r of l.userData.rafters||[])add(rows.get('rafter'),r.point,[r.length,.3,.3])
+  if(assembly)add(assembly,groupBox.getCenter(V()),groupBox.getSize(V()).toArray(),l.children.filter(m=>assembly.meshes.has(m)))
+  for(const r of l.userData.rafters||[])add(rows.get('rafter'),r.point,[r.length,.3,.3],null,null,r.path)
  }
  const order=Object.keys(stockNotes)
  const rank=r=>r.assembly?100:order.includes(r.id)?order.indexOf(r.id):90

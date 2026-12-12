@@ -14,6 +14,8 @@
 <div class="seal">營造<br>法式</div><strong>營造法式</strong><span class="brand">樓閣工坊 · Pavilion Studio</span>
 <a id="atlas" href="atlas.html" data-icon="book">構件圖錄 · Timber Atlas</a>
 <button id="info" data-icon="info" aria-label="模型說明 · Model notes">模型說明 · Model notes</button>
+<input id="designFile" type="file" accept=".json,application/json" hidden>
+<button id="importDesign" data-icon="upload" title="匯入參數 · Import JSON">匯入 · Import</button>
 <button id="save" data-icon="down">匯出 · Export</button>
 </header>
 <main>
@@ -51,6 +53,7 @@
 </aside>
 <aside id="manual" hidden>
 <div class="row manual-head"><h2>搭建步驟<br> Building sequence</h2><button id="closeSequence" data-icon="close" title="返回全樓 · Back to building"></button></div>
+<button id="manualPDF" data-icon="down">搭建手冊 · Download PDF</button>
 <div id="stepHeading" aria-live="polite"></div>
 <div id="stepParts"></div>
 </aside>
@@ -69,6 +72,7 @@
 <div id="stepNumbers"></div>
 <button id="stepNext" title="下一步 · Next step" aria-label="下一步 · Next step">→</button>
 </nav>
+<svg id="measures" aria-hidden="true"></svg>
 <svg id="stepMarks" aria-hidden="true"></svg>
 <svg id="lines" aria-hidden="true"></svg>
 <div id="guide" hidden><button id="allLayers">全覽 · Full stack</button><div id="cards"></div></div>
@@ -107,5 +111,7 @@
 <script src="assets/js/sequence.js"></script>
 <!-- Ambient audio offline bundle -->
 <script src="assets/js/ambience.js"></script>
+<!-- Manual offline bundle -->
+<script src="assets/js/drafting.js"></script>
 <script src="assets/js/studio.js"></script>
 </html>

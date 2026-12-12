@@ -2,8 +2,8 @@
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import assert from 'node:assert/strict'
-const js=['assets/js/vendor/three.min.js','assets/js/vendor/STLLoader.js','assets/js/building-data.js','assets/js/pavilion.js','assets/js/garden.js','assets/js/bill.js','assets/js/section.js','assets/js/sequence.js']
-const {T,assemblySteps,sectionNormal,sectionInstances,billOfMaterials,applyFinish,materials,fitDepth,pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden}=runInNewContext(js.map(p=>readFileSync(p,'utf8')).join(';\n')+';({T,assemblySteps,sectionNormal,sectionInstances,billOfMaterials,applyFinish,materials,fitDepth,pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden})',{atob,console,TextDecoder,structuredClone,timberTexture:()=>new T.Texture()})
+const js=['assets/js/vendor/three.min.js','assets/js/vendor/STLLoader.js','assets/js/building-data.js','assets/js/pavilion.js','assets/js/garden.js','assets/js/bill.js','assets/js/section.js','assets/js/sequence.js','assets/js/drafting.js','assets/js/manual-data.js']
+const {T,labelBill,dimensions,atlasReadings,assemblySteps,sectionNormal,sectionInstances,billOfMaterials,applyFinish,materials,fitDepth,pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden}=runInNewContext(js.map(p=>readFileSync(p,'utf8')).join(';\n')+';({T,labelBill,dimensions,atlasReadings,assemblySteps,sectionNormal,sectionInstances,billOfMaterials,applyFinish,materials,fitDepth,pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden})',{atob,console,TextDecoder,structuredClone,timberTexture:()=>new T.Texture()})
 // The section follows azimuth only, even as the view approaches plan.
 for(const camera of [new T.PerspectiveCamera(),new T.OrthographicCamera()]){
  for(const angle of [0,Math.PI/4,Math.PI,Math.PI*1.9]){
@@ -414,6 +414,18 @@ for(const shape of ['rect','6','8'])for(const floors of [1,2,3]){
   if(s.fitting)assert.ok(i>roofFrame&&i<roofCover)
  })
  if(model.well)assert.equal(plan.filter(s=>s.name==='胡梯').length,floors-1)
+ const families=labelBill(billOfMaterials(model.levels))
+ const codes=new Set()
+ for(const row of families){
+  const reading=atlasReadings[row.ref]
+  assert.ok(reading.quote&&reading.sources.length&&reading.intro.every(Boolean)&&reading.size.every(Boolean),row.ref)
+  const sizes=plan.flatMap(step=>step.parts.filter(p=>p.id===row.id).map(p=>p.sizes))
+  for(const [key,v] of row.variants){
+   assert(!codes.has(v.code))
+   codes.add(v.code)
+   assert.equal(v.count,sizes.reduce((total,s)=>total+(s.get(key)||0),0))
+  }
+ }
  const meshes=plan.flatMap(s=>[...s.meshes])
  assert.equal(plan[0].name,'臺基')
  assert.ok(plan.findIndex(s=>s.name==='柱')<plan.findIndex(s=>s.name==='斗栱'))
@@ -460,3 +472,6 @@ for(const infill of ['plaster','wood','open']){
  }
 }
 console.log('Inner gallery infill follows framing for both finishes and disappears in open mode')
+
+assert.deepEqual([...dimensions(1)],['1 尺','30 cm','11.811″'])
+assert.deepEqual([...dimensions(1.016)],['1.016 尺','30.48 cm','1′ 0″'])
