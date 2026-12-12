@@ -30,7 +30,7 @@ for(const floors of [1,2,3])for(const shape of ['rect','6','8'])for(const walls 
  const {levels}=pavilion({...cfg,shape,layout:'inner',tiers:floors,floors,walls,roof:'xie',opening:45*(floors-1)})
  const meshes=levels.flatMap(l=>l.children)
  const instances=part=>meshes.filter(m=>m.name.startsWith(part+' ·')).reduce((n,m)=>n+m.count,0)
- assert.equal(instances('leaf'),2*floors)
+ assert.equal(instances('leaf'),2)
  assert.equal(instances('lattice-double')>0,walls==='lattice')
  assert.equal(levels.filter(l=>l.name.includes('Floor deck')).length,floors-1)
  assert.equal(levels.some(l=>l.name.includes('Gable ends')),shape==='rect')
@@ -125,3 +125,13 @@ for(const height of [7,11]){
   assert(parts.some(m=>m.name.startsWith(kind+' ·')))
 }
 console.log('216 reflected layouts and two window assemblies passed')
+for(const shape of ['rect','6','8'])for(const balcony of [false,true]){
+ const {levels,plans,inset,well}=pavilion({...cfg,width:34,shape,layout:'rim',floors:3,tiers:1,balcony,walls:'plaster',jumps:2})
+ assert(well&&inset>0)
+ for(let k=1;k<plans.length;k++)near(plans[k-1].w-plans[k].w,inset)
+ for(const key of ['纏腰','胡梯','樓板','承座'])assert.equal(levels.filter(l=>l.name.includes(key)).length,2)
+ assert.equal(levels.filter(l=>l.name.includes('門扇')).length,balcony?3:1)
+ assert.equal(levels.filter(l=>l.name.includes('鉤闌')).length,balcony?2:0)
+ for(const l of levels.filter(l=>l.name.includes('胡梯')))assert(!l.children.some(m=>m.name.startsWith('base ·')))
+}
+console.log('6 multi-floor layouts with and without balconies passed')

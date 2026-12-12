@@ -128,7 +128,8 @@ function windowPlan(bays,seed=0){
  return plan
 }
 function pavilion(cfg){
- const plan=footprint(cfg),{outline,rect,w,d,n,posts,bays,cross}=plan
+ const plan=footprint(cfg),{rect,n}=plan
+ let {outline,w,d,posts,bays,cross}=plan
  const root=new T.Group(),levels=[],batches=new Map(),raw=new Map()
  const pos=new T.Object3D(),axis=V(0,1,0)
  let group,storey=0
@@ -169,8 +170,22 @@ function pavilion(cfg){
  function band(points,y,width,height,paint){
   points.forEach((a,i)=>rod(up(a,y),up(points[(i+1)%n],y),width,height,paint,'cube',width*.85))
  }
- function slab(extra,y,h,paint){
+ function slab(extra,y,h,paint,hole=null){
   const pts=outline(extra)
+  if(hole){
+   const vec=p=>new T.Vector2(p.x,p.z)
+   const vertices=pts.concat(hole.points)
+   for(const tri of T.ShapeUtils.triangulateShape(pts.map(vec),[hole.points.map(vec)])){
+    const [p,q,r]=tri.map(i=>vertices[i])
+    face(up(p,y),up(q,y),up(r,y),paint)
+    face(up(p,y+h),up(r,y+h),up(q,y+h),paint)
+   }
+   for(const ring of [pts,hole.points])ring.forEach((p,i)=>{
+    const q=ring[(i+1)%ring.length]
+    quad(up(p,y),up(p,y+h),up(q,y+h),up(q,y),paint)
+   })
+   return
+  }
   pts.forEach((p,i)=>{
    const q=pts[(i+1)%n]
    face(V(0,y+h,0),up(q,y+h),up(p,y+h),paint)
@@ -180,7 +195,86 @@ function pavilion(cfg){
  }
  const factor=[0,.6,.55,.5,.48,.44,.4,.35,.3][cfg.grade]/.4
  const dia=1.44*factor, floors=cfg.floors||1,enclosed=cfg.walls&&cfg.walls!=='open'
- let deck=1.6,bearing
+ // A uniform inset keeps each apron parallel to both adjoining walls.
+ const balcony=cfg.balcony?2.4:.22
+ const short=Math.min(w,d),requested=short*(cfg.setback??16)/100
+ const minBay=Math.min(...bays.flat().map(([a,b])=>a.distanceTo(b)))
+ const inset=Math.max(0,Math.min(requested,(short-5.6)/Math.max(1,floors-1),
+  short*(1-(dia+.95)/minBay)/Math.max(1,floors-1)))
+ const plans=Array.from({length:floors},(_,i)=>i?footprint({...cfg,width:cfg.width-2*i*inset,depth:cfg.depth-2*i*inset}):plan)
+ const upper=plans.at(-1)
+ // Reserve one shared shaft inside the smallest footprint. Keep posts and
+ // the access landing clear, and report when the chosen grid is too dense.
+ function locateStair(){
+  const columns=plans.flatMap(p=>p.posts)
+  const edges=upper.outline(-.9)
+  const inside=(x,z)=>edges.every((a,i)=>{
+   const b=edges[(i+1)%n]
+   return (b.x-a.x)*(z-a.z)-(b.z-a.z)*(x-a.x)>=0
+  })
+  for(const scale of [1,.85,.7,.55])for(const rotate of [false,true]){
+   const length=12*scale,width=6.6*scale
+   const dx=(rotate?width:length)/2,dz=(rotate?length:width)/2
+   for(let z=-upper.d+dz+.95;z<=upper.d-dz-.9;z+=.5){
+    for(let x=-upper.w+dx+.95;x<=upper.w-dx-.9;x+=.5){
+     const x0=x-dx,x1=x+dx,z0=z-dz,z1=z+dz
+     const exitX=x0-(rotate?0:1.5*scale),exitZ=z0-(rotate?1.5*scale:0)
+     if(!inside(exitX,exitZ)||!inside(x1,exitZ)||!inside(exitX,z1)||!inside(x1,z1))continue
+     if(columns.some(({p})=>Math.hypot(Math.max(0,exitX-p.x,p.x-x1),Math.max(0,exitZ-p.z,p.z-z1))<dia*.79+.18))continue
+     return {x0,z0,x1,z1,scale,rotate,points:[V(x0,0,z0),V(x1,0,z0),V(x1,0,z1),V(x0,0,z1)]}
+    }
+   }
+  }
+  return null
+ }
+ const well=floors>1?locateStair():null
+ function stairs(bottom,top){
+  layer('胡梯 · Interior stairs','wood')
+  const {x0,z0,scale:s,rotate}=well
+  const at=(x,y,z)=>V(x0+s*(rotate?z:x),y,z0+s*(rotate?x:z))
+  const box=(x,y,z,l,h,w,c)=>place('cube',c,at(x,y,z),s*(rotate?w:l),h,s*(rotate?l:w))
+  const mid=(bottom+top)/2,count=Math.ceil((top-bottom)*.6)
+  const dy=(top-bottom)/(2*count),run=8.8
+  box(10.35,mid-.12,3.3,3.1,.24,6.35,'wood')
+  for(const second of [false,true]){
+   const z=second?4.9:1.7,y=second?mid:bottom
+   const x=t=>second?run*(1-t):run*t
+   for(let i=0;i<count;i++){
+    const h=y+(i+1)*dy
+    box(x((i+.5)/count),h-.07,z,run/count+.04,.14,3,'wood')
+    box(x(i/count),h-dy/2,z,.11,dy,3,'ox')
+   }
+   for(const sign of [-1,1]){
+    const p=(t,h)=>at(x(t),y+t*(mid-bottom)+h,z+sign*1.46)
+    rod(p(0,.04),p(1,.04),.19,.26,'ox')
+    rod(p(0,2.8),p(1,2.8),.13,.13,'rail','round')
+    for(let k=0;k<=4;k++)rod(p(k/4,0),p(k/4,2.8),.12,.12,'red')
+   }
+  }
+  // Guard three sides of the opening and leave the access end clear.
+  const guard=[at(0,top,0),at(12,top,0),at(12,top,6.6),at(0,top,6.6)]
+  for(const p of guard)rod(p,up(p,top+2.7),.16,.16,'ox')
+  for(let i=0;i<3;i++)for(const h of [1.3,2.7])rod(up(guard[i],top+h),up(guard[i+1],top+h),.12,.14,'rail')
+  for(const z of [.3,6.3])rod(at(11.7,bottom,z),at(11.7,mid,z),.25,.25,'ox')
+ }
+ // Split horizontal framing at shaft headers, leaving the stair route open.
+ function tie(a,b,width,height,paint){
+  const draw=(p,q)=>rod(p,q,width,height,paint)
+  if(!well||storey===floors)return draw(a,b)
+  let lo=0,hi=1
+  for(const axis of ['x','z']){
+   const delta=b[axis]-a[axis],start=well[axis+'0'],end=well[axis+'1']
+   if(Math.abs(delta)<1e-6){
+    if(a[axis]<start||a[axis]>end)return draw(a,b)
+   }else{
+    const u=(start-a[axis])/delta,v=(end-a[axis])/delta
+    lo=Math.max(lo,Math.min(u,v));hi=Math.min(hi,Math.max(u,v))
+   }
+  }
+  if(lo>=hi)return draw(a,b)
+  draw(a,a.clone().lerp(b,lo));draw(a.clone().lerp(b,hi),b)
+ }
+ let deck=1.6,bearing,stairBottom
  const center=V(0,0,0)
  layer('臺基 · Platform','stone')
  slab(2.25,0,.26,'shade')
@@ -204,7 +298,7 @@ function pavilion(cfg){
   const frames=[]
   layer(doors?'門扇 · Doors':cfg.walls==='plaster'?'牆壁 · Walls':'窗牖與壁 · Windows & walls',doors?'rail':'cream')
   bays.forEach((side,i)=>side.forEach(([a,b],j)=>{
-   const entry=i===0&&j===doorIndex
+   const entry=i===0&&j===doorIndex&&(storey===1||cfg.balcony===true)
    if(entry!==doors)return
    const dir=b.clone().sub(a).normalize(),out=V(dir.z,0,-dir.x)
    const angle=-Math.atan2(dir.z,dir.x),mid=a.clone().lerp(b,.5)
@@ -230,7 +324,8 @@ function pavilion(cfg){
      for(const y of [-.41,.41])place('cube','ox',local(leaf/2,-.14).add(V(0,y*tall,0)),leaf*.99,.19,.09,rot)
     }
    }else if(cfg.walls==='plaster'){
-    const win=windows[i][j]
+    const formerEntry=storey>1&&!cfg.balcony&&i===0&&Math.abs(2*j+1-side.length)<=1
+    const win=formerEntry?{type:'triangle',width:.7}:windows[i][j]
     if(!win){
      box(0,h/2,0,clear,h-.56,.22,'cream')
     }else{
@@ -283,12 +378,14 @@ function pavilion(cfg){
  // Project along the wall normal. One jump is measured between block centres.
  const fen=.04*factor,jumps=cfg.jumps||1,step=30*fen,projection=jumps*step
  const fascia=30*fen,capSeat=(60+27*(jumps-1))*fen
- const rim=outline(projection),balcony=Math.max(2.1,projection+.55)
+ let rim,sets,panelSpans,perimeter
  const armType=cfg.arm||'xia'
  const firstAng=jumps===1?1:2
  const inclined=j=>armType!=='hua'&&j>=firstAng
  const fill=cfg.infill||'plaster'
- const sets=[],panelSpans=[],perimeter=bays.flat().length
+ function layoutSets(){
+ rim=outline(projection)
+ sets=[];panelSpans=[];perimeter=bays.flat().length
  // Split bays at the infill brackets. Reduce their count where arms would collide.
  bays.forEach((side,i)=>side.forEach(([a,b],j)=>{
   const length=a.distanceTo(b),dir=b.clone().sub(a).normalize()
@@ -301,6 +398,7 @@ function pavilion(cfg){
    sets.push({p,normal,corner:!k&&!j?i:-1,between:k>0})
   }
  }))
+ }
  function brackets(top){
   const seat=top+capSeat,wallSeat=top+33*fen
   bearing=seat+fascia
@@ -406,7 +504,7 @@ function pavilion(cfg){
   for(let j=1;j<jumps;j++)band(outline(),tieBase+27*j*fen,10*fen,9*fen,'deep')
   band(outline(),seat+15*fen,12*fen,30*fen,'deep')
   band(outline(),seat+2*fen,13*fen,3*fen,'gold')
-  const beam=(a,b)=>rod(up(a,seat+12*fen),up(b,seat+12*fen),12*fen,24*fen,'wood')
+  const beam=(a,b)=>tie(up(a,seat+12*fen),up(b,seat+12*fen),12*fen,24*fen,'wood')
   if(!rect)for(const [a,b] of cross)beam(a,b)
   for(let i=0;i<n/2;i++){
    for(const [a] of bays[i]){
@@ -427,6 +525,12 @@ function pavilion(cfg){
    const mid=rim[i].clone().lerp(rim[i+1],.5)
    beam(mid,mid.clone().negate())
   }
+  if(well&&storey<floors){
+   well.points.forEach((p,i)=>{
+    const q=well.points[(i+1)%4]
+    rod(up(p,seat+12*fen),up(q,seat+12*fen),.27,24*fen,'ox')
+   })
+  }
   layer('橑檐方 · Eaves beam','deep')
   for(let j=1;j<jumps;j++){
    const line=outline(step*j),base=top+(60+27*(j-1))*fen
@@ -438,13 +542,30 @@ function pavilion(cfg){
   band(rim,bearing-3*fen,11*fen,4*fen,'jade')
  }
  for(storey=1;storey<=floors;storey++){
+  ;({outline,w,d,posts,bays,cross}=plans[storey-1])
+  layoutSets()
   if(storey>1){
+   const lower=deck
    layer('樓板 · Floor deck','wood')
+   if(well){
+    for(let i=0;i<4;i++){
+     const a=well.points[i],b=well.points[(i+1)%4]
+     rod(up(a,bearing+.2),up(b,bearing+.2),.24,.44,'deep')
+    }
+   }
    band(outline(),bearing+.21,.8,.42,'deep')
-   slab(balcony,bearing+.42,.4,'wood')
+   if(cfg.balcony){
+    for(const [a,b] of bays.flat())for(const t of [0,.5]){
+     const p=a.clone().lerp(b,t),v=b.clone().sub(a).normalize()
+     const out=V(v.z,0,-v.x)
+     rod(up(p.clone().addScaledVector(out,-.6),bearing+.21),up(p.clone().addScaledVector(out,balcony),bearing+.21),.38,.42,'wood')
+    }
+   }
+   slab(balcony,bearing+.42,.4,'wood',well)
    deck=bearing+.82
    band(outline(balcony),deck-.2,.23,.4,'red')
    band(outline(balcony),deck-.08,.25,.08,'gold')
+   if(well)stairBottom=lower
   }
   const seat=deck+.55+.4*factor,top=seat+cfg.height
   for(const {p} of posts){
@@ -452,8 +573,9 @@ function pavilion(cfg){
    cyl(p,deck+.26,dia*1.38,.29,'light','cone')
    place('base','stone',up(p,deck+.55),factor,factor,factor)
   }
+  if(storey>1&&well)stairs(stairBottom,deck)
   layer('鉤闌 · Railings','rail')
-  if(cfg.rails&&(!enclosed||storey>1))bays.forEach((side,i)=>side.forEach(([a,b],j)=>{
+  if(cfg.rails&&(storey===1?!enclosed:cfg.balcony))bays.forEach((side,i)=>side.forEach(([a,b],j)=>{
    if(storey===1&&!i&&j===doorIndex)return
    if(storey>1){
     const rim=outline(balcony-.14),v=rim[i],u=rim[(i+1)%n]
@@ -480,21 +602,24 @@ function pavilion(cfg){
   layer('闌額 · Lintels','jade')
   for(const [a,b] of [...bays.flat(),...cross]){
    for(const [offset,width,height,c] of [[-.68,.68,.98,'deep'],[-1.2,.73,.1,'gold'],[-.17,.84,.15,'wood'],[-.045,.9,.09,'gold'],[-.7,.71,.22,'jade']])
-    rod(up(a,top+offset*factor),up(b,top+offset*factor),width*factor,height*factor,c)
+    tie(up(a,top+offset*factor),up(b,top+offset*factor),width*factor,height*factor,c)
   }
   brackets(top)
+  if(storey<floors)roof(true)
  }
  storey=0
+ roof(false)
+ function roof(apron){
  // Each lower apron ends at the bases of the next tier's short posts.
  const span=Math.min(w,d),offset=projection+cfg.eaves
- const folded=rect&&cfg.tiers===1&&cfg.profile==='fold'
+ const folded=!apron&&rect&&cfg.tiers===1&&cfg.profile==='fold'
  const ordinates=foldLine(4)
- const slope=folded?2/3:cfg.pitch/100
- for(let tier=0;tier<cfg.tiers;tier++){
-  const last=tier===cfg.tiers-1
+ const slope=apron?.5:folded?2/3:cfg.pitch/100
+ for(let tier=0;tier<(apron?1:cfg.tiers);tier++){
+  const last=!apron&&tier===cfg.tiers-1
   const ring=(span+projection)*Math.pow(.68,tier)
   const eave=ring+cfg.eaves*Math.pow(.76,tier)
-  const inner=last?0:ring*.68
+  const inner=apron?span-inset:last?0:ring*.68
   // The end slopes stop at the gable sill. The long slopes then
   // continue to the ridge at constant width.
   const xie=last&&rect&&cfg.roof==='xie'
@@ -516,7 +641,7 @@ function pavilion(cfg){
   const start=outline(eave-span),finish=outline(inner-span)
   const lift=Math.min(2.15,eave*.13)*cfg.lift/100
   const panels=[]
-  layer('椽架 · Roof frame '+(tier+1),'wood')
+  layer(apron?'腰椽 · Apron rafters':'椽架 · Roof frame '+(tier+1),'wood')
   for(let side=0;side<n;side++){
    const next=(side+1)%n, a=start[side],b=start[next],c=finish[side],f=finish[next]
    const length=a.distanceTo(b),endLength=c.distanceTo(f)
@@ -583,7 +708,7 @@ function pavilion(cfg){
    const head=a.clone().lerp(c,.5)
    rod(up(head,tier===0?bearing-6*fen:bearing),head,.5,.5,'wood')
   }
-  layer('屋面 · Roof '+(tier+1),'cap')
+  layer(apron?'纏腰 · Interfloor eaves':'屋面 · Roof '+(tier+1),'cap')
   for(const {point,course,limit,length,maxT} of panels){
    const count=Math.ceil(length/.53),spacing=length/count
    const samples=folded?[0,...Array.from({length:17},(_,i)=>1-(1-i/16)*foldSpan/run)]:Array.from({length:15},(_,i)=>i/14)
@@ -620,10 +745,19 @@ function pavilion(cfg){
    cyl(tip,tip.y-.1,.48,.47,'finial','ball')
   }
   if(!last){
-   layer('腰簷 · Upper supports '+(tier+1),'red')
+   layer(apron?'承座 · Deck supports':'腰簷 · Upper supports '+(tier+1),'red')
    const rim=outline(inner-span),y=base+height
    band(rim,y+.17,.52,.4,'ox')
-   const neck=2.05
+   const neck=apron?.78:2.05
+   if(apron){
+    band(rim,y+.46,.55,.64,'deep')
+    band(rim,y+.66,.59,.08,'gold')
+    for(const {p} of plans[storey].posts){
+     rod(up(p,bearing-.1),up(p,y+neck),.52,.52,'wood')
+    }
+    bearing=y+neck
+    continue
+   }
    for(let i=0;i<n;i++){
     const a=rim[i],b=rim[(i+1)%n],count=Math.ceil(a.distanceTo(b)/.67)
     rod(up(a,y+1.04),up(b,y+1.04),.14,1.7,'deep')
@@ -674,6 +808,7 @@ function pavilion(cfg){
    }
   }
  }
+ }
  for(const {group,type,paint,matrices} of batches.values()){
   const mesh=new T.InstancedMesh(stock[type],materials[paint],matrices.length)
   matrices.forEach((m,i)=>mesh.setMatrixAt(i,m))
@@ -691,5 +826,5 @@ function pavilion(cfg){
   mesh.castShadow=mesh.receiveShadow=true
   group.add(mesh)
  }
- return {windows,projection,sets,offset,root,levels:levels.filter(l=>l.children.length),plan}
+ return {plans,inset,well,windows,projection,sets,offset:projection+cfg.eaves,root,levels:levels.filter(l=>l.children.length),plan}
 }
