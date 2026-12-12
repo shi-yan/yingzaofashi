@@ -266,9 +266,9 @@ section.detail #exitCorner:hover{background:#892e1c}
 #tone [data-choice=dark]{--sample:linear-gradient(115deg,#78482e,#47251b)}
 
 /* Bill of materials replaces the parameters without covering the model. */
-#bill{margin:0 0 16px;border:1px solid #d5c5b6;width:100%;color:var(--red);font-size:14px;padding:11px;background:#faf5ee}
-#bill:hover{background:#faeade}
-#bill span{margin-left:auto;font-size:18px}
+#bill,#sequence{margin:0 0 16px;border:1px solid #d5c5b6;width:100%;color:var(--red);font-size:14px;padding:11px;background:#faf5ee}
+#bill:hover,#sequence:hover{background:#faeade}
+#bill span,#sequence span{margin-left:auto;font-size:18px}
 #inventory{padding-bottom:36px;scrollbar-gutter:stable}
 .bill-head{position:sticky;top:0;background:var(--paper);z-index:1;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .bill-head h2{font:600 19px var(--serif);margin:14px 0;line-height:1.25}
@@ -312,6 +312,38 @@ section.detail #exitCorner:hover{background:#892e1c}
 @media(max-width:830px){.billing .title{left:8px;top:8px}.billing h1{font-size:14px}.billing #stats{display:none}}
 .view-switches{display:flex;flex-wrap:wrap;gap:0 13px}
 .view-switches label{font-size:13px;gap:5px}
+
+/* Illustrated assembly */
+#bill{margin-bottom:8px}
+.instructing .tools,.instructing .title,.instructing .bar,.instructing #expand,body:has(.instructing) #save{display:none}
+.instructing #fit{right:3%}
+.manual-head{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--line)}
+.manual-head h2,#stepHeading h2{font:600 19px/1.3 var(--serif);margin:12px 0}
+#closeSequence{border:1px solid var(--line);padding:8px}
+.step-count{color:var(--red);font-weight:600;margin-top:18px}
+#manual p{font-size:13px;line-height:1.45;margin:5px 0}
+#stepParts{margin-top:18px}
+.step-card{display:block;margin-bottom:10px;padding:11px;border:1px solid #dfd6c9;border-left:3px solid #e39737}
+.step-card div{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.step-card b{background:#98351e;color:white;min-width:22px;text-align:center;line-height:22px;border-radius:50%}
+.step-card strong{font:600 14px/1.35 Arial,sans-serif;letter-spacing:0}
+.step-card em{margin-left:auto;white-space:nowrap;font-style:normal;color:var(--red)}
+.step-card p{color:#56534d}
+#stepNav:not([hidden]){position:absolute;top:14px;left:3%;right:3%;z-index:2;display:flex;gap:6px;background:var(--paper);border:1px solid var(--line);padding:6px;border-radius:9px;box-shadow:0 3px 12px #3929100c}
+#stepNav button{min-width:34px;height:34px;padding:0;font-weight:600}
+#stepPrev,#stepNext{font-size:20px;border:1px solid var(--line)}
+#stepNav button:disabled{opacity:.35;cursor:default}
+#stepNumbers{position:relative;display:flex;overflow-x:auto;scrollbar-width:none;gap:4px;flex:1}
+#stepNumbers .done{background:#e1ecf1;color:#24445a}
+#stepNumbers button[aria-current]{background:var(--red);color:white}
+#stepMarks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@media(max-width:830px){
+ .manual-head h2{font-size:15px;margin:6px 0}
+ .manual-head br{display:none}
+ .manual-head{padding:5px 0}
+ #stepNav:not([hidden]){top:6px;left:2%;right:2%}
+ .step-count{margin-top:10px}
+}
 </style>
 <header>
 <div class="seal">營造<br>法式</div><strong>營造法式</strong><span class="brand">樓閣工坊 · Pavilion Studio</span>
@@ -344,6 +376,12 @@ section.detail #exitCorner:hover{background:#892e1c}
 </fieldset>
 <div id="parameters"></div>
 <button id="bill" type="button" aria-controls="inventory" aria-expanded="false"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M15 4v16"/></svg>用料清單 · Bill of materials <span>→</span></button>
+<button id="sequence" type="button" aria-controls="manual" aria-expanded="false" data-icon="layers">搭建步驟 · Building sequence <span>→</span></button>
+</aside>
+<aside id="manual" hidden>
+<div class="row manual-head"><h2>搭建步驟<br> Building sequence</h2><button id="closeSequence" data-icon="close" title="返回全樓 · Back to building"></button></div>
+<div id="stepHeading" aria-live="polite"></div>
+<div id="stepParts"></div>
 </aside>
 <aside id="inventory" hidden>
 <div class="bill-head">
@@ -355,6 +393,12 @@ section.detail #exitCorner:hover{background:#892e1c}
 </aside>
 <section>
 <div id="canvas"></div>
+<nav id="stepNav" aria-label="步驟 · Steps" hidden>
+<button id="stepPrev" title="上一步 · Previous step" aria-label="上一步 · Previous step">←</button>
+<div id="stepNumbers"></div>
+<button id="stepNext" title="下一步 · Next step" aria-label="下一步 · Next step">→</button>
+</nav>
+<svg id="stepMarks" aria-hidden="true"></svg>
 <svg id="lines" aria-hidden="true"></svg>
 <div id="guide" hidden><button id="allLayers">全覽 · Full stack</button><div id="cards"></div></div>
 <div class="title"><button id="exitCorner">← 返回全樓 · Back to building</button><h1></h1><div id="stats"></div></div>
@@ -4465,16 +4509,19 @@ function windowPlan(bays,seed=0){
  }
  return plan
 }
-function pavilion(cfg,study=false){
+function pavilion(cfg,study=false,instructions=false){
  const plan=footprint(cfg),{rect,n}=plan
  let {outline,w,d,posts,bays,cross}=plan
  const root=new T.Group(),levels=[],batches=new Map(),raw=new Map()
  const pos=new T.Object3D(),axis=V(0,1,0)
- let group,storey=0,cut
+ let group,storey=0,cut,stage=0
  // The study shares the assembly routines, but batches each course independently.
  const courses=new Map()
  function course(order,name,color,zh,en){
-  if(!study)return
+  if(!study){
+   if(instructions)stage=order
+   return
+  }
   if(!courses.has(order)){
    layer(name,color)
    group.userData.order=order
@@ -4484,6 +4531,7 @@ function pavilion(cfg,study=false){
   group=courses.get(order)
  }
  function layer(name,color){
+  stage=0
   group=new T.Group()
   group.name=(storey&&floors>1?storey+'F · ':'')+name
   group.userData={color,count:0}
@@ -4491,8 +4539,8 @@ function pavilion(cfg,study=false){
   root.add(group)
  }
  function place(type,paint,p,x,y,z,rotation=0,part=''){
-  const key=group.id+'-'+type+'-'+paint+'-'+part
-  if(!batches.has(key))batches.set(key,{group,type,paint,part,matrices:[]})
+  const key=group.id+'-'+type+'-'+paint+'-'+part+'-'+stage
+  if(!batches.has(key))batches.set(key,{group,type,paint,part,stage,matrices:[]})
   pos.position.copy(p)
   pos.scale.set(x,y,z)
   if(typeof rotation==='number')pos.rotation.set(0,rotation,0)
@@ -4795,7 +4843,8 @@ function pavilion(cfg,study=false){
   bearing=seat+fascia
   if(!study)layer('斗栱 · Bracket sets','wood')
   function piece(id,c,p,y,angle){
-   if(study){
+   if(study||instructions){
+    if(id==='hua')stage=11
     if(id==='lu'||id==='lu-corner')course(2,'櫨枓 · Base blocks','deep','角柱上的大櫨枓承托三向出跳，另一枓承托正身鋪作。','The larger corner block supports three directions. The other carries the straight set.')
     if(id==='nidao')course(3,'泥道栱 · Wall-line arm','rail','沿牆線橫置，與出跳構件相交。','This arm runs along the wall and crosses the projecting work.')
     if(id==='san'&&y===27)course(4,'散枓 · Wall blocks','gold','承托泥道栱兩端上方的橫材。','Small blocks transfer the load at both ends of the wall-line arm.')
@@ -4858,6 +4907,7 @@ function pavilion(cfg,study=false){
     const q=V(x*fen,0,-z*fen).applyAxisAngle(axis,angle).add(p)
     piece(id,({lu:'deep',san:'gold',jiao:'jade',hua:'wood',nidao:'rail',ling:'wood'})[id],q,y,angle+rotation*Math.PI/180)
    }
+   if(instructions)stage=10*jumps+4
    for(const s of [-1,1]){
     const q=V(s*step,0,0).applyAxisAngle(axis,angle).add(p)
     rod(up(q,top+54*fen),up(q,seat+10*fen),10*fen,10*fen,'ox')
@@ -5363,11 +5413,12 @@ function pavilion(cfg,study=false){
   cut.transform=transform
   for(const batch of batches.values())for(const matrix of batch.matrices)matrix.premultiply(transform)
  }
- for(const {group,type,paint,part,matrices} of batches.values()){
+ for(const {group,type,paint,part,stage,matrices} of batches.values()){
   const mesh=new T.InstancedMesh(stock[type],materials[paint],matrices.length)
   matrices.forEach((m,i)=>mesh.setMatrixAt(i,m))
   mesh.name=type+' · '+paint
   mesh.userData.part=part||type
+  if(instructions)mesh.userData.stage=stage
   mesh.castShadow=mesh.receiveShadow=true
   mesh.frustumCulled=false
   group.add(mesh)
@@ -6091,7 +6142,7 @@ function sectionInstances(source,body){
  }
 }
 
-function sectionDrawing(model){
+function sectionDrawing(model,instructions=false){
  const cut=new T.Plane(),other=new T.Plane(V())
  const lines=new T.Scene(),mask=new T.Scene(),caps=new T.Scene()
  const pairs=[],cache=new Map(),owned=[]
@@ -6128,7 +6179,9 @@ function sectionDrawing(model){
    void main(){
     if(distanceToCut<0.)discard;
     vec3 blue=vec3(.065,.235,.38);
-    #ifdef PAPER
+    #ifdef INSTRUCTIONS
+     gl_FragColor=vec4(blue,.72);
+    #elif defined(PAPER)
      gl_FragColor=vec4(blue*.78,.78);
     #else
      gl_FragColor=vec4(blue,.24);
@@ -6147,7 +6200,7 @@ function sectionDrawing(model){
   const g=m.geometry
   const roofSkin=!m.isInstancedMesh&&l.userData.color==='cap'
   let body=null
-  if(!roofSkin||m.name==='roof'){
+  if(!instructions&&(!roofSkin||m.name==='roof')){
    if(m.isInstancedMesh)body=m.clone()
    else{
     const shell=roofSkin||m.name==='gable'?sectionShell(g,m.name==='gable'):g
@@ -6167,7 +6220,38 @@ function sectionDrawing(model){
   const line=new T.LineSegments(geo,ink)
   line.matrixAutoUpdate=false;line.frustumCulled=false
   lines.add(line);owned.push(geo)
-  pairs.push({l,m,body,line,filter:m.isInstancedMesh?sectionInstances(m,body):null})
+  pairs.push({l,m,body,line,filter:body?.isInstancedMesh?sectionInstances(m,body):null})
+ }
+ // Opaque, offset surfaces occlude rear linework in the assembly guide.
+ const faces=[]
+ if(instructions){
+  ink.defines={INSTRUCTIONS:1}
+  other.normal.set(0,0,0)
+  for(const hex of [0xcadbe1,0xffac46]){
+   faces.push(new T.MeshLambertMaterial({color:new T.Color(hex).convertSRGBToLinear(),side:T.DoubleSide,
+    polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2}))
+  }
+ }
+ function renderStep(renderer,scene,camera,active){
+  const clear=renderer.autoClear,shadows=renderer.shadowMap.enabled
+  try{
+   renderer.shadowMap.enabled=false
+   for(const pair of pairs){
+    pair.saved=pair.m.material
+    pair.m.material=faces[active.has(pair.m)?1:0]
+   }
+   renderer.render(scene,camera)
+   renderer.autoClear=false
+   for(const {l,m,line} of pairs){
+    line.visible=l.visible&&m.visible
+    line.matrix.copy(m.matrixWorld);line.matrixWorldNeedsUpdate=true
+   }
+   renderer.render(lines,camera)
+  }finally{
+   for(const pair of pairs)pair.m.material=pair.saved
+   renderer.shadowMap.enabled=shadows
+   renderer.autoClear=clear
+  }
  }
  function render(renderer,scene,camera){
   const previous=other.normal.clone()
@@ -6211,9 +6295,251 @@ function sectionDrawing(model){
  }
  function dispose(){
   for(const {body} of pairs)if(body?.isInstancedMesh)body.dispose()
-  for(const obj of [...owned,plane.geometry,enter,exit,fill,hidden,ink,paper])obj.dispose()
+  for(const obj of [...faces,...owned,plane.geometry,enter,exit,fill,hidden,ink,paper])obj.dispose()
  }
- return {render,dispose}
+ return {render,renderStep,dispose}
+}
+</script>
+<script>// Instruction steps use the same meshes as the pavilion. Bracket courses are
+// batched separately here so a new bearing can land before the next arm.
+function assemblySteps(levels){
+ const plan=[],brackets=new Set()
+ const order=['臺基','承座','搭頭木','柱腳方','普拍方','平坐鋪作','鋪版方','平坐泥壁','平坐壁版','樓板','叉柱造','纏柱造','胡梯','廊柱','柱','闌額','牆壁','窗牖與壁','欞窗','門扇','鉤闌','斗栱','轉角鋪作','栱眼壁','栱眼壁版','梁栿','橑檐方','腰椽','纏腰']
+ const key=l=>l.name.replace(/^\dF · /,'').split(' · ')[0]
+ const floor=l=>Number(l.name.match(/^(\d)F/)?.[1]||1)
+ // Keep the generator's roof-tier order and put columns before enclosure.
+ const rank=l=>key(l)==='臺基'?0:!order.includes(key(l))?1000:
+  floor(l)*100+(key(l)==='承座'?99:order.indexOf(key(l)))
+ const topFloor=Math.max(...levels.map(floor))
+ const sorted=levels.slice().sort((a,b)=>rank(a)-rank(b))
+ for(const layer of sorted){
+  const name=key(layer),storey=floor(layer)
+  if(name==='斗栱'||name==='轉角鋪作'){
+   if(!brackets.has(storey)){
+    const groups=new Map()
+    const peers=levels.filter(l=>floor(l)===storey&&['斗栱','轉角鋪作'].includes(key(l)))
+    for(const m of peers.flatMap(l=>l.children)){
+     const stage=m.userData.stage
+     // Wall arms meet the first projecting arms, their blocks sit above.
+     const n=stage===3?11:stage===4?12:stage
+     if(!groups.has(n))groups.set(n,new Set())
+     groups.get(n).add(m)
+    }
+    const anchor=peers.flatMap(l=>l.children).find(m=>m.userData.part==='lu-corner')
+    const matrix=new T.Matrix4()
+    anchor.getMatrixAt(0,matrix)
+    const corner=V().setFromMatrixPosition(matrix)
+    for(const n of [...groups.keys()].sort((a,b)=>a-b)){
+     const jump=Math.floor(n/10)
+     const title=n===2?'櫨枓 · Base blocks':[
+      '昂座 · Arm seats','出跳 · Projecting arms','交互枓 · Crossing blocks',
+      '令栱 · Crowning arms','散枓 · Bearing blocks'
+     ][n%10]
+     plan.push({name:'斗栱',title,jump,stage:n,storey,corner,meshes:groups.get(n),layers:peers})
+    }
+    brackets.add(storey)
+   }
+  }else{
+   const title=layer.name.replace(/^\dF · /,'')
+   plan.push({name,title,storey:rank(layer)===1000?topFloor:storey,
+    meshes:new Set(layer.children),layers:[layer]})
+  }
+ }
+ for(const step of plan){
+  step.parts=billOfMaterials(step.layers.map(l=>({name:l.name,userData:l.userData,children:l.children.filter(m=>step.meshes.has(m))})))
+ }
+ return plan
+}
+
+// An assembly may span opposite walls. Use points on its members for
+// callouts, keeping the bill's single assembly count intact.
+function markerSamples(part){
+ if(!part.assembly)return part.samples
+ const samples=[],matrix=new T.Matrix4()
+ for(const mesh of part.meshes){
+  const g=mesh.geometry
+  if(mesh.isInstancedMesh){
+   for(let i=0;i<mesh.count;i+=Math.ceil(mesh.count/48)){
+    mesh.getMatrixAt(i,matrix)
+    samples.push({point:g.boundingBox.getCenter(V()).applyMatrix4(matrix)})
+   }
+  }else{
+   const p=g.attributes.position
+   for(let i=0;i<p.count;i+=Math.ceil(p.count/48))samples.push({point:V().fromBufferAttribute(p,i)})
+  }
+ }
+ return samples
+}
+
+function stepNote(step){
+ if(step.name==='臺基')return ['先安置臺基，按柱網排列柱下櫍。','Start with the platform. Line up the post pads with the column grid.']
+ if(!step.corner)return notes[step.name]
+ if(step.stage===2)return ['在柱頭及補間安放櫨枓，轉角用大櫨枓。','Set the base blocks over and between posts. Use the larger blocks at the corners.']
+ if(step.stage===11)return ['沿牆放置泥道栱，與向外出跳的構件相交。','Fit the wall-line arms across the projecting members. Look for the diagonal arm at the corner.']
+ return [
+  ['先安放昂下的承托木件。','Fit the small seats beneath the inclined arms.'],
+  ['向簷口再出一跳，角部沿斜線伸出。','Extend the next arms toward the eaves, following the diagonal at the corner.'],
+  ['在出跳處安交互枓，準備承托橫栱。','Seat the crossing blocks on the projecting ends to receive the transverse arms.'],
+  ['將令栱橫置於交互枓上。','Lay the crowning arms across the crossing blocks.'],
+  ['在栱端及轉角安放散枓。','Place the small bearing blocks at the ends of the arms and at the corners.']
+ ][step.stage%10]
+}
+
+let sequenceOpen=false,steps=[],stepIndex=-1,stepLift=0
+function toggleSequence(open){
+ endFlight()
+ if(open===sequenceOpen)return
+ if(study){toggleStudy(false);endFlight()}
+ if(job)cancelAnimationFrame(job)
+ if(!$('#parts').hidden)$('#layers').click()
+ if(focused)inspect(null)
+ sequenceOpen=open
+ $('#settings').hidden=open
+ $('#sequence').setAttribute('aria-expanded',open)
+ $('#manual').hidden=$('#stepNav').hidden=!open
+ $('main').classList.toggle('instructing',open)
+ $('#gap').value=0
+ $('#camera').value='Oblique'
+ floor.visible=!open
+ spin(false)
+ stepIndex=-1;steps=[]
+ $('#stepMarks').replaceChildren()
+ $('#stepNumbers').replaceChildren()
+ $('#stepParts').replaceChildren()
+ rebuild()
+ fit()
+ if(!open){
+  $('#sequence').focus({preventScroll:true})
+  return
+ }
+ steps=assemblySteps(building.levels)
+ const bounds=new T.Box3()
+ for(const [i,step] of steps.entries()){
+  for(const layer of step.layers)bounds.union(layer.extent)
+  step.bounds=bounds.clone()
+  const btn=document.createElement('button')
+  btn.textContent=i+1
+  btn.title=(i+1)+' · '+step.title
+  btn.setAttribute('aria-label',btn.title)
+  btn.onclick=()=>showStep(i)
+  $('#stepNumbers').append(btn)
+ }
+ showStep(0)
+ $('#closeSequence').focus({preventScroll:true})
+}
+function stepPose(step){
+ const size=step.bounds.getSize(V()),aspect=canvas.clientWidth/canvas.clientHeight
+ const target=step.bounds.getCenter(V())
+ const direction=V(.72,.48,1)
+ const width=Math.hypot(size.x,size.z)
+ let height=Math.max(size.y+width*.43,width/aspect)*1.28
+ if(step.corner||step.name==='平坐鋪作'){
+  const pivot=step.corner||step.parts.find(e=>e.id==='lu-corner').samples[0].point
+  target.copy(pivot)
+  const frame=building.frames[step.storey-1]
+  const along=frame.bays[0][0][1].clone().sub(frame.bays[0][0][0]).normalize()
+  target.addScaledVector(along,2)
+  target.y+=building.projection*.48
+  direction.set(.52,.32,1)
+  height=(10+building.projection*1.2)/Math.min(1,aspect)
+ }
+ // Leave headroom for the step strip and the descending layer.
+ target.y+=height*.05
+ return {target,offset:direction.setLength(fitDistance),height}
+}
+function centerStep(){
+ const numbers=$('#stepNumbers'),button=numbers.children[stepIndex]
+ numbers.scrollLeft=button.offsetLeft-(numbers.clientWidth-button.offsetWidth)/2
+}
+function frameStep(){
+ centerStep()
+ const next=stepPose(steps[stepIndex])
+ moveView(next,next,1)
+ orbit.update()
+ dirty=true
+}
+function showStep(index){
+ if(index<0||index>=steps.length)return
+ endFlight()
+ const previous=stepIndex
+ const step=steps[index],from=pose(),to=stepPose(step)
+ stepIndex=index
+ const numbers=$('#stepNumbers')
+ for(const [i,b] of [...numbers.children].entries()){
+  b.classList.toggle('done',i<index)
+  if(i===index)b.setAttribute('aria-current','step')
+  else b.removeAttribute('aria-current')
+ }
+ centerStep()
+ $('#stepPrev').disabled=index===0
+ $('#stepNext').disabled=index===steps.length-1
+ const [zh,en]=stepNote(step)
+ const jump=step.jump?' · 第'+step.jump+'跳 / Projection '+step.jump:''
+ $('#stepHeading').innerHTML='<div class="step-count">步驟 · Step '+(index+1)+' / '+steps.length+' &nbsp; · &nbsp; '+step.storey+'F'+jump+'</div><h2>'+step.title+'</h2><p>'+zh+'</p><p>'+en+'</p>'
+ $('#stepParts').innerHTML=step.parts.map((part,i)=>{
+  const [cn,english]=stockNotes[part.id]?.slice(1)||assemblyNotes[part.id]||notes[part.id]
+  return '<a class="step-card" href="'+atlas+'#'+part.ref+'" target="_blank" rel="noopener"><div><b>'+(i+1)+'</b><strong>'+part.title+'</strong><em>× '+part.samples.length+'</em></div><p>'+cn+'</p><p>'+english+'</p></a>'
+ }).join('')
+ $('#manual').scrollTop=0
+ const back=previous===index+1
+ const moving=back?steps[previous]:step
+ const stop=back?previous:index
+ for(const l of building.levels)l.visible=false
+ steps.forEach((s,i)=>{
+  if(i<=stop)for(const l of s.layers)l.visible=true
+  for(const m of s.meshes){
+   m.visible=i<=stop
+   m.position.y=0
+  }
+ })
+ const lift=to.height*(step.corner ? .9 : 1.1)
+ const translate=h=>{
+  for(const m of moving.meshes)m.position.y=h
+  stepLift=back?0:h
+  dirty=true
+ }
+ fly(t=>{
+  moveView(from,to,back?(t-.42)/.58:t/.55)
+  const u=back?Math.max(0,1-t/.52):Math.max(0,(t-.25)/.75)
+  translate(lift*(1-ease(u*u)))
+  if(back&&t>=.52)for(const m of moving.meshes)m.visible=false
+ },()=>{
+  translate(0)
+  if(back){
+   for(const m of moving.meshes)m.visible=false
+   for(const l of moving.layers)l.visible=l.children.some(m=>m.visible)
+  }
+ })
+}
+function stepMarkers(){
+ const svg=$('#stepMarks')
+ const step=steps[stepIndex],w=canvas.clientWidth,h=canvas.clientHeight
+ const used=[]
+ let markup=''
+ for(const [i,part] of step.parts.entries()){
+  const options=[]
+  for(const sample of (part.markers??=markerSamples(part))){
+   const point=sample.point.clone()
+   point.y+=stepLift
+   const distance=point.distanceToSquared(camera.position)
+   const ndc=point.project(camera)
+   const x=w*(1+ndc.x)/2,y=h*(1-ndc.y)/2
+   if(Math.abs(ndc.z)>1||x<8||x>w-8||y<65||y>h-8)continue
+   options.push({x,y,score:distance+((ndc.x**2+ndc.y**2)*.04*fitDistance**2)})
+  }
+  options.sort((a,b)=>a.score-b.score)
+  if(!options.length)continue
+  const {x,y}=options[0]
+  const sign=x<w/2?-1:1
+  for(const offset of [-42,40,-78,78,0]){
+   const a=Math.min(w-16,Math.max(16,x+sign*42)),b=Math.max(78,Math.min(h-18,y+offset))
+   if(used.some(p=>Math.hypot(p.x-a,p.y-b)<31))continue
+   used.push({x:a,y:b})
+   markup+='<path d="M'+x+' '+y+' L'+a+' '+b+'" stroke="#813417" stroke-width="1.5"/><circle cx="'+x+'" cy="'+y+'" r="3" fill="#813417" stroke="white"/><circle cx="'+a+'" cy="'+b+'" r="12" fill="#98351e" stroke="white" stroke-width="2"/><text x="'+a+'" y="'+(b+4)+'" text-anchor="middle" font-size="12" font-weight="bold" fill="white">'+(i+1)+'</text>'
+   break
+  }
+ }
+ svg.innerHTML=markup
 }
 </script>
 <script>const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
@@ -6452,7 +6778,7 @@ $('#parts').onchange=e=>{
 let garden=null,gardenLoading=false
 function updateGarden(){
  $('#sectionView').checked=cfg.sectionView
- const active=!cfg.sectionView&&!inventoryOpen&&!study&&cfg.landscape&&+$('#gap').value===0&&$('#camera').value!=='Corner'
+ const active=!sequenceOpen&&!cfg.sectionView&&!inventoryOpen&&!study&&cfg.landscape&&+$('#gap').value===0&&$('#camera').value!=='Corner'
  if(garden&&garden.userData.seed!==cfg.treeSeed){
   scene.remove(garden)
   // EZ Tree shares texture maps across generations.
@@ -6525,7 +6851,7 @@ function rebuild(keepPrevious=false){
   if(keepPrevious)scene.remove(building.root)
   else disposeModel(building)
  }
- building=pavilion(cfg,study)
+ building=pavilion(cfg,study,sequenceOpen)
  refreshFinish()
  scene.add(building.root)
  if(garden)positionGarden(garden,building)
@@ -6771,10 +7097,15 @@ $('#camera').onchange=()=>{
 }
 $('#exitCorner').onclick=()=>$('#fit').click()
 $('#fit').onclick=()=>{
+ if(sequenceOpen)return frameStep()
  if(inventoryOpen&&selectedPart)return selectPart(null)
  $('#camera').selectedIndex=0;fit()
 }
 $('#bill').onclick=()=>toggleBill(true)
+$('#sequence').onclick=()=>toggleSequence(true)
+$('#closeSequence').onclick=()=>toggleSequence(false)
+$('#stepPrev').onclick=()=>showStep(stepIndex-1)
+$('#stepNext').onclick=()=>showStep(stepIndex+1)
 $('#closeBill').onclick=()=>toggleBill(false)
 $('#showBuilding').onclick=()=>selectPart(null)
 $('#findPart').oninput=renderBill
@@ -6797,6 +7128,14 @@ $('#restore').onclick=()=>{
 $('#layers').onclick=()=>{$('#parts').hidden=!$('#parts').hidden;$('#layers').classList.toggle('on',!$('#parts').hidden)}
 document.addEventListener('pointerdown',e=>{if(!$('#parts').hidden&&!e.target.closest('#parts,#layers'))$('#layers').click()})
 document.onkeydown=e=>{
+ if(sequenceOpen&&!$('dialog').open){
+  if(e.key==='Escape')return toggleSequence(false)
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+   e.preventDefault()
+   showStep(stepIndex+(e.key==='ArrowRight'?1:-1))
+  }
+  return
+ }
  if(e.key!=='Escape'||$('dialog').open)return
  if(inventoryOpen)return toggleBill(false)
  if(!$('#parts').hidden)return $('#layers').click()
@@ -6820,7 +7159,12 @@ function animate(now){
    camera.far+=500
    camera.updateProjectionMatrix()
   }
-  if(cfg.sectionView&&!inventoryOpen&&!flight){
+  if(sequenceOpen){
+   grid.visible=false
+   building.drawing??=sectionDrawing(building,true)
+   building.drawing.renderStep(renderer,scene,camera,steps[stepIndex].meshes)
+   stepMarkers()
+  }else if(cfg.sectionView&&!inventoryOpen&&!flight){
    const wasVisible=floor.visible
    floor.visible=grid.visible=false
    building.drawing??=sectionDrawing(building)
@@ -6830,7 +7174,7 @@ function animate(now){
   connectors();dirty=false
  }
 }
-new ResizeObserver(()=>{endFlight();resize()}).observe(canvas)
+new ResizeObserver(()=>{endFlight();resize();if(sequenceOpen)frameStep()}).observe(canvas)
 fields()
 if(new URLSearchParams(location.search).get('study')==='dougong')toggleStudy(true)
 else{rebuild();fit()}

@@ -210,9 +210,9 @@ section.detail #exitCorner:hover{background:#892e1c}
 #tone [data-choice=dark]{--sample:linear-gradient(115deg,#78482e,#47251b)}
 
 /* Bill of materials replaces the parameters without covering the model. */
-#bill{margin:0 0 16px;border:1px solid #d5c5b6;width:100%;color:var(--red);font-size:14px;padding:11px;background:#faf5ee}
-#bill:hover{background:#faeade}
-#bill span{margin-left:auto;font-size:18px}
+#bill,#sequence{margin:0 0 16px;border:1px solid #d5c5b6;width:100%;color:var(--red);font-size:14px;padding:11px;background:#faf5ee}
+#bill:hover,#sequence:hover{background:#faeade}
+#bill span,#sequence span{margin-left:auto;font-size:18px}
 #inventory{padding-bottom:36px;scrollbar-gutter:stable}
 .bill-head{position:sticky;top:0;background:var(--paper);z-index:1;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .bill-head h2{font:600 19px var(--serif);margin:14px 0;line-height:1.25}
@@ -256,3 +256,35 @@ section.detail #exitCorner:hover{background:#892e1c}
 @media(max-width:830px){.billing .title{left:8px;top:8px}.billing h1{font-size:14px}.billing #stats{display:none}}
 .view-switches{display:flex;flex-wrap:wrap;gap:0 13px}
 .view-switches label{font-size:13px;gap:5px}
+
+/* Illustrated assembly */
+#bill{margin-bottom:8px}
+.instructing .tools,.instructing .title,.instructing .bar,.instructing #expand,body:has(.instructing) #save{display:none}
+.instructing #fit{right:3%}
+.manual-head{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--line)}
+.manual-head h2,#stepHeading h2{font:600 19px/1.3 var(--serif);margin:12px 0}
+#closeSequence{border:1px solid var(--line);padding:8px}
+.step-count{color:var(--red);font-weight:600;margin-top:18px}
+#manual p{font-size:13px;line-height:1.45;margin:5px 0}
+#stepParts{margin-top:18px}
+.step-card{display:block;margin-bottom:10px;padding:11px;border:1px solid #dfd6c9;border-left:3px solid #e39737}
+.step-card div{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.step-card b{background:#98351e;color:white;min-width:22px;text-align:center;line-height:22px;border-radius:50%}
+.step-card strong{font:600 14px/1.35 Arial,sans-serif;letter-spacing:0}
+.step-card em{margin-left:auto;white-space:nowrap;font-style:normal;color:var(--red)}
+.step-card p{color:#56534d}
+#stepNav:not([hidden]){position:absolute;top:14px;left:3%;right:3%;z-index:2;display:flex;gap:6px;background:var(--paper);border:1px solid var(--line);padding:6px;border-radius:9px;box-shadow:0 3px 12px #3929100c}
+#stepNav button{min-width:34px;height:34px;padding:0;font-weight:600}
+#stepPrev,#stepNext{font-size:20px;border:1px solid var(--line)}
+#stepNav button:disabled{opacity:.35;cursor:default}
+#stepNumbers{position:relative;display:flex;overflow-x:auto;scrollbar-width:none;gap:4px;flex:1}
+#stepNumbers .done{background:#e1ecf1;color:#24445a}
+#stepNumbers button[aria-current]{background:var(--red);color:white}
+#stepMarks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@media(max-width:830px){
+ .manual-head h2{font-size:15px;margin:6px 0}
+ .manual-head br{display:none}
+ .manual-head{padding:5px 0}
+ #stepNav:not([hidden]){top:6px;left:2%;right:2%}
+ .step-count{margin-top:10px}
+}

@@ -76,7 +76,7 @@ function sectionInstances(source,body){
  }
 }
 
-function sectionDrawing(model){
+function sectionDrawing(model,instructions=false){
  const cut=new T.Plane(),other=new T.Plane(V())
  const lines=new T.Scene(),mask=new T.Scene(),caps=new T.Scene()
  const pairs=[],cache=new Map(),owned=[]
@@ -113,7 +113,9 @@ function sectionDrawing(model){
    void main(){
     if(distanceToCut<0.)discard;
     vec3 blue=vec3(.065,.235,.38);
-    #ifdef PAPER
+    #ifdef INSTRUCTIONS
+     gl_FragColor=vec4(blue,.72);
+    #elif defined(PAPER)
      gl_FragColor=vec4(blue*.78,.78);
     #else
      gl_FragColor=vec4(blue,.24);
@@ -132,7 +134,7 @@ function sectionDrawing(model){
   const g=m.geometry
   const roofSkin=!m.isInstancedMesh&&l.userData.color==='cap'
   let body=null
-  if(!roofSkin||m.name==='roof'){
+  if(!instructions&&(!roofSkin||m.name==='roof')){
    if(m.isInstancedMesh)body=m.clone()
    else{
     const shell=roofSkin||m.name==='gable'?sectionShell(g,m.name==='gable'):g
@@ -152,7 +154,38 @@ function sectionDrawing(model){
   const line=new T.LineSegments(geo,ink)
   line.matrixAutoUpdate=false;line.frustumCulled=false
   lines.add(line);owned.push(geo)
-  pairs.push({l,m,body,line,filter:m.isInstancedMesh?sectionInstances(m,body):null})
+  pairs.push({l,m,body,line,filter:body?.isInstancedMesh?sectionInstances(m,body):null})
+ }
+ // Opaque, offset surfaces occlude rear linework in the assembly guide.
+ const faces=[]
+ if(instructions){
+  ink.defines={INSTRUCTIONS:1}
+  other.normal.set(0,0,0)
+  for(const hex of [0xcadbe1,0xffac46]){
+   faces.push(new T.MeshLambertMaterial({color:new T.Color(hex).convertSRGBToLinear(),side:T.DoubleSide,
+    polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2}))
+  }
+ }
+ function renderStep(renderer,scene,camera,active){
+  const clear=renderer.autoClear,shadows=renderer.shadowMap.enabled
+  try{
+   renderer.shadowMap.enabled=false
+   for(const pair of pairs){
+    pair.saved=pair.m.material
+    pair.m.material=faces[active.has(pair.m)?1:0]
+   }
+   renderer.render(scene,camera)
+   renderer.autoClear=false
+   for(const {l,m,line} of pairs){
+    line.visible=l.visible&&m.visible
+    line.matrix.copy(m.matrixWorld);line.matrixWorldNeedsUpdate=true
+   }
+   renderer.render(lines,camera)
+  }finally{
+   for(const pair of pairs)pair.m.material=pair.saved
+   renderer.shadowMap.enabled=shadows
+   renderer.autoClear=clear
+  }
  }
  function render(renderer,scene,camera){
   const previous=other.normal.clone()
@@ -196,7 +229,7 @@ function sectionDrawing(model){
  }
  function dispose(){
   for(const {body} of pairs)if(body?.isInstancedMesh)body.dispose()
-  for(const obj of [...owned,plane.geometry,enter,exit,fill,hidden,ink,paper])obj.dispose()
+  for(const obj of [...faces,...owned,plane.geometry,enter,exit,fill,hidden,ink,paper])obj.dispose()
  }
- return {render,dispose}
+ return {render,renderStep,dispose}
 }

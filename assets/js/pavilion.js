@@ -193,16 +193,19 @@ function windowPlan(bays,seed=0){
  }
  return plan
 }
-function pavilion(cfg,study=false){
+function pavilion(cfg,study=false,instructions=false){
  const plan=footprint(cfg),{rect,n}=plan
  let {outline,w,d,posts,bays,cross}=plan
  const root=new T.Group(),levels=[],batches=new Map(),raw=new Map()
  const pos=new T.Object3D(),axis=V(0,1,0)
- let group,storey=0,cut
+ let group,storey=0,cut,stage=0
  // The study shares the assembly routines, but batches each course independently.
  const courses=new Map()
  function course(order,name,color,zh,en){
-  if(!study)return
+  if(!study){
+   if(instructions)stage=order
+   return
+  }
   if(!courses.has(order)){
    layer(name,color)
    group.userData.order=order
@@ -212,6 +215,7 @@ function pavilion(cfg,study=false){
   group=courses.get(order)
  }
  function layer(name,color){
+  stage=0
   group=new T.Group()
   group.name=(storey&&floors>1?storey+'F · ':'')+name
   group.userData={color,count:0}
@@ -219,8 +223,8 @@ function pavilion(cfg,study=false){
   root.add(group)
  }
  function place(type,paint,p,x,y,z,rotation=0,part=''){
-  const key=group.id+'-'+type+'-'+paint+'-'+part
-  if(!batches.has(key))batches.set(key,{group,type,paint,part,matrices:[]})
+  const key=group.id+'-'+type+'-'+paint+'-'+part+'-'+stage
+  if(!batches.has(key))batches.set(key,{group,type,paint,part,stage,matrices:[]})
   pos.position.copy(p)
   pos.scale.set(x,y,z)
   if(typeof rotation==='number')pos.rotation.set(0,rotation,0)
@@ -523,7 +527,8 @@ function pavilion(cfg,study=false){
   bearing=seat+fascia
   if(!study)layer('斗栱 · Bracket sets','wood')
   function piece(id,c,p,y,angle){
-   if(study){
+   if(study||instructions){
+    if(id==='hua')stage=11
     if(id==='lu'||id==='lu-corner')course(2,'櫨枓 · Base blocks','deep','角柱上的大櫨枓承托三向出跳，另一枓承托正身鋪作。','The larger corner block supports three directions. The other carries the straight set.')
     if(id==='nidao')course(3,'泥道栱 · Wall-line arm','rail','沿牆線橫置，與出跳構件相交。','This arm runs along the wall and crosses the projecting work.')
     if(id==='san'&&y===27)course(4,'散枓 · Wall blocks','gold','承托泥道栱兩端上方的橫材。','Small blocks transfer the load at both ends of the wall-line arm.')
@@ -586,6 +591,7 @@ function pavilion(cfg,study=false){
     const q=V(x*fen,0,-z*fen).applyAxisAngle(axis,angle).add(p)
     piece(id,({lu:'deep',san:'gold',jiao:'jade',hua:'wood',nidao:'rail',ling:'wood'})[id],q,y,angle+rotation*Math.PI/180)
    }
+   if(instructions)stage=10*jumps+4
    for(const s of [-1,1]){
     const q=V(s*step,0,0).applyAxisAngle(axis,angle).add(p)
     rod(up(q,top+54*fen),up(q,seat+10*fen),10*fen,10*fen,'ox')
@@ -1091,11 +1097,12 @@ function pavilion(cfg,study=false){
   cut.transform=transform
   for(const batch of batches.values())for(const matrix of batch.matrices)matrix.premultiply(transform)
  }
- for(const {group,type,paint,part,matrices} of batches.values()){
+ for(const {group,type,paint,part,stage,matrices} of batches.values()){
   const mesh=new T.InstancedMesh(stock[type],materials[paint],matrices.length)
   matrices.forEach((m,i)=>mesh.setMatrixAt(i,m))
   mesh.name=type+' · '+paint
   mesh.userData.part=part||type
+  if(instructions)mesh.userData.stage=stage
   mesh.castShadow=mesh.receiveShadow=true
   mesh.frustumCulled=false
   group.add(mesh)

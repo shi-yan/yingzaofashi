@@ -234,7 +234,7 @@ $('#parts').onchange=e=>{
 let garden=null,gardenLoading=false
 function updateGarden(){
  $('#sectionView').checked=cfg.sectionView
- const active=!cfg.sectionView&&!inventoryOpen&&!study&&cfg.landscape&&+$('#gap').value===0&&$('#camera').value!=='Corner'
+ const active=!sequenceOpen&&!cfg.sectionView&&!inventoryOpen&&!study&&cfg.landscape&&+$('#gap').value===0&&$('#camera').value!=='Corner'
  if(garden&&garden.userData.seed!==cfg.treeSeed){
   scene.remove(garden)
   // EZ Tree shares texture maps across generations.
@@ -307,7 +307,7 @@ function rebuild(keepPrevious=false){
   if(keepPrevious)scene.remove(building.root)
   else disposeModel(building)
  }
- building=pavilion(cfg,study)
+ building=pavilion(cfg,study,sequenceOpen)
  refreshFinish()
  scene.add(building.root)
  if(garden)positionGarden(garden,building)
@@ -553,10 +553,15 @@ $('#camera').onchange=()=>{
 }
 $('#exitCorner').onclick=()=>$('#fit').click()
 $('#fit').onclick=()=>{
+ if(sequenceOpen)return frameStep()
  if(inventoryOpen&&selectedPart)return selectPart(null)
  $('#camera').selectedIndex=0;fit()
 }
 $('#bill').onclick=()=>toggleBill(true)
+$('#sequence').onclick=()=>toggleSequence(true)
+$('#closeSequence').onclick=()=>toggleSequence(false)
+$('#stepPrev').onclick=()=>showStep(stepIndex-1)
+$('#stepNext').onclick=()=>showStep(stepIndex+1)
 $('#closeBill').onclick=()=>toggleBill(false)
 $('#showBuilding').onclick=()=>selectPart(null)
 $('#findPart').oninput=renderBill
@@ -579,6 +584,14 @@ $('#restore').onclick=()=>{
 $('#layers').onclick=()=>{$('#parts').hidden=!$('#parts').hidden;$('#layers').classList.toggle('on',!$('#parts').hidden)}
 document.addEventListener('pointerdown',e=>{if(!$('#parts').hidden&&!e.target.closest('#parts,#layers'))$('#layers').click()})
 document.onkeydown=e=>{
+ if(sequenceOpen&&!$('dialog').open){
+  if(e.key==='Escape')return toggleSequence(false)
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+   e.preventDefault()
+   showStep(stepIndex+(e.key==='ArrowRight'?1:-1))
+  }
+  return
+ }
  if(e.key!=='Escape'||$('dialog').open)return
  if(inventoryOpen)return toggleBill(false)
  if(!$('#parts').hidden)return $('#layers').click()
@@ -602,7 +615,12 @@ function animate(now){
    camera.far+=500
    camera.updateProjectionMatrix()
   }
-  if(cfg.sectionView&&!inventoryOpen&&!flight){
+  if(sequenceOpen){
+   grid.visible=false
+   building.drawing??=sectionDrawing(building,true)
+   building.drawing.renderStep(renderer,scene,camera,steps[stepIndex].meshes)
+   stepMarkers()
+  }else if(cfg.sectionView&&!inventoryOpen&&!flight){
    const wasVisible=floor.visible
    floor.visible=grid.visible=false
    building.drawing??=sectionDrawing(building)
@@ -612,7 +630,7 @@ function animate(now){
   connectors();dirty=false
  }
 }
-new ResizeObserver(()=>{endFlight();resize()}).observe(canvas)
+new ResizeObserver(()=>{endFlight();resize();if(sequenceOpen)frameStep()}).observe(canvas)
 fields()
 if(new URLSearchParams(location.search).get('study')==='dougong')toggleStudy(true)
 else{rebuild();fit()}

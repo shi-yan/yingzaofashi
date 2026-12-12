@@ -2,8 +2,8 @@
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import assert from 'node:assert/strict'
-const js=['assets/js/vendor/three.min.js','assets/js/vendor/STLLoader.js','assets/js/building-data.js','assets/js/pavilion.js','assets/js/garden.js','assets/js/bill.js','assets/js/section.js']
-const {T,sectionNormal,sectionInstances,billOfMaterials,applyFinish,materials,fitDepth,pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden}=runInNewContext(js.map(p=>readFileSync(p,'utf8')).join(';\n')+';({T,sectionNormal,sectionInstances,billOfMaterials,applyFinish,materials,fitDepth,pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden})',{atob,console,TextDecoder,structuredClone,timberTexture:()=>new T.Texture()})
+const js=['assets/js/vendor/three.min.js','assets/js/vendor/STLLoader.js','assets/js/building-data.js','assets/js/pavilion.js','assets/js/garden.js','assets/js/bill.js','assets/js/section.js','assets/js/sequence.js']
+const {T,assemblySteps,sectionNormal,sectionInstances,billOfMaterials,applyFinish,materials,fitDepth,pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden}=runInNewContext(js.map(p=>readFileSync(p,'utf8')).join(';\n')+';({T,assemblySteps,sectionNormal,sectionInstances,billOfMaterials,applyFinish,materials,fitDepth,pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden})',{atob,console,TextDecoder,structuredClone,timberTexture:()=>new T.Texture()})
 // The section follows azimuth only, even as the view approaches plan.
 for(const camera of [new T.PerspectiveCamera(),new T.OrthographicCamera()]){
  for(const angle of [0,Math.PI/4,Math.PI,Math.PI*1.9]){
@@ -399,3 +399,24 @@ for(const postJoint of ['forked','wrapped']){
  }
 }
 console.log('38 multi-story timber joint and deck variants passed')
+
+for(const shape of ['rect','6','8'])for(const floors of [1,2,3]){
+ const options={...cfg,shape,floors,tiers:2,jumps:floors,arm:['hua','xia','pizhu'][floors-1],
+  walls:'plaster',layout:'rim',postJoint:floors===3?'wrapped':'forked',roof:shape==='rect'?'xie':'hip'}
+ const model=pavilion(options,false,true)
+ const plan=assemblySteps(model.levels)
+ const meshes=plan.flatMap(s=>[...s.meshes])
+ assert.equal(plan[0].name,'臺基')
+ assert.ok(plan.findIndex(s=>s.name==='柱')<plan.findIndex(s=>s.name==='斗栱'))
+ assert.equal(plan.filter(s=>s.title.includes('Base blocks')).length,floors)
+ assert.ok(plan.every(s=>s.parts.length&&s.title&&!s.title.includes('undefined')))
+ assert.equal(new Set(meshes).size,meshes.length)
+ assert.equal(meshes.length,model.levels.flatMap(l=>l.children).length)
+ const totals=parts=>{
+  const counts={}
+  for(const p of parts)counts[p.id]=(counts[p.id]||0)+p.samples.length
+  return counts
+ }
+ assert.deepEqual(totals(plan.flatMap(s=>s.parts)),totals(billOfMaterials(pavilion(options).levels)))
+}
+console.log('9 assembly plans match their full bills of materials')
