@@ -33,7 +33,7 @@ for(const [id,b64] of Object.entries(timber)){
  }
  if(id==='huatou')g.translate(0,0,-.2)
  // Fit joinery to the clear opening. Structural meshes retain their origins.
- if(id==="leaf"||id==="lattice-double"){
+ if(['leaf','lattice-double','triangle','slat','curve'].includes(id)){
   g.center();g.computeBoundingBox()
   const size=g.boundingBox.getSize(new T.Vector3())
   g.scale(1/size.x,1/size.y,1/size.z)
@@ -95,6 +95,37 @@ function foldLine(steps){
  const line=[1]
  for(let i=1;i<steps;i++)line.push(line[i-1]*(steps-i)/(steps-i+1)-.1/2**(i-1))
  return [...line,0].reverse()
+}
+// Each choice belongs to a reflection pair. Opposing side elevations share
+// the same mask, and every storey uses the same axes. Only the seed varies.
+function windowPlan(bays,seed=0){
+ const n=bays.length
+ let state=seed>>>0
+ const random=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296)
+ const plan=bays.map(side=>side.map(()=>null))
+ for(let i=0;i<=n/2;i++){
+  const count=bays[i].length
+  const pairs=Math.ceil(count/2)-(i===0?1:0)
+  if(!pairs)continue
+  // Alternate rear groups so a shuffle changes actual openings, even on
+  // a one-bay plan. The sides always retain a mirrored pair in that case.
+  const rear=i===n/2
+  const mandatory=Math.floor(random()*pairs)
+  for(let j=0;j<pairs;j++){
+   if(rear){
+    if(j%2!==((pairs-1+seed)%2))continue
+   }else{
+    const required=i===0||i===1
+    if(!(required&&j===mandatory)&&random()>.42)continue
+   }
+   const type=rear?'curve':i===0?'triangle':'slat'
+   const width=(i===0?.68:rear?.52:.56)+.14*random()
+   for(const face of new Set([i,(n-i)%n])){
+    plan[face][j]=plan[face][count-1-j]={type,width}
+   }
+  }
+ }
+ return plan
 }
 function pavilion(cfg){
  const plan=footprint(cfg),{outline,rect,w,d,n,posts,bays,cross}=plan
@@ -167,8 +198,10 @@ function pavilion(cfg){
   const x=front.x+sign*(stepWidth/2+.18)
   rod(V(x,.23,d+5.28),V(x,1.77,d+2.1),.58,.55,'stone')
  }
+ const windows=cfg.walls==='plaster'?windowPlan(bays,cfg.windowSeed):null
  // Local x runs along the bay, local z points out of the building.
  function infill(doors,top){
+  const frames=[]
   layer(doors?'門扇 · Doors':cfg.walls==='plaster'?'牆壁 · Walls':'窗牖與壁 · Windows & walls',doors?'rail':'cream')
   bays.forEach((side,i)=>side.forEach(([a,b],j)=>{
    const entry=i===0&&j===doorIndex
@@ -197,7 +230,37 @@ function pavilion(cfg){
      for(const y of [-.41,.41])place('cube','ox',local(leaf/2,-.14).add(V(0,y*tall,0)),leaf*.99,.19,.09,rot)
     }
    }else if(cfg.walls==='plaster'){
-    box(0,h/2,0,clear,h-.56,.22,'cream')
+    const win=windows[i][j]
+    if(!win){
+     box(0,h/2,0,clear,h-.56,.22,'cream')
+    }else{
+     const head=Math.min(h-.65,10)+.42
+     const high=win.type==='curve'
+     const topRail=high?h-.55:head
+     const sill=high?topRail-2.5:win.type==='triangle'?3.5:Math.max(3.5,head-5.8)
+     const height=topRail-sill
+     const kind=win.type==='triangle'&&height<4?'slat':win.type
+     const span=clear*win.width,rail=Math.min(.23,span*.1)
+     // Leave a real opening in the plaster, including on the inside face.
+     const wall=(x,w,lo,hi)=>{if(hi>lo)box(x,(lo+hi)/2,0,w,hi-lo,.22,'cream')}
+     wall(0,clear,.28,sill)
+     wall(0,clear,topRail,h-.3)
+     for(const sign of [-1,1])wall(sign*(clear+span)/4,(clear-span)/2,sill,topRail)
+     frames.push(()=>{
+      for(const sign of [-1,1])box(sign*span/2,(sill+topRail)/2,0,rail,height,.32,'ox')
+      box(0,topRail,0,span+rail,.28,.38,'red')
+      box(0,sill,0,span+rail*1.6,.26,.44,'red')
+      box(0,sill-.16,0,span+rail*1.6,.06,.45,'gold')
+      const inner=span-rail,bar=kind==='triangle'?height*.056:.2
+      const count=Math.max(1,Math.floor((inner-.1)/(bar+.1)))
+      const pitch=inner/(count+1)
+      for(let k=1;k<=count;k++){
+       const x=(k-(count+1)/2)*pitch
+       const width=Math.min(pitch*.87,kind==='curve'?.27:bar)
+       place(kind,'ox',at(x,(sill+topRail)/2),width,height-.24,kind==='triangle'?width/2:.07,angle)
+      }
+     })
+    }
     box(0,.76,0,clear,.96,.3,'wood')
    }else{
     const sill=Math.min(2.6,h*.29),tall=h-sill-.36
@@ -212,6 +275,10 @@ function pavilion(cfg){
     }
    }
   }))
+  if(frames.length){
+   layer('欞窗 · Barred windows','wood')
+   frames.forEach(draw=>draw())
+  }
  }
  // Project along the wall normal. One jump is measured between block centres.
  const fen=.04*factor,jumps=cfg.jumps||1,step=30*fen,projection=jumps*step
@@ -624,5 +691,5 @@ function pavilion(cfg){
   mesh.castShadow=mesh.receiveShadow=true
   group.add(mesh)
  }
- return {projection,sets,offset,root,levels:levels.filter(l=>l.children.length),plan}
+ return {windows,projection,sets,offset,root,levels:levels.filter(l=>l.children.length),plan}
 }

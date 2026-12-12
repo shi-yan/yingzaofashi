@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import assert from 'node:assert/strict'
 const js=['vendor/three.min.js','vendor/STLLoader.js','building-data.js','pavilion.js']
-const {pavilion,foldLine}=runInNewContext(js.map(p=>readFileSync(p,'utf8')).join(';\n')+';({pavilion,foldLine})',{atob,console,TextDecoder})
+const {pavilion,foldLine,windowPlan}=runInNewContext(js.map(p=>readFileSync(p,'utf8')).join(';\n')+';({pavilion,foldLine,windowPlan})',{atob,console,TextDecoder})
 const cfg={width:24,depth:22,nx:3,nz:2,splits:2,height:11,grade:6,pitch:64,eaves:4,lift:82,rails:true,profile:'fold'}
 assert.equal(foldLine(4)[3],.65)
 for(const shape of ['6','8','rect']){
@@ -98,3 +98,30 @@ for(const arm of ['hua','pizhu']){
  assert.equal(parts.some(m=>m.name.startsWith('hua ·')),true)
 }
 console.log('Rounded and bamboo-cut alternatives passed')
+// Both left-right reflection and symmetry within each elevation are required.
+for(const n of [4,6,8])for(let count=1;count<=6;count++){
+ const bays=Array.from({length:n},(_,i)=>Array(n===4&&i%2?7-count:count).fill(null))
+ for(let seed=0;seed<12;seed++){
+  const layout=windowPlan(bays,seed)
+  assert.deepEqual(layout,windowPlan(bays,seed))
+  assert(layout.flat().some(Boolean))
+  assert.equal(layout[0][Math.floor((count-1)/2)],null)
+  if(count>=3)assert(layout[0].some(Boolean))
+  layout.forEach((row,i)=>{
+   assert.deepEqual(row,row.slice().reverse())
+   assert.deepEqual(row,layout[(n-i)%n])
+  })
+  const mask=rows=>rows.flat().map(Boolean)
+  assert.notDeepEqual(mask(layout),mask(windowPlan(bays,seed+1)))
+ }
+}
+for(const height of [7,11]){
+ const design={...cfg,height,shape:'rect',walls:'plaster',tiers:1,floors:3,windowSeed:0}
+ const {levels,windows}=pavilion(design)
+ assert.equal(levels.filter(l=>l.name.includes('欞窗')).length,3)
+ assert.deepEqual(windows,pavilion({...design,opening:90,floors:1}).windows)
+ const parts=levels.flatMap(l=>l.children)
+ for(const kind of ['curve','slat',...(height===11?['triangle']:[])])
+  assert(parts.some(m=>m.name.startsWith(kind+' ·')))
+}
+console.log('216 reflected layouts and two window assemblies passed')

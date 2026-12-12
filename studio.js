@@ -15,9 +15,9 @@ const icon=k=>`<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="${['
 $$('[data-icon]').forEach(el=>{el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon));if(el.title)el.setAttribute('aria-label',el.title)})
 const local=location.protocol==='file:',atlas=local?'Timber-Atlas.html':'./'
 $('#atlas').href=atlas
-const defaults={shape:'rect',roof:'xie',walls:'lattice',opening:25,floors:1,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,jumps:2,arm:'xia',infill:'plaster',eaves:3.5,lift:82,rails:true}
+const defaults={shape:'rect',roof:'xie',walls:'lattice',windowSeed:0,opening:25,floors:1,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,jumps:2,arm:'xia',infill:'plaster',eaves:3.5,lift:82,rails:true}
 const cfg={...defaults}
-const range={floors:[1,3],opening:[0,90],width:[18,44],depth:[16,36],nx:[1,6],nz:[1,5],splits:[1,3],height:[7,17],pitch:[38,90],jumps:[1,3],eaves:[2,7],lift:[0,100],grade:[1,8],tiers:[1,3]}
+const range={windowSeed:[0,4294967295],floors:[1,3],opening:[0,90],width:[18,44],depth:[16,36],nx:[1,6],nz:[1,5],splits:[1,3],height:[7,17],pitch:[38,90],jumps:[1,3],eaves:[2,7],lift:[0,100],grade:[1,8],tiers:[1,3]}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)))
 function loadSettings(){
  const q=new URLSearchParams(location.hash.slice(1))
@@ -82,7 +82,8 @@ function fields(){
   options('shape',[['rect','Rectangle'],['6','Hexagon'],['8','Octagon']])+
   slider('width',r?'Front width':'Width across flats')+(r?slider('depth','Depth'):''))
  +section('Floors','樓層',options('floors',[[1,'1'],[2,'2'],[3,'3']]))
- +section('Enclosure','小木作',options('walls',[['open','Open'],['lattice','Lattice'],['plaster','Solid walls']])+
+ +section('Enclosure','小木作',options('walls',[['open','Open'],['lattice','Lattice'],['plaster','Walls']])+
+ (cfg.walls==='plaster'?'<button type="button" id="shuffle">Shuffle windows · 重排窗位</button><small id="windowCount" role="status"></small>':'')+
  (cfg.walls==='open'?'':slider('opening','Door opening · 版門','°')))
  +section('Roof form','屋頂',r?options('roof',[['hip','四阿 · Hip'],['xie','歇山 · Hip & gable']]):'<small>Polygonal roofs meet at a peak. Choose Rectangle for 歇山.</small>')
  +section('Bracket projection','出跳',
@@ -104,11 +105,16 @@ function fields(){
  (r&&cfg.tiers===1?'<div class="control">'+options('profile',[['smooth','Free curve'],['fold','舉折 · 8 spans']])+'</div>':'')+
  (r&&cfg.tiers===1&&cfg.profile==='fold'?'<p><small id="rise">Ridge rise · '+(((cfg.roof==='xie'?cfg.depth:Math.min(cfg.width,cfg.depth))+2*(building?.projection||0))/3).toFixed(2)+' chi above the eaves beams</small></p>':slider('pitch','Rise / run','%'))+slider('lift','Corner lift','%'))
  +section('Details','細部','<label><input id="rails" type="checkbox" '+(cfg.rails?'checked':'')+'> Perimeter railings</label><p><small>1 尺 chi = 10 寸 cun. Dimensions follow the column centerlines.</small></p>')
+ if($('#shuffle'))$('#shuffle').onclick=()=>{
+  cfg.windowSeed=(crypto.getRandomValues(new Uint32Array(1))[0]&0x7ffffffe)+(1-cfg.windowSeed%2)
+  schedule()
+ }
  $('#cornerView').onclick=()=>{$('#camera').value='Corner';fit()}
  $$('#parameters input[type=range]').forEach(progress)
  $$('#parameters [data-choice]').forEach(b=>b.onclick=()=>{
   const k=b.parentNode.id
   cfg[k]=['tiers','floors','jumps'].includes(k)?Number(b.dataset.choice):b.dataset.choice
+  if(k==='walls'&&cfg.walls==='plaster'&&!cfg.windowSeed)cfg.windowSeed=crypto.getRandomValues(new Uint32Array(1))[0]||1
   if(k==='layout'&&cfg.layout==='inner'&&cfg.shape==='rect'){
    cfg.nx=Math.max(2,cfg.nx);cfg.nz=Math.max(2,cfg.nz)
   }
@@ -186,6 +192,7 @@ function rebuild(){
  }
  topY=bounds.max.y
  span=Math.max(bounds.max.x-bounds.min.x,bounds.max.z-bounds.min.z)
+ if($('#windowCount'))$('#windowCount').textContent=building.windows.flat().filter(Boolean).length+' windows per floor · Mirrored bays'
  $('#reach').textContent=building.projection.toFixed(2)+' chi to beam + '+cfg.eaves+' chi beyond = '+building.offset.toFixed(2)+' chi from column to eave.'
  if($('#rise'))$('#rise').textContent='Ridge rise · '+(((cfg.roof==='xie'?cfg.depth:Math.min(cfg.width,cfg.depth))+2*(building?.projection||0))/3).toFixed(2)+' chi above the eaves beams'
  previewPlan();labels();separate()
@@ -199,6 +206,8 @@ const notes={
  臺基:['抬高地面，承托柱腳。','The raised base carries the column feet.'],
  樓板:['鋪在下層斗栱之上，向外伸成平臺。','The deck extends beyond the posts to form a balcony.'],
  鉤闌:['沿外緣設欄，圍護平臺。','Rails enclose the outer walkway.'],
+ 欞窗:['正面窗額與門額齊平，後壁高處設睒電窗。','Front windows align with the door head. Curved bars light the rear wall from above.'],
+ 牆壁:['牆面留出窗洞，左右成對。','The wall surrounds mirrored window openings.'],
  窗牖與壁:['柱間設檻牆與格扇，透光通風。','Lattice screens admit light and air above a low wall.'],
  門扇:['兩扇版門繞兩側門軸開合。','Paired plank doors pivot at the jambs.'],
  柱:['柱身將上部荷載傳至柱腳。','Posts carry loads down to their bases.'],
@@ -241,7 +250,7 @@ function guideList(){
  building.levels.forEach((l,i)=>{
   if(!l.visible)return
   const key=l.name.replace(/^\dF · /,'').split(' · ')[0]
-  const [zh,en]=key==='牆壁'?['實牆填滿柱間，圍合室內。','Solid panels enclose the bays between posts.']:notes[key]
+  const [zh,en]=notes[key]
   const btn=document.createElement('button')
   btn.value=i
   btn.innerHTML='<b>'+l.name+'</b><small lang="zh-Hant">'+zh+'</small><small>'+en+'</small>'
@@ -370,6 +379,7 @@ $('#info').onclick=()=>show('Model notes · 營造法式',`
 <p><a href="https://www.youtube.com/watch?v=aD90WXdgFxU&amp;t=250s" target="_blank">Assembly demonstration · 4:10</a> shows a horizontal member resting on paired blocks.</p>
 <h3>Floors and enclosure</h3>
 <p>Each floor repeats the same column plan. The upper decks and balconies are schematic. Stairs and interior partitions are omitted. The paired <a href="${atlas}#leaf" target="_blank">版門 leaves</a> and <a href="${atlas}#lattice-double" target="_blank">格子門 screens</a> use scaled atlas meshes. Using lattice leaves as windows over a sill and the solid wall treatment are design choices.</p>
+<p><a href="https://zh.wikisource.org/wiki/營造法式/第六卷#:~:text=凡安窗" target="_blank">卷六 · 窗</a> gives <a href="${atlas}#triangle" target="_blank">破子欞窗</a> a sill 3–4 chi above the floor and aligns window and door heads. Short openings and sides use <a href="${atlas}#slat" target="_blank">版欞窗</a>. High rear openings use <a href="${atlas}#curve" target="_blank">睒電窗</a>. Mirrored bay selection, widths, vertical repetition and fitted bar spacing are viewer choices. Shuffle changes the pattern stored in the address.</p>
 <h3>Roof form</h3>
 <p>The <a href="https://zh.wikisource.org/wiki/營造法式/第五卷#陽馬" target="_blank">Song text</a> calls the hip-and-gable form 廈兩頭造 or 九脊殿. The upper end is vertical above a sloping skirt. The gable setback and decoration here are illustrative.</p>
 <h3>Design choices</h3>
