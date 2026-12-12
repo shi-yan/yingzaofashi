@@ -294,3 +294,6 @@ section.detail #exitCorner:hover{background:#892e1c}
 #soundToggle{margin-left:auto;padding:5px;color:var(--red);font-weight:600}
 #soundLevel{font:13px Arial;color:var(--muted);font-variant-numeric:tabular-nums}
 #soundStatus:not(:empty){display:block;margin-top:7px;color:var(--muted)}
+.step-card span{display:flex;align-items:center;gap:5px;color:var(--red);font:600 12px/1.4 Arial,sans-serif;margin-top:10px}
+.step-card svg{width:15px;height:15px}
+.step-card:is(:hover,:focus-visible) span{text-decoration:underline;text-underline-offset:3px}

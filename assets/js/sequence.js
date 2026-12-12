@@ -203,7 +203,8 @@ function showStep(index){
  $('#stepHeading').innerHTML='<div class="step-count">步驟 · Step '+(index+1)+' / '+steps.length+' &nbsp; · &nbsp; '+step.storey+'F'+jump+'</div><h2>'+step.title+'</h2><p>'+zh+'</p><p>'+en+'</p>'
  $('#stepParts').innerHTML=step.parts.map((part,i)=>{
   const [cn,english]=stockNotes[part.id]?.slice(1)||assemblyNotes[part.id]||notes[part.id]
-  return '<a class="step-card" href="'+atlas+'#'+part.ref+'" target="_blank" rel="noopener"><div><b>'+(i+1)+'</b><strong>'+part.title+'</strong><em>× '+part.samples.length+'</em></div><p>'+cn+'</p><p>'+english+'</p></a>'
+  const link=part.ref===part.id?'構件圖錄 · Timber Atlas':'圖錄參照 · Related atlas study'
+  return '<a class="step-card" href="'+atlas+'#'+part.ref+'" target="_blank" rel="noopener"><div><b>'+(i+1)+'</b><strong>'+part.title+'</strong><em>× '+part.samples.length+'</em></div><p>'+cn+'</p><p>'+english+'</p><span>'+icon('book')+link+' ↗</span></a>'
  }).join('')
  $('#manual').scrollTop=0
  const back=previous===index+1
