@@ -1,6 +1,6 @@
 // Capture the offline apps one animation frame at a time. No recorder code ships to visitors.
 import {chromium} from 'playwright-core'
-import {existsSync, mkdirSync, mkdtempSync, writeFileSync, readFileSync, rmSync, linkSync} from 'node:fs'
+import {copyFileSync, existsSync, mkdirSync, mkdtempSync, writeFileSync, readFileSync, rmSync, linkSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
 import {tmpdir} from 'node:os'
 import {resolve, join} from 'node:path'
@@ -8,12 +8,16 @@ import {pathToFileURL} from 'node:url'
 import {parseArgs} from 'node:util'
 
 const {values:opt}=parseArgs({options:{
- out:{type:'string',default:'trailer'},fps:{type:'string',default:'24'},
+ 'output-fps':{type:'string'},out:{type:'string',default:'trailer'},fps:{type:'string',default:'24'},
  width:{type:'string',default:'1920'},only:{type:'string',default:'all'},
  resume:{type:'boolean'},software:{type:'boolean'},chrome:{type:'string'}
 }})
 const width=Number(opt.width),height=width*9/16,fps=Number(opt.fps)
 if(!Number.isInteger(fps)||fps<1||fps>60||width<960||width%32||!Number.isInteger(width))throw Error('Use 1–60 fps and a width divisible by 32, at least 960.')
+const outputFps=Number(opt['output-fps']??fps)
+if(!Number.isInteger(outputFps)||outputFps<1||outputFps>120)throw Error('Use 1–120 output fps.')
+const speed={model:3,sequence:3,export:3,pages:2}
+const assemblyPage=84,fadeSeconds=1
 const groups=['model','studio','sequence','atlas','export','pages']
 if(!['all','join',...groups].includes(opt.only))throw Error('Unknown group '+opt.only)
 const ending={model:'11-reset',studio:'20-close-materials',sequence:'21-sequence',
@@ -24,7 +28,7 @@ mkdirSync(out,{recursive:true})
 const temp=mkdtempSync(join(tmpdir(),'pavilion-'))
 const file=name=>pathToFileURL(resolve(name)).href
 const encode=(...args)=>execFileSync('ffmpeg',['-loglevel','error','-y',...args],{stdio:'inherit'})
-const seconds=frame=>+(frame/fps).toFixed(6)
+const seconds=frame=>+(frame/outputFps).toFixed(6)
 const smooth=t=>t*t*(3-2*t)
 let saved=[],replay=false
 let page,cdp,browser,frames,marks,folder,last,group,clips
@@ -312,7 +316,7 @@ async function pages(){
  const html=join(temp,'pages.html')
  const pageHeight=Math.round(height*1.42),stride=pageHeight+18
  let images=''
- for(const [first,last,scale] of [[1,3,pageHeight],[4,79,450],[80,83,pageHeight]]){
+ for(const [first,last,scale] of [[1,3,pageHeight],[4,assemblyPage-1,450],[assemblyPage,assemblyPage+3,pageHeight]]){
   execFileSync('pdftoppm',['-f',String(first),'-l',String(last),'-scale-to',String(scale),
    '-jpeg','-jpegopt','quality=95',pdf,join(temp,'sheet')])
   for(let i=first;i<=last;i++)images+='<img src="sheet-'+String(i).padStart(3,'0')+'.jpg">'
@@ -330,9 +334,9 @@ async function pages(){
    y=dest
   }
   await capture();hold(1)
-  for(const i of [1,2,3,80,81,82,83]){
-   if(i===80)cue('Fast scroll')
-   if(i>1)await scroll((i-1)*stride,i===80?2.8:1.4)
+  for(const i of [1,2,3,assemblyPage,assemblyPage+1,assemblyPage+2,assemblyPage+3]){
+   if(i===assemblyPage)cue('Fast scroll')
+   if(i>1)await scroll((i-1)*stride,i===assemblyPage?2.8:1.4)
    cue('Page '+i);hold(.45)
    await scroll(i*stride-height,2.3);hold(.45)
   }
@@ -348,25 +352,52 @@ function readGroup(g){
  return data.clips
 }
 function complete(g,items){
+ if(g==='pages'&&!items[0]?.marks.some(m=>m.name==='Page '+assemblyPage))return false
  return items.at(-1)?.file===ending[g]+'.webm'
 }
+// Always edit from the original captures. Joining again never compounds speed or fades.
+function editClip(g,file,frames){
+ const input=join(out,file),dest=join(out,'clips',file)
+ const rate=speed[g]??1
+ if(rate===1&&outputFps===fps)return copyFileSync(input,dest)
+ // Assign timestamps by frame index to avoid WebM millisecond rounding.
+ // Pad the final still before trimming to the exact timeline frame count.
+ const filters=[`settb=1/${fps*rate}`,'setpts=N',`tpad=stop_mode=clone:stop_duration=2`,
+  `fps=${outputFps}:round=up`,`trim=end_frame=${frames}`]
+ if(g==='pages'){
+  const fade=Math.round(fadeSeconds*outputFps)
+  filters.push(`fade=t=out:s=${frames-1-fade}:n=${fade}:color=black`)
+ }
+ encode('-i',input,'-vf',filters.join(','),'-an','-c:v','libvpx-vp9','-deadline','realtime',
+  '-cpu-used','5','-threads','4','-row-mt','1','-crf','17','-b:v','0','-pix_fmt','yuv420p',dest)
+}
 function stitch(){
+ mkdirSync(join(out,'clips'),{recursive:true})
  let total=0
  const timeline=[],list=[]
  for(const g of groups){
   const recorded=readGroup(g)
   if(!complete(g,recorded))throw Error('Incomplete group '+g)
+  const base=total
+  let source=0
+  // Round cumulative boundaries so many short shots cannot accumulate drift.
+  const frameAt=n=>base+Math.round(n*outputFps/(fps*(speed[g]??1)))
   for(const {file,frames,marks} of recorded){
    const start=total
-   total+=frames
-   timeline.push({file,startFrame:start,endFrame:total,start:seconds(start),end:seconds(total),
-    cues:marks.map(({name,frame},i)=>({name,start:seconds(start+frame),end:seconds(start+(marks[i+1]?.frame??frames))}))})
-   list.push('file '+file,'duration '+seconds(frames))
+   // The spin ends on a still of the reset model. Hold it to the ten-second cut.
+   total=g==='model'&&file==='11-reset.webm'?10*outputFps:frameAt(source+frames)
+   if(total<=start)throw Error('Increase output fps to retain '+file)
+   editClip(g,file,total-start)
+   const cues=marks.map(({name,frame},i)=>({name,start:seconds(frameAt(source+frame)),
+    end:seconds(i+1<marks.length?frameAt(source+marks[i+1].frame):total)}))
+   timeline.push({file:'clips/'+file,startFrame:start,endFrame:total,start:seconds(start),end:seconds(total),cues})
+   list.push('file clips/'+file,'duration '+seconds(total-start))
+   source+=frames
   }
  }
  writeFileSync(join(out,'clips.txt'),list.join('\n')+'\n')
  encode('-f','concat','-i',join(out,'clips.txt'),'-c','copy',join(out,'trailer.webm'))
- writeFileSync(join(out,'timeline.json'),JSON.stringify({width,height,fps,seconds:seconds(total),timeline},null,2))
+ writeFileSync(join(out,'timeline.json'),JSON.stringify({width,height,fps:outputFps,seconds:seconds(total),timeline},null,2))
  console.log('Trailer duration',seconds(total),'seconds')
 }
 try{
@@ -378,6 +409,7 @@ try{
   group=g;clips=[]
   saved=opt.resume&&existsSync(join(out,g+'.json'))?readGroup(g):[]
   if(complete(g,saved))continue
+  if(g==='pages')saved=[]
   await ({model,studio:tour,sequence,atlas,export:manual,pages})[g]()
   await page.close()
  }
