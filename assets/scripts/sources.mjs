@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
-const passages=JSON.parse(fs.readFileSync('passages.json'))
+const passages=JSON.parse(fs.readFileSync('assets/data/passages.json'))
 const chapters='四 五 六 七 八 九 十 十一'.split(' ')
 const siku=n=>'https://zh.wikisource.org/wiki/營造法式_(四庫全書本)/卷'+String(n).padStart(2,'0')
 const jump=(url,s)=>url+'#:~:text='+encodeURIComponent(s)

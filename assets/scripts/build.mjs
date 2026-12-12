@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import {createOpenSCAD} from 'openscad-wasm'
-const refs=JSON.parse(fs.readFileSync('references.json'))
+const refs=JSON.parse(fs.readFileSync('assets/data/references.json'))
 const groups=`材 Timber modules
 栱 Bracket arms
 飛昂 Cantilever arms
@@ -278,7 +278,7 @@ for(const item of items){
  console.log(item.id,item.dims)
 }
 assert.equal(new Set(items.map(i=>i.id)).size,items.length)
-fs.writeFileSync('catalog.js','const catalog='+JSON.stringify({groups,items,gaps,refs,chapters}))
+fs.writeFileSync('assets/js/catalog.js','const catalog='+JSON.stringify({groups,items,gaps,refs,chapters}))
 for(const [filename,label,start,end] of [['damuzuo','大木作',0,18],['xiaomuzuo','小木作',18,groups.length]])
 fs.writeFileSync('inventory-'+filename+'.md','# '+label+' · Working inventory\n\nSelected reconstructions. Gaps are non-exhaustive.\n'+groups.slice(start,end).map(([zh,en],i)=>start&&chapters[i].record?('\n## 卷八 '+zh+' · '+en+'\n\nHistorical record · [Source and context](sources.md#juma)\n'):`\n## 卷${start?chapters[i].vol:i<7?'四':'五'} ${zh} · ${en}\n\nPending — ${gaps[i+start]}\n\n`+items.filter(a=>a.g===i+start).map(a=>`- ${a.zh} · ${a.en} [${a.status}] [SCAD](models/${a.id}.scad) [STL](models/${a.id}.stl) · [Sources](sources.md#part-${a.id})`).join('\n')+'\n').join(''))
 

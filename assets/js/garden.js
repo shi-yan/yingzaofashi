@@ -58,7 +58,7 @@ async function loadGarden(seed){
     document.head.append(script)
     resolve()
    }else{
-    script.src='vendor/ez-tree.umd.js'
+    script.src='assets/js/vendor/ez-tree.umd.js'
     document.head.append(script)
    }
   })

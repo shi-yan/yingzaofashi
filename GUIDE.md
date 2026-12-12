@@ -30,7 +30,7 @@ Open **Pavilion.html** in a WebGL browser, or follow **Pavilion Studio** from th
 * Single, double and triple refer to tiers of eaves on the top roof. In a single rectangular hall, 舉折 uses the eight-span calculation of the roof-4 study. Other roof options use an adjustable quadratic curve. The fit between frames and roof skins is illustrative. Corner joints, load paths, overlaps and structural performance are not validated.
 * Drag to orbit, pinch or scroll to zoom, and use the turntable for continuous rotation. Choose Plan and hide the roof, rafters and upper supports in Layers to inspect the framing. Separate moves the assembly vertically by layer. At 100% the bilingual guide follows the visible layers. Click a label to isolate and frame the layer. Choose Full stack to return.
 * The address fragment stores building parameters. Bookmark the URL for a design. The GLB export includes visible layers with their current offsets and a display conversion of 0.30 m per chi. Set Separate to zero and show all layers for an assembled file. JSON export saves the parameters only.
-* Run `node studio-bundle.mjs` to extract the atlas meshes and joint layout from catalog.js and build Pavilion.html. Run `node check-pavilion.mjs` to test column counts, layer counts, bracket multiplicity and finite geometry across 36 designs plus 9 checks of the corner, eaves beam, rafter seat and roof extent. The unbundled entry point is index.html.
+* Run `node assets/scripts/studio-bundle.mjs` to extract the atlas meshes and joint layout from assets/js/catalog.js and build Pavilion.html. Run `node assets/scripts/check-pavilion.mjs` to test column counts, layer counts, bracket multiplicity and finite geometry across 36 designs plus 9 checks of the corner, eaves beam, rafter seat and roof extent. The unbundled entry point is index.html.
 
 ## Explore the two libraries
 
@@ -44,7 +44,7 @@ Choose **大木作** for 126 structural entries or **小木作** for 88 joinery 
 
 ## Source audit
 
-Open **Sources** on a model or use the [source register](sources.md). Every SCAD includes the same external references as comments. The STL is standard binary STL. Its stem identifies the corresponding SCAD and source record. Source links need internet access. Locators in passages.json were checked against the two online texts. Browsers without text-fragment support can use Find with the printed search phrase. These transcriptions can share a textual tradition. Agreement does not prove historical accuracy.
+Open **Sources** on a model or use the [source register](sources.md). Every SCAD includes the same external references as comments. The STL is standard binary STL. Its stem identifies the corresponding SCAD and source record. Source links need internet access. Locators in assets/data/passages.json were checked against the two online texts. Browsers without text-fragment support can use Find with the printed search phrase. These transcriptions can share a textual tradition. Agreement does not prove historical accuracy.
 
 154 entries include a visual comparison from [CADAL 06051724](https://commons.wikimedia.org/wiki/File:CADAL06051724_營造法式·卷三十~卷三十二.djvu). These are scan page numbers including the cover. Some plates show a related assembly rather than a dimensioned drawing. NTUT links identify relevant teaching viewers. Liang Sicheng’s annotations and PKU's simulation were not used as dimensional proof. The drawings are linked, not redistributed.
 
@@ -61,7 +61,7 @@ OpenSCAD reported a possible non-manifold union during export of dougong.stl. Th
 
 ## Scope and units
 
-This working inventory follows [卷四](https://zh.wikisource.org/wiki/營造法式/第四卷) and [卷五](https://zh.wikisource.org/wiki/營造法式/第五卷). See [inventory-damuzuo.md](inventory-damuzuo.md) for individual downloads. The supplied inventory link did not resolve to a workspace file. The 108 numbered entries in references.json preserve the [NTUT viewer index](https://tjhsieh.github.io/yingzaofashi/), including plans, assemblies and two labels with the same 03-3-2 URL. No external geometry is included. These are independent reconstructions and have not been matched against the university models.
+This working inventory follows [卷四](https://zh.wikisource.org/wiki/營造法式/第四卷) and [卷五](https://zh.wikisource.org/wiki/營造法式/第五卷). See [inventory-damuzuo.md](inventory-damuzuo.md) for individual downloads. The supplied inventory link did not resolve to a workspace file. The 108 numbered entries in assets/data/references.json preserve the [NTUT viewer index](https://tjhsieh.github.io/yingzaofashi/), including plans, assemblies and two labels with the same 03-3-2 URL. No external geometry is included. These are independent reconstructions and have not been matched against the university models.
 
 * **Section** shows section dimensions with illustrative lengths, without joints. Some secondary widths are assumptions, indicated in the section gaps.
 * **Profile** includes a shaped outline. **Study** includes inferred or simplified geometry. English terms are descriptive translations. These are not fabrication drawings.
@@ -71,9 +71,11 @@ This working inventory follows [卷四](https://zh.wikisource.org/wiki/營造法
 
 ## Rebuilding
 
-The generators are build.mjs and joinery.mjs. sources.mjs and passages.json supply source records. Edit its definitions for lasting changes. Generated models/*.scad are independent and can also be edited separately in OpenSCAD. Back up individual edits before rebuilding, which overwrites generated files.
+Run build commands from the repository root. The HTML entry points stay there. Browser code lives in `assets/js/`, third-party libraries in `assets/js/vendor/`, styles in `assets/css/`, and images in `assets/img/`. The build and verification scripts use `assets/scripts/` and read reference data from `assets/data/`.
 
-With Node 22, npm and Python 3, run `npm ci` followed by `npm run build`. This runs OpenSCAD WebAssembly 0.0.4 for each STL, embeds the meshes and sources, bundles the page and runs verify.py. The script checks dimensions of the grades, mesh closure, edge orientation and positive volume. It cannot check historical accuracy. For UI-only edits run node bundle.mjs. Three.js r146, OrbitControls and STLLoader are included under vendor/LICENSE.
+The generators are assets/scripts/build.mjs and assets/scripts/joinery.mjs. assets/scripts/sources.mjs and assets/data/passages.json supply source records. Edit its definitions for lasting changes. Generated models/*.scad are independent and can also be edited separately in OpenSCAD. Back up individual edits before rebuilding, which overwrites generated files.
+
+With Node 22, npm and Python 3, run `npm ci` followed by `npm run build`. This runs OpenSCAD WebAssembly 0.0.4 for each STL, embeds the meshes and sources, bundles the page and runs assets/scripts/verify.py. The script checks dimensions of the grades, mesh closure, edge orientation and positive volume. It cannot check historical accuracy. For UI-only edits run node assets/scripts/bundle.mjs. Three.js r146, OrbitControls and STLLoader are included under assets/js/vendor/LICENSE.
 
 ## How the roof meets the brackets
 
@@ -96,4 +98,4 @@ GitHub Actions includes Google Tag Manager (`GTM-N3VDGGNN`) on the published stu
 
 Original architectural models (OpenSCAD definitions and STL geometry), drawings and documentation are licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Credit [shi-yan and contributors](https://github.com/shi-yan/yingzaofashi), link to the license and indicate changes. Reuse must be noncommercial. Share adaptations under the same license.
 
-See [LICENSE](LICENSE) for the scope and full terms. The application and build software are outside this grant. Historical texts and third-party materials retain their existing status. See the [Three.js](vendor/LICENSE) and [EZ Tree](vendor/ez-tree.LICENSE) notices.
+See [LICENSE](LICENSE) for the scope and full terms. The application and build software are outside this grant. Historical texts and third-party materials retain their existing status. See the [Three.js](assets/js/vendor/LICENSE) and [EZ Tree](assets/js/vendor/ez-tree.LICENSE) notices.

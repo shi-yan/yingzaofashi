@@ -2,7 +2,7 @@
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import assert from 'node:assert/strict'
-const js=['vendor/three.min.js','vendor/STLLoader.js','building-data.js','pavilion.js','garden.js']
+const js=['assets/js/vendor/three.min.js','assets/js/vendor/STLLoader.js','assets/js/building-data.js','assets/js/pavilion.js','assets/js/garden.js']
 const {pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden}=runInNewContext(js.map(p=>readFileSync(p,'utf8')).join(';\n')+';({pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden})',{atob,console,TextDecoder,structuredClone})
 const cfg={width:24,depth:22,nx:3,nz:2,splits:2,height:11,grade:6,pitch:64,eaves:4,lift:82,rails:true,profile:'fold'}
 assert.equal(foldLine(4)[3],.65)
@@ -156,8 +156,8 @@ for(const shape of ['rect','6','8'])for(const porch of ['ground','all']){
 console.log('6 outer gallery and closed deck variants passed')
 
 const treeContext={console,structuredClone}
-runInNewContext(readFileSync('vendor/three.min.js','utf8')+';THREE.TextureLoader.prototype.load=()=>new THREE.Texture()',treeContext)
-runInNewContext(readFileSync('vendor/ez-tree.umd.js','utf8'),treeContext)
+runInNewContext(readFileSync('assets/js/vendor/three.min.js','utf8')+';THREE.TextureLoader.prototype.load=()=>new THREE.Texture()',treeContext)
+runInNewContext(readFileSync('assets/js/vendor/ez-tree.umd.js','utf8'),treeContext)
 const ez=treeContext['@dgreenheck/ez-tree']
 const pairs=new Set()
 for(const seed of [0,1,2,3,4,5,4294967295]){

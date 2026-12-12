@@ -1,6 +1,6 @@
 # 營造法式 · Yingzao Fashi
 
-[![營造法式 · Two-story timber pavilion with a pine and an oak](docs/pavilion.png)](https://shi-yan.github.io/yingzaofashi/#landscape=true)
+[![營造法式 · Two-story timber pavilion with a pine and an oak](assets/img/pavilion.png)](https://shi-yan.github.io/yingzaofashi/#landscape=true)
 
 [Open Pavilion Studio](https://shi-yan.github.io/yingzaofashi/) · [Browse Timber Atlas](https://shi-yan.github.io/yingzaofashi/atlas.html)
 

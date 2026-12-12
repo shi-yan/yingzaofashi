@@ -47,7 +47,7 @@ import json
 import base64
 from urllib.parse import urlparse
 
-catalog_text = Path('catalog.js').read_text()
+catalog_text = Path('assets/js/catalog.js').read_text()
 catalog = json.loads(catalog_text.split('=',1)[1])
 assert {item['id'] for item in catalog['items']} == set(volumes)
 assert catalog_text in Path('Timber-Atlas.html').read_text()

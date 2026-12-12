@@ -18,7 +18,7 @@ for(const [source,target] of [['Timber-Atlas.html','atlas.html'],['Pavilion.html
  }
  writeFileSync('dist/'+target,page)
 }
-mkdirSync('dist/vendor',{recursive:true})
-copyFileSync('vendor/ez-tree.umd.js','dist/vendor/ez-tree.umd.js')
+mkdirSync('dist/assets/js/vendor',{recursive:true})
+copyFileSync('assets/js/vendor/ez-tree.umd.js','dist/assets/js/vendor/ez-tree.umd.js')
 copyFileSync('building.html','dist/building.html')
 copyFileSync('LICENSE','dist/LICENSE.txt')

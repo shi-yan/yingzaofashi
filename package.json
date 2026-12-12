@@ -2,7 +2,7 @@
   "name": "yingzaofashi",
   "private": true,
   "scripts": {
-    "build": "node build.mjs && node bundle.mjs && node studio-bundle.mjs && python3 verify.py && node check-pavilion.mjs && node stage-pages.mjs"
+    "build": "node assets/scripts/build.mjs && node assets/scripts/bundle.mjs && node assets/scripts/studio-bundle.mjs && python3 assets/scripts/verify.py && node assets/scripts/check-pavilion.mjs && node assets/scripts/stage-pages.mjs"
   },
   "devDependencies": {
     "openscad-wasm": "0.0.4"
