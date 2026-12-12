@@ -212,14 +212,50 @@ assert(cornerOnly.cut.example)
 assert.equal(cornerOnly.sets.length,2)
 console.log('27 first-floor studies and a corner-only plan passed')
 
-// Measure the generated slab and the actual pad instances, including diagonal edges.
-function checkUpperDecks({frames,levels,well}){
+// Inspect generated meshes at every interface instead of assuming a stone base upstairs.
+function checkUpperDecks(options){
+ const {frames,levels,well}=pavilion(options)
+ const f=[0,.06,.055,.05,.048,.044,.04,.035,.03][options.grade]
+ const wrapped=options.postJoint==='wrapped'
  for(const [i,frame] of frames.entries()){
+  const floor=levels.filter(l=>l.name.startsWith((i+1)+'F · '))
+  const layer=key=>floor.find(l=>l.name.includes(key))
+  const instances=(l,name)=>l.children.filter(m=>m.name.startsWith(name+' ·')).flatMap(m=>
+   Array.from({length:m.count},(_,i)=>m.instanceMatrix.array.slice(16*i,16*i+16)))
+  const count=(i?floor:levels.filter(l=>l.name.startsWith('臺基'))).reduce((total,l)=>total+instances(l,'base').length,0)
+  assert.equal(count,i?0:frame.posts.length)
   if(!i)continue
-  const deck=levels.find(l=>l.name.startsWith((i+1)+'F · 樓板'))
+  const deck=layer('樓板'),feet=layer(wrapped?'纏柱造':'叉柱造')
   const surface=deck.children.find(m=>!m.isInstancedMesh&&m.name==='wood').geometry.attributes.position
-  const pads=deck.children.find(m=>m.name==='cube · shade')
-  assert.equal(pads.count,frame.posts.length)
+  assert(!instances(deck,'cone').length&&!instances(deck,'cube · shade').length)
+  const roots=instances(feet,'round')
+  assert.equal(roots.length,frame.posts.length)
+  const blocks=layer('平坐鋪作')
+  const corners=instances(blocks,'lu-corner')
+  const sideBlocks=instances(blocks,'lu')
+  assert.equal(corners.length,frame.n)
+  const rim=frame.outline(wrapped?40.5*f:0)
+  for(const p of rim){
+   const distance=m=>Math.hypot(m[12]-p.x,m[14]-p.z)
+   assert(corners.some(m=>distance(m)<1e-4))
+   if(wrapped)assert.equal(sideBlocks.filter(m=>distance(m)<=40*f+.0001).length,2)
+  }
+  const fork=instances(feet,'fork-foot'),tenons=instances(feet,'cube')
+  const perimeter=frame.bays.flat().length
+  assert.equal(fork.length,wrapped?0:perimeter)
+  assert.equal(tenons.length,frame.posts.length-fork.length)
+  for(const m of fork){
+   const block=[...corners,...sideBlocks].find(b=>Math.hypot(b[12]-m[12],b[14]-m[14])<1e-4)
+   assert(block)
+   near(m[13],block[13]+20*f)
+  }
+  if(wrapped){
+   const sill=layer('柱腳方').children[0].geometry
+   sill.computeBoundingBox()
+   near(sill.boundingBox.max.y-sill.boundingBox.min.y,30*f)
+   near(sill.boundingBox.max.z-frame.d,22.5*f)
+   for(const t of tenons)near(t[13]+t[5]/2,sill.boundingBox.max.y)
+  }
   const normals=frame.bays.map(([[a,b]])=>{
    const edge=b.clone().sub(a).normalize()
    const project=(x,z)=>x*edge.z-z*edge.x
@@ -229,18 +265,24 @@ function checkUpperDecks({frames,levels,well}){
   })
   let top=-Infinity
   for(let k=0;k<surface.count;k++)top=Math.max(top,surface.getY(k))
-  for(let j=0;j<pads.count;j++){
-   const m=pads.instanceMatrix.array.subarray(j*16,j*16+16)
-   near(m[13]-m[5]/2,top)
-   const x=m[12],z=m[14],rx=m[0]/2,rz=m[10]/2
-   for(const distance of normals)for(const dx of [-rx,rx])for(const dz of [-rz,rz])
-    assert(distance(x+dx,z+dz)>=.22-1e-4,'Upper column pad too close to deck edge')
-   if(well)assert(x+rx<=well.x0||x-rx>=well.x1||z+rz<=well.z0||z-rz>=well.z1)
+  const shafts=floor.flatMap(l=>instances(l,'hall-post'))
+  for(const m of roots){
+   const x=m[12],z=m[14],r=m[0]/2
+   const aligned=t=>Math.hypot(t[12]-x,t[14]-z)<1e-4
+   const foot=fork.find(aligned),shaft=shafts.find(aligned)
+   const t=tenons.find(aligned)
+   near(m[13]-m[5]/2,foot?foot[13]+foot[5]:t[13]+t[5]/2)
+   near(m[13]+m[5]/2,top)
+   near(shaft[13],top)
+   for(const distance of normals)assert(distance(x,z)>r+.21)
+   if(well)assert(x+r<=well.x0||x-r>=well.x1||z+r<=well.z0||z-r>=well.z1)
   }
  }
 }
-checkUpperDecks(pavilion({...cfg,width:34,shape:'rect',layout:'rim',tiers:1,floors:2,porch:'ground',galleryDepth:4,balcony:false,jumps:2,roof:'xie',walls:'plaster'}))
-for(const shape of ['rect','6','8'])for(const grade of [1,6,8])for(const balcony of [false,true]){
- checkUpperDecks(pavilion({...cfg,shape,grade,balcony,layout:'inner',tiers:1,floors:3,porch:'all',galleryDepth:4,stairs:false}))
+for(const postJoint of ['forked','wrapped']){
+ checkUpperDecks({...cfg,postJoint,width:34,shape:'rect',layout:'rim',tiers:1,floors:2,porch:'ground',galleryDepth:4,balcony:false,jumps:2,roof:'xie',walls:'plaster'})
+ for(const shape of ['rect','6','8'])for(const grade of [1,6,8])for(const balcony of [false,true]){
+  checkUpperDecks({...cfg,shape,grade,postJoint,balcony,layout:'inner',tiers:1,jumps:grade===1?3:grade===6?2:1,floors:3,porch:'all',galleryDepth:4,stairs:false})
+ }
 }
-console.log('Default and 18 upper deck clearance variants passed')
+console.log('38 multi-story timber joint and deck variants passed')

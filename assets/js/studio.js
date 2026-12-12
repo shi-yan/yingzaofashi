@@ -15,18 +15,19 @@ const icon=k=>`<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="${['
 $$('[data-icon]').forEach(el=>{el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon));if(el.title)el.setAttribute('aria-label',el.title)})
 const local=location.protocol==='file:',atlas=local?'Timber-Atlas.html':'atlas.html'
 $('#atlas').href=atlas
-const defaults={landscape:false,treeSeed:0,shape:'rect',roof:'xie',walls:'plaster',windowSeed:0,opening:25,floors:2,viewMode:'perspective',porch:'ground',galleryDepth:4,stairs:true,balcony:false,setback:16,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,jumps:2,arm:'xia',infill:'plaster',eaves:3.5,lift:82,rails:true}
+const defaults={postJoint:'forked',landscape:false,treeSeed:0,shape:'rect',roof:'xie',walls:'plaster',windowSeed:0,opening:25,floors:2,viewMode:'perspective',porch:'ground',galleryDepth:4,stairs:true,balcony:false,setback:16,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,jumps:2,arm:'xia',infill:'plaster',eaves:3.5,lift:82,rails:true}
 const cfg={...defaults}
 const range={galleryDepth:[3,7],setback:[0,22],treeSeed:[0,4294967295],windowSeed:[0,4294967295],floors:[1,3],opening:[0,90],width:[18,44],depth:[16,36],nx:[1,6],nz:[1,5],splits:[1,3],height:[7,17],pitch:[38,90],jumps:[1,3],eaves:[2,7],lift:[0,100],grade:[1,8],tiers:[1,3]}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)))
 function loadSettings(){
  const q=new URLSearchParams(location.hash.slice(1))
  // Older shared URLs sometimes specify only a subset of the parameters.
- if([...q.keys()].some(k=>k!=='landscape'&&k!=='treeSeed'))Object.assign(cfg,{walls:'lattice',floors:1,viewMode:'ortho',porch:'none'})
+ if([...q.keys()].some(k=>k!=='landscape'&&k!=='treeSeed'&&k!=='postJoint'))Object.assign(cfg,{walls:'lattice',floors:1,viewMode:'ortho',porch:'none'})
  if(q.has('shape')&&!q.has('roof'))Object.assign(cfg,{roof:'hip',walls:'open'})
  for(const [k,v] of q){
   if(Object.hasOwn(range,k)&&Number.isFinite(+v))cfg[k]=clamp(+v,...range[k])
   if(k==='eaves'&&Number.isFinite(+v))cfg.eaves=clamp(+v*2,4,14)/2
+  if(k==='postJoint'&&['forked','wrapped'].includes(v))cfg.postJoint=v
   if(k==='arm'&&['hua','xia','pizhu'].includes(v))cfg.arm=v
   if(k==='infill'&&['open','plaster','wood'].includes(v))cfg.infill=v
   if(k==='roof'&&['hip','xie'].includes(v))cfg.roof=v
@@ -119,7 +120,10 @@ function fields(){
   options('shape',[['rect','矩形 · Rectangle'],['6','六角 · Hexagon'],['8','八角 · Octagon']])+
   slider('width',r?'面闊 · Front width':'對邊寬 · Across flats')+(r?slider('depth','進深 · Depth'):''))
  +section('Floors','樓層',options('floors',[[1,'一層 · 1F'],[2,'二層 · 2F'],[3,'三層 · 3F']])+
- (cfg.floors>1?slider('setback','收分 · Setback per floor','%')+
+ (cfg.floors>1?'<h3>上層柱腳 <span>Upper post joint</span></h3>'+
+ options('postJoint',[['forked','叉柱造 · Forked'],['wrapped','纏柱造 · Wrapped']])+
+ '<p><small>'+(cfg.postJoint==='wrapped'?'每角三枓，柱腳入卯 · Three blocks per corner, mortised sill':'每角一枓，柱根開叉 · One block per corner, forked post foot')+'</small></p>'+
+ slider('setback','收分 · Setback per floor','%')+
  '<label><input id="balcony" type="checkbox" '+(cfg.balcony?'checked':'')+'> 平坐 · Upper balconies</label>'+
  '<label><input id="stairs" type="checkbox" '+(cfg.stairs?'checked':'')+'> 胡梯 · Interior stairs</label>'+
  '<p><small id="sizes"></small></p><small id="access"></small>':''))
@@ -317,6 +321,13 @@ function schedule(){
  job=requestAnimationFrame(rebuild)
 }
 const notes={
+ 搭頭木:['承接下層支柱，托住普拍方。','Ties transfer the platform bearing to the supports below.'],
+ 普拍方:['通長方木承托平坐櫨枓。','The continuous cap carries the platform blocks.'],
+ 柱腳方:['纏柱造用廣三材、厚二材的木方，頂面開卯。','The wrapped sill is 45 by 30 modular fen with mortises on top. Interior seats are schematic.'],
+ 平坐鋪作:['叉柱造每角一櫨枓，纏柱造每角三櫨枓。','One block per forked corner or three per wrapped corner carry the platform framing.'],
+ 鋪版方:['一材的方木承托樓板。','One-module joists support the floorboards.'],
+ 叉柱造:['柱根開叉，跨在櫨枓上的交叉木件兩側。','The split foot straddles the crossing timbers on the base block.'],
+ 纏柱造:['柱腳榫插入內側柱腳方的卯口。','Post tenons engage the mortised sill inside the outer blocks.'],
  臺基:['抬高地面，承托柱腳。','The raised base carries the column feet.'],
  樓板:['樓板承托上層，留洞通梯。','The deck carries the next floor and allows for a stair opening.'],
  胡梯:['兩段樓梯經平臺折返，連接上下層。','Two flights turn at a landing and pass through the deck opening.'],
@@ -533,7 +544,7 @@ $('#info').onclick=()=>show('模型說明 · Model notes',`
 <p>聚焦首層角柱及相鄰兩組鋪作。拖曳拆解滑桿，逐層查看枓、栱、昂及橫材。若原佈局僅有轉角鋪作，則在跨中增設一組示意鋪作。</p>
 <p>Study the first-floor corner and its neighboring bracket set. Separate the courses to see how the arms, blocks and beams meet. Where a plan has only corner sets, this view adds an illustrative midspan set. The beams are cut short for viewing. Zoom out to see the whole post.</p>
 <h3>構件比例 · Proportions from the atlas</h3>
-<p>Grade sets the size of a modular fen. Each <a href="${atlas}#hall-post" target="_blank">柱 · Hall column</a> is 36 fen across, with a <a href="${atlas}#base" target="_blank">柱下櫍 · Foot pad</a> and a <a href="${atlas}#dougong" target="_blank">斗栱 · Bracket core</a>. These use the atlas STL meshes. Column length follows your height setting.</p>
+<p>Grade sets the size of a modular fen. Each <a href="${atlas}#hall-post" target="_blank">柱 · Hall column</a> is 36 fen across. Ground-floor columns use a <a href="${atlas}#base" target="_blank">柱下櫍 · Foot pad</a>. See also the <a href="${atlas}#dougong" target="_blank">斗栱 · Bracket core</a>. These use the atlas STL meshes. Column length follows your height setting.</p>
 <h3>From bracket to roof · 鋪作</h3>
 <p><a href="https://zh.wikisource.org/wiki/營造法式/第四卷#:~:text=自四鋪作至八鋪作" target="_blank">卷四 · 總鋪作次序 · Bracket sequence</a> places the 令栱 beneath the <a href="${atlas}#eave" target="_blank">橑檐方 · Eaves beam</a>. Here each jump adds 30 modular fen, the stated upper limit. Corner sets use the <a href="${atlas}#lu-corner" target="_blank">角柱櫨枓 · 36-fen corner block</a> and extend diagonally. Extra sets fit between columns where spacing permits.</p>
 <p><a href="https://zh.wikisource.org/wiki/營造法式/第五卷#:~:text=造檐之製" target="_blank">卷五 · 檐 · Eaves</a> measures overhang from the beam center. The default 3.5 chi corresponds to a 3-cun rafter. Other extensions are exploratory. The 檐口 here omits additional fly rafters.</p>
@@ -541,10 +552,11 @@ $('#info').onclick=()=>show('模型說明 · Model notes',`
 <p><a href="https://zh.wikisource.org/wiki/營造法式/第十三卷#:~:text=若栱眼壁" target="_blank">卷十三 · 泥作 · Plaster</a> specifies coarse and fine plaster coats. <a href="https://zh.wikisource.org/wiki/營造法式/第七卷#:~:text=造栱眼壁版" target="_blank">卷七 · 栱眼壁版 · Infill boards</a> describes fitted boards. Both surfaces are schematic. Open exposes the frame.</p>
 <p><a href="https://www.youtube.com/watch?v=aD90WXdgFxU&amp;t=250s" target="_blank">組裝示範 · Assembly demonstration · 4:10</a> shows a horizontal member resting on paired blocks.</p>
 <h3>樓層與圍護 · Floors and enclosure</h3>
-<p><a href="https://zh.wikisource.org/wiki/營造法式/第四卷#平坐" target="_blank">卷四 · 平坐 · Platforms</a> specifies one or two fewer outward bracket steps for the platform than for the building above. Here the same bracket count is used on all floors. The setback is a design choice measured as a percentage of half the shorter ground-floor span on each side, capped for clearance. Balconies enable upper doors. <a href="https://zh.wikisource.org/wiki/營造法式/第五卷#:~:text=纏腰" target="_blank">卷五 · 舉折 · Roof rise</a> gives a half-run rise for 纏腰, applied to the intermediate roofs separately from the top tiers.</p>
+<p><a href="https://zh.wikisource.org/wiki/營造法式/第四卷#平坐" target="_blank">卷四 · 平坐 · Platforms</a> specifies one or two fewer outward bracket steps for the platform than for the building above. The model uses one platform step for two or three eaves steps, and a flush frame for one. The setback is a design choice measured as a percentage of half the shorter ground-floor span on each side, capped for clearance. Balconies enable upper doors. <a href="https://zh.wikisource.org/wiki/營造法式/第五卷#:~:text=纏腰" target="_blank">卷五 · 舉折 · Roof rise</a> gives a half-run rise for 纏腰, applied to the intermediate roofs separately from the top tiers.</p>
 <p><a href="https://zh.wikisource.org/wiki/營造法式/第七卷#:~:text=凡胡梯" target="_blank">卷七 · 胡梯 · Stairs</a> describes stairs in towers and two or three flights for tall ascents. The stair study uses two flights and adapts tread count and width to fit. Where no shaft fits, the stair is omitted. Interior partitions, connections and headroom remain unverified. The paired <a href="${atlas}#leaf" target="_blank">版門 · Door leaves</a> and <a href="${atlas}#lattice-double" target="_blank">格子門 · Lattice screens</a> use scaled atlas meshes. Using lattice leaves as windows over a sill and the solid wall treatment are design choices.</p>
 <p><a href="https://zh.wikisource.org/wiki/營造法式/第六卷#:~:text=凡安窗" target="_blank">卷六 · 窗 · Windows</a> gives <a href="${atlas}#triangle" target="_blank">破子欞窗 · Split bars</a> a sill 3–4 chi above the floor and aligns window and door heads. Short openings and sides use <a href="${atlas}#slat" target="_blank">版欞窗 · Flat bars</a>. High rear openings use <a href="${atlas}#curve" target="_blank">睒電窗 · Curved bars</a>. Mirrored bay selection, widths, vertical repetition and fitted bar spacing are viewer choices. Shuffle changes the pattern stored in the address.</p>
-<p>卷四記載平坐的柱腳承托與四周收邊。模型依方形柱礎的外緣另留 0.22 尺，這是示意尺寸。<br>The upper deck extends at least 0.22 chi beyond the outermost square pad. This clearance and the simplified supports are modeling choices. Volume 4 describes the column seats and perimeter boards separately.</p>
+<p>上層柱腳依<a href="https://zh.wikisource.org/wiki/營造法式/第四卷#平坐" target="_blank">卷四 · 平坐</a>分為叉柱造及纏柱造。叉柱造每角一櫨枓，纏柱造每角三櫨枓，內側柱腳方廣三材、厚二材，上開柱腳卯。開叉及榫卯深度、附角枓間距、內柱承座與多角形轉角均為示意。</p>
+<p>Upper posts use timber joints. A forked corner (叉柱造) rests on one block. A wrapped corner (纏柱造) has three blocks outside a mortised <a href="${atlas}#foot" target="_blank">post-foot sill (柱腳方)</a> measuring 45 × 30 modular fen. The fork and tenon cuts, spacing, interior seats and polygon corners are interpretations. The platform arms simplify the recommended double-arm arrangement. Use Separate to inspect the hidden feet.</p>
 <h3>屋頂形式 · Roof form</h3>
 <p>The <a href="https://zh.wikisource.org/wiki/營造法式/第五卷#陽馬" target="_blank">宋本 · Song text</a> calls the hip-and-gable form 廈兩頭造 or 九脊殿. The upper end is vertical above a sloping skirt. The gable setback and decoration here are illustrative.</p>
 <h3>景觀 · Landscape</h3>

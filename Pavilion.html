@@ -4196,6 +4196,31 @@ for(const [id,b64] of Object.entries(timber)){
  }
 
 }
+// Four cheeks surround two crossing 10-fen seats. The depth of the
+// fork is illustrative. Its underside bears on the ears of the atlas block.
+{
+ const shapes=[]
+ for(let j=0;j<4;j++){
+  const a=j*Math.PI/2,slot=5,r=18,cut=Math.asin(slot/r)
+  const q=new T.Shape()
+  q.moveTo(slot*(Math.cos(a)-Math.sin(a)),slot*(Math.sin(a)+Math.cos(a)))
+  q.absarc(0,0,r,a+cut,a+Math.PI/2-cut,false)
+  q.closePath()
+  shapes.push(q)
+ }
+ stock['fork-foot']=new T.ExtrudeGeometry(shapes,{depth:1,bevelEnabled:false}).rotateX(-Math.PI/2)
+}
+// Retain the atlas arm's rolled nose and seat. The wrapped version has
+// a shorter inboard tail to clear the mortised sill behind the cap.
+stock['platform-hua']=stock.hua.clone()
+{
+ const arm=stock['platform-hua'],points=arm.attributes.position
+ for(let i=0;i<points.count;i++){
+  const x=points.getX(i)
+  if(x<-.4)points.setX(i,-.4+(x+.4)*8/26)
+ }
+ arm.computeVertexNormals()
+}
 const materials={}
 for(const [key,color] of Object.entries(palette)){
  materials[key]=new T.MeshStandardMaterial({color:new T.Color(color).convertSRGBToLinear(),roughness:.83,metalness:key==='finial'?.38:0,side:T.DoubleSide})
@@ -4348,24 +4373,23 @@ function pavilion(cfg,study=false){
    rod(up(start,y),up(start.clone().addScaledVector(back,length),y),width,height,paint,'cube',width*.85)
    return
   }
-  points.forEach((a,i)=>rod(up(a,y),up(points[(i+1)%n],y),width,height,paint,'cube',width*.85))
+  points.forEach((a,i)=>rod(up(a,y),up(points[(i+1)%points.length],y),width,height,paint,'cube',width*.85))
  }
- function slab(extra,y,h,paint,hole=null){
-  const pts=outline(extra)
-  if(hole){
-   const vec=p=>new T.Vector2(p.x,p.z)
-   const vertices=pts.concat(hole.points)
-   for(const tri of T.ShapeUtils.triangulateShape(pts.map(vec),[hole.points.map(vec)])){
-    const [p,q,r]=tri.map(i=>vertices[i])
-    face(up(p,y),up(q,y),up(r,y),paint)
-    face(up(p,y+h),up(r,y+h),up(q,y+h),paint)
-   }
-   for(const ring of [pts,hole.points])ring.forEach((p,i)=>{
-    const q=ring[(i+1)%ring.length]
-    quad(up(p,y),up(p,y+h),up(q,y+h),up(q,y),paint)
-   })
-   return
+ function prism(pts,holes,y,h,paint){
+  const vec=p=>new T.Vector2(p.x,p.z)
+  const vertices=pts.concat(...holes)
+  for(const tri of T.ShapeUtils.triangulateShape(pts.map(vec),holes.map(ring=>ring.map(vec)))){
+   const [p,q,r]=tri.map(i=>vertices[i])
+   face(up(p,y),up(q,y),up(r,y),paint)
+   face(up(p,y+h),up(r,y+h),up(q,y+h),paint)
   }
+  for(const ring of [pts,...holes])ring.forEach((p,i)=>{
+   const q=ring[(i+1)%ring.length]
+   quad(up(p,y),up(p,y+h),up(q,y+h),up(q,y),paint)
+  })
+ }
+ function slab(extra,y,h,paint){
+  const pts=outline(extra)
   pts.forEach((p,i)=>{
    const q=pts[(i+1)%n]
    face(V(0,y+h,0),up(q,y+h),up(p,y+h),paint)
@@ -4375,15 +4399,12 @@ function pavilion(cfg,study=false){
  }
  const factor=[0,.6,.55,.5,.48,.44,.4,.35,.3][cfg.grade]/.4
  const dia=1.44*factor, floors=cfg.floors||1,enclosed=cfg.walls&&cfg.walls!=='open'
- // A uniform inset keeps each apron parallel to both adjoining walls.
- // The pads are axis-aligned squares. An oblique edge needs the projection
- // of a pad corner onto its outward normal, not simply half its side.
+ const fen=.04*factor,jumps=cfg.jumps||1,step=30*fen,projection=jumps*step
+ const wrapped=cfg.postJoint==='wrapped'
+ const blockOffset=wrapped?40.5*fen:0
+ const platformStep=jumps>1?step:0
+ const deckOffset=Math.max(cfg.balcony?2.4:0,blockOffset+Math.max(24*fen,platformStep)+15*fen)
  const padSide=dia*1.48
- const padReach=Math.max(...bays.map(([[a,b]])=>{
-  const edge=b.clone().sub(a).normalize()
-  return padSide/2*(Math.abs(edge.x)+Math.abs(edge.z))
- }))
- const deckOffset=Math.max(cfg.balcony?2.4:0,padReach+.22)
  const short=Math.min(w,d),requested=short*(cfg.setback??16)/100
  const minBay=Math.min(...bays.flat().map(([a,b])=>a.distanceTo(b)))
  const inset=Math.max(0,Math.min(requested,(short-5.6)/Math.max(1,floors-1),
@@ -4578,7 +4599,6 @@ function pavilion(cfg,study=false){
   }
  }
  // Project along the wall normal. One jump is measured between block centres.
- const fen=.04*factor,jumps=cfg.jumps||1,step=30*fen,projection=jumps*step
  const fascia=30*fen,capSeat=(60+27*(jumps-1))*fen
  let rim,sets,panelSpans,perimeter
  const armType=cfg.arm||'xia'
@@ -4781,40 +4801,131 @@ function pavilion(cfg,study=false){
   band(rim,seat+4*fen,11*fen,2*fen,'gold')
   band(rim,bearing-3*fen,11*fen,4*fen,'jade')
  }
+ // Volume 4, 平坐. Dimensions here are in modular fen converted to chi.
+ // Keep one projection for two/three-step eaves, none for a one-step eave.
+ function platform(){
+  const base=bearing,cap=base+15*fen,block=cap+15*fen
+  const landing=block+(platformStep?39:33)*fen
+  const rim=outline(blockOffset),outer=outline(blockOffset+(platformStep||24*fen))
+  const sill=22.5*fen
+  const inner=posts.slice(perimeter)
+  const square=(p,r)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,z])=>V(p.x+x*r,0,p.z+z*r))
+  layer('搭頭木 · Platform ties','wood')
+  band(outline(),base+7.5*fen,30*fen,15*fen,'wood')
+  for(const {p} of inner)place('cube','wood',up(p,base+7.5*fen),45*fen,15*fen,45*fen)
+  // Stations on the outer cap. In the wrapped arrangement a corner has
+  // one common block and one additional block along each adjoining side.
+  const stations=[]
+  bays.forEach((row,i)=>{
+   const next=(i+1)%n,a=rim[i],b=rim[next],length=a.distanceTo(b)
+   const dir=b.clone().sub(a).normalize(),out=V(dir.z,0,-dir.x)
+   const flank=Math.min(40*fen,length/3)
+   const distances=[0]
+   if(wrapped)distances.push(flank,length-flank)
+   for(let j=1;j<row.length;j++){
+    const x=blockOffset*Math.tan(Math.PI/n)+j*row[0][0].distanceTo(row[0][1])
+    if(!wrapped||distances.every(v=>Math.abs(x-v)>=33*fen))distances.push(x)
+   }
+   for(const x of distances){
+    const corner=x===0
+    const p=a.clone().addScaledVector(dir,x)
+    const angle=Math.atan2(-out.z,out.x)
+    stations.push({p,out,angle,corner,i})
+    if(wrapped){
+     const start=corner?row[0][0]:p.clone().addScaledVector(out,-blockOffset)
+     rod(up(start,base+7.5*fen),up(p,base+7.5*fen),18*fen,15*fen,'wood','cube',32*fen)
+    }
+   }
+  })
+  if(wrapped||inner.length){
+   layer('柱腳方 · Mortised sills','deep')
+   // Continuous 45 × 30 fen perimeter sill. Leave the bottom solid and
+   // cut the upper 10 fen to receive a 12-fen square tenon.
+   function socket(border,voids,feet){
+    prism(border,voids,cap,20*fen,'deep')
+    prism(border,voids.concat(feet.map(({p})=>square(p,6*fen))),cap+20*fen,10*fen,'deep')
+   }
+   if(wrapped)socket(outline(sill),[outline(-sill)],posts.slice(0,perimeter))
+   for(const post of inner)socket(square(post.p,sill),[],[post])
+  }
+  layer('普拍方 · Continuous cap','rail')
+  band(rim,cap+7.5*fen,36*fen,15*fen,'rail')
+  layer('平坐鋪作 · Platform brackets','jade')
+  for(const {p,corner,angle,out,i} of stations){
+   place(corner?'lu-corner':'lu','deep',up(p,block),factor,factor,factor,angle)
+   const arm=(normal,rotation)=>{
+    if(!platformStep){
+     const back=wrapped?18:29
+     const mid=p.clone().addScaledVector(normal,(29-back)*fen/2)
+     place('cube','wood',up(mid,block+22.5*fen),(29+back)*fen,21*fen,10*fen,rotation)
+    }else{
+     place(wrapped?'platform-hua':'hua','wood',up(p,block+12*fen),factor,factor,factor,rotation)
+     const tip=p.clone().addScaledVector(normal,platformStep)
+     place('jiao','gold',up(tip,block+33*fen),factor,factor,factor,rotation)
+    }
+   }
+   arm(out,angle)
+   if(corner){
+    const prev=rim[(i+n-1)%n],dir=p.clone().sub(prev).normalize()
+    arm(V(dir.z,0,-dir.x),angle+tau/n)
+   }else if(platformStep&&!wrapped){
+    place('nidao','rail',up(p,block+12*fen),factor,factor,factor,angle+Math.PI/2)
+   }else{
+    place('cube','rail',up(p,block+19.5*fen),32*fen,15*fen,10*fen,angle+Math.PI/2)
+   }
+  }
+  layer('鋪版方 · Deck joists','wood')
+  band(outer,landing+7.5*fen,10*fen,15*fen,'deep')
+  const edge=outline(deckOffset-5*fen)
+  band(edge,landing+7.5*fen,10*fen,15*fen,'wood')
+  for(let i=0;i<n;i++){
+   const next=(i+1)%n
+   const count=Math.ceil(edge[i].distanceTo(edge[next])/(75*fen))
+   for(let j=0;j<count;j++){
+    const at=line=>up(line[i].clone().lerp(line[next],j/count),landing+7.5*fen)
+    rod(at(outer),at(edge),10*fen,15*fen,'wood')
+   }
+  }
+  if(well)band(well.points,landing+7.5*fen,10*fen,15*fen,'deep')
+  const surface=landing+15*fen
+  layer('樓板 · Floor deck','wood')
+  const holes=well?[well.points]:[]
+  // Cut round post openings through the deck. Retain a continuous diagram
+  // for impossible grids with overlapping posts (already flagged in the UI).
+  const holesFit=posts.every(({p},i)=>posts.slice(i+1).every(q=>p.distanceTo(q.p)>dia+.02))
+  if(holesFit)for(const {p} of posts)holes.push(Array.from({length:32},(_,k)=>{
+   const a=tau*k/32,r=dia/2+.008
+   return V(p.x+r*Math.cos(a),0,p.z+r*Math.sin(a))
+  }))
+  prism(outline(deckOffset),holes,surface,.4,'wood')
+  deck=surface+.4
+  band(outline(deckOffset),deck-.2,.23,.4,'red')
+  band(outline(deckOffset),deck-.08,.25,.08,'gold')
+  // Keep the hidden roots attached to their own layer for inspection.
+  layer(wrapped?'纏柱造 · Tenoned feet':'叉柱造 · Forked feet','ox')
+  for(const [i,{p,angle}] of posts.entries()){
+   const fork=!wrapped&&i<perimeter
+   const shoulder=fork?block+33*fen:cap+30*fen
+   if(fork){
+    place('fork-foot','ox',up(p,block+20*fen),fen,13*fen,fen,angle)
+   }else{
+    place('cube','ox',up(p,cap+25*fen),12*fen,10*fen,12*fen)
+   }
+   cyl(p,shoulder,dia,deck-shoulder,'red')
+  }
+ }
  for(storey=1;storey<=floors;storey++){
   ;({outline,w,d,posts,bays,cross}=frames[storey-1])
   const wall=frames[storey-1].wall
   layoutSets()
   if(storey>1){
-   const lower=deck
-   layer('樓板 · Floor deck','wood')
-   if(well){
-    for(let i=0;i<4;i++){
-     const a=well.points[i],b=well.points[(i+1)%4]
-     rod(up(a,bearing+.2),up(b,bearing+.2),.24,.44,'deep')
-    }
-   }
-   band(outline(),bearing+.21,.8,.42,'deep')
-   // Carry the deck edge back to the column line at each post and mid-bay.
-   const edge=outline(deckOffset-.2)
-   band(edge,bearing+.21,.38,.42,'deep')
-   bays.forEach((side,i)=>side.forEach(([a,b],j)=>{
-    for(const t of [0,.5]){
-     const p=a.clone().lerp(b,t)
-     const q=edge[i].clone().lerp(edge[(i+1)%n],(j+t)/side.length)
-     rod(up(p,bearing+.21),up(q,bearing+.21),.38,.42,'wood')
-    }
-   }))
-   slab(deckOffset,bearing+.42,.4,'wood',well)
-   deck=bearing+.82
-   band(outline(deckOffset),deck-.2,.23,.4,'red')
-   band(outline(deckOffset),deck-.08,.25,.08,'gold')
-   if(well)stairBottom=lower
+   stairBottom=deck
+   platform()
   }
-  const seat=deck+.55+.4*factor,top=seat+cfg.height
+  const seat=storey===1?deck+.55+.4*factor:deck,top=seat+cfg.height
   if(study)selectPair(top)
   if(!study){
-   for(const {p} of posts){
+   if(storey===1)for(const {p} of posts){
     place('cube','shade',up(p,deck+.13),padSide,.26,padSide)
     cyl(p,deck+.26,dia*1.38,.29,'light','cone')
     place('base','stone',up(p,deck+.55),factor,factor,factor)
@@ -5353,18 +5464,19 @@ const icon=k=>`<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="${['
 $$('[data-icon]').forEach(el=>{el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon));if(el.title)el.setAttribute('aria-label',el.title)})
 const local=location.protocol==='file:',atlas=local?'Timber-Atlas.html':'atlas.html'
 $('#atlas').href=atlas
-const defaults={landscape:false,treeSeed:0,shape:'rect',roof:'xie',walls:'plaster',windowSeed:0,opening:25,floors:2,viewMode:'perspective',porch:'ground',galleryDepth:4,stairs:true,balcony:false,setback:16,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,jumps:2,arm:'xia',infill:'plaster',eaves:3.5,lift:82,rails:true}
+const defaults={postJoint:'forked',landscape:false,treeSeed:0,shape:'rect',roof:'xie',walls:'plaster',windowSeed:0,opening:25,floors:2,viewMode:'perspective',porch:'ground',galleryDepth:4,stairs:true,balcony:false,setback:16,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,jumps:2,arm:'xia',infill:'plaster',eaves:3.5,lift:82,rails:true}
 const cfg={...defaults}
 const range={galleryDepth:[3,7],setback:[0,22],treeSeed:[0,4294967295],windowSeed:[0,4294967295],floors:[1,3],opening:[0,90],width:[18,44],depth:[16,36],nx:[1,6],nz:[1,5],splits:[1,3],height:[7,17],pitch:[38,90],jumps:[1,3],eaves:[2,7],lift:[0,100],grade:[1,8],tiers:[1,3]}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)))
 function loadSettings(){
  const q=new URLSearchParams(location.hash.slice(1))
  // Older shared URLs sometimes specify only a subset of the parameters.
- if([...q.keys()].some(k=>k!=='landscape'&&k!=='treeSeed'))Object.assign(cfg,{walls:'lattice',floors:1,viewMode:'ortho',porch:'none'})
+ if([...q.keys()].some(k=>k!=='landscape'&&k!=='treeSeed'&&k!=='postJoint'))Object.assign(cfg,{walls:'lattice',floors:1,viewMode:'ortho',porch:'none'})
  if(q.has('shape')&&!q.has('roof'))Object.assign(cfg,{roof:'hip',walls:'open'})
  for(const [k,v] of q){
   if(Object.hasOwn(range,k)&&Number.isFinite(+v))cfg[k]=clamp(+v,...range[k])
   if(k==='eaves'&&Number.isFinite(+v))cfg.eaves=clamp(+v*2,4,14)/2
+  if(k==='postJoint'&&['forked','wrapped'].includes(v))cfg.postJoint=v
   if(k==='arm'&&['hua','xia','pizhu'].includes(v))cfg.arm=v
   if(k==='infill'&&['open','plaster','wood'].includes(v))cfg.infill=v
   if(k==='roof'&&['hip','xie'].includes(v))cfg.roof=v
@@ -5457,7 +5569,10 @@ function fields(){
   options('shape',[['rect','矩形 · Rectangle'],['6','六角 · Hexagon'],['8','八角 · Octagon']])+
   slider('width',r?'面闊 · Front width':'對邊寬 · Across flats')+(r?slider('depth','進深 · Depth'):''))
  +section('Floors','樓層',options('floors',[[1,'一層 · 1F'],[2,'二層 · 2F'],[3,'三層 · 3F']])+
- (cfg.floors>1?slider('setback','收分 · Setback per floor','%')+
+ (cfg.floors>1?'<h3>上層柱腳 <span>Upper post joint</span></h3>'+
+ options('postJoint',[['forked','叉柱造 · Forked'],['wrapped','纏柱造 · Wrapped']])+
+ '<p><small>'+(cfg.postJoint==='wrapped'?'每角三枓，柱腳入卯 · Three blocks per corner, mortised sill':'每角一枓，柱根開叉 · One block per corner, forked post foot')+'</small></p>'+
+ slider('setback','收分 · Setback per floor','%')+
  '<label><input id="balcony" type="checkbox" '+(cfg.balcony?'checked':'')+'> 平坐 · Upper balconies</label>'+
  '<label><input id="stairs" type="checkbox" '+(cfg.stairs?'checked':'')+'> 胡梯 · Interior stairs</label>'+
  '<p><small id="sizes"></small></p><small id="access"></small>':''))
@@ -5655,6 +5770,13 @@ function schedule(){
  job=requestAnimationFrame(rebuild)
 }
 const notes={
+ 搭頭木:['承接下層支柱，托住普拍方。','Ties transfer the platform bearing to the supports below.'],
+ 普拍方:['通長方木承托平坐櫨枓。','The continuous cap carries the platform blocks.'],
+ 柱腳方:['纏柱造用廣三材、厚二材的木方，頂面開卯。','The wrapped sill is 45 by 30 modular fen with mortises on top. Interior seats are schematic.'],
+ 平坐鋪作:['叉柱造每角一櫨枓，纏柱造每角三櫨枓。','One block per forked corner or three per wrapped corner carry the platform framing.'],
+ 鋪版方:['一材的方木承托樓板。','One-module joists support the floorboards.'],
+ 叉柱造:['柱根開叉，跨在櫨枓上的交叉木件兩側。','The split foot straddles the crossing timbers on the base block.'],
+ 纏柱造:['柱腳榫插入內側柱腳方的卯口。','Post tenons engage the mortised sill inside the outer blocks.'],
  臺基:['抬高地面，承托柱腳。','The raised base carries the column feet.'],
  樓板:['樓板承托上層，留洞通梯。','The deck carries the next floor and allows for a stair opening.'],
  胡梯:['兩段樓梯經平臺折返，連接上下層。','Two flights turn at a landing and pass through the deck opening.'],
@@ -5871,7 +5993,7 @@ $('#info').onclick=()=>show('模型說明 · Model notes',`
 <p>聚焦首層角柱及相鄰兩組鋪作。拖曳拆解滑桿，逐層查看枓、栱、昂及橫材。若原佈局僅有轉角鋪作，則在跨中增設一組示意鋪作。</p>
 <p>Study the first-floor corner and its neighboring bracket set. Separate the courses to see how the arms, blocks and beams meet. Where a plan has only corner sets, this view adds an illustrative midspan set. The beams are cut short for viewing. Zoom out to see the whole post.</p>
 <h3>構件比例 · Proportions from the atlas</h3>
-<p>Grade sets the size of a modular fen. Each <a href="${atlas}#hall-post" target="_blank">柱 · Hall column</a> is 36 fen across, with a <a href="${atlas}#base" target="_blank">柱下櫍 · Foot pad</a> and a <a href="${atlas}#dougong" target="_blank">斗栱 · Bracket core</a>. These use the atlas STL meshes. Column length follows your height setting.</p>
+<p>Grade sets the size of a modular fen. Each <a href="${atlas}#hall-post" target="_blank">柱 · Hall column</a> is 36 fen across. Ground-floor columns use a <a href="${atlas}#base" target="_blank">柱下櫍 · Foot pad</a>. See also the <a href="${atlas}#dougong" target="_blank">斗栱 · Bracket core</a>. These use the atlas STL meshes. Column length follows your height setting.</p>
 <h3>From bracket to roof · 鋪作</h3>
 <p><a href="https://zh.wikisource.org/wiki/營造法式/第四卷#:~:text=自四鋪作至八鋪作" target="_blank">卷四 · 總鋪作次序 · Bracket sequence</a> places the 令栱 beneath the <a href="${atlas}#eave" target="_blank">橑檐方 · Eaves beam</a>. Here each jump adds 30 modular fen, the stated upper limit. Corner sets use the <a href="${atlas}#lu-corner" target="_blank">角柱櫨枓 · 36-fen corner block</a> and extend diagonally. Extra sets fit between columns where spacing permits.</p>
 <p><a href="https://zh.wikisource.org/wiki/營造法式/第五卷#:~:text=造檐之製" target="_blank">卷五 · 檐 · Eaves</a> measures overhang from the beam center. The default 3.5 chi corresponds to a 3-cun rafter. Other extensions are exploratory. The 檐口 here omits additional fly rafters.</p>
@@ -5879,10 +6001,11 @@ $('#info').onclick=()=>show('模型說明 · Model notes',`
 <p><a href="https://zh.wikisource.org/wiki/營造法式/第十三卷#:~:text=若栱眼壁" target="_blank">卷十三 · 泥作 · Plaster</a> specifies coarse and fine plaster coats. <a href="https://zh.wikisource.org/wiki/營造法式/第七卷#:~:text=造栱眼壁版" target="_blank">卷七 · 栱眼壁版 · Infill boards</a> describes fitted boards. Both surfaces are schematic. Open exposes the frame.</p>
 <p><a href="https://www.youtube.com/watch?v=aD90WXdgFxU&amp;t=250s" target="_blank">組裝示範 · Assembly demonstration · 4:10</a> shows a horizontal member resting on paired blocks.</p>
 <h3>樓層與圍護 · Floors and enclosure</h3>
-<p><a href="https://zh.wikisource.org/wiki/營造法式/第四卷#平坐" target="_blank">卷四 · 平坐 · Platforms</a> specifies one or two fewer outward bracket steps for the platform than for the building above. Here the same bracket count is used on all floors. The setback is a design choice measured as a percentage of half the shorter ground-floor span on each side, capped for clearance. Balconies enable upper doors. <a href="https://zh.wikisource.org/wiki/營造法式/第五卷#:~:text=纏腰" target="_blank">卷五 · 舉折 · Roof rise</a> gives a half-run rise for 纏腰, applied to the intermediate roofs separately from the top tiers.</p>
+<p><a href="https://zh.wikisource.org/wiki/營造法式/第四卷#平坐" target="_blank">卷四 · 平坐 · Platforms</a> specifies one or two fewer outward bracket steps for the platform than for the building above. The model uses one platform step for two or three eaves steps, and a flush frame for one. The setback is a design choice measured as a percentage of half the shorter ground-floor span on each side, capped for clearance. Balconies enable upper doors. <a href="https://zh.wikisource.org/wiki/營造法式/第五卷#:~:text=纏腰" target="_blank">卷五 · 舉折 · Roof rise</a> gives a half-run rise for 纏腰, applied to the intermediate roofs separately from the top tiers.</p>
 <p><a href="https://zh.wikisource.org/wiki/營造法式/第七卷#:~:text=凡胡梯" target="_blank">卷七 · 胡梯 · Stairs</a> describes stairs in towers and two or three flights for tall ascents. The stair study uses two flights and adapts tread count and width to fit. Where no shaft fits, the stair is omitted. Interior partitions, connections and headroom remain unverified. The paired <a href="${atlas}#leaf" target="_blank">版門 · Door leaves</a> and <a href="${atlas}#lattice-double" target="_blank">格子門 · Lattice screens</a> use scaled atlas meshes. Using lattice leaves as windows over a sill and the solid wall treatment are design choices.</p>
 <p><a href="https://zh.wikisource.org/wiki/營造法式/第六卷#:~:text=凡安窗" target="_blank">卷六 · 窗 · Windows</a> gives <a href="${atlas}#triangle" target="_blank">破子欞窗 · Split bars</a> a sill 3–4 chi above the floor and aligns window and door heads. Short openings and sides use <a href="${atlas}#slat" target="_blank">版欞窗 · Flat bars</a>. High rear openings use <a href="${atlas}#curve" target="_blank">睒電窗 · Curved bars</a>. Mirrored bay selection, widths, vertical repetition and fitted bar spacing are viewer choices. Shuffle changes the pattern stored in the address.</p>
-<p>卷四記載平坐的柱腳承托與四周收邊。模型依方形柱礎的外緣另留 0.22 尺，這是示意尺寸。<br>The upper deck extends at least 0.22 chi beyond the outermost square pad. This clearance and the simplified supports are modeling choices. Volume 4 describes the column seats and perimeter boards separately.</p>
+<p>上層柱腳依<a href="https://zh.wikisource.org/wiki/營造法式/第四卷#平坐" target="_blank">卷四 · 平坐</a>分為叉柱造及纏柱造。叉柱造每角一櫨枓，纏柱造每角三櫨枓，內側柱腳方廣三材、厚二材，上開柱腳卯。開叉及榫卯深度、附角枓間距、內柱承座與多角形轉角均為示意。</p>
+<p>Upper posts use timber joints. A forked corner (叉柱造) rests on one block. A wrapped corner (纏柱造) has three blocks outside a mortised <a href="${atlas}#foot" target="_blank">post-foot sill (柱腳方)</a> measuring 45 × 30 modular fen. The fork and tenon cuts, spacing, interior seats and polygon corners are interpretations. The platform arms simplify the recommended double-arm arrangement. Use Separate to inspect the hidden feet.</p>
 <h3>屋頂形式 · Roof form</h3>
 <p>The <a href="https://zh.wikisource.org/wiki/營造法式/第五卷#陽馬" target="_blank">宋本 · Song text</a> calls the hip-and-gable form 廈兩頭造 or 九脊殿. The upper end is vertical above a sloping skirt. The gable setback and decoration here are illustrative.</p>
 <h3>景觀 · Landscape</h3>

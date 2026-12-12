@@ -40,6 +40,31 @@ for(const [id,b64] of Object.entries(timber)){
  }
 
 }
+// Four cheeks surround two crossing 10-fen seats. The depth of the
+// fork is illustrative. Its underside bears on the ears of the atlas block.
+{
+ const shapes=[]
+ for(let j=0;j<4;j++){
+  const a=j*Math.PI/2,slot=5,r=18,cut=Math.asin(slot/r)
+  const q=new T.Shape()
+  q.moveTo(slot*(Math.cos(a)-Math.sin(a)),slot*(Math.sin(a)+Math.cos(a)))
+  q.absarc(0,0,r,a+cut,a+Math.PI/2-cut,false)
+  q.closePath()
+  shapes.push(q)
+ }
+ stock['fork-foot']=new T.ExtrudeGeometry(shapes,{depth:1,bevelEnabled:false}).rotateX(-Math.PI/2)
+}
+// Retain the atlas arm's rolled nose and seat. The wrapped version has
+// a shorter inboard tail to clear the mortised sill behind the cap.
+stock['platform-hua']=stock.hua.clone()
+{
+ const arm=stock['platform-hua'],points=arm.attributes.position
+ for(let i=0;i<points.count;i++){
+  const x=points.getX(i)
+  if(x<-.4)points.setX(i,-.4+(x+.4)*8/26)
+ }
+ arm.computeVertexNormals()
+}
 const materials={}
 for(const [key,color] of Object.entries(palette)){
  materials[key]=new T.MeshStandardMaterial({color:new T.Color(color).convertSRGBToLinear(),roughness:.83,metalness:key==='finial'?.38:0,side:T.DoubleSide})
@@ -192,24 +217,23 @@ function pavilion(cfg,study=false){
    rod(up(start,y),up(start.clone().addScaledVector(back,length),y),width,height,paint,'cube',width*.85)
    return
   }
-  points.forEach((a,i)=>rod(up(a,y),up(points[(i+1)%n],y),width,height,paint,'cube',width*.85))
+  points.forEach((a,i)=>rod(up(a,y),up(points[(i+1)%points.length],y),width,height,paint,'cube',width*.85))
  }
- function slab(extra,y,h,paint,hole=null){
-  const pts=outline(extra)
-  if(hole){
-   const vec=p=>new T.Vector2(p.x,p.z)
-   const vertices=pts.concat(hole.points)
-   for(const tri of T.ShapeUtils.triangulateShape(pts.map(vec),[hole.points.map(vec)])){
-    const [p,q,r]=tri.map(i=>vertices[i])
-    face(up(p,y),up(q,y),up(r,y),paint)
-    face(up(p,y+h),up(r,y+h),up(q,y+h),paint)
-   }
-   for(const ring of [pts,hole.points])ring.forEach((p,i)=>{
-    const q=ring[(i+1)%ring.length]
-    quad(up(p,y),up(p,y+h),up(q,y+h),up(q,y),paint)
-   })
-   return
+ function prism(pts,holes,y,h,paint){
+  const vec=p=>new T.Vector2(p.x,p.z)
+  const vertices=pts.concat(...holes)
+  for(const tri of T.ShapeUtils.triangulateShape(pts.map(vec),holes.map(ring=>ring.map(vec)))){
+   const [p,q,r]=tri.map(i=>vertices[i])
+   face(up(p,y),up(q,y),up(r,y),paint)
+   face(up(p,y+h),up(r,y+h),up(q,y+h),paint)
   }
+  for(const ring of [pts,...holes])ring.forEach((p,i)=>{
+   const q=ring[(i+1)%ring.length]
+   quad(up(p,y),up(p,y+h),up(q,y+h),up(q,y),paint)
+  })
+ }
+ function slab(extra,y,h,paint){
+  const pts=outline(extra)
   pts.forEach((p,i)=>{
    const q=pts[(i+1)%n]
    face(V(0,y+h,0),up(q,y+h),up(p,y+h),paint)
@@ -219,15 +243,12 @@ function pavilion(cfg,study=false){
  }
  const factor=[0,.6,.55,.5,.48,.44,.4,.35,.3][cfg.grade]/.4
  const dia=1.44*factor, floors=cfg.floors||1,enclosed=cfg.walls&&cfg.walls!=='open'
- // A uniform inset keeps each apron parallel to both adjoining walls.
- // The pads are axis-aligned squares. An oblique edge needs the projection
- // of a pad corner onto its outward normal, not simply half its side.
+ const fen=.04*factor,jumps=cfg.jumps||1,step=30*fen,projection=jumps*step
+ const wrapped=cfg.postJoint==='wrapped'
+ const blockOffset=wrapped?40.5*fen:0
+ const platformStep=jumps>1?step:0
+ const deckOffset=Math.max(cfg.balcony?2.4:0,blockOffset+Math.max(24*fen,platformStep)+15*fen)
  const padSide=dia*1.48
- const padReach=Math.max(...bays.map(([[a,b]])=>{
-  const edge=b.clone().sub(a).normalize()
-  return padSide/2*(Math.abs(edge.x)+Math.abs(edge.z))
- }))
- const deckOffset=Math.max(cfg.balcony?2.4:0,padReach+.22)
  const short=Math.min(w,d),requested=short*(cfg.setback??16)/100
  const minBay=Math.min(...bays.flat().map(([a,b])=>a.distanceTo(b)))
  const inset=Math.max(0,Math.min(requested,(short-5.6)/Math.max(1,floors-1),
@@ -422,7 +443,6 @@ function pavilion(cfg,study=false){
   }
  }
  // Project along the wall normal. One jump is measured between block centres.
- const fen=.04*factor,jumps=cfg.jumps||1,step=30*fen,projection=jumps*step
  const fascia=30*fen,capSeat=(60+27*(jumps-1))*fen
  let rim,sets,panelSpans,perimeter
  const armType=cfg.arm||'xia'
@@ -625,40 +645,131 @@ function pavilion(cfg,study=false){
   band(rim,seat+4*fen,11*fen,2*fen,'gold')
   band(rim,bearing-3*fen,11*fen,4*fen,'jade')
  }
+ // Volume 4, 平坐. Dimensions here are in modular fen converted to chi.
+ // Keep one projection for two/three-step eaves, none for a one-step eave.
+ function platform(){
+  const base=bearing,cap=base+15*fen,block=cap+15*fen
+  const landing=block+(platformStep?39:33)*fen
+  const rim=outline(blockOffset),outer=outline(blockOffset+(platformStep||24*fen))
+  const sill=22.5*fen
+  const inner=posts.slice(perimeter)
+  const square=(p,r)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,z])=>V(p.x+x*r,0,p.z+z*r))
+  layer('搭頭木 · Platform ties','wood')
+  band(outline(),base+7.5*fen,30*fen,15*fen,'wood')
+  for(const {p} of inner)place('cube','wood',up(p,base+7.5*fen),45*fen,15*fen,45*fen)
+  // Stations on the outer cap. In the wrapped arrangement a corner has
+  // one common block and one additional block along each adjoining side.
+  const stations=[]
+  bays.forEach((row,i)=>{
+   const next=(i+1)%n,a=rim[i],b=rim[next],length=a.distanceTo(b)
+   const dir=b.clone().sub(a).normalize(),out=V(dir.z,0,-dir.x)
+   const flank=Math.min(40*fen,length/3)
+   const distances=[0]
+   if(wrapped)distances.push(flank,length-flank)
+   for(let j=1;j<row.length;j++){
+    const x=blockOffset*Math.tan(Math.PI/n)+j*row[0][0].distanceTo(row[0][1])
+    if(!wrapped||distances.every(v=>Math.abs(x-v)>=33*fen))distances.push(x)
+   }
+   for(const x of distances){
+    const corner=x===0
+    const p=a.clone().addScaledVector(dir,x)
+    const angle=Math.atan2(-out.z,out.x)
+    stations.push({p,out,angle,corner,i})
+    if(wrapped){
+     const start=corner?row[0][0]:p.clone().addScaledVector(out,-blockOffset)
+     rod(up(start,base+7.5*fen),up(p,base+7.5*fen),18*fen,15*fen,'wood','cube',32*fen)
+    }
+   }
+  })
+  if(wrapped||inner.length){
+   layer('柱腳方 · Mortised sills','deep')
+   // Continuous 45 × 30 fen perimeter sill. Leave the bottom solid and
+   // cut the upper 10 fen to receive a 12-fen square tenon.
+   function socket(border,voids,feet){
+    prism(border,voids,cap,20*fen,'deep')
+    prism(border,voids.concat(feet.map(({p})=>square(p,6*fen))),cap+20*fen,10*fen,'deep')
+   }
+   if(wrapped)socket(outline(sill),[outline(-sill)],posts.slice(0,perimeter))
+   for(const post of inner)socket(square(post.p,sill),[],[post])
+  }
+  layer('普拍方 · Continuous cap','rail')
+  band(rim,cap+7.5*fen,36*fen,15*fen,'rail')
+  layer('平坐鋪作 · Platform brackets','jade')
+  for(const {p,corner,angle,out,i} of stations){
+   place(corner?'lu-corner':'lu','deep',up(p,block),factor,factor,factor,angle)
+   const arm=(normal,rotation)=>{
+    if(!platformStep){
+     const back=wrapped?18:29
+     const mid=p.clone().addScaledVector(normal,(29-back)*fen/2)
+     place('cube','wood',up(mid,block+22.5*fen),(29+back)*fen,21*fen,10*fen,rotation)
+    }else{
+     place(wrapped?'platform-hua':'hua','wood',up(p,block+12*fen),factor,factor,factor,rotation)
+     const tip=p.clone().addScaledVector(normal,platformStep)
+     place('jiao','gold',up(tip,block+33*fen),factor,factor,factor,rotation)
+    }
+   }
+   arm(out,angle)
+   if(corner){
+    const prev=rim[(i+n-1)%n],dir=p.clone().sub(prev).normalize()
+    arm(V(dir.z,0,-dir.x),angle+tau/n)
+   }else if(platformStep&&!wrapped){
+    place('nidao','rail',up(p,block+12*fen),factor,factor,factor,angle+Math.PI/2)
+   }else{
+    place('cube','rail',up(p,block+19.5*fen),32*fen,15*fen,10*fen,angle+Math.PI/2)
+   }
+  }
+  layer('鋪版方 · Deck joists','wood')
+  band(outer,landing+7.5*fen,10*fen,15*fen,'deep')
+  const edge=outline(deckOffset-5*fen)
+  band(edge,landing+7.5*fen,10*fen,15*fen,'wood')
+  for(let i=0;i<n;i++){
+   const next=(i+1)%n
+   const count=Math.ceil(edge[i].distanceTo(edge[next])/(75*fen))
+   for(let j=0;j<count;j++){
+    const at=line=>up(line[i].clone().lerp(line[next],j/count),landing+7.5*fen)
+    rod(at(outer),at(edge),10*fen,15*fen,'wood')
+   }
+  }
+  if(well)band(well.points,landing+7.5*fen,10*fen,15*fen,'deep')
+  const surface=landing+15*fen
+  layer('樓板 · Floor deck','wood')
+  const holes=well?[well.points]:[]
+  // Cut round post openings through the deck. Retain a continuous diagram
+  // for impossible grids with overlapping posts (already flagged in the UI).
+  const holesFit=posts.every(({p},i)=>posts.slice(i+1).every(q=>p.distanceTo(q.p)>dia+.02))
+  if(holesFit)for(const {p} of posts)holes.push(Array.from({length:32},(_,k)=>{
+   const a=tau*k/32,r=dia/2+.008
+   return V(p.x+r*Math.cos(a),0,p.z+r*Math.sin(a))
+  }))
+  prism(outline(deckOffset),holes,surface,.4,'wood')
+  deck=surface+.4
+  band(outline(deckOffset),deck-.2,.23,.4,'red')
+  band(outline(deckOffset),deck-.08,.25,.08,'gold')
+  // Keep the hidden roots attached to their own layer for inspection.
+  layer(wrapped?'纏柱造 · Tenoned feet':'叉柱造 · Forked feet','ox')
+  for(const [i,{p,angle}] of posts.entries()){
+   const fork=!wrapped&&i<perimeter
+   const shoulder=fork?block+33*fen:cap+30*fen
+   if(fork){
+    place('fork-foot','ox',up(p,block+20*fen),fen,13*fen,fen,angle)
+   }else{
+    place('cube','ox',up(p,cap+25*fen),12*fen,10*fen,12*fen)
+   }
+   cyl(p,shoulder,dia,deck-shoulder,'red')
+  }
+ }
  for(storey=1;storey<=floors;storey++){
   ;({outline,w,d,posts,bays,cross}=frames[storey-1])
   const wall=frames[storey-1].wall
   layoutSets()
   if(storey>1){
-   const lower=deck
-   layer('樓板 · Floor deck','wood')
-   if(well){
-    for(let i=0;i<4;i++){
-     const a=well.points[i],b=well.points[(i+1)%4]
-     rod(up(a,bearing+.2),up(b,bearing+.2),.24,.44,'deep')
-    }
-   }
-   band(outline(),bearing+.21,.8,.42,'deep')
-   // Carry the deck edge back to the column line at each post and mid-bay.
-   const edge=outline(deckOffset-.2)
-   band(edge,bearing+.21,.38,.42,'deep')
-   bays.forEach((side,i)=>side.forEach(([a,b],j)=>{
-    for(const t of [0,.5]){
-     const p=a.clone().lerp(b,t)
-     const q=edge[i].clone().lerp(edge[(i+1)%n],(j+t)/side.length)
-     rod(up(p,bearing+.21),up(q,bearing+.21),.38,.42,'wood')
-    }
-   }))
-   slab(deckOffset,bearing+.42,.4,'wood',well)
-   deck=bearing+.82
-   band(outline(deckOffset),deck-.2,.23,.4,'red')
-   band(outline(deckOffset),deck-.08,.25,.08,'gold')
-   if(well)stairBottom=lower
+   stairBottom=deck
+   platform()
   }
-  const seat=deck+.55+.4*factor,top=seat+cfg.height
+  const seat=storey===1?deck+.55+.4*factor:deck,top=seat+cfg.height
   if(study)selectPair(top)
   if(!study){
-   for(const {p} of posts){
+   if(storey===1)for(const {p} of posts){
     place('cube','shade',up(p,deck+.13),padSide,.26,padSide)
     cyl(p,deck+.26,dia*1.38,.29,'light','cone')
     place('base','stone',up(p,deck+.55),factor,factor,factor)
