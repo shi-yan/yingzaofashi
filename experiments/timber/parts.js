@@ -93,7 +93,13 @@ function qingEaves(shop,w,d,y,over,tiers=1,sides=4,round=false,tiles='glaze'){
     if(round)sweep('腰檐桁','ox',samples(16,a=>at(2*a-1,h*v,0)),h*.065)
     else beam('腰檐桁','ox',at(-1,h*v,0),at(1,h*v,0),h*.13,h*.13,true)
    }
-   if(!round)beam('腰檐角梁','red',at(1,.4*h,0),at(1,.08*h,extent),h*.11,h*.15)
+   if(!round){
+    // A straight hip beam follows a tangent below the curved corner.
+    // Allow for its half-depth and the lower roof on either side of the hip.
+    const f=2/3,rise=.48*(1-f)**1.5+.16*f*f,slope=-.72*Math.sqrt(1-f)+.32*f
+    const axis=t=>at(1,h*(rise+(t-f)*slope-.11),extent*t)
+    beam('腰檐角梁','red',axis(0),axis(1),h*.11,h*.15)
+   }
    layer('roof')
    sheet('腰檐',tiles,(a,f)=>edge(2*a-1,f),48,10)
    sheet('檐廊','red',(a,f)=>at(2*a-1,h*f,0),16,1)

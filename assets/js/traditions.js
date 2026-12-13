@@ -65,6 +65,7 @@ const traditions={
 }
 // Keep deferred studies out of the picker, shared links and saved-design browser.
 const qingPresets={
+ enclosedHexagon:['重檐六角亭 · Enclosed hexagon',{roofForm:2,planShape:1,frontBays:1,enclosure:3,eaveTiers:2,tileFinish:1}],
  imperial:['殿堂 · Imperial hall',{}],
  hexagon:['六角亭 · Hexagon · Double eaves',{roofForm:2,planShape:1,frontBays:1,enclosure:0,eaveTiers:2,tileFinish:1}],
  octagon:['八角亭 · Octagon',{roofForm:2,planShape:2,frontBays:1,enclosure:0,tileFinish:1}],
@@ -113,17 +114,20 @@ const modelEnabled=id=>['song','qing','hall'].includes(id)
 function modelPicker(select){
  for(const id of ['song','qing'])select.append(new Option(traditions[id].name,id))
 }
-// Old pavilion links had no roofForm. New links always include it.
+// Preserve older pavilion dimensions while opening bare Qing links at the Studio default.
 function migrateQing(params){
  if(params.get('model')==='hall'){
   params.set('model','qing')
   if(params.get('lowerWall')==='0')params.set('lowerWall','1')
  }else if(params.get('model')==='qing'&&!params.has('roofForm')){
-  for(const [k,v] of Object.entries(qingPresets.pavilion[1]))if(!params.has(k))params.set(k,v)
+  const legacy=[...params.keys()].some(key=>Object.hasOwn(traditions.qing.controls,key))
+  const preset=legacy?qingPresets.pavilion:qingPresets.enclosedHexagon
+  for(const [k,v] of Object.entries(preset[1]))if(!params.has(k))params.set(k,v)
  }
  return params
 }
-function studySettings(model,params=new URLSearchParams()){
+function studySettings(model,params){
+ params??=new URLSearchParams(model==='qing'?qingPresets.enclosedHexagon[1]:undefined)
  if(model==='hall')model='qing'
  const settings={model}
  for(const [key,[,value,min,max,step]] of Object.entries(traditions[model].controls||{})){

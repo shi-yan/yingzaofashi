@@ -178,8 +178,44 @@ for(let cun=1;cun<=6;cun+=.5)for(const kind of ['柱頭科','平身科','角科'
  assert.ok(shop.inventory.every(m=>Number.isInteger(m.userData.course)))
  assert.equal(shop.inventory.at(-1).userData.course,jumps+2)
 }
+// Check the default pavilion against the two roof profiles. Check along
+// straight beams too, since a chord can cross the roof between its ends.
+function checkHexagon(data,c){
+ const a=c.bayWidth/2,eave=2*a*c.columnRatio*c.eaveRatio/10000,R=a+eave
+ const surface=name=>data.inventory.find(m=>m.name===name).geometry.boundingBox.min.y
+ const upper=surface('望板')-a/4,lower=surface('腰檐'),h=eave*1.08
+ const members=new Set(['抹角梁','由戧','老角梁','仔角梁','檐椽','腦椽','飛檐椽','椽頭','腰檐角梁'])
+ for(const m of data.inventory){
+  if(!members.has(m.name))continue
+  const low=m.name==='腰檐角梁'||m.parent===data.groups.roof
+  const pos=m.geometry.attributes.position
+  m.updateMatrix()
+  function clearance(v){
+   v.applyMatrix4(m.matrix)
+   const turn=Math.PI/3,theta=Math.atan2(v.x,v.z)
+   const angle=theta-turn*Math.round(theta/turn)
+   const z=Math.hypot(v.x,v.z)*Math.cos(angle),x=Math.abs(z*Math.tan(angle))/Math.tan(turn/2)
+   const f=Math.max(0,z-a)/eave
+   if(f>(low?1.28:1)+1e-5)return // heads projecting beyond the fascia
+   const y=low?lower+h*(.48*Math.max(0,1-f/1.28)**1.5+.16*(x/z)**4*(f/1.28)**2):
+    upper+(z<a/2?a/4+(a/2-z)*c.upperSlope/100:(a-z)/2)+(.21*eave+c.cornerLift*(x/R)**4)*f*f
+   assert.ok(v.y<y+1e-5,m.name+' above '+(low?'lower':'upper')+' roof by '+(v.y-y))
+  }
+  for(let i=0;i<pos.count;i++)clearance(V().fromBufferAttribute(pos,i))
+  if(['老角梁','腰檐角梁','由戧','抹角梁'].includes(m.name)){
+   for(const x of [-.5,.5])for(let j=1;j<40;j++)clearance(V(x,j/40-.5,-.5))
+  }
+ }
+}
 for(const [id,[,params]] of Object.entries(qingPresets)){
  const {counts,data,design}=build('qing',params)
+ if(id==='enclosedHexagon'){
+  assert.deepEqual(studySettings('qing'),design)
+  assert.equal(counts.檐柱,6)
+  assert.equal(counts.腰檐,6)
+  assert.ok(counts.檻牆)
+  checkHexagon(data,design)
+ }
  for(const group of Object.values(data.groups))for(const key of new Set(group.children.map(m=>m.name))){
   const e=qingEvidence(design,key,group.name)
   assert.ok(e.url.startsWith('https://')&&!/undefined|NaN/.test(e.rule),id+' '+key)

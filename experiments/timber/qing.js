@@ -86,12 +86,15 @@ function qing(shop,p,lift,options={}){
    g.computeVertexNormals()
    g.computeBoundingBox()
   }
-  const other=field(0,seat,a),support=other.clone().applyAxisAngle(V(0,1,0),turn)
+  // Seat the diagonal below the purlin centre. Its outer corners extend
+  // into the descending pitch. Keep the bearing and king post on its top.
+  const tieSeat=seat-.32*d,tieTop=tieSeat+(d+.2)*.6
+  const other=field(0,tieSeat,a),support=other.clone().applyAxisAngle(V(0,1,0),turn)
   if(!round)beam('抹角梁','ox',support,other,d+.2,(d+.2)*1.2)
-  if(!round&&sides!==4)beam('承梁','ox',support.clone().lerp(other,.5),field(a/2,seat,a/2),d,d)
+  if(!round&&sides!==4)beam('承梁','ox',support.clone().lerp(other,.5),field(a/2,tieSeat,a/2),d,d)
   bar('金枋','jade',seat+L/8-d*.77,half,d-.2,d-.4,offset/2)
   // The diagonal tie carries a short bearing under each inner purlin crossing.
-  const bearing=seat+L/8-d/2,foot=seat+(d+.2)*.6
+  const bearing=seat+L/8-d/2,foot=tieTop
   if(!round)post('交金墩','wood',...field(a/2,foot,a/2).toArray(),d,bearing-foot,'cube')
   if(!enclosure&&p.railing&&(i||p.railing===2)){
    const runs=i?[[-half,half]]:[[-half,-half*.48],[half*.48,half]]
@@ -112,9 +115,19 @@ function qing(shop,p,lift,options={}){
    return field(x,skin+rise+.21*eave*out*out+(round?0:lift)*(Math.abs(x)/R)**4*out*out+dy,z)
   }
   const joint=king/Math.sqrt(8)
-  beam('由戧','ox',point(joint,joint,-1.8*r),point(ring,ring,-1.8*r),2*r,2.6*r)
-  if(!round)beam('老角梁','ox',point(ring,ring,-1.8*r),point(R-.34*eave,R-.34*eave,-1.8*r),2*r,2.6*r)
-  if(!round)sweep('仔角梁','rail',samples(16,t=>{const z=ring+(R-ring)*t;return point(z,z,-.6*r)}),.86*r)
+  const hipDepth=(1.8+.7*p.upperSlope)*r
+  beam('由戧','ox',point(joint,joint,-hipDepth),point(ring,ring,-hipDepth),2*r,2.6*r)
+  if(!round){
+   // Keep the straight hip on the main pitch. Only the curved member
+   // above it follows the upturn beyond the eave purlin.
+   const end=a+.66*eave
+   beam('老角梁','ox',point(ring,ring,-hipDepth),field(end,skin+(a-end)*.5-hipDepth,end),2*r,2.6*r)
+   sweep('仔角梁','rail',samples(16,t=>{
+    const z=ring+(R-ring)*t,out=Math.max(0,z-a)/eave
+    const crossSlope=4*lift*(z/R)**3*out*out/(R*factor)
+    return point(z,z,-r*(1.08+crossSlope))
+   }),.86*r)
+  }
   layer('rafters')
   const count=2*Math.round(R*factor/(2*r))
   // Round sectors keep a fixed polar angle along each rafter and roll.
@@ -129,15 +142,24 @@ function qing(shop,p,lift,options={}){
   }else for(let j=0;j<count;j++){
    const x=R*((j+.5)*2/count-1)
    const start=Math.max(ring,Math.abs(x)),end=Math.max(start,R-.33*eave)
-   const line=z=>point(x,z,-r/2)
+   // A round rafter needs vertical clearance equal to its radius
+   // projected through the pitch, including the transverse corner lift.
+   const line=z=>point(x,z,-r*(.54*Math.hypot(1,p.upperSlope)+
+    2*lift*(Math.abs(x)/R)**3*(Math.max(0,z-a)/eave)**2/(R*factor)))
    if(Math.abs(x)<ring){
     const tip=Math.max(Math.abs(x),joint)
     beam('腦椽','deep',line(tip),line(ring),r,r,true)
    }
    if(end>start)sweep('檐椽','deep',samples(8,t=>line(start+(end-start)*t)),r/2)
    const fly=Math.max(start,a)
-   sweep('飛檐椽','rail',samples(8,t=>point(x,fly+(R-fly)*t,-.74*r)),r*.42)
-   const tip=line(R)
+   const flying=z=>{
+    const out=(z-a)/eave
+    const cross=4*lift*(Math.abs(x)/R)**3*out*out/(R*factor)
+    const slope=-.5+(.42+2*lift*(x/R)**4/eave)*out
+    return point(x,z,-r*Math.max(.74,.5*Math.hypot(1,cross,slope),.46*(1+cross)))
+   }
+   sweep('飛檐椽','rail',samples(8,t=>flying(fly+(R-fly)*t)),r*.42)
+   const tip=flying(R)
    beam('椽頭','rafterEnd',tip,tip.clone().add(P(0,0,.055)),r*.85)
   }
   layer('roof')
@@ -167,7 +189,7 @@ function qing(shop,p,lift,options={}){
    const peak=point(0,0).y
    layer('frame')
    // Visible shaft ends within the roof space. Concealed tenons are omitted.
-   const foot=round?seat-d/2-d/3+1.2*(d+.2)+d:seat+d/2
+   const foot=round?seat-d/2-d/3+1.2*(d+.2)+d:tieTop
    post('雷公柱','red',0,foot,0,king,peak-foot+king*.4)
    layer('roof')
    for(const [y,w,t,type,c] of [[.16,1.9,.45,'cone','deep'],[.49,1.24,.24,'round','gold'],[.69,1,.35,'cone','jade'],[1.16,.98,.98,'ball','finial'],[1.72,.39,.52,'ball','finial']])

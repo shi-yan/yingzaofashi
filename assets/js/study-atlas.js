@@ -27,7 +27,7 @@ function openCollection(model,params=new URLSearchParams()){
  const home=location.pathname.endsWith('Timber-Atlas.html')?'Pavilion.html':'index.html'
  $('#studio').href=home
  if(!extra)return choose(items.find(i=>i.id==='hua'))
- studyConfig=studySettings(model,params)
+ studyConfig=studySettings(model,params.size?params:undefined)
  const menu=$('#atlasPreset')
  presetMenu(menu)
  showPreset(menu,studyConfig)
