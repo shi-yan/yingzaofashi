@@ -20,6 +20,7 @@ function sizeSelector(detail,row){
  select.value=measuredSample.label
  select.onchange=()=>selectPart(row,false,select.value)
  pane.replaceChildren(select)
+ if(row.note)detail.querySelector('a').href=atlas+studyHash(cfg,row.id,select.value)
  // Keep the values available to assistive technology and at edge-on views.
  for(const [i,n] of row.variants.get(select.value).size.entries()){
   const value=document.createElement('div')

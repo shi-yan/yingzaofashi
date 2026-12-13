@@ -77,7 +77,10 @@ function billOfMaterials(levels){
    const stock=stockNotes[id]
    const member=memberRefs[key]
    let entry
-   if(stock)entry=row(id,stock[0],stock[3]||id)
+   if(l.userData.collection){
+    entry=row(type,type+' · '+memberNames[type],type)
+    entry.note=['模型外廓 · '+l.name,'Measured mesh bounds. Curved members, surfaces and fittings may consist of several pieces.']
+   }else if(stock)entry=row(id,stock[0],stock[3]||id)
    else if(key==='柱'||key==='廊柱')entry=row('hall-post',stockNotes['hall-post'][0],'hall-post')
    else if(member)entry=row(key,key+' · '+en,memberRefs[key])
    else{
@@ -94,8 +97,8 @@ function billOfMaterials(levels){
     else matrix.identity()
     if(entry.assembly)groupBox.union(box.clone().applyMatrix4(matrix))
     else{
-     const size=box.getSize(V()).multiply(scale.setFromMatrixScale(matrix))
-     add(entry,box.getCenter(V()).applyMatrix4(matrix),size.toArray(),mesh,matrix)
+     const size=mesh.userData.sizes?.[i]||box.getSize(V()).multiply(scale.setFromMatrixScale(matrix)).toArray()
+     add(entry,box.getCenter(V()).applyMatrix4(matrix),size,mesh,matrix)
     }
    }
   }

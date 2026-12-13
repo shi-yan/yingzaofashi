@@ -216,6 +216,15 @@ header strong{display:none}
 #materialGrade[hidden]{display:none}
 @media(max-width:720px){#ruler{top:54px;flex-direction:column;align-items:end;gap:4px}#ruler label,#materialGrade{font-size:11px;padding:4px}.headline{max-width:59%}#english{font-size:14px}}
 @media(max-height:530px){#ruler{top:48px}}
+
+.model-picker{display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px;margin-top:16px}
+.model-picker label{font-size:12px;color:var(--red);font-weight:bold;letter-spacing:.6px}
+.model-picker small{font-size:11px;color:var(--red);padding:3px 6px;background:#faeee5;border-radius:4px}
+.model-picker select{grid-column:1/-1;min-width:0;width:100%;font-size:14px;padding:9px 6px;background:#fffefa;border:1px solid var(--line);border-radius:6px;color:var(--ink)}
+#modelBadge[hidden],#study[hidden],#manualPDF[hidden],#pdfExport[hidden],#libraries[hidden],#joint[hidden],#scad[hidden],#stl[hidden],#tabs button[hidden]{display:none}
+.model-picker{margin:14px 16px 4px}
+#audit[hidden],#materialGrade[hidden]{display:none}
+#studySize{padding:6px;border:1px solid var(--line);border-radius:5px;max-width:72%;font-size:13px}
 </style>
 <header>
 <button id="menu" aria-label="構件清單 · Open component list" data-i="menu"></button>
@@ -225,6 +234,7 @@ header strong{display:none}
 </header>
 <main>
 <aside>
+<div class="model-picker"><label for="model">建築模型 · Model</label><small id="modelBadge" hidden>試作 · Preview</small><select id="model"></select></div>
 <div id="libraries"><button>大木作<small>Structure</small></button><button>小木作<small>Joinery</small></button></div>
 <button id="joint" data-i="cube">斗栱 · Explore the joint</button>
 <div class="search" data-i="search"><input id="search" type="search" placeholder="搜尋構件 · Search…" aria-label="搜尋構件 · Search components"><kbd>/</kbd></div>
@@ -1995,6 +2005,1092 @@ function drawMeasurements({svg,camera,point,size,rotation,path,labels,top,bottom
  svg.innerHTML='<g class="extensions">'+lines.join('')+'</g>'+tags.join('')
 }
 </script>
+<script>// Dimensions in local units (Qing chi or Japanese shaku). Y up, front +Z.
+function qingParts(span){
+ const d=.07*span, h=.8*span
+ return {span,d,h,eave:.3*h,rafter:.3*d,
+  tie:[span+2*d,d,d-.2], board:[span-d-.2,d-.1,.3*d],
+  purlin:span+3*d, inner:span/2+3*d, king:1.5*d,
+  corner:[3*d*1.4,1.5*(d-.1),d+.2]}
+}
+function nagareParts(span,porch){
+ const d=span*.1
+ return {span,d,opening:.6*span,depth:span*.82,porch:span*porch,
+  floor:span*.58,post:.76*d,rail:.32*d,rafter:.24*d}
+}
+
+// Keep a local, unrotated bounding size for each part, including custom profiles.
+function workshop(){
+ const root=new T.Group(),groups={},inventory=[]
+ let parent
+ function layer(name){
+  if(!groups[name]){parent=new T.Group();parent.name=name;groups[name]=parent;root.add(parent)}
+  parent=groups[name]
+ }
+ function put(name,color,p,g,size=[1,1,1]){
+  const m=new T.Mesh(g,materials[color]||materials.wood)
+  m.name=name;m.position.copy(p);m.scale.set(...size)
+  m.castShadow=m.receiveShadow=true
+  if(!g.boundingBox)g.computeBoundingBox()
+  const dims=g.boundingBox.getSize(V()).multiply(m.scale).toArray()
+  if(![...dims,...p.toArray()].every(Number.isFinite)||dims.filter(x=>x>0).length<2||Math.min(...size)<=0)throw Error(name)
+  m.userData.dimensions=dims
+  inventory.push(m)
+  parent.add(m)
+  return m
+ }
+ function box(name,c,x,y,z,w,h,d,angle=0){
+  const m=put(name,c,V(x,y,z),stock.cube,[w,h,d]);m.rotation.y=angle;return m
+ }
+ function post(name,c,x,y,z,w,h,shape='round'){
+  return put(name,c,V(x,y+h/2,z),stock[shape],[w,h,w])
+ }
+ function beam(name,c,a,b,w,d=w,round=false){
+  const v=b.clone().sub(a),len=v.length()
+  const m=put(name,c,a.clone().lerp(b,.5),round?stock.round:stock.cube,[w,len,d])
+  const side=V(v.z,0,-v.x).normalize()
+  if(side.lengthSq())m.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(side,v.normalize(),side.clone().cross(v)))
+  return m
+ }
+ // A single curved member swept along a center line.
+ function sweep(name,c,points,r){
+  return put(name,c,V(),new T.TubeGeometry(new T.CatmullRomCurve3(points),points.length*2,r,10,false))
+ }
+ function sheet(name,c,point,nu,nv){
+  const g=new T.BufferGeometry(),verts=[],idx=[]
+  for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){
+   verts.push(...point(i/nu,j/nv).toArray())
+   if(i*j){const k=i*(nv+1)+j;idx.push(k-nv-2,k-1,k,k,k-nv-1,k-nv-2)}
+  }
+  g.setAttribute('position',new T.Float32BufferAttribute(verts,3));g.setIndex(idx);g.computeVertexNormals()
+  return put(name,c,V(),g)
+ }
+ function outline(name,c,pts,width,x,y,z,angle=0){
+  const shape=new T.Shape(pts.map(([a,b])=>new T.Vector2(a,b)))
+  const g=new T.ExtrudeGeometry(shape,{depth:width,bevelEnabled:false}).translate(0,0,-width/2)
+  const m=put(name,c,V(x,y,z),g);m.rotation.y=angle;return m
+ }
+ return {root,groups,inventory,layer,put,box,post,beam,sweep,sheet,outline}
+}
+const signs=[-1,1]
+const samples=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n))
+</script>
+<script>function qing(shop,p,lift){
+ const {span:L,d,h,eave,rafter:r,tie,board,purlin,inner,corner,king}=p
+ const {layer,box,beam,post,sweep,sheet,put}=shop
+ const a=L/2,R=a+eave,b=.94,top=b+h,seat=top+board[1]+d/2
+ const around=(i,x,y,z)=>V(x,y,z).applyAxisAngle(V(0,1,0),i*Math.PI/2)
+ layer('stone')
+ for(const [y,w,t,c] of [[.14,1.7,.28,'shade'],[.46,1.62,.36,'stone'],[.7,1.68,.12,'light']])
+  box('台明',c,0,y,0,L*w,t,L*w)
+ for(let i=0;i<3;i++)box('踏步','light',0,.12*(i+1),L*.84+.45*(2.5-i),L*.52,.24*(i+1),.46)
+ for(let i=0;i<4;i++){
+  const P=(...v)=>around(i,...v),angle=i*Math.PI/2
+  layer('frame')
+  const {x,z}=P(a,0,a)
+  post('柱礎','shade',x,.76,z,d*1.7,.18)
+  post('檐柱','red',x,b,z,d,h)
+  for(const y of [b,top-d*1.5])post('柱箍','ox',x,y,z,d*1.04,.1)
+  const bar=(n,c,y,w,t,depth,offset=a)=>box(n,c,...P(0,y,offset).toArray(),w,t,depth,angle)
+  bar('檐枋','blue',top-d/2,...tie)
+  bar('墊板','jade',top+board[1]/2,...board)
+  for(const y of [top-.94*d,top-.06*d,top+.65*d])bar('彩畫','gold',y,L,.045,d-.15)
+  for(const s of signs){
+   const u=P(s*a*.52,top-d/2,a+d*.37)
+   box('彩畫','deep',...u.toArray(),L*.23,d*.66,.06,angle)
+   const tile=box('彩畫','gold',...P(s*a*.52,top-d/2,a+d*.39).toArray(),.25,.25,.07,angle)
+   tile.rotateZ(Math.PI/4)
+  }
+  box('花梁頭','blue',x,top+board[1]/2,z,...corner,angle-Math.PI/4)
+  for(const [radius,y,len] of [[a,seat,purlin],[a/2,seat+L/8,inner]])
+   beam(radius===a?'檐桁':'金桁','red',P(-len/2,y,radius),P(len/2,y,radius),d,d,true)
+  beam('抹角梁','ox',P(a,seat,0),P(0,seat,a),d+.2,(d+.2)*1.2)
+  bar('金枋','jade',seat+L/8-d*.77,L/2,d-.2,d-.4,a/2)
+  const rise=R*.5+L*.065
+  // Use the outer 5/10 slope and a steeper upper segment, then soften the eave.
+  const point=(x,z,dy=0)=>P(x,seat+d/2+r+.06+rise-z*.5-Math.min(z*2/a,1)*L*.065+
+   .21*Math.max(0,z-a)**2/eave+lift*(Math.abs(x)/R)**4*(z/R)**2+dy,z)
+  layer('rafters')
+  const count=2*Math.round(R/(2*r))
+  for(let j=0;j<count;j++){
+   const u=(j+.5)*2/count-1
+   const line=t=>{const z=R*t;return point(u*Math.min(R,a+t*eave),z,-r/2)}
+   const end=Math.abs(u)*a/(R-Math.abs(u)*eave)
+   sweep('檐椽','deep',samples(8,t=>line(end+(1-end)*t)),r/2)
+   beam('飛檐椽','rail',line(.83+.17*end),line(1),r*.86)
+   const tip=line(1)
+   beam('椽頭','rafterEnd',tip,tip.clone().add(P(0,0,.055)),r*.85)
+  }
+  sweep('角梁','ox',samples(18,t=>point(t*R,t*R,-r)),r)
+  layer('roof')
+  sheet('望板','deep',(u,t)=>point((2*u-1)*R*t,R*t),36,26)
+  sheet('連檐','red',(u,t)=>point((2*u-1)*R,R,-t*.15),48,1)
+  sweep('連檐','gold',samples(36,t=>point((2*t-1)*R,R,-.025)),.035)
+  // Parallel rolls terminate at the hip instead of converging on the finial.
+  const n=Math.round(R/.33)
+  for(let j=-n+1;j<n;j++){
+   const x=R*j/n
+   const end=point(x,R,.035)
+   sweep('筒瓦','jade',samples(18,t=>point(x,Math.abs(x)+t*(R-Math.abs(x)),.035)),.095)
+   beam('瓦當','jade',end,end.clone().add(P(0,0,.12)),.26,.26,true)
+   put('瓦釘','gold',end.clone().add(P(0,0,.12)),stock.ball,[.105,.105,.105])
+  }
+  for(const [dy,radius,c] of [[.12,.21,'deep'],[.34,.115,'jade']])
+   sweep('垂脊',c,samples(24,t=>point(R*t,R*t,dy+.48*t**20)),radius)
+  if(!i){
+   const peak=point(0,0).y
+   layer('frame')
+   post('雷公柱','red',0,peak-king*6.6,0,king,king*7)
+   // Cross support under the suspended king post.
+   for(const s of signs)beam('承梁','ox',V(-a/2,seat+L/8,s*king*.58),V(a/2,seat+L/8,s*king*.58),.32,.45)
+   layer('roof')
+   for(const [y,w,t,type,c] of [[.16,1.9,.45,'cone','deep'],[.49,1.24,.24,'round','gold'],[.69,1,.35,'cone','jade'],[1.16,.98,.98,'ball','finial'],[1.72,.39,.52,'ball','finial']])
+    put('寶頂',c,V(0,peak+y,0),stock[type],[w,t,w])
+  }
+ }
+}
+</script>
+<script>// 工程做法 I, XXVIII–XXIX. Nominal dimensions in chi. Front faces +Z.
+function hallParts(cun,center){
+ const u=cun/10, pitch=11*u, step=2*pitch
+ const bays=[center-1,center-1,center,center-1,center-1]
+ const half=bays.reduce((a,b)=>a+b)*pitch/2
+ const xs=[-half]
+ for(const n of bays)xs.push(xs.at(-1)+pitch*n)
+ return {u,pitch,step,bays,xs,half,depth:8*step,height:70*u,eave:30*u}
+}
+
+function hall(shop,p,study){
+ const {u,pitch,step,bays,xs,half:A,depth,height,eave}=p
+ const {box,put,post,outline,sweep,beam,sheet,layer}=shop
+ const D=depth/2,base=10*u,top=base+height,seat=top-13*u
+ const zs=[-D,-3*step,-step,step,3*step,D]
+ const cache=new Map()
+ // Local horizontal coordinates along the eaves and out from the wall.
+ function bracket(x,z,angle,kind){
+  layer(kind)
+  const at=(a,y,b)=>V(a*u,y*u,b*u).applyAxisAngle(V(0,1,0),angle).add(V(x,seat,z))
+  function block(name,a,y,b,w,h,d){
+   const m=box(name,'jade',...at(a,y,b).toArray(),w*u,h*u,d*u,angle)
+   const key='block'+w
+   if(!cache.has(key))cache.set(key,new T.CylinderGeometry(.707,.47,1,4,1,false,Math.PI/4))
+   put(name+'底','deep',at(a,y-h*.53,b),cache.get(key),[w*u,h*.48*u,d*u]).rotation.y=angle
+   return m
+  }
+  function profile(name,c,pts,w,y,b,turn=0){
+   const key=name+turn
+   const pos=at(0,y,b)
+   if(!cache.has(key)){
+    const m=outline(name,c,pts.map(([a,h])=>[a*u,h*u]),w*u,...pos.toArray(),angle+turn)
+    cache.set(key,m.geometry)
+   }else put(name,c,pos,cache.get(key)).rotation.y=angle+turn
+  }
+  function arm(name,y,b,len,h){
+   const l=len/2
+   profile(name,'blue',[[-l,h],[l,h],[l,.56*h],[l-.38,.29*h],[l-1,0],[1-l,0],[.38-l,.29*h],[-l,.56*h]],b?1:1.24,y,b)
+   for(const s of signs)block(b?'三才升':'槽升',s*(l-.65),y+h+.26,b,1.3,.78,b?1.48:1.72)
+   box('彩畫','gold',...at(0,y+.66*h,b+.52).toArray(),(len-1)*u,.12*u,.25*u,angle)
+  }
+  block('大斗',0,1.32,0,4,1.8,3)
+  // Three outward steps. Seat heights and nose contours are approximate.
+  for(let i=1;i<=3;i++){
+   const y=2+(i-1)*2.3,k=i*3
+   profile(['','單翹','頭昂','二昂'][i],'jade',[[-k-1,2],[k+.85,2],[k+1.65,i===1?.5:-.72],[k+.7,0],[-k,0]],1,y,0,-Math.PI/2)
+   block('十八斗',0,y+2.27,k,1.48,.8,1.8)
+   if(i<3)block('十八斗',0,y+2.27,-k,1.48,.8,1.8)
+   if(i<3)arm(i===1?'正心瓜拱':'正心萬拱',y,0,i===1?6.2:9.2,2)
+   if(i>1)for(const s of signs)arm('單才瓜拱',y+.44,s*(k-3),6.2,1.4)
+  }
+  for(const s of signs){
+   arm('單才萬拱',7.04,s*3,9.2,1.4)
+   arm('單才萬拱',9.34,s*6,9.2,1.4)
+  }
+  arm('廂拱',9.34,9,7.2,1.4)
+  const column=kind==='柱頭科'
+  box(column?'桃尖梁':'螞蚱頭','deep',...at(0,9.8,column?-5:0).toArray(),(column?3:1)*u,2*u,(column?34:21.6)*u,angle)
+  box('撐頭木','jade',...at(0,11.6,0).toArray(),u,1.6*u,21.54*u,angle)
+ }
+ function facade(coords,offset,angle){
+  const at=(a,y,b=0)=>V(a,y,offset+b).applyAxisAngle(V(0,1,0),angle)
+  const width=coords.at(-1)-coords[0]
+  layer('frame')
+  for(const [y,dep,w,h,c,n] of [[-4,0,4,4,'blue','大額枋'],[-1,0,3,2,'jade','平板枋'],[-6,0,3,.48,'gold','彩畫'],[11,0,2,5,'red','正心枋'],[12,9,2,2,'red','挑檐枋'],[13,9,2.4,.45,'gold','彩畫']]){
+   box(n,c,...at(0,seat+y*u,dep*u).toArray(),width+2*Math.max(0,dep)*u,h*u,w*u,angle)
+  }
+  for(let i=0;i<coords.length;i++){
+   layer('frame')
+   const a=coords[i],edge=!i||i===coords.length-1
+   if(i<coords.length-1){
+    const mid=(a+coords[i+1])/2, span=coords[i+1]-a
+    for(const f of [-.26,0,.26]){
+     const center=at(mid+f*span,seat-4*u,2.02*u)
+     box('彩畫','deep',...center.toArray(),span*.24,2.7*u,.2*u,angle)
+     box('彩畫','gold',...at(mid+f*span,seat-4*u,2.17*u).toArray(),1.4*u,1.4*u,.18*u,angle).rotateZ(Math.PI/4)
+    }
+   }
+   if(!edge||!angle||angle===Math.PI){
+    const {x,z}=at(a,0)
+    layer('frame')
+    post('柱礎','shade',x,base,z,9*u,2*u)
+    post('檐柱','red',x,base+2*u,z,6*u,seat-base-4*u)
+    post('柱箍','ox',x,base+2*u,z,6.16*u,u)
+   }
+   const count=i===coords.length-1?1:Math.round((coords[i+1]-a)/pitch)
+   for(let j=0;j<count;j++){
+    const {x,z}=at(a+j*pitch,0)
+    bracket(x,z,angle,j?'平身科':edge&&!study?'角科':'柱頭科')
+   }
+  }
+ }
+ if(study){
+  if(study==='set')bracket(0,0,0,'平身科')
+  else facade(xs.slice(2,4),0,0)
+  return
+ }
+ layer('stone')
+ const X=A+eave,Z=D+eave
+ for(const [h,y,b,c] of [[2,1,3,'shade'],[6,5,1,'stone'],[2,9,3,'light']])
+  box('台明',c,0,y*u,0,2*(X+b*u),h*u,2*(Z+b*u))
+ for(const x of [0,-xs[4],xs[4]])for(let j=0;j<5;j++)
+  box('踏步','light',x,(j+1)*u,Z+(12-2*j)*u,(x?44:70)*u,(j+1)*2*u,2.6*u)
+ for(let i=0;i<4;i++)facade(i%2?zs:xs,i%2?A:D,i*Math.PI/2)
+ for(const s of signs)for(const t of signs)
+  bracket(s*A,t*D,Math.atan2(s,t),'角科')
+ // Recessed hall enclosure and pierced transoms behind the gallery.
+ const W=A-step,B=D-step
+ for(const s of signs){
+  layer('frame')
+  for(const x of [-W,...xs.slice(1,-1),W])post('金柱','red',x,base,s*B,6.8*u,top+step*.5-base)
+  layer('screens')
+  box('山牆','gable',s*W,base+height/2,0,3*u,height,2*B)
+  const line=[-W,...xs.slice(1,-1),W]
+  for(let i=1;i<line.length;i++){
+   const l=line[i-1],w=line[i]-l,n=i===3?6:4
+   for(let j=0;j<n;j++){
+    const x=l+w*(j+.5)/n,k=w/n
+    box('隔扇','ox',x,base+height/2,s*B,k-.12*u,height,1.1*u)
+    box('裙板','red',x,base+12*u,s*(B+.6*u),k-1.1*u,18*u,.4*u)
+    box('窗紙','cream',x,base+36*u,s*(B+.6*u),k-1.5*u,24*u,.3*u)
+    for(const dx of [-.25,0,.25])box('欞','red',x+dx*k,base+36*u,s*(B+.85*u),.38*u,24*u,.4*u)
+    for(const y of [26,31,36,41,46])box('欞','red',x,base+y*u,s*(B+.85*u),k,.42*u,.4*u)
+   }
+  }
+ }
+ // Nine longitudinal purlins, four runs from eaves to ridge.
+ const ridge=A-D
+ function rise(t){
+  const runs=t/step
+  return step*[.5,.7,.8,.9].reduce((v,s,i)=>v+s*Math.min(1,Math.max(0,runs-i)),0)
+ }
+ const H=t=>top+3*u+rise(t)
+ layer('frame')
+ for(let i=0;i<=4;i++){
+  const z=D-i*step,x=ridge+z,y=H(i*step)
+  for(const s of i===4?[1]:signs){
+   beam(i===4?'脊桁':'桁', 'ox',V(-x,y,s*z),V(x,y,s*z),4*u,4*u,true)
+   if(i<4)beam('山面桁','ox',V(s*x,y,-z),V(s*x,y,z),4*u,4*u,true)
+  }
+  if(!i)continue
+  for(const a of [-ridge,xs[2],xs[3],ridge]){
+   if(i<4)box(['','七架梁','五架梁','三架梁'][i],'red',a,y-5*u,0,7*u,7*u,2*z+5*u)
+   if(i>=2)for(const s of i===4?[1]:signs){
+    const low=H((i-1)*step)-2*u
+    post('瓜柱','wood',a,low,s*z,4.5*u,y-low-2*u,'cube')
+   }
+  }
+ }
+ layer('rafters')
+ // All four fields share a hip curve and matching corner lift.
+ for(let side=0;side<4;side++){
+  const end=side%2,flat=end?0:ridge,angle=side*Math.PI/2
+  function point(x,t,dy=0){
+   const y=t<eave?H(0)+.22*(t-eave):H(t-eave)
+   const curl=Math.max(0,(Math.abs(x)-flat-D+step)/(step+eave))
+   return V(x,y+3.5*u+dy+10*u*curl**3,(end?ridge:0)+Z-t).applyAxisAngle(V(0,1,0),angle)
+  }
+  layer('rafters')
+  const n=Math.floor((flat+Z)/(3*u))
+  for(let j=1-n;j<n;j++){
+   const x=j*(flat+Z)/n,len=Math.min(Z,flat+Z-Math.abs(x))
+   sweep('椽','deep',samples(9,t=>point(x,len*t,-u)),.7*u)
+   beam('椽頭','rafterEnd',point(x,0,-u),point(x,.5*u,-u),1.45*u)
+  }
+  // Adjacent fields must meet at the same ridge end and along the hip.
+  const hip=(t,h)=>point(flat+Z*(1-t),Z*t,h)
+  if(Math.abs(Math.abs(hip(1,0).x)-ridge)>1e-6||Math.abs(hip(1,0).z)>1e-6)throw Error('Ridge endpoint')
+  sweep('角梁','red',samples(26,t=>hip(t,-1.5*u)),1.75*u)
+  layer('roof')
+  sheet('瓦面','ochre',(a,t)=>point((2*a-1)*(flat+Z*(1-t)),Z*t),64,32)
+  for(const [dy,r,c] of [[-1,1,'red'],[0,.6,'gold']])
+   sweep('連檐',c,samples(70,t=>point((2*t-1)*(flat+Z),0,dy*u)),r*u)
+  const rolls=Math.round((flat+Z)/(2.45*u))
+  for(let i=1-rolls;i<rolls;i++){
+   const x=i*(flat+Z)/rolls,len=Math.min(Z,flat+Z-Math.abs(x))
+   sweep('筒瓦','glaze',samples(18,t=>point(x,len*t,.12*u)),.69*u)
+   beam('瓦當','glaze',point(x,-.5*u),point(x,.4*u),1.85*u,1.85*u,true)
+  }
+  for(const [h,r,c] of [[.9,1.7,'ochre'],[2.65,.83,'glaze']])
+   sweep('垂脊',c,samples(30,t=>hip(t,u*(h+3*(1-t)**22))),r*u)
+  for(let i=1;i<=5;i++){
+   const t=.025+i*.032
+   put('脊飾','glaze',hip(t,4.25*u),stock.ball,[2*u,3.2*u,2*u])
+  }
+ }
+ const y=H(D)+3.5*u
+ box('正脊','ochre',0,y+2*u,0,2*ridge,4*u,3.8*u)
+ for(const h of [1,4])beam('脊筒','glaze',V(-ridge,y+h*u,0),V(ridge,y+h*u,0),2*u,2*u,true)
+ for(const s of signs){
+  outline('正吻','glaze',[[-5,0],[3,0],[5,6],[4,9],[1,12],[-3,13],[0,10],[-2,6],[-5,4]].map(([x,z])=>[s*x*u,z*u]),5*u,s*ridge,y,0)
+ }
+}
+</script>
+<script>function nagare(shop,p){
+ const {span:L,depth,porch,d,post:w,floor:F,opening:H,rail,rafter:r}=p
+ const {layer,box,post,beam,outline,sheet,sweep,put}=shop
+ const a=L/2,b=depth/2,c=b+porch,R=a+3.9*d,B=b+2.35*d,J=b+1.9*d
+ const head=F+H,peak=head+8*d,front=c+2.8*d,back=b+3*d
+ const roof=(x,z,dy=0)=>V(x,peak-1.02*Math.abs(z)+.048*z*z*6/L+.42*d*(x/R)**6+dy,z)
+ layer('stone')
+ box('基壇','stone',0,.1,(front-back)/2,2*B+.9,.2,front+back)
+ const stairs=7,run=(c-J+1.65*d)/stairs,rise=(F-.2)/stairs
+ for(let i=0;i<stairs;i++)box('木階','wood',0,F-i*rise-.11,J+(i+.5)*run,1.45*a,.22,run+.025)
+ layer('frame')
+ for(const s of signs){
+  for(const z of [-b,b,c]){
+   const x=s*a,y=z===c?roof(x,c).y-2*d:head+d
+   post('礎石','shade',x,.2,z,1.45*d,.32,'cube')
+   post(z===c?'向拝柱':'身舎柱','wood',x,.52,z,z===c?w:d,y-.52,z===c?'cube':'round')
+   for(const h of [.54,y-.36])post('金具','edge',x,h,z,z===c?w+.025:d+.025,.12,z===c?'cube':'round')
+  }
+  for(const y of [F*.45,F-.38,head+.16]){
+   box('貫','wood',s*a,y,0,d*.56,d*.52,depth+1.1*d)
+   box('長押','rail',0,y,s*b,L+1.14*d,d*.52,d*.64)
+  }
+  // Close the gable at the wall line and carry the roof out past it.
+  const apex=peak-.48*d
+  outline('妻板','cream',[[-b,0],[b,0],[0,apex-head-2.55*d]],.14,s*a,head+2.55*d,0,Math.PI/2)
+  box('向拝繋梁','wood',s*a,roof(a,c).y-1.8*d,(b+c)/2,.48*d,.45*d,porch)
+  for(const z of [-b,b]){
+   for(const [y,len,h] of [[head+.9*d,1.3,.44],[head+1.46*d,2.8,.62],[head+2.15*d,3.6,.72]]){
+    const k=len*d/2
+    outline('肘木','wood',[[-k,0],[k,0],[k,-h*d*.45],[k*.55,-h*d],[-k*.55,-h*d],[-k,-h*d*.45]],d*.76,s*a,y,z)
+    box('斗','rail',s*a,y,z,.78*d,.54*d,1.68*d)
+   }
+  }
+  box('桁','wood',0,head+2.58*d,s*b,2*R,.75*d,.64*d)
+  box('母屋','wood',0,roof(0,s*b).y-.74*d,s*b,2*R,.74*d,.64*d)
+  for(const t of signs)post('束','wood',t*a,head+2.91*d,s*b,.48*d,roof(0,s*b).y-head-3.9*d,'cube')
+  box('梁','wood',s*a,head+2.85*d,0,d*.72,.66*d,depth+1.8*d)
+  post('束','wood',s*a,head+3*d,0,d*.68,4*d,'cube')
+  for(const t of signs)beam('叉首','wood',V(s*a,head+3*d,t*b),V(s*a,peak-d,0),.42*d)
+  for(const z of [-J+.23,J-.23])box('縁束','wood',s*(B-.28),F/2+.1,z,.32,F-.2,.32)
+  beam('階桁','rail',V(s*.61*a,F-.3,J),V(s*.61*a,.19,J+7*run),.29,.38)
+ }
+ box('棟木','rail',0,peak-.73*d,0,2*R,d*.64,d*.74)
+ const cy=roof(a,c).y
+ box('向拝桁','wood',0,cy-.81*d,c,2*R,.82*d,.57*d)
+ box('虹梁','wood',0,cy-1.73*d,c,L+w,.57*d,.52*d)
+ for(const s of signs)box('斗','rail',s*a,cy-1.27*d,c,1.38*d,.55*d,w)
+ layer('screens')
+ for(let i=-6;i<=6;i++){
+  const step=2*J/13
+  box('縁板','wood',0,F-.09,i*step,2*B,.18,step-.017)
+ }
+ for(const s of signs){
+  for(let i=0;i<12;i++)box('板壁','wood',s*a,F+H/2,-b+(i+.5)*depth/12,.16,H,depth/12)
+  box('板壁','wood',s*.39*L,F+H/2,b,.22*L,H,.22)
+  box('方立','rail',s*.278*L,F+H/2,b+.12,.2,H,.22)
+  box('扉','rail',s*.136*L,F+H/2,b,.26*L,H,.19)
+  for(let i=0;i<5;i++)box('扉板','wood',s*(i+.5)*.05*L,F+H/2,b+.105,.05*L-.014,H-.12,.04)
+  for(const y of [.13,.5,.87]){
+   box('八双金具','edge',s*.208*L,F+H*y,b+.16,.14*L,.12,.06)
+   for(const f of [.16,.22,.26])put('鋲','gold',V(s*f*L,F+H*y,b+.2),stock.ball,[.062,.062,.062])
+  }
+  box('金具','edge',s*.026*L,F+H*.45,b+.18,.21,.38,.07)
+  put('飾金具','gold',V(s*.026*L,F+H*.45,b+.24),stock.ball,[.17,.17,.1])
+ }
+ box('板壁','wood',0,F+H/2,-b,L,H,.2)
+ for(const z of [-b,b])box('小壁','cream',0,head+1.29*d,z,L-d,1.94*d,.13)
+ function railing(x,z,X,Z,count){
+  for(let i=0;i<=count;i++){
+   const u=i/count,px=x+(X-x)*u,pz=z+(Z-z)*u
+   post('束','wood',px,F,pz,rail,F*.42,'cube')
+   if(!i||i===count)post('金具','edge',px,F+F*.42,pz,rail*1.12,.12,'cube')
+  }
+  for(const y of [.09,.19,.36])beam('高欄','wood',V(x,F+y*F,z),V(X,F+y*F,Z),rail*.78,rail*.78,y===.36)
+ }
+ for(const s of signs){
+  railing(s*(B-.18),-J+.14,s*(B-.18),J-.14,6)
+  railing(s*(B-.18),J-.14,s*.77*a,J-.14,2)
+  for(const i of [0,1])beam('登高欄','wood',V(s*.74*a,F+F*(.18+.18*i),J),V(s*.74*a,.2+F*(.18+.18*i),J+7*run),rail*.84)
+  for(let j=0;j<4;j++)post('束','wood',s*.74*a,F-2*j*rise,J+2*j*run,rail,1.38,'cube')
+ }
+ railing(-B+.18,-J+.14,B-.18,-J+.14,7)
+ for(const end of [-back,front]){
+  layer('rafters')
+  for(let i=-15;i<=15;i++){
+   const x=R*i/16
+   for(let j=0;j<10;j++)beam('垂木','wood',roof(x,end*j/10,-.29*d),roof(x,end*(j+1)/10,-.29*d),r,r*1.22)
+   box('木口','cream',x,roof(x,end).y-.29*d,end,r,r*1.22,.06)
+  }
+  sweep('茅負','rail',samples(32,t=>roof((2*t-1)*R,end,-.29*d)),.21*d)
+  layer('roof')
+  sheet('屋根','roof',(u,v)=>roof((2*u-1)*R,v*end),32,30)
+  sheet('軒付','ox',(u,v)=>roof((2*u-1)*R,end,-v*.16*d),40,1)
+  for(let j=1;j<=Math.ceil(Math.abs(end)/.22);j++){
+   const z=end*j/Math.ceil(Math.abs(end)/.22)
+   sweep('葺足','cap',samples(26,t=>roof((2*t-1)*R,z)),.023)
+  }
+  for(const s of signs){
+   sheet('破風','wood',(u,v)=>roof(s*R,u*end,-v*d*.99),32,1)
+   for(const dy of [0,-.87*d])sweep('破風縁','rail',samples(24,t=>roof(s*R,end*t,dy)),.052)
+   sweep('覆輪','edge',samples(24,t=>roof(s*R,end*t,.055)),.096)
+  }
+ }
+ for(const [dy,w,c] of [[.12,.66,'edge'],[.32,.5,'cap'],[.51,.35,'roof']])
+  sweep('大棟',c,samples(30,t=>roof((2*t-1)*(R+.42),0,dy)),w/2)
+ for(const s of signs){
+  box('棟端','edge',s*(R+.18),peak+.58,0,.33,.92,.74)
+  box('飾金具','gold',s*(R+.36),peak+.58,0,.04,.28,.28).rotation.x=.785
+  outline('懸魚','wood',[[-.56,0],[.56,0],[.48,-.78],[.74,-1.11],[.33,-1.17],[0,-1.64],[-.33,-1.17],[-.74,-1.11],[-.48,-.78]],.13,s*(R+.08),peak,0,Math.PI/2)
+  put('六葉','gold',V(s*(R+.16),peak-.87,0),stock.ball,[.13,.41,.41])
+ }
+}
+</script>
+<script>// Japanese typology studies. Coordinates in nominal shaku. Front +Z.
+// Bay counts and profiles are experimental inputs, not a shared historical module.
+function japaneseParts(type,get){
+ const house=type==='shoin',farm=type==='minka'
+ const nx=house?2*Math.round(get('rooms',3,2,4)):farm?Math.round(get('bays',6,5,8)):2*Math.round(get('pairs',2,2,3))+1
+ const nz=house?2:farm?3:3
+ const span=get('span',house?6.3:farm?6:8,6,9)
+ const a=nx*span/2,b=nz*span/2
+ const floor=house?1.95:farm?1.5:3
+ const head=floor+(house?8:farm?8.4:12)
+ const pitch=farm?get('pitch',53,45,60):0
+ return {type,nx,nz,span,a,b,floor,head,pitch,open:get('open',.84,0,1)}
+}
+
+function japanese(shop,p){
+ const {box,beam,layer,post,put,outline,sweep,sheet}=shop
+ const {a,b,nx,nz,floor:F,head:H,span:L}=p
+ const house=p.type==='shoin',farm=p.type==='minka',temple=!house&&!farm
+ const wood=temple?'red':farm?'deep':'rail',trim=temple?'ox':farm?'ox':'deep'
+ const veranda=house?3.2:farm?0:4
+ const diameter=house?.46:farm?.62:1.22
+ const X=i=>-a+i*L,Z=j=>-b+j*L
+ for(const [name,color] of Object.entries({mat:0xb6ad78,border:0x3e4943,paper:0xfff4d8,earth:0x978167,
+  reed:0x937044,cut:0x755339,straw:0xb7955c,bronze:0x405755,ink:0x424540})){
+  palette[name]=color
+  materials[name]??=materials.wood.clone()
+ }
+ layer('base')
+ if(temple){
+  for(const [y,h,x,c] of [[.22,.44,7,'shade'],[.67,.46,6.5,'stone'],[1,.22,6.8,'light']])
+   box('基壇',c,0,y,0,2*(a+x),h,2*(b+x))
+ }else box('土台下','stone',0,.1,0,2*(a+veranda+.5),.2,2*(b+veranda+.5))
+ const ground=temple?1.11:.2
+ const sill=F-.36
+ const xs=samples(nx,t=>(2*t-1)*a),zs=samples(nz,t=>(2*t-1)*b)
+ function column(x,z){
+  layer('frame')
+  post('礎石','shade',x,ground,z,1.55*diameter,.38,temple?'round':'cube')
+  post(temple?'丸柱':'角柱',wood,x,ground+.38,z,diameter,H-ground-.38,temple?'round':'cube')
+  if(temple){
+   post('根巻','edge',x,ground+.38,z,1.25,.44)
+   post('金具','gold',x,H-1.45,z,1.25,.1)
+  }
+ }
+ // Each cross-frame is built around its own pair of posts.
+ for(let i=0;i<=nx;i++){
+  const x=X(i)
+  for(let j=0;j<=nz;j++)if(!i||i===nx||!j||j===nz||(farm?i===2:house?i%2===0:true))column(x,Z(j))
+  layer('frame')
+  box('梁',trim,x,H-.31,0,diameter,.64,2*b+1.4)
+  if(!farm||i>=2)box('大引',wood,x,sill,0,.47,.53,2*(b+veranda))
+ }
+ for(const z of zs){
+  box('桁',wood,0,H-.26,z,2*a+1,.58,diameter)
+  if(!farm)box('土台',trim,0,sill,z,2*a+.55,.48,.51)
+  else box('土台',trim,L,sill,z,2*a-2*L,.48,.51)
+ }
+ if(!farm){
+  layer('deck')
+  for(const s of signs){
+   for(let j=1;j<nz;j++)post('縁束',trim,s*(a+veranda-.35),ground,Z(j),.43,F-ground-.16,'cube')
+   for(let i=0;i<6;i++){
+    const k=veranda*(i+.5)/6
+    box('縁板','wood',0,F-.1,s*(b+k),2*(a+veranda),.2,veranda/6-.014)
+    box('縁板','wood',s*(a+k),F-.1,0,veranda/6-.014,.2,2*b)
+   }
+   for(const x of [...xs,-a-veranda+.35,a+veranda-.35])
+    post('縁束',trim,x,ground,s*(b+veranda-.35),.43,F-ground-.16,'cube')
+   box('縁框',wood,0,sill,s*(b+veranda-.19),2*(a+veranda),.5,.4)
+   box('縁框',wood,s*(a+veranda-.19),sill,0,.4,.5,2*b)
+  }
+ }
+ // Sliding pairs share two tracks. The open leaf moves behind the other.
+ function panel(x,z,angle,width,height,y,style,open=0){
+  const paper=style==='障子',solid=style==='板戸'
+  const count=solid?1:2,w=width/count
+  for(let k=0;k<count;k++){
+   const offset=(k-.5*(count-1))*w+(k?0:open*w)
+   function part(n,c,dx,dy,out,sx,sy,sz){
+    const pos=V(dx+offset,y+dy,out+.17*k).applyAxisAngle(V(0,1,0),angle)
+    box(n,c,x+pos.x,pos.y,z+pos.z,sx,sy,sz,angle)
+   }
+   part(style,solid?wood:'paper',0,height/2,0,w-.025,height,.11)
+   for(const s of signs){
+    part('框',trim,s*(w/2-.06),height/2,.06,.12,height,.14)
+    part('桟',trim,0,height/2+s*(height/2-.11),.06,w,.22,.14)
+   }
+   if(paper){
+    part('腰板',wood,0,.44,.087,w,.88,.06)
+    for(let j=1;j<4;j++)part('組子',wood,(j/4-.5)*w,height/2+.4,.085,.047,height-.8,.058)
+    for(let j=0;j<8;j++)part('組子',wood,0,.88+j*(height-.88)/8,.085,w,.055,.058)
+   }else if(solid){
+    for(let j=1;j<9;j++)part('羽目板',trim,(j/9-.5)*w,height/2,.07,.045,height,.06)
+   }else part('引手','ink',k?w*.38:-w*.38,height*.45,.11,.12,.32,.12)
+  }
+ }
+ function exterior(x,z,angle,i,front){
+  layer('screens')
+  const doorH=house?6.1:farm?6.5:8.8
+  const stripe=(n,c,y,h,d,len=L)=>box(n,c,x,y,z,len,h,d,angle)
+  stripe('小壁',farm?'rail':'paper',(F+doorH+H)/2,H-F-doorH,.21)
+  stripe('長押',wood,F+doorH,.32,.6)
+  if(temple){
+   const central=front&&i===Math.floor(nx/2)
+   if(central){
+    for(const s of signs){
+     const cx=x+s*L/4
+     box('桟唐戸','ox',cx,F+doorH/2,z,L/2-.05,doorH,.34)
+     for(const y of [1.2,4.4,7.6]){
+      box('桟','red',cx,F+y,z+.2,L/2,.34,.14)
+      for(const t of signs)put('鋲','gold',V(cx+t*L*.18,F+y,z+.3),stock.ball,[.18,.18,.14])
+     }
+    }
+   }else{
+    stripe('腰壁','paper',F+1.1,2.2,.25)
+    stripe('連子窓','edge',F+5.5,6.6,.22)
+    for(let j=1;j<19;j++){
+     const t=L*(j/19-.5)
+     box('連子','red',x+t*Math.cos(angle),F+5.5,z-t*Math.sin(angle),.19,6.6,.37,angle)
+    }
+    for(const y of [2.2,5.5])stripe('貫',wood,F+y,.32,.5)
+   }
+  }else if(farm&&front&&i===1){
+   panel(x-L*.27,z,angle,L*.46,F+doorH-ground,ground,'板戸')
+  }else panel(x,z,angle,L,doorH,F,front&&(!farm||i>=2)?'障子':'板戸',front&&!farm&&i%2===0?p.open:0)
+ }
+ for(const s of signs){
+  for(let i=0;i<nx;i++)exterior(X(i+.5),s*b,s===1?0:Math.PI,i,s===1)
+  for(let j=0;j<nz;j++)exterior(s*a,Z(j+.5),s*Math.PI/2,j,false)
+ }
+ layer('floor')
+ if(house){
+  // Eight mats per two-bay room with a central pair and six perimeter mats.
+  for(let i=0;i<nx;i+=2){
+   layer('floor')
+   const cx=X(i+1),w=L/2
+   for(const [dx,dz,turn] of [[-1,-1.5,0],[1,-1.5,0],[-1,1.5,0],[1,1.5,0],
+     [-1.5,0,1],[-.5,0,1],[.5,0,1],[1.5,0,1]]){
+    const x=cx+dx*w,z=dz*w
+    box('畳','mat',x,F-.1,z,L,.2,w,turn*Math.PI/2)
+    for(const s of signs)box('畳縁','border',x+s*turn*(w/2-.05),F,z+s*(1-turn)*(w/2-.05),L,.024,.095,turn*Math.PI/2)
+   }
+   layer('screens')
+   if(i)for(const s of signs)panel(X(i),s*L/2,Math.PI/2,L,6.1,F,'襖',p.open)
+  }
+  layer('screens')
+  const alcove=X(nx-1.5)
+  box('床の間','wood',alcove,F+.18,-b+.85,L,.36,1.7)
+  box('掛軸','paper',alcove,F+3.5,-b+.25,1.93,4.6,.08)
+  box('墨絵','ink',alcove,F+3.8,-b+.32,.17,2.4,.08)
+  for(const s of signs)box('違い棚',trim,X(nx-.5)+s*L*.16,F+3+s*.58,-b+.68,L*.6,.16,1.32)
+  layer('base')
+  for(let j=0;j<3;j++)box('沓脱石','stone',-a+L*.4,j*.225+.24,b+veranda+(2.55-j)*.95,5-j*.36,.48+j*.45,1.05)
+ }else if(farm){
+  box('土間','earth',X(1),.24,0,2*L,.22,2*b)
+  box('床板','wood',L,F-.12,0,2*a-2*L,.24,2*b)
+  box('上がり框','rail',X(2),F/2,0,.34,F,2*b)
+  box('腰板',wood,0,F/2,-b,2*a,F,.22)
+  for(const s of signs)box('腰板',wood,s*a,F/2,0,.22,F,2*b)
+  // Split the front plinth at the earthen entrance.
+  box('腰板',wood,L,F/2,b,2*a-2*L,F,.22)
+  box('腰板',wood,X(.5),F/2,b,L,F,.22)
+  box('囲炉裏','ox',X(3),F+.04,0,3.8,.1,3.8)
+  box('灰','shade',X(3),F+.1,0,3.2,.08,3.2)
+  layer('screens')
+  for(let j=0;j<3;j++)panel(X(nx-2),Z(j+.5),Math.PI/2,L,6.5,F,'襖',.8)
+ }else{
+  box('床板','wood',0,F-.12,0,2*a,.24,2*b)
+  for(let i=0;i<7;i++){
+   const h=i<4?ground+(F-ground)*(4-i)/4:ground*(7-i)/4
+   box(i<4?'木階':'石階',i<4?'wood':'stone',0,h/2,b+veranda+.37+i*.75,L*1.35,h,.76)
+  }
+  function rail(a,b,n){
+   for(let i=0;i<=n;i++){
+    const q=a.clone().lerp(b,i/n)
+    post('束','red',q.x,F,q.z,.28,2.4,'cube')
+    if(i===0||i===n)put('擬宝珠','bronze',V(q.x,F+2.58,q.z),stock.ball,[.5,.65,.5])
+   }
+   for(const h of [.5,1.32,2.2]){
+    const dy=V(0,h,0)
+    beam('高欄','red',a.clone().add(dy),b.clone().add(dy),.22,.22,h===2.2)
+   }
+  }
+  const x=a+veranda-.4,z=b+veranda-.4
+  for(const s of signs){
+   rail(V(s*x,F,z),V(s*x,F,-z),9)
+   rail(V(s*x,F,z),V(s*L*.72,F,z),6)
+  }
+  rail(V(x,F,-z),V(-x,F,-z),12)
+ }
+ if(farm)farmRoof(shop,p)
+ else tiledRoof(shop,p,temple)
+}
+
+function tiledRoof(shop,p,temple){
+ const {layer,box,post,outline,beam,put,sheet,sweep}=shop
+ const {a,b,head:H,nx,nz,span:L}=p
+ const over=temple?7.6:4.6,B=b+over,A=a+over
+ const hip=temple?B:over-1, ridge=A-hip
+ const color=temple?'red':'rail',cap=temple?H+2.25:H+.24
+ const slope=temple?.24:.46
+ const height=t=>cap+1.06+(t-over)*(slope+.28*(t+over)/B)
+  +(temple?2.15*Math.max(0,1-t/over)**2:0)
+ const peak=height(B)
+ layer('frame')
+ if(temple){
+  for(let j=1;j<nz;j++)for(let i=1;i<nx;i++)
+   post('柱上束','red',i*L-a,H,j*L-b,1,cap-H,'cube')
+  function cross(x,z){
+   post('大斗','ox',x,H,z,1.62,.72,'cube')
+   for(const turn of [0,Math.PI/2]){
+    outline('肘木','red',[[-2.1,.75],[2.1,.75],[2.1,.38],[1.47,0],[-1.47,0],[-2.1,.38]],.6,x,H+.59,z,turn)
+    for(const i of [-1,0,1]){
+     if(turn&&i===0)continue
+     box('巻斗','cream',x+1.58*i*Math.cos(turn),H+1.57,z+1.58*i*Math.sin(turn),.7,.55,.7)
+    }
+   }
+  }
+  for(const s of signs){
+   for(let i=0;i<=nx;i++)cross(-a+i*L,s*b)
+   for(let j=1;j<nz;j++)cross(s*a,-b+j*L)
+   for(const k of [0,1.58]){
+    box('丸桁','red',0,cap-k*.43,s*(b+k),2*a+4,.72,.73)
+    box('丸桁','red',s*(a+k),cap-k*.43,0,.73,.72,2*b+4)
+   }
+  }
+ }
+ // The exposed lower purlins share the hip break with the roof shell.
+ for(let i=0;i<=nx;i++){
+  const x=i*L-a
+  const run=Math.min(B,A-Math.abs(x))
+  box('小屋梁',color,x,cap,0,.53,.68,2*b+1)
+  for(const z of [0,-b/2,b/2]){
+   if(temple&&Math.abs(x)>A-B+Math.abs(z)+.01)continue
+   const h=height(Math.min(run,B-Math.abs(z)))-cap-.78
+   if(h>0)post('小屋束',color,x,cap,z,.45,h,'cube')
+  }
+ }
+ if(temple)for(const s of signs){
+  const x=s*ridge
+  box('梁','red',x,cap,0,.64,.68,2*b+1)
+  for(const z of [0,-b/2,b/2])post('小屋束','red',x,cap,z,.52,height(B-Math.abs(z))-cap-.78,'cube')
+ }
+ for(const z of [-b,-b/2,0,b/2,b]){
+  const t=B-Math.abs(z)
+  box(z?'母屋':'棟木',color,0,height(t)-.78,z,2*(A-Math.min(t,hip)),.53,.54)
+ }
+ if(temple)for(const s of signs)for(const t of signs){
+  beam('登梁','ox',V(s*a,cap,t*b),V(s*ridge,peak-.73,0),.59)
+  box('桁','red',s*(ridge+b/2),height(B-b/2)-.78,0,.5,.53,b)
+ }
+ layer('roof')
+ if(!temple)for(const s of signs){
+  const g=B-hip,x=s*ridge,y=height(hip)
+  outline('妻壁','paper',[[-g,0],[g,0],[0,peak-y]],.2,x,y,0,Math.PI/2)
+  box('妻梁','deep',x,y+.12,0,.4,.34,2*g)
+  post('束','deep',x,y,0,.37,peak-y,'cube')
+  for(const t of signs){
+   beam('叉首','deep',V(x,y,t*g*.6),V(x,peak-.35,0),.26)
+   for(const dy of [-.25,.05])sweep('破風',dy<0?'paper':'edge',samples(16,q=>V(x+s*.23,height(hip+q*g)+dy,t*g*(1-q))),.22)
+  }
+  outline('懸魚','deep',[[-.45,0],[.45,0],[.3,-.8],[.56,-1],[0,-1.66],[-.56,-1],[-.3,-.8]],.18,x+s*.46,peak,0,Math.PI/2)
+ }
+ for(let i=0;i<4;i++){
+  const end=i%2,wide=end?B:A,deep=end?A:B,run=end?hip:B
+  const point=(x,t,h=0)=>{
+   const curl=Math.max(0,(Math.abs(x)-wide+over)/over)
+   return V(x,height(t)+h+(temple?1.36:.45)*curl**3,deep-t).applyAxisAngle(V(0,1,0),i*Math.PI/2)
+  }
+  const at=(u,t,h=0)=>point((2*u-1)*(wide-Math.min(t,hip)),t,h)
+  layer('rafters')
+  const count=Math.floor(wide/.72)
+  for(let j=1-count;j<count;j++){
+   const x=wide*j/count,len=!end&&wide-Math.abs(x)>=hip?run:Math.min(run,wide-Math.abs(x))
+   sweep('垂木',color,samples(12,t=>point(x,t*len,-.37)),.145)
+   beam('木口',temple?'cream':'wood',point(x,-.06,-.35),point(x,.12,-.35),.25,.34)
+  }
+  sweep('隅木',color,samples(16,t=>at(1,t*hip,-.34)),.34)
+  layer('roof')
+
+  for(const [start,stop] of [[0,Math.min(run,hip)],[hip,run]]){
+   if(stop<=start)continue
+   sheet('野地板','rail',(u,t)=>at(u,start+(stop-start)*t,-.15),48,20)
+   sheet('屋根','roof',(u,t)=>at(u,start+(stop-start)*t),48,20)
+  }
+  for(const [h,c] of [[-.22,'paper'],[0,'edge']])sweep('茅負',c,samples(60,q=>at(q,0,h)),.13)
+  if(temple){
+   const m=Math.ceil(wide/.62)
+   for(let j=1-m;j<m;j++){
+    const x=j*wide/m,len=Math.min(run,wide-Math.abs(x))
+    sweep('丸瓦','cap',samples(16,t=>point(x,t*len)),.167)
+    beam('軒丸瓦','ridge',point(x,-.21),point(x,.05),.44,.44,true)
+   }
+  }else{
+   for(let j=.42;j<run;j+=.42)sweep('葺足','cap',samples(36,q=>at(q,j)),.033)
+  }
+  for(const dy of [.12,.42])sweep('隅棟','edge',samples(32,q=>at(1,q*hip,dy)),dy===.12?.3:.18)
+ }
+ for(let j=0;j<(temple?5:3);j++){
+  const y=peak+j*.25
+  sweep('大棟',j%2?'roof':'edge',samples(32,t=>V((ridge+.45)*(2*t-1),y+.42*(2*t-1)**8,0)),.43-j*.04)
+ }
+ for(const s of signs){
+  const x=s*(ridge+.4)
+  box('棟端','edge',x,peak+.73,0,.65,temple?1.8:1.2,1.07)
+  if(temple){
+   put('鬼瓦','cap',V(x,peak+1.51,0),stock.ball,[1.12,1.36,1.68])
+   for(const z of signs)put('鬼瓦','ridge',V(x,peak+1,z*.74),stock.ball,[.94,.97,.94])
+  }
+ }
+}
+
+function farmRoof(shop,p){
+ const {box,layer,beam,post,sheet,put}=shop
+ const {a,b,nx,span:L,head:H,pitch}=p
+ const slope=Math.tan(pitch*Math.PI/180),peak=H+slope*b,edge=b+1.7
+ const y=z=>peak-Math.abs(z)*slope
+ layer('frame')
+ for(let i=0;i<=nx;i++){
+  const x=i*L-a
+  for(const s of signs){
+   beam('扠首','deep',V(x,H,s*b),V(x,peak+.5,-s*.5/slope),.58,.58,true)
+   for(const t of [.08,.38,.69])put('縄','straw',V(x,y(t*b),t*b*s),stock.ball,[.94,.94,.94])
+  }
+  for(const h of [.38,.69])box('合掌梁','deep',x,y(h*b),0,.47,.46,2*b*h+.54)
+ }
+ for(const s of signs)for(let j=0;j<=5;j++){
+  const z=s*b*j/5
+  if(j||s===1)beam('母屋','rail',V(-a-1,y(z)+.23,z),V(a+1,y(z)+.23,z),.32,.32,true)
+ }
+ layer('attic')
+ for(const s of signs){
+  const x=s*(a+.36)
+  for(let j=-20;j<=20;j++){
+   const z=j*b/21,h=y(z)-H
+   const cut=Math.abs(z)<b*.47&&Math.abs(z)>b*.026
+   if(!cut)box('妻板','rail',x,H+h/2,z,.19,h,b/21-.015)
+   else{
+    let last=H
+    for(const f of [.69,.38]){
+     const low=y(b*f)+.22
+     if(low+1.97>=y(z)||Math.abs(z)>b*(f===.69?.47:.19))continue
+     box('妻板','rail',x,(low+last)/2,z,.19,low-last,b/21-.015)
+     last=low+1.97
+    }
+    box('妻板','rail',x,(last+y(z))/2,z,.19,y(z)-last,b/21-.015)
+   }
+  }
+  for(const f of [.69,.38]){
+   box('貫','ox',x,y(b*f),0,.49,.38,2*b*f)
+   box('鴨居','ox',x,y(b*f)+2.24,0,.46,.24,2*(b*f-2.24/slope))
+  }
+  post('束','deep',x,H,0,.44,peak-H,'cube')
+  for(const f of [.69,.38]){
+   const low=y(b*f)+.22
+   const w=b*(f===.69?.47:.19)
+   box('窓奥','ink',x-s*.24,low+.98,0,.09,1.96,2*w)
+   for(const t of signs)box('窓枠','deep',x,low+.98,t*w,.35,2.1,.22)
+  }
+ }
+ layer('roof')
+ // Fixed seed gives the thatch a stable cut edge and fine streaks down-slope.
+ let state=321
+ const rand=()=> (state=state*16807%2147483647)/2147483647
+ const map=texture(1024,(ctx,n)=>{
+  ctx.fillStyle='#997950';ctx.fillRect(0,0,n,n)
+  for(let i=0;i<42000;i++){
+   ctx.fillStyle=rand()<.5?'#422c1840':'#ffe6b73d'
+   ctx.fillRect(rand()*n,rand()*n,1.4,rand()*180)
+  }
+ })
+ map.encoding=T.sRGBEncoding
+ shop.thatch=map
+ palette.reed=0xffffff
+ const end=a+2.25
+ for(const s of signs){
+  const pt=(x,z,h)=>V(x,y(z)+h,s*z)
+  const face=sheet('茅葺','reed',(u,v)=>pt((2*u-1)*end,v*edge,2.05),64,32)
+  const uv=[]
+  for(let j=0;j<=64;j++)for(let k=0;k<=32;k++)uv.push(j/32,k/32)
+  face.geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  sheet('茅下地','cut',(u,v)=>pt((2*u-1)*end,v*edge,.6),2,2)
+  sheet('軒付','cut',(u,v)=>pt((2*u-1)*end,edge,.6+v*1.45),2,2)
+  for(const t of signs){
+   sheet('ケラバ','cut',(u,v)=>pt(t*end,u*edge,.6+v*1.45),2,2)
+   beam('破風','deep',pt(t*(end-.27),0,.49),pt(t*(end-.27),edge,.49),.32)
+  }
+  for(let j=0;j<440;j++){
+   const x=(2*rand()-1)*end
+   box('茅端',rand()<.5?'straw':'cut',x,y(edge)+1.32,s*edge,.044,1.38+rand()*.18,.068)
+  }
+ }
+ for(const s of signs)box('棟押え','deep',0,peak+1.81,s*.42,2*end+.5,.38,.38)
+ for(let i=0;i<=nx;i++){
+  const x=i*L-a
+  beam('烏踊り','rail',V(x,peak+1.67,-1.36),V(x,peak+1.67,1.36),.3)
+ }
+}
+</script>
+<script>// Shared by Studio and Atlas. Dimensions are in the generator's native units.
+const traditions={
+ song:{name:'宋式樓閣 · Song pavilion'},
+ qing:{name:'四角攢尖亭 · Square pavilion',source:'工程做法 · Vol. 22',url:'https://www.shidianguji.com/book/JZ001/chapter/1l6pccxcmrmdr',
+  note:'Column and purlin sizes follow the pavilion span. Corner lift, tiles and paint are illustrative.',
+  controls:{bayWidth:['面闊 · Span',10,9,14,.5],cornerLift:['起翹 · Corner lift',.94,.4,1.4,.02]}},
+ hall:{name:'九檁廡殿 · Imperial hall',source:'工程做法 · Vol. 1',url:'https://www.shidianguji.com/book/JZ001/chapter/1l6pcc0ho8sv7',
+  note:'Bracket centers are 11 doukou apart. The central bay has one more interval than the adjoining bays. Corner sets and concealed cuts are schematic.',
+  controls:{doukou:['斗口 · Module',2.5,2,3,.5,'寸 cun'],intervals:['明間間距數 · Center intervals',7,6,8,1,'']}},
+ nagare:{name:'一間社流造 · Nagare shrine',source:'新編雛形 · Note 11',url:'https://www.jstage.jst.go.jp/article/aija/78/683/78_213/_pdf#page=9',
+  note:'The principal post diameter is one tenth of the bay width. Porch depth changes the run of the front roof.',
+  controls:{bayWidth:['柱間 · Bay width',6,5,8,.1],porchRatio:['向拝 · Porch / bay',55,45,80,1,'%']}},
+ shoin:{name:'書院造 · Shoin residence',source:'JAANUS · Shoin-zukuri',url:'https://aisf.or.jp/~jaanus/deta/sOri2/shoinzukuri.htm',
+  note:'Each room adds two bays and eight nominal mats. Slide the screens and use the rooms view to see the partitions.',
+  controls:{rooms:['室數 · Rooms',3,2,4,1,''],bayWidth:['柱間 · Bay width',6.3,6,9,.1],screensOpen:['障子 · Screens open',84,0,100,1,'%']}},
+ wayo:{name:'和様仏堂 · Wayō hall',source:'JAANUS · Demitsudo',url:'https://www.aisf.or.jp/~jaanus/deta/d/demitsudo.htm',
+  note:'Add bays in pairs to preserve the central doorway. The crossed bracket arms share a central bearing block.',
+  controls:{frontBays:['正面 · Front bays',5,5,7,2,''],bayWidth:['柱間 · Bay width',8,6,9,.1]}},
+ minka:{name:'合掌造 · Gasshō farmhouse',source:'JAANUS · Gasshō-zukuri',url:'https://www.aisf.or.jp/~jaanus/deta/g/gasshouzukuri.htm',
+  note:'The first two bays keep their earthen floor. Changing the roof pitch changes the paired timbers and the attic height.',
+  controls:{frontBays:['正面 · Front bays',6,5,8,1,''],bayWidth:['柱間 · Bay width',6,6,9,.1],roofAngle:['屋根 · Roof pitch',53,45,60,1,'°']}}
+}
+function modelPicker(select){
+ for(const [label,ids] of [['中國 · Song',['song']],['中國 · Qing',['qing','hall']],['日本 · Japan',['nagare','shoin','wayo','minka']]]){
+  const group=document.createElement('optgroup')
+  group.label=label
+  for(const id of ids)group.append(new Option(traditions[id].name,id))
+  select.append(group)
+ }
+}
+function studySettings(model,params=new URLSearchParams()){
+ const settings={model}
+ for(const [key,[,value,min,max,step]] of Object.entries(traditions[model].controls||{})){
+  const raw=params.has(key)?Number(params.get(key)):value
+  const x=Number.isFinite(raw)?Math.max(min,Math.min(max,raw)):value
+  settings[key]=+(min+Math.round((x-min)/step)*step).toFixed(3)
+ }
+ return settings
+}
+function studyUnit(model){
+ return ['qing','hall'].includes(model)?'chi':'shaku'
+}
+function studyNotes(model){
+ const m=traditions[model]
+ return '<p>試作 · Experimental model</p><p>'+m.note+'</p><p>尺寸及榫卯部分為示意。<br>Profiles, joints and finishes include illustrative choices. Measurements describe model bounds. One '+studyUnit(model)+' is displayed as approximately 30 cm.</p><p><a target="_blank" rel="noopener" href="'+m.url+'">'+m.source+' ↗</a></p>'+
+ (model==='hall'?'<p><a target="_blank" rel="noopener" href="https://www.shidianguji.com/book/JZ001/chapter/1l6pcd59bpn37">斗科安裝 · Vol. 29 ↗</a></p>':'')
+}
+const studyLayers={
+ stone:'基座 · Foundation',base:'基座 · Foundation',floor:'地板 · Floor',deck:'外廊 · Veranda',frame:'木架 · Frame',
+ 柱頭科:'柱頭科 · Column brackets',平身科:'平身科 · Bay brackets',角科:'角科 · Corner brackets',
+ screens:'隔扇與牆 · Enclosure',attic:'閣樓 · Attic',rafters:'椽架 · Rafters',roof:'屋面 · Roof'
+}
+const memberNames={
+ 台明:'Platform',踏步:'Steps',柱礎:'Column base',檐柱:'Eave column',柱箍:'Collar',檐枋:'Eave tie',墊板:'Packing board',彩畫:'Painted trim',花梁頭:'Beam head',檐桁:'Eave purlin',金桁:'Inner purlin',抹角梁:'Diagonal beam',金枋:'Inner tie',檐椽:'Eave rafter',飛檐椽:'Flying rafter',椽頭:'Rafter tip',角梁:'Hip beam',望板:'Roof board',連檐:'Fascia',筒瓦:'Tile roll',瓦當:'Tile end',瓦釘:'Tile pin',垂脊:'Hip ridge',雷公柱:'King post',承梁:'Support beam',寶頂:'Finial',
+ 大額枋:'Architrave',平板枋:'Bearing plate',正心枋:'Central tie',挑檐枋:'Projecting tie',大斗:'Main block',大斗底:'Block foot',單翹:'Projecting arm',十八斗:'Outer block',十八斗底:'Outer block foot',正心瓜拱:'Short central arm',槽升:'Slotted block',槽升底:'Slotted block foot',頭昂:'First descending arm',正心萬拱:'Long central arm',單才瓜拱:'Short cross arm',三才升:'Small block',三才升底:'Small block foot',二昂:'Second descending arm',單才萬拱:'Long cross arm',廂拱:'Outer arm',螞蚱頭:'Projecting head',撐頭木:'Head support',桃尖梁:'Projecting beam',金柱:'Inner post',山牆:'End wall',隔扇:'Panel',裙板:'Lower panel',窗紙:'Window paper',欞:'Lattice',桁:'Purlin',山面桁:'End purlin',七架梁:'Seven-purlin beam',五架梁:'Five-purlin beam',瓜柱:'Strut',三架梁:'Three-purlin beam',脊桁:'Ridge purlin',椽:'Rafter',瓦面:'Roof surface',脊飾:'Ridge ornament',正脊:'Main ridge',脊筒:'Ridge roll',正吻:'Ridge end',
+ 基壇:'Platform',木階:'Timber step',礎石:'Base stone',身舎柱:'Main post',金具:'Fitting',向拝柱:'Porch post',貫:'Through tie',長押:'Horizontal rail',妻板:'Gable board',向拝繋梁:'Porch tie',肘木:'Bracket arm',斗:'Bearing block',母屋:'Purlin',束:'Short post',梁:'Beam',叉首:'Raking strut',縁束:'Veranda post',階桁:'Stringer',棟木:'Ridge beam',向拝桁:'Porch beam',虹梁:'Rainbow beam',縁板:'Veranda board',板壁:'Board wall',方立:'Door jamb',扉:'Door',扉板:'Door board',八双金具:'Strap fitting',鋲:'Stud',飾金具:'Decorative fitting',小壁:'Transom',高欄:'Railing',登高欄:'Stair rail',垂木:'Rafter',木口:'End grain',茅負:'Eave fascia',屋根:'Roof surface',軒付:'Eave edge',葺足:'Roof course',破風:'Bargeboard',破風縁:'Bargeboard trim',覆輪:'Edge cap',大棟:'Ridge',棟端:'Ridge end',懸魚:'Gable pendant',六葉:'Rosette',
+ 土台下:'Foundation',角柱:'Square post',大引:'Floor girder',土台:'Sill',縁框:'Veranda edge',板戸:'Plank door',框:'Frame',桟:'Rail',羽目板:'Boarding',障子:'Shōji panel',腰板:'Lower board',組子:'Lattice',畳:'Tatami',畳縁:'Mat border',襖:'Fusuma panel',引手:'Pull',床の間:'Alcove',掛軸:'Scroll',墨絵:'Ink detail',違い棚:'Staggered shelf',沓脱石:'Stepping stone',小屋梁:'Roof beam',小屋束:'Roof post',妻壁:'Gable wall',妻梁:'Gable beam',隅木:'Hip rafter',野地板:'Roof decking',隅棟:'Hip ridge',
+ 丸柱:'Round post',根巻:'Foot binding',腰壁:'Dado',連子窓:'Lattice window',連子:'Window bar',桟唐戸:'Panel door',床板:'Floorboard',石階:'Stone step',擬宝珠:'Finial',柱上束:'Post extension',巻斗:'Small block',丸桁:'Eave purlin',登梁:'Sloping beam',丸瓦:'Round tile',軒丸瓦:'Eave tile',鬼瓦:'Ridge ornament',土間:'Earthen floor',上がり框:'Threshold',囲炉裏:'Hearth',灰:'Ash',扠首:'Paired roof timber',縄:'Lashing',合掌梁:'Attic beam',鴨居:'Lintel',窓奥:'Window recess',窓枠:'Window frame',茅葺:'Thatch',茅下地:'Thatch backing',ケラバ:'Gable edge',茅端:'Cut reed',棟押え:'Ridge batten',烏踊り:'Transverse ridge timber'
+}
+function buildStudy(c){
+ const s=workshop()
+ let w,d,projection
+ if(c.model==='hall'){
+  for(const [key,value] of Object.entries({ochre:0xb66b20,glaze:0xf5ab32})){
+   palette[key]=value
+   materials[key]??=materials.gold.clone()
+  }
+  const p=hallParts(c.doukou,c.intervals)
+  hall(s,p)
+  w=p.half;d=p.depth/2;projection=p.eave
+ }else if(c.model==='qing'){
+  const p=qingParts(c.bayWidth)
+  qing(s,p,c.cornerLift)
+  w=d=p.span/2;projection=p.eave
+ }else if(c.model==='nagare'){
+  const p=nagareParts(c.bayWidth,c.porchRatio/100)
+  nagare(s,p)
+  w=p.span/2;d=p.depth/2;projection=4*p.d
+ }else{
+  const args={span:c.bayWidth,rooms:c.rooms,open:c.screensOpen/100,pairs:(c.frontBays-1)/2,bays:c.frontBays,pitch:c.roofAngle}
+  const p=japaneseParts(c.model,k=>args[k])
+  japanese(s,p)
+  w=p.a;d=p.b;projection=c.model==='shoin'?4.6:c.model==='wayo'?7.6:2.25
+ }
+ return {...s,w,d,projection}
+}
+// Keep repeated timber instances together. Each variant is measured in its
+// unrotated local axes, as in the Studio bill, even for angled rafters.
+function studyBuilding(c){
+ const s=buildStudy(c),levels=[],parts=new Set(),root=new T.Group()
+ const owned=new Set(),shared=new Set(Object.values(stock))
+ for(const [id,title] of Object.entries(studyLayers)){
+  const group=s.groups[id]
+  if(!group)continue
+  const layer=new T.Group(),batches=new Map()
+  layer.name=title
+  for(const m of group.children){
+   const key=m.name+'|'+m.material.id+'|'+m.geometry.id
+   if(!batches.has(key))batches.set(key,[])
+   batches.get(key).push(m)
+   if(!shared.has(m.geometry))owned.add(m.geometry)
+  }
+  for(const batch of batches.values()){
+   const {name,geometry,material}=batch[0]
+   const mesh=new T.InstancedMesh(geometry,material,batch.length)
+   mesh.name=name
+   mesh.castShadow=mesh.receiveShadow=true
+   mesh.frustumCulled=false
+   layer.add(mesh)
+   parts.add(name)
+   // Retain original lengths for the bill. Instance matrices round to float32.
+   mesh.userData.sizes=batch.map(m=>m.userData.dimensions)
+   batch.forEach((m,i)=>{
+    m.updateMatrix()
+    mesh.setMatrixAt(i,m.matrix)
+   })
+  }
+  const color=Object.keys(materials).find(k=>materials[k]===layer.children[0].material)
+  layer.userData={color,note:['示意構件 · '+title.split(' · ')[0],[...new Set(group.children.map(m=>memberNames[m.name]))].slice(0,5).join(' · ')],collection:id}
+  levels.push(layer);root.add(layer)
+ }
+ return {root,levels,projection:s.projection,frames:[{w:s.w,d:s.d}],parts,thatch:s.thatch,owned}
+}
+function studyHash(settings,part='',size=''){
+ const params=new URLSearchParams(settings)
+ if(part)params.set('part',part)
+ if(size)params.set('size',size)
+ return '#'+params
+}
+</script>
+<script>// Atlas uses the same generators as Studio, with a neutral material for previews.
+const V=(x,y,z)=>new THREE.Vector3(x,y,z)
+const stock={
+ cube:new THREE.BoxGeometry(),round:new THREE.CylinderGeometry(.5,.5,1,20),
+ ball:new THREE.SphereGeometry(.5,16,10),cone:new THREE.CylinderGeometry(.25,.5,1,20)
+}
+const palette={},materials={wood:new THREE.MeshBasicMaterial()}
+materials.gold=materials.wood
+let studyItems=[],studyConfig,studyGroup,studyBack
+function openCollection(model,params=new URLSearchParams()){
+ const extra=model!=='song'
+ $('#model').value=model
+ $('#modelBadge').hidden=!extra
+ for(const el of [$('#libraries'),$('#joint'),$('#audit'),$('#scad'),$('#stl'),all('#tabs button')[1]])el.hidden=extra
+ $('#search').value=''
+ tab=0
+ for(const item of studyItems){
+  geometries.get(item)?.dispose()
+  geometries.delete(item);thumbs.delete(item)
+ }
+ studyItems=[];studyGroup=''
+ const home=location.pathname.endsWith('Timber-Atlas.html')?'Pavilion.html':'index.html'
+ $('#studio').href=home
+ if(!extra)return choose(items.find(i=>i.id==='hua'))
+ studyConfig=studySettings(model,params)
+ const data=buildStudy(studyConfig)
+ data.thatch?.dispose()
+ studyBack=new URLSearchParams(params)
+ studyBack.set('model',model)
+ studyBack.delete('part');studyBack.delete('size')
+ $('#studio').href=home+'#'+studyBack
+ const seen=new Set()
+ for(const id of Object.keys(studyLayers)){
+  for(const m of data.groups[id]?.children||[]){
+   if(seen.has(m.name))continue
+   seen.add(m.name)
+   studyItems.push({study:true,id:m.name,zh:m.name,en:memberNames[m.name],group:id,variants:new Map()})
+  }
+ }
+ const lookup=new Map(studyItems.map(i=>[i.id,i]))
+ for(const m of data.inventory){
+  const item=lookup.get(m.name)
+  const dims=m.userData.dimensions.map(n=>+n.toFixed(5)),key=dims.join(' × ')
+  if(!item.variants.has(key))item.variants.set(key,{dims,geo:m.geometry,scale:m.scale,count:0})
+  item.variants.get(key).count++
+ }
+ const featured={hall:'單翹',qing:'角梁',nagare:'虹梁',shoin:'障子',wayo:'肘木',minka:'扠首'}
+ const item=lookup.get(params.get('part'))||lookup.get(featured[model])||studyItems[0]
+ chooseStudy(item,params.get('size'))
+}
+function chooseStudy(item,key){
+ const variant=item.variants.get(key)||item.variants.values().next().value
+ item.key=variant.dims.join(' × ')
+ item.dims=[variant.dims[0],variant.dims[2],variant.dims[1]]
+ item.variant=variant
+ studyGroup=item.group
+ geometries.get(item)?.dispose();geometries.delete(item);thumbs.delete(item)
+ choose(item)
+}
+function studyList(){
+ const nav=$('nav'),q=$('#search').value.trim().toLowerCase()
+ nav.replaceChildren()
+ for(const [id,label] of Object.entries(studyLayers)){
+  const rows=studyItems.filter(a=>a.group===id&&(a.zh+' '+a.en+' '+label).toLowerCase().includes(q))
+  if(!rows.length)continue
+  const [zh,en]=label.split(' · '),b=document.createElement('button')
+  const expanded=!!q||studyGroup===id
+  b.className='group'+(expanded?' open':'')
+  b.innerHTML=icon('right')+'<em>'+zh+'</em>'+en+'<small>'+rows.length+'</small>'
+  b.setAttribute('aria-expanded',expanded)
+  b.onclick=()=>{$('#search').value='';studyGroup=!q&&expanded?'':id;studyList()}
+  nav.append(b)
+  if(expanded)for(const item of rows){
+   const btn=document.createElement('button')
+   btn.className='part'+(current===item?' active':'')
+   btn.innerHTML='<canvas></canvas><span>'+item.zh+'<small>'+item.en+'</small></span>'
+   btn.onclick=()=>chooseStudy(item)
+   if(!item.variant){
+    item.variant=item.variants.values().next().value
+    const [x,y,z]=item.variant.dims
+    item.dims=[x,z,y]
+   }
+   thumbnail(item,btn.firstChild)
+   nav.append(btn)
+  }
+ }
+ if(!nav.children.length)nav.textContent='未找到構件 · No matching components.'
+}
+function studyDetails(){
+ const d=$('#details'),m=studyConfig.model
+ all('#tabs button').forEach((b,i)=>b.classList.toggle('active',tab===i))
+ all('#tabs button')[2].textContent='來源 · Sources'
+ d.scrollTop=0
+ if(tab===2){d.innerHTML=studyNotes(m);return}
+ const {dims,count}=current.variant
+ d.innerHTML='<div class="metrics">'+dims.map((n,i)=>'<div><div class="label">Local · '+'XYZ'[i]+'</div><span>'+n+'</span> <small>'+studyUnit(m)+'</small><div>'+dimensions(n)[1]+'</div></div>').join('')+
+ '<div><div class="label">數量 · Count</div><span>× '+count+'</span></div></div>'+
+ '<label>尺寸 · Size <select id="studySize"></select></label>'+
+ '<p>試作 · '+traditions[m].name+' · Model bounds, including separate surface and trim pieces. 1 '+studyUnit(m)+' ≈ 30 cm.</p>'
+ const selector=$('#studySize')
+ for(const [key,v] of current.variants)selector.add(new Option(key+'  × '+v.count,key))
+ selector.value=current.key
+ selector.onchange=()=>chooseStudy(current,selector.value)
+}
+</script>
 <script>const {items,groups,refs,gaps}=catalog
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
 const icons={
@@ -2046,8 +3142,9 @@ scene.add(grid,shadow)
 const geometries=new Map()
 function geometry(item){
  if(geometries.has(item))return geometries.get(item)
- const geo=new T.STLLoader().parse(Uint8Array.from(atob(item.data),s=>s.charCodeAt(0)).buffer)
- geo.center().rotateX(-Math.PI/2)
+ const geo=item.study?item.variant.geo.clone().scale(...item.variant.scale.toArray()):new T.STLLoader().parse(Uint8Array.from(atob(item.data),s=>s.charCodeAt(0)).buffer)
+ geo.center()
+ if(!item.study)geo.rotateX(-Math.PI/2)
  const scale=5/Math.max(...item.dims)
  geo.scale(scale,scale,scale)
  const pos=geo.attributes.position,norm=geo.attributes.normal,uv=[]
@@ -2159,7 +3256,7 @@ function animate(){
 }
 const vol=g=>g>=18?catalog.chapters[g-18].vol:g<7?'四':'五'
 const roman={'四':'IV','五':'V','六':'VI','七':'VII','八':'VIII','九':'IX','十':'X','十一':'XI'}
-const library=()=>items.filter(a=>(a.g>=18)===(current.g>=18))
+const library=()=>current.study?studyItems:items.filter(a=>(a.g>=18)===(current.g>=18))
 function gotoPart(id){
  $('#search').value=''
  $('nav').scrollTop=0
@@ -2189,6 +3286,7 @@ function showRecord(){
  $('#nextRecord').onclick=()=>{dialog.close();gotoPart('enclosure')}
 }
 function list(){
+ if(current.study)return studyList()
  const nav=$('nav'),query=$('#search').value.trim().toLowerCase()
  all('#libraries button').forEach((b,i)=>b.classList.toggle('chosen',!query&&i===+(current.g>=18)))
  nav.replaceChildren()
@@ -2290,12 +3388,13 @@ function drawAtlasDimensions(){
   if(svg.firstChild)svg.replaceChildren()
   return
  }
- const {values}=atlasScale(current)
+ const {values}=current.study?{values:current.dims}:atlasScale(current)
  // STL Z is up. The viewer rotates it to world Y and maps STL Y to -Z.
  const order=[0,2,1],max=Math.max(...current.dims)
  const size=order.map(i=>current.dims[i]*5/max)
  drawMeasurements({svg,camera,point:new T.Vector3(),size,top:128,bottom:current.layout?145:105,labels:j=>{
   const i=order[j]
+  if(current.study)return ['XYZ'[j]+' · '+values[i]+' '+studyUnit(studyConfig.model),dimensions(values[i]).slice(1).join(' · ')]
   const [chi,metric,us]=dimensions(values[i]/10)
   return ['XYZ'[i]+' · '+atlasUnit(current,i)+' · '+chi,metric+' · '+us]
  }})
@@ -2308,6 +3407,7 @@ gradeMenu.onchange=()=>{
 }
 
 function details(){
+ if(current.study)return studyDetails()
  const {g,ref,code,dims,note}=current
  const status=({Section:'截面',Study:'示意',Profile:'輪廓',Assembly:'組合'})[current.status]||'模型'
  const badge=status+' · '+current.status
@@ -2380,16 +3480,22 @@ function separate(){
 $('#gap').oninput=separate
 function choose(item){
  current=item;open=item.g
+ if(item.study){
+  gradeMenu.hidden=true
+  history.replaceState(null,"",studyHash(studyBack,item.id,item.key))
+  $("#crumb").textContent=traditions[studyConfig.model].name+" / "+studyLayers[item.group]
+ }else{
  const scale=atlasScale(item)
  gradeMenu.hidden=scale.ordinary||scale.mixed
  gradeMenu.value=scale.grade
  history.replaceState(null,'','#'+item.id)
- $('aside').classList.remove('visible')
  $('#crumb').textContent='卷'+vol(open)+'   /   '+groups[open][0]+'   /   '+groups[open][1]
+ }
+ $('aside').classList.remove('visible')
  $('h1').textContent=item.zh
  $('#english').textContent=item.en
  $('#counter').textContent=pad(library().indexOf(item)+1)+' / '+library().length
- for(const ext of ['scad','stl']){
+ if(!item.study)for(const ext of ['scad','stl']){
   const a=$('#'+ext)
   if(a.href)URL.revokeObjectURL(a.href)
   a.href=URL.createObjectURL(new Blob([ext==='scad'?item.code:Uint8Array.from(atob(item.data),s=>s.charCodeAt(0))],{type:ext==='scad'?'text/plain':'model/stl'}))
@@ -2408,7 +3514,8 @@ function choose(item){
 }
 function step(n){
  $('#search').value=''
- const a=library();choose(a[(a.indexOf(current)+n+a.length)%a.length])
+ const a=library(),item=a[(a.indexOf(current)+n+a.length)%a.length]
+ if(item.study)chooseStudy(item);else choose(item)
 }
 $('#prev').onclick=()=>step(-1)
 $('#next').onclick=()=>step(1)
@@ -2435,7 +3542,7 @@ function audit(g){
  if(typeof g==='number')$('#g'+g).scrollIntoView()
 }
 $('#audit').onclick=()=>audit()
-$('#refs').onclick=()=>modal('文獻 · References',
+$('#refs').onclick=()=>current.study?modal(traditions[studyConfig.model].name,studyNotes(studyConfig.model)):modal('文獻 · References',
  '<p>原創建築模型、圖樣與說明 · Original architectural models, drawings and documentation © shi-yan and contributors · <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a></p>'+
  '<p>Open Sources on a part for its text, parallel reading and available illustrations. Scan numbers count the cover. NTUT viewers are for comparison. No external geometry was copied.</p>'+
  link('https://commons.wikimedia.org/wiki/File:CADAL06051724_營造法式·卷三十~卷三十二.djvu','圖樣 · CADAL 06051724 · Illustrated volumes 30–32')+
@@ -2456,11 +3563,15 @@ document.onkeydown=e=>{
  if(e.key==='ArrowLeft')step(-1)
 }
 const initialId=location.hash.slice(1)
-choose(items.find(i=>i.id===initialId)||items.find(i=>i.id===(initialId===record.slug?'enclosure':'hua')))
+modelPicker($('#model'))
+$('#model').onchange=e=>openCollection(e.target.value)
+const startParams=new URLSearchParams(initialId)
+if(traditions[startParams.get('model')]?.controls)openCollection(startParams.get('model'),startParams)
+else choose(items.find(i=>i.id===initialId)||items.find(i=>i.id===(initialId===record.slug?'enclosure':'hua')))
 if(initialId===record.slug)showRecord()
 dialog.onclose=()=>{if(location.hash==='#'+record.slug)history.replaceState(null,'','#'+current.id)}
 window.addEventListener('hashchange',()=>{if(location.hash==='#'+record.slug)showRecord()})
 animate()
-if(location.protocol==='file:' && location.pathname.endsWith('Timber-Atlas.html'))document.querySelector('#studio').href='Pavilion.html'
+if(!current.study && location.protocol==='file:' && location.pathname.endsWith('Timber-Atlas.html'))document.querySelector('#studio').href='Pavilion.html'
 </script>
 </html>

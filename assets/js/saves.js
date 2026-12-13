@@ -11,10 +11,10 @@ function storageHint(){
 function previewDesign(settings){
  // Use a separate assembled model. Inspection may have hidden meshes,
  // translated layers, or temporary fade materials in the live scene.
- const model=pavilion(settings),stage=new T.Scene()
+ const model=buildDesign(settings),stage=new T.Scene()
  const original=renderer.getSize(new T.Vector2()),shadows=renderer.shadowMap.enabled
  try{
-  applyFinish(model.root,settings)
+  finishDesign(model,settings)
   stage.background=new T.Color(0xf7f3e9)
   stage.add(model.root,...scene.children.filter(o=>o.isLight).map(o=>o.clone()))
   const view=new T.OrthographicCamera(-1,1,1,-1,.1,800)
@@ -56,6 +56,7 @@ function previewDesign(settings){
   renderer.shadowMap.enabled=shadows
   renderer.setSize(original.x,original.y,false)
   disposeModel(model)
+  if(building.parts)finishDesign(building,cfg)
   dirty=true
  }
 }
@@ -65,6 +66,7 @@ function prepareSave(){
  const settings={...cfg}
  name.value=$('h1').textContent+' · '+settings.floors+'F'
  if(inventoryOpen||study)name.value='樓閣 · Pavilion '+settings.floors+'F'
+ if(building.parts)name.value=traditions[cfg.model].name
  if(!navigator.storage?.getDirectory){form.hidden=true;return}
  try{
   const thumbnail=previewDesign(settings)

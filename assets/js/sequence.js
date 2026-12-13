@@ -17,7 +17,7 @@ function assemblySteps(levels){
   if(fittings.includes(name))return 3000+level*100+fittings.indexOf(name)
   return 4000
  }
- const sorted=levels.slice().sort((a,b)=>rank(a)-rank(b))
+ const sorted=levels[0].userData.collection?levels:levels.slice().sort((a,b)=>rank(a)-rank(b))
  for(const layer of sorted){
   const name=key(layer),storey=floor(layer)
   if(name==='斗栱'||name==='轉角鋪作'){
@@ -78,6 +78,7 @@ function markerSamples(part){
 }
 
 function stepNote(step){
+ if(step.layers[0].userData.collection)return step.layers[0].userData.note
  if(step.name==='臺基')return ['先安置臺基，按柱網排列柱下櫍。','Start with the platform. Line up the post pads with the column grid.']
  if(step.name==='胡梯')return ['暫隱上方構架，觀察兩段梯與轉折平臺如何連接上下層。','The framing above is temporarily hidden. Follow the two flights around the landing to the next floor.']
  if(step.name==='內圈額上泥壁'||step.name==='內圈額上壁版')return ['鋪作與梁架就位後，再封閉廊內額上的空隙。此為模型演示次序。','With the brackets and beams in place, close the gap above the inner lintels. This timing is illustrative.']
@@ -207,9 +208,9 @@ function showStep(index){
  const jump=step.jump?' · 第'+step.jump+'跳 / Projection '+step.jump:''
  $('#stepHeading').innerHTML='<div class="step-count">步驟 · Step '+(index+1)+' / '+steps.length+' &nbsp; · &nbsp; '+step.storey+'F'+jump+'</div><h2>'+step.title+'</h2><p>'+zh+'</p><p>'+en+'</p>'
  $('#stepParts').innerHTML=step.parts.map((part,i)=>{
-  const [cn,english]=stockNotes[part.id]?.slice(1)||assemblyNotes[part.id]||notes[part.id]
+  const [cn,english]=part.note||stockNotes[part.id]?.slice(1)||assemblyNotes[part.id]||notes[part.id]
   const link=part.ref===part.id?'構件圖錄 · Timber Atlas':'圖錄參照 · Related atlas study'
-  return '<a class="step-card" href="'+atlas+'#'+part.ref+'" target="_blank" rel="noopener"><div><b>'+partLetter(i)+'</b><strong>'+part.title+'</strong><em>× '+part.samples.length+'</em></div><p>'+cn+'</p><p>'+english+'</p><span>'+icon('book')+link+' ↗</span></a>'
+  return '<a class="step-card" href="'+atlas+(part.note?studyHash(cfg,part.id):'#'+part.ref)+'" target="_blank" rel="noopener"><div><b>'+partLetter(i)+'</b><strong>'+part.title+'</strong><em>× '+part.samples.length+'</em></div><p>'+cn+'</p><p>'+english+'</p><span>'+icon('book')+link+' ↗</span></a>'
  }).join('')
  $('#manual').scrollTop=0
  const back=previous===index+1

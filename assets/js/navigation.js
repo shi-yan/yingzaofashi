@@ -81,6 +81,8 @@ function advanceFlight(now){
 function meshesOf(model){return model.levels.flatMap(l=>l.children)}
 function disposeModel(model){
  model.drawing?.dispose()
+ model.thatch?.dispose()
+ model.owned?.forEach(g=>g.dispose())
  scene.remove(model.root)
  for(const m of meshesOf(model)){
   if(m.isInstancedMesh)m.dispose()
@@ -214,7 +216,7 @@ function renderBill(){
  const query=$('#findPart').value.trim().toLowerCase().replaceAll('斗','枓')
  const list=entries.filter(e=>{
   const aliases=e.title.includes('枓')?' dou':e.title.includes('栱')?' gong':''
-  return (e.title+' '+e.id+aliases).toLowerCase().includes(query)
+  return (e.title+' '+e.id+aliases).toLowerCase().replaceAll('斗','枓').includes(query)
  })
  const parts=list.filter(e=>!e.assembly)
  const total=rows=>rows.reduce((s,r)=>s+r.samples.length,0)
@@ -235,10 +237,10 @@ function renderBill(){
   btn.setAttribute('aria-expanded',active)
   const [zh,en]=e.title.split(' · ')
   btn.innerHTML='<span>'+e.code+' · '+zh+'<small>'+en+'</small></span><b>× '+e.samples.length+'</b>'
-  const [cn,english]=stockNotes[e.id]?.slice(1)||assemblyNotes[e.id]||notes[e.id]
+  const [cn,english]=e.note||stockNotes[e.id]?.slice(1)||assemblyNotes[e.id]||notes[e.id]
   detail.hidden=!active
   detail.className='bill-detail'
-  detail.innerHTML='<p>'+cn+'</p><p>'+english+'</p><strong>'+(e.assembly?'整組外廓 · Set bounds':e.id==='rafter'?'長 × 徑 × 徑 · L × Ø × Ø':'局部外廓 · Local X × Y × Z')+'</strong><div class="plate"></div><small>1 尺 ≈ 30 cm · 示意比例 / Model scale</small><br><a target="_blank" rel="noopener" href="'+atlas+'#'+e.ref+'">構件圖錄 · '+(stockNotes[e.id]&&!stockNotes[e.id][3]?'Timber Atlas':'Related atlas study')+' ↗</a>'
+  detail.innerHTML='<p>'+cn+'</p><p>'+english+'</p><strong>'+(e.assembly?'整組外廓 · Set bounds':e.id==='rafter'?'長 × 徑 × 徑 · L × Ø × Ø':'局部外廓 · Local X × Y × Z')+'</strong><div class="plate"></div><small>1 尺 ≈ 30 cm · 示意比例 / Model scale</small><br><a target="_blank" rel="noopener" href="'+atlas+(e.note?studyHash(cfg,e.id):'#'+e.ref)+'">構件圖錄 · '+(e.note||stockNotes[e.id]&&!stockNotes[e.id][3]?'Timber Atlas':'Related atlas study')+' ↗</a>'
   if(active)sizeSelector(detail,e)
   btn.onclick=()=>{
    selectPart(selectedPart===e?null:e)

@@ -49,8 +49,9 @@ scene.add(grid,shadow)
 const geometries=new Map()
 function geometry(item){
  if(geometries.has(item))return geometries.get(item)
- const geo=new T.STLLoader().parse(Uint8Array.from(atob(item.data),s=>s.charCodeAt(0)).buffer)
- geo.center().rotateX(-Math.PI/2)
+ const geo=item.study?item.variant.geo.clone().scale(...item.variant.scale.toArray()):new T.STLLoader().parse(Uint8Array.from(atob(item.data),s=>s.charCodeAt(0)).buffer)
+ geo.center()
+ if(!item.study)geo.rotateX(-Math.PI/2)
  const scale=5/Math.max(...item.dims)
  geo.scale(scale,scale,scale)
  const pos=geo.attributes.position,norm=geo.attributes.normal,uv=[]
@@ -162,7 +163,7 @@ function animate(){
 }
 const vol=g=>g>=18?catalog.chapters[g-18].vol:g<7?'四':'五'
 const roman={'四':'IV','五':'V','六':'VI','七':'VII','八':'VIII','九':'IX','十':'X','十一':'XI'}
-const library=()=>items.filter(a=>(a.g>=18)===(current.g>=18))
+const library=()=>current.study?studyItems:items.filter(a=>(a.g>=18)===(current.g>=18))
 function gotoPart(id){
  $('#search').value=''
  $('nav').scrollTop=0
@@ -192,6 +193,7 @@ function showRecord(){
  $('#nextRecord').onclick=()=>{dialog.close();gotoPart('enclosure')}
 }
 function list(){
+ if(current.study)return studyList()
  const nav=$('nav'),query=$('#search').value.trim().toLowerCase()
  all('#libraries button').forEach((b,i)=>b.classList.toggle('chosen',!query&&i===+(current.g>=18)))
  nav.replaceChildren()
@@ -293,12 +295,13 @@ function drawAtlasDimensions(){
   if(svg.firstChild)svg.replaceChildren()
   return
  }
- const {values}=atlasScale(current)
+ const {values}=current.study?{values:current.dims}:atlasScale(current)
  // STL Z is up. The viewer rotates it to world Y and maps STL Y to -Z.
  const order=[0,2,1],max=Math.max(...current.dims)
  const size=order.map(i=>current.dims[i]*5/max)
  drawMeasurements({svg,camera,point:new T.Vector3(),size,top:128,bottom:current.layout?145:105,labels:j=>{
   const i=order[j]
+  if(current.study)return ['XYZ'[j]+' · '+values[i]+' '+studyUnit(studyConfig.model),dimensions(values[i]).slice(1).join(' · ')]
   const [chi,metric,us]=dimensions(values[i]/10)
   return ['XYZ'[i]+' · '+atlasUnit(current,i)+' · '+chi,metric+' · '+us]
  }})
@@ -311,6 +314,7 @@ gradeMenu.onchange=()=>{
 }
 
 function details(){
+ if(current.study)return studyDetails()
  const {g,ref,code,dims,note}=current
  const status=({Section:'截面',Study:'示意',Profile:'輪廓',Assembly:'組合'})[current.status]||'模型'
  const badge=status+' · '+current.status
@@ -383,16 +387,22 @@ function separate(){
 $('#gap').oninput=separate
 function choose(item){
  current=item;open=item.g
+ if(item.study){
+  gradeMenu.hidden=true
+  history.replaceState(null,"",studyHash(studyBack,item.id,item.key))
+  $("#crumb").textContent=traditions[studyConfig.model].name+" / "+studyLayers[item.group]
+ }else{
  const scale=atlasScale(item)
  gradeMenu.hidden=scale.ordinary||scale.mixed
  gradeMenu.value=scale.grade
  history.replaceState(null,'','#'+item.id)
- $('aside').classList.remove('visible')
  $('#crumb').textContent='卷'+vol(open)+'   /   '+groups[open][0]+'   /   '+groups[open][1]
+ }
+ $('aside').classList.remove('visible')
  $('h1').textContent=item.zh
  $('#english').textContent=item.en
  $('#counter').textContent=pad(library().indexOf(item)+1)+' / '+library().length
- for(const ext of ['scad','stl']){
+ if(!item.study)for(const ext of ['scad','stl']){
   const a=$('#'+ext)
   if(a.href)URL.revokeObjectURL(a.href)
   a.href=URL.createObjectURL(new Blob([ext==='scad'?item.code:Uint8Array.from(atob(item.data),s=>s.charCodeAt(0))],{type:ext==='scad'?'text/plain':'model/stl'}))
@@ -411,7 +421,8 @@ function choose(item){
 }
 function step(n){
  $('#search').value=''
- const a=library();choose(a[(a.indexOf(current)+n+a.length)%a.length])
+ const a=library(),item=a[(a.indexOf(current)+n+a.length)%a.length]
+ if(item.study)chooseStudy(item);else choose(item)
 }
 $('#prev').onclick=()=>step(-1)
 $('#next').onclick=()=>step(1)
@@ -438,7 +449,7 @@ function audit(g){
  if(typeof g==='number')$('#g'+g).scrollIntoView()
 }
 $('#audit').onclick=()=>audit()
-$('#refs').onclick=()=>modal('文獻 · References',
+$('#refs').onclick=()=>current.study?modal(traditions[studyConfig.model].name,studyNotes(studyConfig.model)):modal('文獻 · References',
  '<p>原創建築模型、圖樣與說明 · Original architectural models, drawings and documentation © shi-yan and contributors · <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a></p>'+
  '<p>Open Sources on a part for its text, parallel reading and available illustrations. Scan numbers count the cover. NTUT viewers are for comparison. No external geometry was copied.</p>'+
  link('https://commons.wikimedia.org/wiki/File:CADAL06051724_營造法式·卷三十~卷三十二.djvu','圖樣 · CADAL 06051724 · Illustrated volumes 30–32')+
@@ -459,9 +470,13 @@ document.onkeydown=e=>{
  if(e.key==='ArrowLeft')step(-1)
 }
 const initialId=location.hash.slice(1)
-choose(items.find(i=>i.id===initialId)||items.find(i=>i.id===(initialId===record.slug?'enclosure':'hua')))
+modelPicker($('#model'))
+$('#model').onchange=e=>openCollection(e.target.value)
+const startParams=new URLSearchParams(initialId)
+if(traditions[startParams.get('model')]?.controls)openCollection(startParams.get('model'),startParams)
+else choose(items.find(i=>i.id===initialId)||items.find(i=>i.id===(initialId===record.slug?'enclosure':'hua')))
 if(initialId===record.slug)showRecord()
 dialog.onclose=()=>{if(location.hash==='#'+record.slug)history.replaceState(null,'','#'+current.id)}
 window.addEventListener('hashchange',()=>{if(location.hash==='#'+record.slug)showRecord()})
 animate()
-if(location.protocol==='file:' && location.pathname.endsWith('Timber-Atlas.html'))document.querySelector('#studio').href='Pavilion.html'
+if(!current.study && location.protocol==='file:' && location.pathname.endsWith('Timber-Atlas.html'))document.querySelector('#studio').href='Pavilion.html'

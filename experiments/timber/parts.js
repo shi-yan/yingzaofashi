@@ -21,7 +21,7 @@ function workshop(){
   parent=groups[name]
  }
  function put(name,color,p,g,size=[1,1,1]){
-  const m=new T.Mesh(g,materials[color])
+  const m=new T.Mesh(g,materials[color]||materials.wood)
   m.name=name;m.position.copy(p);m.scale.set(...size)
   m.castShadow=m.receiveShadow=true
   if(!g.boundingBox)g.computeBoundingBox()

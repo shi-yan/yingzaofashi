@@ -18,18 +18,22 @@ const icon=k=>`<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="${['
 $$('[data-icon]').forEach(el=>{el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon));if(el.title)el.setAttribute('aria-label',el.title)})
 const local=location.protocol==='file:',atlas=local?'Timber-Atlas.html':'atlas.html'
 $('#atlas').href=atlas
-const defaults={sectionView:false,finish:'painted',tone:'light',postJoint:'forked',landscape:false,treeSeed:0,shape:'rect',roof:'xie',walls:'plaster',windowSeed:0,opening:25,floors:2,viewMode:'perspective',porch:'ground',galleryDepth:4,stairs:true,balcony:false,setback:16,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,jumps:2,arm:'xia',infill:'plaster',eaves:3.5,lift:82,rails:true}
+const defaults={model:"song",sectionView:false,finish:'painted',tone:'light',postJoint:'forked',landscape:false,treeSeed:0,shape:'rect',roof:'xie',walls:'plaster',windowSeed:0,opening:25,floors:2,viewMode:'perspective',porch:'ground',galleryDepth:4,stairs:true,balcony:false,setback:16,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,jumps:2,arm:'xia',infill:'plaster',eaves:3.5,lift:82,rails:true}
 const cfg={...defaults}
 const range={galleryDepth:[3,7],setback:[0,22],treeSeed:[0,4294967295],windowSeed:[0,4294967295],floors:[1,3],opening:[0,90],width:[18,44],depth:[16,36],nx:[1,6],nz:[1,5],splits:[1,3],height:[7,17],pitch:[38,90],jumps:[1,3],eaves:[2,7],lift:[0,100],grade:[1,8],tiers:[1,3]}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)))
 function loadSettings(){
  const q=new URLSearchParams(location.hash.slice(1))
+ const model=q.get("model")
+ if(Object.hasOwn(traditions,model))Object.assign(cfg,initialDesign(model))
  // Older shared URLs sometimes specify only a subset of the parameters.
- if([...q.keys()].some(k=>k!=='sectionView'&&k!=='landscape'&&k!=='treeSeed'&&k!=='postJoint'&&k!=='finish'&&k!=='tone'))Object.assign(cfg,{walls:'lattice',floors:1,viewMode:'ortho',porch:'none'})
+ if(cfg.model==='song'&&[...q.keys()].some(k=>k!=='model'&&k!=='sectionView'&&k!=='landscape'&&k!=='treeSeed'&&k!=='postJoint'&&k!=='finish'&&k!=='tone'))Object.assign(cfg,{walls:'lattice',floors:1,viewMode:'ortho',porch:'none'})
  if(q.has('shape')&&!q.has('roof'))Object.assign(cfg,{roof:'hip',walls:'open'})
  readParameters(q,cfg)
 }
 function readParameters(q,target){
+ const model=q.get('model')
+ if(Object.hasOwn(traditions,model))Object.assign(target,studySettings(model,q))
  for(const [k,v] of q){
   if(Object.hasOwn(range,k)&&Number.isFinite(+v))target[k]=clamp(+v,...range[k])
   if(k==='eaves'&&Number.isFinite(+v))target.eaves=clamp(+v*2,4,14)/2
@@ -117,6 +121,7 @@ function toggleStudy(on,view){
 $('#study').onclick=()=>toggleStudy(!study)
 function progress(input){input.style.setProperty('--pct',(input.value-input.min)/(input.max-input.min)*100+'%')}
 function fields(){
+ if(modelFields())return
  const r=cfg.shape==='rect'
  function slider(key,label,unit='尺 chi'){
   const [min,max]=range[key]
@@ -219,6 +224,8 @@ function layerColor(key){
  return sample.convertLinearToSRGB().getHexString()
 }
 function labels(){
+ if(building.parts)modelTitle()
+ else{
  const {w,d,rect}=building.plan
  const names=rect?(cfg.roof==='xie'?['廈兩頭造','Hip & gable']:['四阿殿','Hipped hall']):cfg.shape==='6'?['六角亭','Hexagonal pavilion']:['八角亭','Octagonal pavilion']
  $('h1').innerHTML=names[0]+'<span>'+names[1]+'</span>'
@@ -228,6 +235,7 @@ function labels(){
   $('#stats').textContent=building.cut.example?'補間為示意 · Added midspan example':
    (building.sets[1].between?'轉角與補間 · Corner & intercolumn':'轉角與柱頭 · Corner & column head')
  }
+ }
  $('#parts').innerHTML='<div class="row"><b>圖層 · Layers</b><button id="show">全選 · Show all</button></div>'+building.levels.map((l,i)=>`<label><input type="checkbox" data-index="${i}" ${l.visible?'checked':''}><b style="background:#${layerColor(l.userData.color)}"></b>${l.name}</label>`).join('')
  $('#show').onclick=()=>{hidden.clear();building.levels.forEach(l=>l.visible=true);labels();separate()}
 }
@@ -235,6 +243,7 @@ $('#parts').onchange=e=>{
  const l=building.levels[e.target.dataset.index]
  l.visible=e.target.checked
  if(l.visible)hidden.delete(l.name);else hidden.add(l.name)
+ if(building.parts)modelTitle()
  separate()
 }
 const setAmbience=createAmbience()
@@ -266,7 +275,7 @@ function updateGarden(){
    $('#shuffleTrees').hidden=true
    $('#landscape').checked=false
    $('#gardenStatus').textContent='景觀載入失敗 · Landscape unavailable'
-   history.replaceState(null,'','#'+new URLSearchParams(cfg))
+   syncAddress()
   })
  }
  $('#shuffleTrees').hidden=!active||gardenLoading
@@ -284,17 +293,17 @@ $('#shuffleTrees').onclick=()=>{
  do{seed=crypto.getRandomValues(new Uint32Array(1))[0]}while(seed%6===cfg.treeSeed%6)
  cfg.treeSeed=seed
  updateGarden()
- history.replaceState(null,'','#'+new URLSearchParams(cfg))
+ syncAddress()
 }
 $('#sectionView').onchange=$('#landscape').onchange=e=>{
  cfg[e.target.id]=e.target.checked
  updateGarden()
  resize()
- history.replaceState(null,'','#'+new URLSearchParams(cfg))
+ syncAddress()
 }
 function refreshFinish(){
  bounce.visible=cfg.finish==='plain'
- applyFinish(building.root,cfg)
+ finishDesign(building,cfg)
  $('#tones').hidden=cfg.finish!=='plain'
  for(const b of $$('#finishes [data-choice]')){
   const active=cfg[b.parentNode.id]===b.dataset.choice
@@ -307,7 +316,7 @@ for(const b of $$('#finishes [data-choice]'))b.onclick=()=>{
  cfg[b.parentNode.id]=b.dataset.choice
  refreshFinish()
  labels()
- history.replaceState(null,'','#'+new URLSearchParams(cfg))
+ syncAddress()
 }
 function rebuild(keepPrevious=false){
  endFlight()
@@ -316,7 +325,10 @@ function rebuild(keepPrevious=false){
   if(keepPrevious)scene.remove(building.root)
   else disposeModel(building)
  }
- building=pavilion(cfg,study,sequenceOpen)
+ building=buildDesign(cfg,study,sequenceOpen)
+ sun.shadow.camera.left=sun.shadow.camera.bottom=-(cfg.model==="hall"?98:55)
+ sun.shadow.camera.right=sun.shadow.camera.top=-sun.shadow.camera.left
+ sun.shadow.camera.updateProjectionMatrix()
  refreshFinish()
  scene.add(building.root)
  if(garden)positionGarden(garden,building)
@@ -344,6 +356,7 @@ function rebuild(keepPrevious=false){
  bottomY=study?Math.max(bounds.min.y,building.cut.top-2.4):0
  center=study?bounds.getCenter(V()):V()
  if(study)span=Math.hypot(bounds.max.x-bounds.min.x,bounds.max.z-bounds.min.z)
+ if(!building.parts){
  const upper=building.frames.at(-1)
  if($('#sizes')){
   $('#sizes').textContent=building.plans.map(({w,d,rect},i)=>(i+1)+'F '+Number((2*w).toFixed(1))+(rect?' × '+Number((2*d).toFixed(1)):'')).join(' · ')+' 尺 chi · 每側退進 Setback '+building.inset.toFixed(2)+' 尺 chi'
@@ -356,8 +369,10 @@ function rebuild(keepPrevious=false){
  }
  $('#reach').textContent=building.projection.toFixed(2)+' 尺至檐方 to beam + '+cfg.eaves+' 尺出檐 beyond = '+building.offset.toFixed(2)+' 尺柱至簷 · chi to eave'
  if($('#rise'))$('#rise').textContent='舉高 · Ridge rise '+(2*((cfg.roof==='xie'?upper.d:Math.min(upper.w,upper.d))+building.projection)/3).toFixed(2)+' 尺 chi'
- previewPlan();labels();separate()
- history.replaceState(null,'','#'+new URLSearchParams(cfg))
+ previewPlan()
+ }
+ labels();separate()
+ syncAddress()
 }
 function schedule(){
  if(job)cancelAnimationFrame(job)
@@ -500,7 +515,7 @@ function switchProjection(){
 $('#projection').onchange=()=>{
  cfg.viewMode=$('#projection').value
  switchProjection()
- history.replaceState(null,'','#'+new URLSearchParams(cfg))
+ syncAddress()
 }
 function resize(){
  const w=canvas.clientWidth,h=canvas.clientHeight
@@ -530,6 +545,7 @@ function spin(v){
 }
 function updateCornerButton(){
  const corner=!study&&$('#camera').value==='Corner'
+ if(!$('#cornerView')){$('section').classList.remove('detail');return}
  $('#cornerView').textContent=corner?'← 返回全樓 · Back to building':'轉角鋪作 · Inspect corner ↗'
  $('#cornerView').classList.toggle('on',corner)
  $('section').classList.toggle('detail',corner)
@@ -543,7 +559,8 @@ function fit(){
  if(corner&&+$('#gap').value){
   $('#gap').value=0;separate();return
  }
- const dir=[study?[.63,-.24,1]:[.76,.32,1],[0,0,1],[1,0,0],[0,1,.000001],[.67,-.52,1]][$('#camera').selectedIndex]
+ const view={hall:[.49,.09,1],shoin:[.6,.26,1],minka:[1.32,.29,1],wayo:[.58,.12,1],nagare:[1.24,.32,1]}
+ const dir=[view[cfg.model]|| (study?[.63,-.24,1]:[.76,.32,1]),[0,0,1],[1,0,0],[0,1,.000001],[.67,-.52,1]][$('#camera').selectedIndex]
  orbit.target.copy(center)
  if(corner){
   const layer=building.levels.findLast(l=>l.name.includes('轉角鋪作'))
@@ -586,6 +603,7 @@ $('#spin').onclick=()=>spin(!orbit.autoRotate)
 $('#gap').oninput=separate
 $('#expand').onclick=()=>$('section').classList.toggle('full')
 $('#restore').onclick=()=>{
+ if(cfg.model!=='song')return applyDesign(initialDesign(cfg.model))
  if(study)toggleStudy(false)
  studyHidden.clear()
  $('#projection').value=defaults.viewMode;switchProjection()
@@ -645,8 +663,8 @@ function animate(now){
  }
 }
 new ResizeObserver(()=>{endFlight();resize();if(sequenceOpen)frameStep()}).observe(canvas)
-fields()
-if(new URLSearchParams(location.search).get('study')==='dougong')toggleStudy(true)
+setupModels();fields()
+if(cfg.model==='song'&&new URLSearchParams(location.search).get('study')==='dougong')toggleStudy(true)
 else{rebuild();fit()}
 animate()
 function show(title,content){$('dialog h2').textContent=title;$('#body').innerHTML=content;$('dialog').showModal();$('dialog').scrollTop=0}
@@ -671,7 +689,7 @@ ${row('Modular fen','材分',fen/10)}
 <p lang="en">For timber, <a href="https://zh.wikisource.org/wiki/營造法式/第四卷" target="_blank">Volume 4</a> uses a different fen. A standard timber section measures 15 modular fen by 10. At your selected grade (${grade}), one modular fen equals ${fen} cun. Changing the grade changes the timber sizes.</p>
 <p lang="zh-Hant">《營造法式》卷四以材分定構件尺寸。每材廣十五分，厚十分。按目前所選的第${'一二三四五六七八'[grade-1]}等材，一材分合 ${fen} 寸。更改材等，構件尺寸也會隨之改變。</p>`
 }
-$('#info').onclick=()=>show('Model notes\n模型說明',`
+$('#info').onclick=()=>building.parts?show(traditions[cfg.model].name,studyNotes(cfg.model)):show('Model notes\n模型說明',`
 <div class="model-notes">
 <p lang="en">Traditional Chinese timber buildings can look intricate, yet many of their parts fit together like LEGO bricks. In the <em>Yingzao Fashi</em> (營造法式, <em>Treatise on Architectural Methods</em>), published in 1103 during the Song dynasty, Li Jie (李誡) described how to size, shape, and assemble these standardized timber parts. This project brings those rules into 3D. Timber Atlas is a digital library of individual components. Pavilion Studio is a parametric building model you can adjust and pull apart to see how the pieces fit together.</p>
 <p lang="zh-Hant">中國傳統木構建築看似繁複，許多構件卻像樂高積木一樣，依照統一的規格彼此組合。北宋李誡所著的《營造法式》於 1103 年刊行，記載了木構件的尺寸、形制與組裝方法。本計畫將這些規則轉化為三維模型。您可以在「構件圖錄」中逐件查看數位化的木構件，也可以在「樓閣工坊」中調整建築參數，逐層拆解模型，觀察各構件如何相互配合。</p>
@@ -748,7 +766,8 @@ function validateDesign(data){
   if(!data||Array.isArray(data)||typeof data!=='object'||!Object.keys(data).length)throw Error()
   const next={}
   readParameters(new URLSearchParams(data),next)
-  const invalid=Object.keys(data).filter(k=>!Object.hasOwn(defaults,k)||data[k]!==next[k])
+  const allowed=initialDesign(next.model||'song')
+  const invalid=Object.keys(data).filter(k=>!Object.hasOwn(allowed,k)||data[k]!==next[k])
   if(invalid.length)throw Error()
   return next
 }
@@ -760,7 +779,9 @@ function applyDesign(next){
   if(study){toggleStudy(false);endFlight()}
   if(job)cancelAnimationFrame(job)
   if(focused)inspect(null)
-  Object.assign(cfg,defaults,next)
+  for(const key of Object.keys(cfg))delete cfg[key]
+  Object.assign(cfg,initialDesign(next.model||'song'),next)
+  $('#parts').hidden=true;$('#layers').classList.remove('on')
   hidden.clear();studyHidden.clear()
   $('#gap').value=0;$('#camera').value='Oblique'
   $('#projection').value=cfg.viewMode
@@ -782,6 +803,7 @@ $('#save').onclick=()=>{
  <small>GLB 保留可見圖層與拆解位置 · GLB uses visible layers at their current separation. 1 尺 ≈ 0.30 m.</small>
  <div id="result" role="status"></div>`)
  prepareSave()
+ $('#pdfExport').hidden=!!building.parts
  $('#pdfExport').onclick=exportManual
  $('#config').onclick=()=>download(new Blob([JSON.stringify(cfg,null,2)],{type:'application/json'}),'pavilion.json')
  $('#glb').onclick=async()=>{

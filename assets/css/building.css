@@ -340,3 +340,9 @@ dialog h2{white-space:pre-line}
 .units th:first-child{text-align:left}
 .units th [lang=zh-Hant]{font-weight:400}
 .units thead{background:#f5f2eb}
+
+.model-picker{display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px;margin-top:16px}
+.model-picker label{font-size:12px;color:var(--red);font-weight:bold;letter-spacing:.6px}
+.model-picker small{font-size:11px;color:var(--red);padding:3px 6px;background:#faeee5;border-radius:4px}
+.model-picker select{grid-column:1/-1;min-width:0;width:100%;font-size:14px;padding:9px 6px;background:#fffefa;border:1px solid var(--line);border-radius:6px;color:var(--ink)}
+#modelBadge[hidden],#study[hidden],#manualPDF[hidden],#pdfExport[hidden],#libraries[hidden],#joint[hidden],#scad[hidden],#stl[hidden],#tabs button[hidden]{display:none}

@@ -23,7 +23,7 @@ function japanese(shop,p){
  for(const [name,color] of Object.entries({mat:0xb6ad78,border:0x3e4943,paper:0xfff4d8,earth:0x978167,
   reed:0x937044,cut:0x755339,straw:0xb7955c,bronze:0x405755,ink:0x424540})){
   palette[name]=color
-  materials[name]=materials.wood.clone()
+  materials[name]??=materials.wood.clone()
  }
  layer('base')
  if(temple){
