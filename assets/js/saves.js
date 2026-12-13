@@ -124,6 +124,7 @@ async function loadDesigns(){
    try{
     const data=JSON.parse(await (await handle.getFile()).text())
     if(typeof data.name!=='string'||!Number.isFinite(data.created)||!data.thumbnail?.startsWith('data:image/png;base64,'))throw Error()
+    if(data.settings?.model&&!modelEnabled(data.settings.model))continue
     saved.push({...data,settings:validateDesign(data.settings)})
    }catch{unreadable++}
   }

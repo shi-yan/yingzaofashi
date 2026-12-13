@@ -32,16 +32,40 @@ function modelFields(){
  $('#camera option[value="Corner"]').disabled=extra
  $('#manualPDF').hidden=extra
  if(!extra)return false
- const controls=Object.entries(traditions[cfg.model].controls).map(([key,[label,,min,max,step,unit='尺 '+studyUnit(cfg.model)]])=>
-  `<div class="control"><div class="row"><label for="${key}">${label}</label><output for="${key}">${cfg[key]} <small>${unit}</small></output></div><input type="range" id="${key}" step="${step}" min="${min}" max="${max}" value="${cfg[key]}"></div>`).join('')
+ const {controls,groups}=traditions[cfg.model]
+ const fields=[]
+ for(const [key,[label,,min,max,step,unit='尺 '+studyUnit(cfg.model),options]] of Object.entries(controls)){
+  if(groups?.[key]||!fields.length){
+   const [zh,en]=groups?.[key]||['尺度','Dimensions']
+   fields.push(['<h3>'+zh+' <span>'+en+'</span></h3>'])
+  }
+  const group=fields.at(-1)
+  if(options){
+   const buttons=options.map((text,i)=>{
+    const [zh,en]=text.split('|'),value=min+i*step,on=value===cfg[key]
+    return `<button data-option="${value}" class="${on?'on':''}" aria-pressed="${on}">${zh}<span>${en}</span></button>`
+   }).join('')
+   group.push(`<div class="control" id="${key}Options" ${['gallery','lowerWall'].includes(key)&&cfg.storeys===1?'hidden':''}><div class="row">${label}</div><div id="${key}" role="group" aria-label="${label}" class="options">${buttons}</div></div>`)
+  }else group.push(`<div class="control"><div class="row"><label for="${key}">${label}</label><output for="${key}">${cfg[key]} <small>${unit}</small></output></div><input type="range" id="${key}" step="${step}" min="${min}" max="${max}" value="${cfg[key]}"></div>`)
+ }
  const rooms=['minka','shoin'].includes(cfg.model)
- $('#parameters').innerHTML=`<fieldset><h3>尺度 <span>Dimensions</span></h3>${controls}</fieldset>
+ $('#parameters').innerHTML=fields.map(f=>'<fieldset>'+f.join('')+'</fieldset>').join('')+`
  <fieldset><h3>檢視 <span>View</span></h3><div id="studyViews" class="options">
  <button data-preset="all">全覽<span>Whole</span></button>
  <button data-preset="frame">木架<span>Frame</span></button>
  ${rooms?'<button data-preset="rooms">室內<span>Rooms</span></button>':''}
  </div><p><small>${traditions[cfg.model].note}</small></p></fieldset>`
  $$('#parameters input').forEach(progress)
+ for(const b of $$('#parameters [data-option]'))b.onclick=()=>{
+  const group=b.parentNode
+  cfg[group.id]=+b.dataset.option
+  if(group.id==='storeys')for(const el of $$('#galleryOptions,#lowerWallOptions'))el.hidden=cfg.storeys===1
+  for(const btn of group.children){
+   btn.classList.toggle('on',btn===b)
+   btn.setAttribute('aria-pressed',btn===b)
+  }
+  schedule()
+ }
  for(const b of $$('#studyViews button'))b.onclick=()=>{
   const mode=b.dataset.preset
   hidden.clear()

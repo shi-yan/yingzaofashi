@@ -473,7 +473,7 @@ const initialId=location.hash.slice(1)
 modelPicker($('#model'))
 $('#model').onchange=e=>openCollection(e.target.value)
 const startParams=new URLSearchParams(initialId)
-if(traditions[startParams.get('model')]?.controls)openCollection(startParams.get('model'),startParams)
+if(modelEnabled(startParams.get('model'))&&startParams.get('model')!=='song')openCollection(startParams.get('model'),startParams)
 else choose(items.find(i=>i.id===initialId)||items.find(i=>i.id===(initialId===record.slug?'enclosure':'hua')))
 if(initialId===record.slug)showRecord()
 dialog.onclose=()=>{if(location.hash==='#'+record.slug)history.replaceState(null,'','#'+current.id)}

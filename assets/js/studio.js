@@ -25,7 +25,8 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)))
 function loadSettings(){
  const q=new URLSearchParams(location.hash.slice(1))
  const model=q.get("model")
- if(Object.hasOwn(traditions,model))Object.assign(cfg,initialDesign(model))
+ if(model&&!modelEnabled(model))return
+ if(modelEnabled(model))Object.assign(cfg,initialDesign(model))
  // Older shared URLs sometimes specify only a subset of the parameters.
  if(cfg.model==='song'&&[...q.keys()].some(k=>k!=='model'&&k!=='sectionView'&&k!=='landscape'&&k!=='treeSeed'&&k!=='postJoint'&&k!=='finish'&&k!=='tone'))Object.assign(cfg,{walls:'lattice',floors:1,viewMode:'ortho',porch:'none'})
  if(q.has('shape')&&!q.has('roof'))Object.assign(cfg,{roof:'hip',walls:'open'})
@@ -33,7 +34,7 @@ function loadSettings(){
 }
 function readParameters(q,target){
  const model=q.get('model')
- if(Object.hasOwn(traditions,model))Object.assign(target,studySettings(model,q))
+ if(modelEnabled(model))Object.assign(target,studySettings(model,q))
  for(const [k,v] of q){
   if(Object.hasOwn(range,k)&&Number.isFinite(+v))target[k]=clamp(+v,...range[k])
   if(k==='eaves'&&Number.isFinite(+v))target.eaves=clamp(+v*2,4,14)/2
