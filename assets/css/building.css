@@ -204,12 +204,12 @@ section.detail .title{padding:0;pointer-events:auto}
 section.detail h1{display:none}
 section.detail #exitCorner{display:flex;background:var(--red);color:white;font-size:13px;box-shadow:0 2px 8px #39291026}
 section.detail #exitCorner:hover{background:#892e1c}
-#tones h3{margin-top:14px}
+#tones h3,#paintPanel h3{margin-top:14px}
 #finishes button{display:grid;grid-template-columns:26px auto;column-gap:9px;text-align:left}
 #finishes button:before{content:"";grid-row:1/3;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1px #29170722;background:var(--sample)}
-#finish{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#finish,#paintRule{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 #finish [data-choice=technical]{grid-column:1/-1;--sample:repeating-linear-gradient(135deg,#cadbe1 0 4px,#204566 4px 5px)}
-#finish [data-choice=painted]{--sample:linear-gradient(120deg,#a63820 40%,#d39b47 40% 54%,#1f4847 54%)}
+#finish [data-choice=painted],#paintRule [data-choice="3"]{--sample:linear-gradient(120deg,#a63820 40%,#d39b47 40% 54%,#1f4847 54%)}
 #finish [data-choice=plain]{--sample:linear-gradient(120deg,#f6eedc 50%,#a96e45 50%)}
 #tone [data-choice=light]{--sample:linear-gradient(115deg,#d29c66,#bb7e46)}
 #tone [data-choice=dark]{--sample:linear-gradient(115deg,#78482e,#47251b)}
@@ -352,8 +352,8 @@ dialog h2{white-space:pre-line}
 #frontBays button{align-items:center}
 #parameters .options button span{font-size:11px}
 
-#paintPanel{margin-top:12px;font-size:13px}
-#paintRule{display:block;width:100%;padding:7px 6px;margin:6px 0;background:#fffefa;border:1px solid var(--line);border-radius:6px;color:var(--ink)}
+#paintRule button:last-child:nth-child(odd){grid-column:1/-1}
+#paintDetail{margin-top:8px}
 #paintDetail,#evidenceLegend small{display:block;font-size:12px;line-height:1.5;color:#675c50}
 #paintDetail a{color:var(--red)}
 #evidenceLegend{font-size:12px;line-height:1.8;padding:9px 0}

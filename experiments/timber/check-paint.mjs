@@ -12,10 +12,13 @@ try{
    const bill=()=>JSON.stringify(billOfMaterials(building.levels).map(row=>[row.id,[...row.sizes]]))
    const original=bill()
    assert(cfg.paintRule===1,'URL scheme')
-   for(const option of [...$('#paintRule').options]){
-    const choice=Number(option.value)
-    $('#paintRule').value=choice
-    $('#paintRule').dispatchEvent(new Event('change'))
+   const buttons=[...document.querySelectorAll('#paintRule button')]
+   assert(buttons.length===(cfg.model==='song'?4:3),'Scheme count')
+   for(const button of buttons){
+    const choice=Number(button.dataset.choice)
+    button.querySelector('span').click()
+    assert(button.getAttribute('aria-pressed')==='true'&&buttons.filter(b=>b.classList.contains('on')).length===1,'Selected swatch')
+    assert(getComputedStyle(button,'::before').backgroundImage!=='none','Missing swatch')
     assert(cfg.paintRule===choice&&validateDesign(cfg).paintRule===choice,'Saved scheme')
     assert(bill()===original,'Parts changed')
     if(choice===3){

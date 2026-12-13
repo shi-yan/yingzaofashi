@@ -310,22 +310,19 @@ function refreshFinish(){
  paintControls(building,cfg)
  $('#tones').hidden=cfg.finish!=='plain'
  for(const b of $$('#finishes [data-choice]')){
-  const active=cfg[b.parentNode.id]===b.dataset.choice
+  const active=String(cfg[b.parentNode.id])===b.dataset.choice
   b.classList.toggle('on',active)
   b.setAttribute('aria-pressed',active)
  }
  dirty=true
 }
-$('#paintRule').onchange=e=>{
- endFlight()
- cfg.paintRule=+e.target.value
- refreshFinish()
- syncAddress()
-}
 $('#evidenceView').onchange=()=>{endFlight();showEvidence(building,cfg);dirty=true}
-for(const b of $$('#finishes [data-choice]'))b.onclick=()=>{
+$('#finishes').onclick=e=>{
+ const b=e.target.closest('button[data-choice]')
+ if(!b)return
  endFlight()
- cfg[b.parentNode.id]=b.dataset.choice
+ const key=b.parentNode.id
+ cfg[key]=key==='paintRule'?Number(b.dataset.choice):b.dataset.choice
  refreshFinish()
  labels()
  syncAddress()

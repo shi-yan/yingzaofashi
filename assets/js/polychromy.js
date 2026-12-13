@@ -37,75 +37,78 @@ function paintAtlas(model,c){
   }
   if(density<8)return
  }
- const ctx=canvas.getContext('2d'),ink='#112734',ivory='#ffe6a7'
- for(const {width,height,style,x,y,w,h} of panels){
-  ctx.fillStyle=style.edge[0];ctx.fillRect(x-pad,y-pad,w+2*pad,h+2*pad)
-  ctx.save()
-  ctx.translate(x,y)
-  ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip()
-  ctx.scale(w/width,h/height)
-  const band=(color,d)=>{
-   ctx.fillStyle=color
-   ctx.fillRect(d,d,width-2*d,height-2*d)
-  }
-  const edge=style.border??height*.085
-  const shades=style.edge
-  shades.forEach((color,i)=>band(color,i*edge/3))
-  const margin=edge+(style.clear??height*.032)
-  if(margin*2>=height){ctx.restore();continue}
-  band(song?'#f6dcab':ink,edge)
-  band(style.ground,margin)
-  const inner=height-2*margin,span=width-2*margin
-  const repeats=Math.max(1,Math.round(span/inner/(song?1.65:3.4)))
-  ctx.translate(margin,height/2)
-  ctx.scale(inner,inner)
-  const step=span/inner/repeats
-  for(let i=0;i<repeats;i++){
-   ctx.save()
-   ctx.translate((i+.5)*step,0)
-   ctx.scale(Math.min(1,step/(song?1.45:3)),1)
-   ctx.lineCap='round'
-   // Mirrored leaf sprays. The texts do not specify these vector paths.
-   for(const sign of [-1,1]){
-    ctx.save();ctx.scale(sign,1)
-    ctx.strokeStyle=song?ivory:style.heart;ctx.lineWidth=.034
-    ctx.beginPath();ctx.moveTo(.25,0)
-    if(song)ctx.bezierCurveTo(.48,-.32,.72,-.24,.7,.08)
-    else{
-     ctx.bezierCurveTo(.62,-.45,1.12,-.38,1.37,0)
-     ctx.bezierCurveTo(1.12,.38,.62,.45,.25,0)
-    }
-    ctx.stroke()
-    ctx.fillStyle=style.petals[1]
-    ctx.beginPath();ctx.ellipse(song?.55:.84,.12,song?.15:.33,.085,-.44,0,Math.PI*2);ctx.fill()
-    if(!song){
-     ctx.strokeStyle=style.petals[0];ctx.lineWidth=.05
-     ctx.beginPath();ctx.arc(.94,-.04,.15,-.7,4.7);ctx.stroke()
-    }
-    ctx.restore()
-   }
-   if(song){
-    for(let j=0;j<8;j++){
-     ctx.rotate(Math.PI/4)
-     ctx.beginPath();ctx.ellipse(0,.225,.082,.184,0,0,Math.PI*2)
-     ctx.fillStyle=style.petals[(i+j)%style.petals.length];ctx.fill()
-     ctx.strokeStyle=ivory;ctx.lineWidth=.014;ctx.stroke()
-    }
-   }
-   for(const [x,y] of song?[[0,0]]:[[-.15,.09],[.15,.09],[0,-.16]]){
-    ctx.fillStyle=style.heart;ctx.strokeStyle=song?ivory:style.petals[0];ctx.lineWidth=.034
-    ctx.beginPath();ctx.arc(x,y,.125,0,2*Math.PI);ctx.fill();ctx.stroke()
-   }
-   ctx.restore()
-  }
-  ctx.restore()
- }
+ const ctx=canvas.getContext('2d')
+ for(const panel of panels)drawPaintPanel(ctx,song,panel,pad)
  const map=new T.CanvasTexture(canvas)
  map.encoding=T.sRGBEncoding;map.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy())
  model.paintMaterial=new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:.72})
  for(const pattern of model.patterns.values()){
   pattern.geometry=paintedSurface(pattern,canvas)
  }
+}
+function drawPaintPanel(ctx,song,{width,height,style,x,y,w,h},pad){
+ const ink='#112734',ivory='#ffe6a7'
+
+ ctx.fillStyle=style.edge[0];ctx.fillRect(x-pad,y-pad,w+2*pad,h+2*pad)
+ ctx.save()
+ ctx.translate(x,y)
+ ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip()
+ ctx.scale(w/width,h/height)
+ const band=(color,d)=>{
+  ctx.fillStyle=color
+  ctx.fillRect(d,d,width-2*d,height-2*d)
+ }
+ const edge=style.border??height*.085
+ const shades=style.edge
+ shades.forEach((color,i)=>band(color,i*edge/3))
+ const margin=edge+(style.clear??height*.032)
+ if(margin*2>=height){ctx.restore();return}
+ band(song?'#f6dcab':ink,edge)
+ band(style.ground,margin)
+ const inner=height-2*margin,span=width-2*margin
+ const repeats=Math.max(1,Math.round(span/inner/(song?1.65:3.4)))
+ ctx.translate(margin,height/2)
+ ctx.scale(inner,inner)
+ const step=span/inner/repeats
+ for(let i=0;i<repeats;i++){
+  ctx.save()
+  ctx.translate((i+.5)*step,0)
+  ctx.scale(Math.min(1,step/(song?1.45:3)),1)
+  ctx.lineCap='round'
+  // Mirrored leaf sprays. The texts do not specify these vector paths.
+  for(const sign of [-1,1]){
+   ctx.save();ctx.scale(sign,1)
+   ctx.strokeStyle=song?ivory:style.heart;ctx.lineWidth=.034
+   ctx.beginPath();ctx.moveTo(.25,0)
+   if(song)ctx.bezierCurveTo(.48,-.32,.72,-.24,.7,.08)
+   else{
+    ctx.bezierCurveTo(.62,-.45,1.12,-.38,1.37,0)
+    ctx.bezierCurveTo(1.12,.38,.62,.45,.25,0)
+   }
+   ctx.stroke()
+   ctx.fillStyle=style.petals[1]
+   ctx.beginPath();ctx.ellipse(song?.55:.84,.12,song?.15:.33,.085,-.44,0,Math.PI*2);ctx.fill()
+   if(!song){
+    ctx.strokeStyle=style.petals[0];ctx.lineWidth=.05
+    ctx.beginPath();ctx.arc(.94,-.04,.15,-.7,4.7);ctx.stroke()
+   }
+   ctx.restore()
+  }
+  if(song){
+   for(let j=0;j<8;j++){
+    ctx.rotate(Math.PI/4)
+    ctx.beginPath();ctx.ellipse(0,.225,.082,.184,0,0,Math.PI*2)
+    ctx.fillStyle=style.petals[(i+j)%style.petals.length];ctx.fill()
+    ctx.strokeStyle=ivory;ctx.lineWidth=.014;ctx.stroke()
+   }
+  }
+  for(const [x,y] of song?[[0,0]]:[[-.15,.09],[.15,.09],[0,-.16]]){
+   ctx.fillStyle=style.heart;ctx.strokeStyle=song?ivory:style.petals[0];ctx.lineWidth=.034
+   ctx.beginPath();ctx.arc(x,y,.125,0,2*Math.PI);ctx.fill();ctx.stroke()
+  }
+  ctx.restore()
+ }
+ ctx.restore()
 }
 function paintedSurface({geo,axes,panels},canvas){
  const g=geo.index?geo.toNonIndexed():geo.clone()
@@ -187,13 +190,41 @@ function showEvidence(model,c){
  legend.innerHTML=Object.entries(evidenceColours).filter(([k])=>counts[k]).map(([k,v])=>'<span><i style="background:'+v+'"></i>'+k+' · '+counts[k]+'</span>').join('')+
  '<small>All layers · Mesh instances by evidence for dimensions or form. Joints and paint are assessed separately.</small>'
 }
+// Crop one centred motif from the same drawing used for beam faces.
+const paintSamples=new Map()
+function paintSample(song,style){
+ if(!paintSamples.has(style)){
+  const canvas=document.createElement('canvas')
+  canvas.width=canvas.height=104
+  const width=song?1.5:2.2
+  drawPaintPanel(canvas.getContext('2d'),song,{width,height:1,style,x:52*(1-width),y:0,w:104*width,h:104},0)
+  paintSamples.set(style,'url('+canvas.toDataURL()+') center / cover')
+ }
+ return paintSamples.get(style)
+}
+function paintChoices(menu,song){
+ const tradition=song?'song':'qing'
+ if(menu.dataset.model===tradition)return
+ menu.dataset.model=tradition
+ menu.replaceChildren()
+ const choices=song?songGrounds:qingGrounds
+ for(const [i,style] of choices.entries())add(i,style.name,paintSample(song,style))
+ add(3,'原配色 · Original')
+ function add(value,name,sample){
+  const button=document.createElement('button'),en=document.createElement('span')
+  const [label,english]=name.split(' · ')
+  button.type='button'
+  button.dataset.choice=value
+  if(sample)button.style.setProperty('--sample',sample)
+  en.textContent=english
+  button.append(label+' ',en)
+  menu.append(button)
+ }
+}
 function paintControls(model,c){
  const song=c.model==='song',menu=$('#paintRule'),detail=$('#paintDetail')
  $('#paintPanel').hidden=c.finish!=='painted'
- menu.replaceChildren()
- ;(song?songGrounds:qingGrounds).forEach((s,i)=>menu.add(new Option(s.name,i)))
- menu.add(new Option('原配色 · Original palette',3))
- menu.value=c.paintRule
+ paintChoices(menu,song)
  const oil=qingOil(c)
  const n=+songBorder(c.grade,'arm').border.toFixed(4)
  const description=c.paintRule===3?'Original illustrative colours.':song?
