@@ -56,6 +56,8 @@ function qingEvidence(c,id,group){
   const text='Reference stock 7 × 1.5 × 0.07 × span = '+round(.735*L)+' chi. Model dimensions cover only the visible shaft. The hidden length and joints are unresolved.'
   return inferred(c.planShape===3?'round':'square',text)
  }
+ if(pavilion&&c.planShape===3&&id==='井口扒梁')return derived('round','The six-post example uses one face width, half the diameter. The model retains that proportion at other post counts. Seating is reconstructed.')
+ if(pavilion&&c.planShape===3&&id==='交金墩')return derived('round','Height = rise + one third of purlin diameter less beam height. Pad placement and saddle contact are inferred.')
  if(pavilion&&c.planShape===3&&id==='扒梁')return derived('round','Length = 0.85 × span + 0.3 × purlin diameter. Placement is inferred.')
  if(pavilion&&[1,2].includes(c.planShape))return inferred('index','The polygon uses a radial adaptation of pavilion framing. The circular pavilion chapter does not specify this polygon.')
  if(ref==='eight'&&id==='月梁')return derived(ref,'Three purlin diameters between centres, plus one diameter at each end. Crown curve inferred.')
@@ -68,6 +70,6 @@ function qingEvidence(c,id,group){
  if(c.frameRule===2&&id==='垂蓮柱')return derived('gate','One third of the central post height. Diameter 0.6 times its width. Carving is illustrative.')
  if(pavilion&&id==='檐柱')return derived(ref,'Diameter 0.07 × span. The height ratio is adjustable. The square example uses 80%.')
  if(ref==='hall'&&id==='檐柱')return derived('hall','Diameter 6 × '+D+' = '+round(6*D)+' chi. Clear height follows the selected seat, base and bracket courses.')
- if(['瓦釘','彩畫','脊飾','正吻','蓮瓣','寶頂','金具','腰檐','檐廊','腰檐桁','腰檐角梁','檐廊短柱','廊柱','廊梁'].includes(id))return info('Illustrative','index','Shape and placement are visual approximations. There is no verified cutting rule for this mesh.')
+ if(['瓦釘','彩畫','脊飾','正吻','蓮瓣','寶頂','金具','腰檐','檐廊','腰檐桁','腰檐角梁','檐廊短柱','廊柱','廊梁','廊枋','廊椽','雀替','溝瓦'].includes(id))return info('Illustrative','index','Shape and placement are visual approximations. There is no verified cutting rule for this mesh.')
  return inferred(ref,'Model geometry from the selected frame and adjacent members. This reference identifies the related construction family. Exact cuts are unverified.')
 }

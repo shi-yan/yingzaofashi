@@ -22,6 +22,58 @@ function build(model,params){
  }
  return {counts,design,data}
 }
+// Interpolate the actual roof mesh over each vertex of the swept rafters.
+function checkGable(data){
+ const skin=data.inventory.find(m=>m.name==='瓦面').geometry.attributes.position
+ const last=skin.count/5-1
+ let clearance=Infinity
+ for(const m of data.inventory.filter(m=>m.name==='椽')){
+  const v=m.geometry.attributes.position
+  for(let i=0;i<v.count;i++){
+   const z=v.getZ(i)
+   let a=0,b=last
+   if(z<skin.getZ(a)||z>skin.getZ(b))continue
+   while(b-a>1){
+    const mid=(a+b)>>1
+    if(skin.getZ(mid)<z)a=mid
+    else b=mid
+   }
+   const t=(z-skin.getZ(a))/(skin.getZ(b)-skin.getZ(a))
+   clearance=Math.min(clearance,skin.getY(a)*(1-t)+skin.getY(b)*t-v.getY(i))
+  }
+ }
+ assert.ok(Number.isFinite(clearance)&&clearance>0,'Rafter clearance '+clearance)
+}
+for(const n of [4,5,6,7,8])for(const slopeScale of [80,120]){
+ const {data}=build('qing',{frameRule:n===8?3:1,minorPurlins:n,frontBays:3,minorRun:4,slopeScale,bayWidth:9})
+ checkGable(data)
+}
+for(const circlePosts of [4,6,8])for(const bayWidth of [9,10,14]){
+ const {counts,data}=build('qing',{...qingPresets.round[1],circlePosts,bayWidth,eaveTiers:2})
+ assert.equal(counts.檐柱,circlePosts)
+ assert.equal(counts.檐廊短柱,circlePosts)
+ assert.equal(counts.扒梁,2)
+ assert.equal(counts.井口扒梁,2)
+ const ring=data.inventory.find(m=>m.name==='望板').geometry.boundingBox.min.y
+ for(const m of data.inventory.filter(m=>['扒梁','井口扒梁','交金墩','太平梁'].includes(m.name))){
+  m.updateMatrix()
+  const attr=m.geometry.attributes.position
+  for(let i=0;i<attr.count;i++){
+   const p=V().fromBufferAttribute(attr,i).applyMatrix4(m.matrix)
+   assert.ok(p.y<ring-.5*Math.max(0,Math.hypot(p.x,p.z)-bayWidth/4),m.name+' through roof')
+  }
+ }
+}
+for(const returnWing of [1,2]){
+ const {counts,data}=build('qing',{...qingPresets.wing[1],returnWing})
+ assert.equal(counts.廊柱,2*(3*returnWing+1))
+ assert.equal(counts.廊枋,2*returnWing)
+ assert.ok(counts.廊椽&&counts.雀替)
+ if(returnWing===2){
+  const [a,b]=data.inventory.filter(m=>m.name==='瓦面').slice(-2).map(m=>m.geometry.attributes.position)
+  for(let i=0;i<a.count;i+=3)assert.ok(V().fromBufferAttribute(a,i+2).distanceTo(V().fromBufferAttribute(b,i))<1e-5)
+ }
+}
 for(const frontBays of [3,5,7])for(const purlins of [5,7,9])for(const roofForm of [0,1]){
  const {counts,design:c,data}=build('qing',{frontBays,purlins,roofForm,
   storeys:2,gallery:roofForm,intervals:6,bayTaper:2,postHeight:90,
@@ -122,12 +174,6 @@ for(const [id,[,params]] of Object.entries(qingPresets)){
   assert.equal(+d.toFixed(2),.84)
   assert.equal(section[0][0],-14.5)
  }
-}
-for(const circlePosts of [4,6,8]){
- const {counts}=build('qing',{...qingPresets.round[1],circlePosts,eaveTiers:2})
- assert.equal(counts.檐柱,circlePosts)
- assert.equal(counts.檐廊短柱,circlePosts)
- assert.equal(counts.扒梁,4)
 }
 for(const n of [4,5,6,7,8]){
  const {counts}=build('qing',{frameRule:n===8?3:1,minorPurlins:n,minorRun:2.5,bodyDepth:18,slopeScale:80,bayWidth:14,frontBays:3})

@@ -113,33 +113,48 @@ function minorBuilding(shop,c){
    }
   }
  }
- gableCover(shop,curve,end,raf,rounded)
- return {w,d:depth,projection:eave}
+ const roof=gableCover(shop,curve,end,raf,rounded)
+ // Return the front slope intersection for an attached gallery.
+ const join=y=>{
+  const v=roof.geometry.attributes.position
+  const last=v.count/5-1
+  for(let j=last;j>0&&v.getZ(j)>0;j--){
+   if(v.getY(j-1)<=y)continue
+   const f=Math.max(0,(y-v.getY(j))/(v.getY(j-1)-v.getY(j)))
+   return v.getZ(j)+f*(v.getZ(j-1)-v.getZ(j))
+  }
+  return 0
+ }
+ return {w,d:depth,projection:eave,join}
 }
 
 function gableCover(shop,curve,end,r,rounded){
  const {layer,beam,sweep,sheet}=shop
  const along=(x,h)=>curve.map(([z,y])=>V(x,y+h,z))
+ // Use the same arc-length stations as TubeGeometry for the roof skin.
+ const profile=new T.CatmullRomCurve3(along(0,0)),segments=curve.length*8
  const n=Math.ceil(end/(2*r))
  layer('rafters')
- for(let i=-n;i<=n;i++)sweep('椽','wood',along(i*end/n,-r/2),r/2)
+ for(let i=-n;i<=n;i++)sweep('椽','wood',along(i*end/n,-.85*r),r/2,segments)
  layer('roof')
- sheet('瓦面','ochre',(u,t)=>{
-  const [z,y]=curve[Math.round(t*(curve.length-1))]
-  return V((u*2-1)*end,y,z)
- },4,curve.length-1)
+ const roof=sheet('瓦面','ochre',(u,t)=>{
+  const v=profile.getPointAt(t)
+  v.x=(u*2-1)*end
+  return v
+ },4,segments)
  for(const s of signs)sweep('博風板','ox',along(s*end,0),r)
  for(const [z,y] of [curve[0],curve.at(-1)])beam('連檐','red',V(-end,y,z),V(end,y,z),r,r)
  const tiles=Math.ceil(end/.46)
  for(let i=-tiles;i<=tiles;i++){
   const path=along(i*end/tiles,.035)
-  sweep('筒瓦','glaze',path,.095)
+  sweep('筒瓦','glaze',path,.095,segments)
   for(const p of [path[0],path.at(-1)])beam('瓦當','glaze',p,p.clone().add(V(0,0,Math.sign(p.z)*.12)),.24,.24,true)
  }
  if(!rounded){
   const [z,y]=curve.reduce((best,p)=>p[1]>best[1]?p:best)
   beam('正脊','ochre',V(-end,y+.18,z),V(end,y+.18,z),.48,.44)
  }
+ return roof
 }
 
 // Vol. 21, central posts and suspended lotus posts. The carved ends,
@@ -183,32 +198,102 @@ function flowerGate(shop,c){
 // Return galleries are separate lower frames. The two runs meet at a
 // diagonal valley, not overlapping rectangular roof planes.
 function qingGallery(shop,c,bounds){
- const {layer,post,box,beam,sheet,sweep}=shop
- const unit=c.frameRule?c.bayWidth/10:c.doukou/2.5
- const radius=2.7*unit,run=8*unit,half=radius*.72,top=8*unit
- const start=-(bounds.w*.68),wall=bounds.d+bounds.projection
- const bays=c.galleryBays,corner=wall+bays*run
+ const {layer,post,box,beam,sheet,sweep,outline}=shop
+ const u=c.frameRule?c.bayWidth/10:c.doukou/2.5
+ const base=c.frameRule?.74:2.5*u,top=base+(c.frameRule?6.15:6.7)*u
+ const half=2.35*u,radius=3.6*u,deck=half+.53*u
+ const run=8*u,bays=c.galleryBays,length=bays*run
+ const start=-bounds.w*.68,wall=bounds.d+bounds.projection
+ const corner=wall+length,bend=c.returnWing===2
  const path=(leg,x,h,t)=>leg?V(start+t,h,corner+x):V(start-x,h,wall+t)
+ const roofY=x=>top+u*(2.36-2.15*Math.abs(x)/radius+.32*(x/radius)**2)
  for(let leg=0;leg<c.returnWing;leg++){
-  const length=bays*run
+  const turn=bend&&!leg,last=!turn
+  const at=(x,h,t)=>path(leg,x,h,t)
+  // Both runs share a diagonal section through the two corner posts.
+  const from=x=>leg?-x:0,to=x=>length+(turn?x:0)
+  const along=(name,color,x,y,w,h,round=false)=>beam(name,color,at(x,y,from(x)),at(x,y,to(x)),w,h,round)
   layer('stone')
-  const pos=path(leg,0,.28,leg?(length+radius)/2:length/2)
-  box('台明','stone',...pos.toArray(),2*radius,.56,leg?length-radius:length+radius*2,leg*Math.PI/2)
-  layer('frame')
-  for(let i=0;i<=bays;i++)for(const s of signs){
-   if(leg&&i===0)continue
-   const {x,z}=path(leg,s*half,0,i*run)
-   post('廊柱','red',x,.56,z,.49*unit,top-.56)
-   if(s===1){
-    beam('廊梁','blue',path(leg,-half,top,i*run),path(leg,half,top,i*run),.46*unit)
-    post('瓜柱','wood',...path(leg,0,top,i*run).toArray(),.4*unit,unit,'cube')
+  const first=leg?deck:c.frameRule?0:.75*u,end=length+deck
+  for(const [y,h,w,col] of [[.43,.86,deck-.13*u,'shade'],[.93,.14,deck,'light']])
+   box('台明',col,...at(0,y*base,(first+end)/2).toArray(),2*w,h*base,end-first,leg*Math.PI/2)
+  if(last){
+   const steps=Math.ceil(base/(.32*u))
+   for(let j=0;j<steps;j++){
+    const h=base*(steps-j)/steps
+    box('踏步','light',...at(0,h/2,end+(j+.5)*.65*u).toArray(),2*half,h,.65*u,leg*Math.PI/2)
    }
   }
-  for(const s of [-1,0,1])beam(s?'檐桁':'脊桁','ox',path(leg,s*half,top+(s?0:unit),0),path(leg,s*half,top+(s?0:unit),length),.46*unit,.46*unit,true)
+  layer('frame')
+  for(let i=leg?1:0;i<=bays;i++){
+   const station=x=>i===bays?to(x):i*run
+   for(const s of signs){
+    const x=s*half,t=station(x)
+    post('柱礎','shade',...at(x,base,t).toArray(),.86*u,.26*u)
+    post('廊柱','red',...at(x,base+.26*u,t).toArray(),.62*u,top-base-.26*u)
+    for(const y of [base+.27*u,top-1.14*u])post('柱箍','ox',...at(x,y,t).toArray(),.65*u,.11*u)
+    // Short shaped knees beneath the longitudinal ties.
+    for(const sign of signs){
+     if(!i&&sign<0||i===bays&&sign>0)continue
+     const profile=[[0,0],[1.55,0],[1.43,-.16],[.92,-.24],[.59,-.48],[.45,-.76],[0,-.76]]
+     outline('雀替','jade',profile.map(([a,h])=>[a*sign*u,h*u]),.29*u,...at(x,top-.8*u,t).toArray(),leg?0:-Math.PI/2)
+    }
+   }
+   beam('廊梁','blue',at(-half,top-.24*u,station(-half)),at(half,top-.24*u,station(half)),.45*u,.48*u)
+   post('瓜柱','red',...at(0,top,i*run).toArray(),.36*u,1.55*u,'cube')
+  }
+  for(const s of signs){
+   along('廊枋','deep',s*half,top-.4*u,.4*u,.8*u)
+   along('彩畫','gold',s*(half+.205*u),top-.62*u,.025*u,.04*u)
+   const gap=roofY(half)-top-.785*u
+   along('墊板','blue',s*half,top+gap/2,.31*u,gap)
+   along('檐桁','ox',s*half,roofY(half)-.56*u,.45*u,.45*u,true)
+  }
+  along('脊桁','ox',0,roofY(0)-.56*u,.5*u,.5*u,true)
+  // Extend the gallery just under the main covering. Each longitudinal
+  // tile row meets the actual front slope at its own elevation.
+  const startRoof=x=>leg?from(x):bounds.join?bounds.join(roofY(x))-wall-.23*u:-.8*bounds.projection
+  const endRoof=x=>to(x)+(last?1.15*u:0)
+  const skin=(x,t,h=0)=>at(x,roofY(x)+h,startRoof(x)*(1-t)+endRoof(x)*t)
+  // Lay parallel rafters, trimming each run at the diagonal hip or valley.
+  layer('rafters')
+  for(let j=-6;j<=bays*14+6;j++){
+   const t=j*run/14
+   for(const s of signs){
+    const limit=leg?-t:turn?t-length:-radius
+    if(!leg&&t<startRoof(0)||last&&t>endRoof(0))continue
+    const lo=s<0?0:Math.max(0,limit),hi=s<0?Math.min(radius,-limit):radius
+    if(hi-lo<.08*u)continue
+    sweep('廊椽','wood',samples(6,f=>{
+     const x=s*(lo+f*(hi-lo))
+     return at(x,roofY(x)-.23*u,t)
+    }),.11*u)
+   }
+  }
+  if(turn)for(const s of signs)beam('角梁','ox',skin(0,1,-.28*u),skin(s*radius,1,-.28*u),.32*u,.34*u)
   layer('roof')
-  const point=(x,t)=>path(leg,x*radius,top+unit*(1.5-1.25*Math.abs(x)),leg?-x*radius*(1-t)+(length+radius)*t:
-   (length+(c.returnWing===2?x*radius:radius))*t)
-  sheet('瓦面','roof',(u,t)=>point(u*2-1,t),20,2)
-  for(let i=-14;i<=14;i++)sweep(i?'筒瓦':'正脊','cap',samples(3,t=>point(i/14,t)),unit*(i?.075:.2))
+  sheet('瓦面','roof',(f,t)=>skin((2*f-1)*radius,t),64,2)
+  if(!leg&&bounds.join)for(const s of signs){
+   const valley=samples(36,f=>skin(s*radius*f,0,.065*u))
+   sweep('溝瓦','cap',valley,.125*u)
+  }
+  for(const s of signs){
+   const x=s*radius
+   beam('連檐','red',skin(x,0,-.18*u),skin(x,1,-.18*u),.19*u,.36*u)
+   if(turn)sweep('垂脊','cap',samples(14,t=>skin(x*t,1,.06*u)),.15*u)
+  }
+  for(let i=-11;i<=11;i++){
+   const x=i*radius/11
+   sweep(i?'筒瓦':'正脊','cap',samples(3,t=>skin(x,t,i?.035*u:.13*u)),u*(i?.1:.22))
+  }
+  if(last){
+   const end=endRoof(0)
+   const profile=[[-half,top],[half,top],...samples(24,t=>{
+    const x=(1-2*t)*half
+    return [x,roofY(x)-.06*u]
+   })]
+   outline('山花','gable',profile,.14*u,...at(0,0,end-.18*u).toArray(),leg?Math.PI/2:0)
+   for(const s of signs)sweep('博風板','ox',samples(12,f=>skin(s*radius*f,1,-.08*u)),.16*u)
+  }
  }
 }

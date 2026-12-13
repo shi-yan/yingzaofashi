@@ -59,14 +59,22 @@ function qing(shop,p,lift,options={}){
   layer('frame')
   if(round){
    for(const rad of [a,a/2])sweep('圓桁','red',samples(16,t=>field(rad*(2*t-1),seat+(a-rad)/2,rad)),d/2)
-   if(!i)for(const axis of [0,Math.PI/2]){
-    const P=(x,y,z)=>V(x,y,z).applyAxisAngle(V(0,1,0),axis)
-    const len=L*.85+.3*d
-    beam('扒梁','ox',P(-len/2,seat,a/2),P(len/2,seat,a/2),d+.2,1.2*(d+.2))
-    beam('扒梁','ox',P(-len/2,seat,-a/2),P(len/2,seat,-a/2),d+.2,1.2*(d+.2))
-    for(const sign of signs)beam('井口扒梁','red',P(-a/2-d,seat+L/8,sign*a/2),P(a/2+d,seat+L/8,sign*a/2),d+.2,1.2*(d+.2))
+   if(!i){
+    // Vol. 23 gives stock sizes. Reconstruct the two cross members in
+    // the long beams' plane, with their ends seated between those beams.
+    const len=L*.85+.3*d,w=d+.2,bh=1.2*w
+    const bottom=seat-d/2-d/3,foot=bottom+bh
+    const pad=L/8+d/3-bh
+    for(const s of signs){
+     const tip=len/2
+     shop.outline('扒梁','ox',[[-tip,0],[tip,0],[tip,bh-.6*d],
+      [tip-d,bh],[d-tip,bh],[-tip,bh-.6*d]],w,0,bottom,s*a/2)
+     beam('井口扒梁','red',V(s*a/2,bottom+bh/2,-a/2),V(s*a/2,bottom+bh/2,a/2),w,bh)
+     box('交金墩','wood',0,foot+pad/2,s*a/2,3*d,pad,d)
+     box('交金墩','wood',s*a/2,foot+pad/2,0,d,pad,3*d)
+    }
+    beam('太平梁','ox',V(0,foot+d/2,-a/2),V(0,foot+d/2,a/2),d,d)
    }
-   if(!i)beam('太平梁','ox',P(0,seat+L/8, -a/2),P(0,seat+L/8,a/2),d,d)
   }else for(const [radius,y,len] of [[a,seat,purlin],[a/2,seat+L/8,inner]]){
    const m=beam(radius===a?'檐桁':'金桁','red',P(-len*factor/2,y,radius),P(len*factor/2,y,radius),d,d,true)
    // Bevel the projecting ends beneath the adjacent roof field (local -Z is up).
@@ -84,7 +92,7 @@ function qing(shop,p,lift,options={}){
   bar('金枋','jade',seat+L/8-d*.77,half,d-.2,d-.4,offset/2)
   // The diagonal tie carries a short bearing under each inner purlin crossing.
   const bearing=seat+L/8-d/2,foot=seat+(d+.2)*.6
-  post('交金墩','wood',...field(a/2,foot,a/2).toArray(),d,bearing-foot,'cube')
+  if(!round)post('交金墩','wood',...field(a/2,foot,a/2).toArray(),d,bearing-foot,'cube')
   if(!enclosure&&p.railing&&(i||p.railing===2)){
    const runs=i?[[-half,half]]:[[-half,-half*.48],[half*.48,half]]
    for(const [left,right] of runs){
@@ -105,11 +113,20 @@ function qing(shop,p,lift,options={}){
   }
   const joint=king/Math.sqrt(8)
   beam('由戧','ox',point(joint,joint,-1.8*r),point(ring,ring,-1.8*r),2*r,2.6*r)
-  beam('老角梁','ox',point(ring,ring,-1.8*r),point(R-.34*eave,R-.34*eave,-1.8*r),2*r,2.6*r)
-  sweep('仔角梁','rail',samples(16,t=>{const z=ring+(R-ring)*t;return point(z,z,-.6*r)}),.86*r)
+  if(!round)beam('老角梁','ox',point(ring,ring,-1.8*r),point(R-.34*eave,R-.34*eave,-1.8*r),2*r,2.6*r)
+  if(!round)sweep('仔角梁','rail',samples(16,t=>{const z=ring+(R-ring)*t;return point(z,z,-.6*r)}),.86*r)
   layer('rafters')
   const count=2*Math.round(R*factor/(2*r))
-  for(let j=0;j<count;j++){
+  // Round sectors keep a fixed polar angle along each rafter and roll.
+  const radial=(t,z,dy)=>point(t*z,z,dy)
+  if(round)for(let j=0;j<count;j++){
+   const t=2*(j+.5)/count-1
+   if(j%2===0)beam('腦椽','deep',radial(t,king/2,-.8*r),radial(t,ring,-.8*r),r,r,true)
+   sweep('檐椽','deep',samples(12,f=>radial(t,ring+(R-.33*eave-ring)*f,-.7*r)),r/2)
+   sweep('飛檐椽','rail',samples(8,f=>radial(t,a+eave*f,-.74*r)),r*.42)
+   const tip=radial(t,R,-.74*r)
+   beam('椽頭','rafterEnd',tip,radial(t,R+.055,-.74*r),r*.85)
+  }else for(let j=0;j<count;j++){
    const x=R*((j+.5)*2/count-1)
    const start=Math.max(ring,Math.abs(x)),end=Math.max(start,R-.33*eave)
    const line=z=>point(x,z,-r/2)
@@ -129,8 +146,15 @@ function qing(shop,p,lift,options={}){
   sheet('連檐','red',(u,t)=>point((2*u-1)*R,R,-t*.15),48,1)
   sweep('連檐','gold',samples(36,t=>point((2*t-1)*R,R,-.025)),.035)
   // Parallel rolls terminate at the hip instead of converging on the finial.
-  const n=Math.round(R*factor/.33)
-  for(let j=-n+1;j<n;j++){
+  const n=Math.round(R*(round?turn/2:factor)/.33)
+  if(round)for(let j=-n;j<n;j++){
+   const f=j/n,end=radial(f,R,.035)
+   const start=j%2?ring:king*.65
+   const path=samples(18,t=>radial(f,start+(R-start)*t,.035))
+   sweep('筒瓦','jade',path,.095)
+   beam('瓦當','jade',end,radial(f,R+.12,.035),.26,.26,true)
+   put('瓦釘','gold',radial(f,R+.12,.035),stock.ball,[.105,.105,.105])
+  }else for(let j=-n+1;j<n;j++){
    const x=R*j/n
    const end=point(x,R,.035)
    sweep('筒瓦','jade',samples(18,t=>point(x,Math.abs(x)+t*(R-Math.abs(x)),.035)),.095)
@@ -143,7 +167,7 @@ function qing(shop,p,lift,options={}){
    const peak=point(0,0).y
    layer('frame')
    // Visible shaft ends within the roof space. Concealed tenons are omitted.
-   const foot=round?seat+L/8:seat+d/2
+   const foot=round?seat-d/2-d/3+1.2*(d+.2)+d:seat+d/2
    post('雷公柱','red',0,foot,0,king,peak-foot+king*.4)
    layer('roof')
    for(const [y,w,t,type,c] of [[.16,1.9,.45,'cone','deep'],[.49,1.24,.24,'round','gold'],[.69,1,.35,'cone','jade'],[1.16,.98,.98,'ball','finial'],[1.72,.39,.52,'ball','finial']])

@@ -46,8 +46,8 @@ function workshop(){
   return m
  }
  // A single curved member swept along a center line.
- function sweep(name,c,points,r){
-  return put(name,c,V(),new T.TubeGeometry(new T.CatmullRomCurve3(points),points.length*2,r,10,false))
+ function sweep(name,c,points,r,segments=points.length*2){
+  return put(name,c,V(),new T.TubeGeometry(new T.CatmullRomCurve3(points),segments,r,10,false))
  }
  function sheet(name,c,point,nu,nv){
   const g=new T.BufferGeometry(),verts=[],idx=[]
