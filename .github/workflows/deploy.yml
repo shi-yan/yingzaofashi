@@ -24,8 +24,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - name: Generate models, build both viewers and run checks
-        run: npm run build
+      - name: Generate models and verify all localized viewers
+        run: bash assets/scripts/deploy.sh
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

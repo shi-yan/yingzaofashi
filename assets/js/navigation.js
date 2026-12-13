@@ -241,7 +241,7 @@ function renderBill(){
   const [cn,english]=e.note||stockNotes[e.id]?.slice(1)||assemblyNotes[e.id]||notes[e.id]
   detail.hidden=!active
   detail.className='bill-detail'
-  detail.innerHTML='<p>'+cn+'</p><p>'+english+'</p><strong>'+(e.assembly?'整組外廓 · Set bounds':e.id==='rafter'?'長 × 徑 × 徑 · L × Ø × Ø':'局部外廓 · Local X × Y × Z')+'</strong><div class="plate"></div><small>1 尺 ≈ 30 cm · 示意比例 / Model scale</small><br><a target="_blank" rel="noopener" href="'+atlas+(e.note?studyHash(cfg,e.id):'#'+e.ref)+'">構件圖錄 · '+(e.note||stockNotes[e.id]&&!stockNotes[e.id][3]?'Timber Atlas':'Related atlas study')+' ↗</a>'
+  detail.innerHTML='<p>'+cn+'</p><p>'+english+'</p><strong>'+(e.assembly?'整組外廓 · Set bounds':e.id==='rafter'?'長 × 徑 × 徑 · L × Ø × Ø':'局部外廓 · Local X × Y × Z')+'</strong><div class="plate"></div><small>1 尺 ≈ 30 cm · 示意比例 / Model scale</small><br><a target="_blank" rel="noopener" href="'+atlas+(e.note?studyHash(cfg,e.id):'#'+e.ref)+'">構件圖錄 · '+(e.note||stockNotes[e.id]&&!stockNotes[e.id][3]?'Timber Atlas':'Related atlas study')+' <span class="symbol" aria-hidden="true">open_in_new</span></a>'
   if(active)sizeSelector(detail,e)
   btn.onclick=()=>{
    selectPart(selectedPart===e?null:e)

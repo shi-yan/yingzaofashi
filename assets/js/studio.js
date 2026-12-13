@@ -1,20 +1,4 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
-const icons={
- book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14',
- info:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v5m0-9v.5',
- folder:'M3 19V5h7l2 3h9v11H3zM3 11h18',
- disk:'M4 3h13l4 4v14H3V3h1m3 0v6h9V3M7 21v-8h10v8',
- upload:'M4 15v5h16v-5M12 17V3m-5 5 5-5 5 5',
- down:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
- undo:'M4 4v6h6M4 10a8.4 8.4 0 1 1 .5 6',close:'M5 5l14 14M19 5L5 19',
- layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
- full:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
- fit:'M2 7V2h5m10 0h5v5m0 10v5h-5m-10 0H2v-5M7 7h10v10H7z',
- play:'M7 4v16l12-8z',pause:'M8 5v14M16 5v14',
- stack:'M3 12l9-4 9 4-9 4zM12 1v5m-2-3 2-2 2 2M12 18v5m-2-2 2 2 2-2',
- rect:'M2 5H22V19H2z',6:'M7 3h10l5 9-5 9H7l-5-9z',8:'M8 2h8l6 6v8l-6 6H8l-6-6V8z'
-}
-const icon=k=>`<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="${['6','8','rect'].includes(k)?1.1:1.7}" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[k]}"/></svg>`
 $$('[data-icon]').forEach(el=>{el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon));if(el.title)el.setAttribute('aria-label',el.title)})
 const local=location.protocol==='file:',atlas=local?'Timber-Atlas.html':'atlas.html'
 if(local&&location.pathname.endsWith('Pavilion.html'))document.querySelector('.home').href='Pavilion.html'
@@ -95,7 +79,7 @@ function fields(){
   return `<div class="control"><div class="row"><label for="${key}">${label}</label><output for="${key}">${cfg[key]} <small>${unit}</small></output></div><input type="range" id="${key}" step="${key==='eaves'?.5:1}" min="${min}" max="${max}" value="${cfg[key]}"></div>`
  }
  function options(key,opts){
-  return `<div class="options" id="${key}">${opts.map(([v,title])=>`<button data-choice="${v}" aria-pressed="${v===cfg[key]}" class="${v===cfg[key]?'on':''}">${key==='shape'?icon(v):''}${title.split(' · ').map((s,i)=>i?'<span>'+s+'</span>':s).join('')}</button>`).join('')}</div>`
+  return `<div class="options" id="${key}">${opts.map(([v,title])=>`<button data-choice="${v}" aria-pressed="${v===cfg[key]}" class="${v===cfg[key]?'on':''}">${title.split(' · ').map((s,i)=>i?'<span>'+s+'</span>':s).join('')}</button>`).join('')}</div>`
  }
  const section=(title,z,body)=>`<fieldset><h3>${z} <span>${title}</span></h3>${body}</fieldset>`
  $('#parameters').innerHTML=section('Footprint','平面',
@@ -121,7 +105,7 @@ function fields(){
   '<p><small>'+(cfg.arm==='hua'?'Rounded arms · '+cfg.jumps+' 抄':(cfg.arm==='xia'?'Descending':'Pointed')+' · '+['','一昂','一抄一昂','一抄兩昂'][cfg.jumps])+'</small></p>'+
   slider('eaves','出檐 · Beyond beam')+
   '<p><small id="reach"></small></p>'+
-  '<button id="cornerView" type="button">轉角鋪作 · Inspect corner ↗</button>'+
+  '<button id="cornerView" type="button">轉角鋪作 · Inspect corner <span class="symbol" aria-hidden="true">open_in_new</span></button>'+
   '<h3>栱眼壁 <span>Bracket infill</span></h3>'+options('infill',[['plaster','泥壁 · Plaster'],['wood','木版 · Timber'],['open','敞開 · Open']]))
  +section('Columns','柱網',
   options('layout',[['rim','外圈 · Perimeter'],['inner',r?'滿柱 · Full grid':'內圈 · Inner ring']])+
@@ -197,7 +181,7 @@ function labels(){
  const {w,d,rect}=building.plan
  const names=rect?(cfg.roof==='xie'?['廈兩頭造','Hip & gable']:['四阿殿','Hipped hall']):cfg.shape==='6'?['六角亭','Hexagonal pavilion']:['八角亭','Octagonal pavilion']
  $('h1').innerHTML=names[0]+'<span>'+names[1]+'</span>'
- $('#stats').textContent=(rect?2*w+' × '+2*d+' 尺 chi':2*w+' 尺 chi across flats')+'  ·  '+cfg.floors+' 層 floor'+(cfg.floors>1?'s':'')+'  ·  '+building.frames.reduce((sum,f)=>sum+f.posts.length,0)+' 柱 columns  ·  '+cfg.tiers+' 簷 top tier'+(cfg.tiers>1?'s':'')
+ $('#stats').textContent=(rect?2*w+' × '+2*d+' 尺 chi':2*w+' 尺 chi across flats')+'  ·  '+cfg.floors+' 層 floors  ·  '+building.frames.reduce((sum,f)=>sum+f.posts.length,0)+' 柱 columns  ·  '+cfg.tiers+' 簷 roof tiers'
  if(study){
   $('h1').innerHTML=building.cut.example?'首層斗栱 · 示意<span>Illustrative pair</span>':'首層斗栱<span>First-floor dougong</span>'
   $('#stats').textContent=building.cut.example?'補間為示意 · Added midspan example':
@@ -416,7 +400,7 @@ function guideList(){
  if(guide.hidden)return
  building.levels.forEach((l,i)=>{
   if(!l.visible)return
-  const key=l.name.replace(/^\dF · /,'').split(' · ')[0]
+  const key=l.userData.key
   const [zh,en]=l.userData.note||(key==='樓板'&&!building.well?['整面樓板承托上層。','The continuous deck carries the floor above.']:notes[key])
   const btn=document.createElement('button')
   btn.value=i
@@ -520,7 +504,7 @@ function spin(v){
 function updateCornerButton(){
  const corner=!study&&$('#camera').value==='Corner'
  if(!$('#cornerView')){$('section').classList.remove('detail');return}
- $('#cornerView').textContent=corner?'← 返回全樓 · Back to building':'轉角鋪作 · Inspect corner ↗'
+ $('#cornerView').innerHTML=corner?'<span class="symbol" aria-hidden="true">arrow_back</span> 返回全樓 · Back to building':'轉角鋪作 · Inspect corner <span class="symbol" aria-hidden="true">open_in_new</span>'
  $('#cornerView').classList.toggle('on',corner)
  $('section').classList.toggle('detail',corner)
 }
@@ -537,7 +521,7 @@ function fit(){
  const dir=[(cfg.model==='qing'&&!compactQing(cfg)?view.hall:view[cfg.model])|| (study?[.63,-.24,1]:[.76,.32,1]),[0,0,1],[1,0,0],[0,1,.000001],[.67,-.52,1]][$('#camera').selectedIndex]
  orbit.target.copy(center)
  if(corner){
-  const layer=building.levels.findLast(l=>l.name.includes('轉角鋪作'))
+  const layer=building.levels.findLast(l=>l.userData.key==='轉角鋪作')
   orbit.target.copy(building.frames.at(-1).outline(building.projection*.55)[0])
   orbit.target.y=layerCenter(layer).y
  }
@@ -833,7 +817,7 @@ $('#save').onclick=()=>{
  </form>
  <small>${storageHint()}</small><div id="saveStatus" role="status"></div>
  <h3>匯出檔案 · Export files</h3>
- ${local?'':'<button id="openRender">渲染圖片 · Render image ↗</button>'}
+ ${local?'':'<button id="openRender">渲染圖片 · Render image <span class="symbol" aria-hidden="true">open_in_new</span></button>'}
  <button id="config">下載參數 · Download parameters · JSON</button>
  <button id="pdfExport">搭建手冊 · Building manual · PDF</button>
  <button id="glb">下載模型 · Download 3D model · GLB</button>

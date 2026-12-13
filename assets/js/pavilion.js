@@ -219,7 +219,8 @@ function pavilion(cfg,study=false,instructions=false){
   stage=0
   group=new T.Group()
   group.name=(storey&&floors>1?storey+'F · ':'')+name
-  group.userData={color,count:0}
+  const [key,label]=name.split(' · ')
+  group.userData={color,count:0,key,label,storey:storey&&floors>1?storey:0,title:name}
   levels.push(group)
   root.add(group)
  }

@@ -1,15 +1,5 @@
 const {items,groups,refs,gaps}=catalog
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
-const icons={
- left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',down:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
- play:'M7 4v16l12-8z',pause:'M8 5v14M16 5v14',menu:'M3 5h18M3 12h18M3 19h18',
- close:'M5 5l14 14M19 5L5 19',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',
- cube:'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',
- reset:'M4 4v6h6M4 10a8.4 8.4 0 1 1 .5 6',expand:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
- book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14',
- list:'M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1',
- search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6'}
-const icon=k=>`<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[k]}"/></svg>`
 all('[data-i]').forEach(el=>{
  el.insertAdjacentHTML('afterbegin',icon(el.dataset.i))
  if(el.title)el.setAttribute('aria-label',el.title)
@@ -186,7 +176,7 @@ const wiki=g=>'https://zh.wikisource.org/wiki/營造法式/第'+vol(g)+'卷'+(g<
 const ntut=([dir,id])=>'https://tjhsieh.github.io/yingzaofashi/'+dir+'/stl_'+id+'.html'
 const link=(url,label)=>{
  const text=/[㐀-鿿]/.test(label)?label:'文獻 · '+label
- return `<a target="_blank" rel="noopener" href="${url}">${/[a-z]/i.test(text)?text:text+' · Source'} ↗</a>`
+ return `<a target="_blank" rel="noopener" href="${url}">${/[a-z]/i.test(text)?text:text+' · Source'} <span class="symbol" aria-hidden="true">open_in_new</span></a>`
 }
 const pad=n=>String(n).padStart(2,'0')
 const recordGroup=groups.findIndex(([z])=>z==='拒馬義子')
@@ -211,7 +201,7 @@ function list(){
  let last=''
  groups.forEach(([z,e],g)=>{
   if(!query&&(g>=18)!==(current.g>=18))return
-  const parts=items.filter(a=>a.g===g && [a.zh,a.en,a.id,z,e].join(' ').toLowerCase().includes(query))
+  const parts=items.filter(a=>a.g===g && [a.zh,a.en,a.english,a.id,z,e].join(' ').toLowerCase().includes(query))
   if(query&&!parts.length&&![z,e,g===recordGroup?'juma 拒马义子':''].join(' ').toLowerCase().includes(query))return
   if(vol(g)!==last){
    last=vol(g)
@@ -328,11 +318,11 @@ function details(){
  if(current.study)return studyDetails()
  const {g,ref,code,dims,note}=current
  const status=({Section:'截面',Study:'示意',Profile:'輪廓',Assembly:'組合'})[current.status]||'模型'
- const badge=status+' · '+current.status
+ const badge=status+' · '+(current.statusLabel||current.status)
  const {grade,unit,ordinary,values,mixed}=atlasScale(current)
  const units=ordinary?'ordinary fen <span class="unit">(分)</span>':'modular fen <span class="unit">(材分)</span>'
  const title=current.en+' ('+current.zh.replace(/（(.+)）$/,' · $1')+')'
- const interpretation=parallel(sizeReading(note),modelZh[note])
+ const interpretation=parallel(current.reading||sizeReading(note),modelZh[note])
  const d=$('#details')
  d.scrollTop=0
  all('#tabs button').forEach((b,i)=>b.classList.toggle('active',tab===i))
@@ -350,7 +340,7 @@ function details(){
  $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(code);$('#copy').textContent='已複製 · Copied'}catch{window.getSelection().selectAllChildren($('pre'))}}
  }else{
  d.innerHTML='<div class="evidence"><h3>'+title+' · '+badge+'</h3>'+
-  (current.caution?'<section class="caution">'+parallel(current.caution,modelZh[current.caution])+'</section>':'')+
+  (current.caution?'<section class="caution">'+parallel(current.cautionLabel||current.caution,modelZh[current.caution])+'</section>':'')+
   introduction(current)+(current.id.startsWith('cai-')?'<b>Typical use · 常見用途</b>'+parallel(gradeUse[items.indexOf(current)],gradeUseZh[items.indexOf(current)]):'')+
   '<b>Model interpretation · 模型解讀</b>'+interpretation+'<h3>Sources & comparisons · 出處與對照</h3>'+
   current.sources.map(s=>'<div>'+link(s.url,s.title)+'<span>'+s.detail+'</span></div>').join('')+
@@ -449,7 +439,7 @@ $('#close').onclick=()=>dialog.close()
 function audit(g){
  modal('構件清單 · Inventory',`<p>${items.filter(a=>a.g<18).length} structural timber (大木作) and ${items.filter(a=>a.g>=18).length} joinery (小木作) models, including layout and assembly studies. This is a working reconstruction. All modeled entries have source links. The historical entry (拒馬義子) is listed separately. The list below gives examples of outstanding work.</p><p lang="zh-Hant">圖錄包含大木作與小木作的構件、佈局及組合模型。各模型均附出處，拒馬義子另列史料條目。下列待考項目為例舉。</p>
  <p>Section models show stock dimensions. Profiles include shaped cuts. Studies include inferred geometry. Joinery and assembly fit remain unverified.</p><p lang="zh-Hant">截面模型顯示原材尺寸，輪廓模型包含切削形狀，示意模型含推定的部分。榫卯及組合後的密合度仍待驗證。</p>`+
- groups.map(([z,e],i)=>i===recordGroup?'<button id="readRecord">卷八 · 拒馬義子 · Read historical record</button>':`<div id="g${i}"><b>卷${vol(i)} · ${z} · ${e} (${items.filter(a=>a.g===i).length})</b> · Pending · 待補${pending(i)}</div>`).join('')+'<button id="allParts">全部構件 · Show all models ↓</button>')
+ groups.map(([z,e],i)=>i===recordGroup?'<button id="readRecord">卷八 · 拒馬義子 · Read historical record</button>':`<div id="g${i}"><b>卷${vol(i)} · ${z} · ${e} (${items.filter(a=>a.g===i).length})</b> · Pending · 待補${pending(i)}</div>`).join('')+'<button id="allParts">全部構件 · Show all models</button>')
  $('#readRecord').onclick=showRecord
  $('#allParts').onclick=()=>{
   $('#allParts').replaceWith(...items.map(item=>{

@@ -29,7 +29,6 @@ h3 span{color:#887f72;font-weight:400;margin-left:6px}
 .options button,#parts,.tools>*,.bar,#expand{background:#fffefaed;border:1px solid var(--line);border-radius:7px}
 .options button{flex:1;padding:8px 3px;font-size:13px}
 #shape button{flex-direction:column}
-#shape svg{width:40px;height:34px}
 button.on,.options button.on{background:#faeee5;border-color:#bb644e;color:var(--red)}
 .control{margin-top:14px}
 .control .row{min-height:24px}
@@ -85,7 +84,7 @@ aside{flex:1;padding:0 18px 20px;border:none}
 .title{top:12px;left:14px}h1{font-size:20px;margin-bottom:6px}#stats{font-size:12px}
 .tools{top:10px;gap:4px}.tools>*{height:31px;font-size:12px;padding:4px 7px}#parts{top:47px;max-height:68%}
 .bar,#expand{bottom:10px;height:40px;font-size:12px}.bar{left:10px;transform:none;width:calc(100% - 70px);gap:7px;padding:4px 8px}
-.bar #gap{width:100%;min-width:35px}.bar label svg,.bar i{display:none}.bar button{padding:6px;gap:4px}#expand{right:10px;width:40px}
+.bar #gap{width:100%;min-width:35px}.bar label .symbol,.bar i{display:none}.bar button{padding:6px;gap:4px}#expand{right:10px;width:40px}
 h2{font-size:21px;margin:11px 0}
 #shape button{padding:6px;gap:4px}
 }
@@ -115,7 +114,6 @@ header>*{white-space:nowrap}
 #parameters label{margin-top:5px}
 .options button{display:flex;flex-direction:column;gap:3px;line-height:1.28;min-width:0}
 .options button span{font-size:12px}
-#shape svg{height:26px}
 .bar>*{white-space:nowrap}
 .tools>*{font-size:13px;padding:7px}
 #parts{max-width:95%}
@@ -205,7 +203,7 @@ h1{font-size:16px;letter-spacing:0}
  #layers{font-size:0;gap:0}
 }
 @media(min-width:831px) and (max-width:930px){
- .bar label svg,.bar i{display:none}
+ .bar label .symbol,.bar i{display:none}
  .bar{padding-inline:6px}
 }
 #exitCorner{display:none}
@@ -226,7 +224,7 @@ section.detail #exitCorner:hover{background:#892e1c}
 /* Bill of materials replaces the parameters without covering the model. */
 #bill,#sequence{margin:0 0 16px;border:1px solid #d5c5b6;width:100%;color:var(--red);font-size:14px;padding:11px;background:#faf5ee}
 #bill:hover,#sequence:hover{background:#faeade}
-#bill span,#sequence span{margin-left:auto;font-size:18px}
+#bill span:last-child,#sequence span:last-child{margin-left:auto;font-size:18px}
 #inventory{padding-bottom:36px;scrollbar-gutter:stable}
 .bill-head{position:sticky;top:0;background:var(--paper);z-index:1;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .bill-head h2{font:600 19px var(--serif);margin:14px 0;line-height:1.25}
@@ -239,8 +237,8 @@ section.detail #exitCorner:hover{background:#892e1c}
 #billRows button{width:100%;padding:10px 9px;text-align:left;font-size:15px;font-weight:600}
 #billRows button small{display:block;font-size:13px;margin-top:2px}
 #billRows button b{margin-left:auto;white-space:nowrap;font:600 14px Arial;font-variant-numeric:tabular-nums}
-#billRows button:after{content:'+';color:var(--muted)}
-#billRows button[aria-expanded=true]:after{content:'−'}
+#billRows button:after{font:18px 'Material Symbols Outlined';content:'add';color:var(--muted)}
+#billRows button[aria-expanded=true]:after{content:'remove'}
 #billRows button[aria-expanded=true]{color:var(--red);background:#f9ede3}
 .bill-detail{padding:1px 10px 12px;font-size:13px;line-height:1.45;background:#fdf8f1}
 .bill-detail p{margin:8px 0}
@@ -309,7 +307,7 @@ section.detail #exitCorner:hover{background:#892e1c}
 #soundLevel{font:13px Arial;color:var(--muted);font-variant-numeric:tabular-nums}
 #soundStatus:not(:empty){display:block;margin-top:7px;color:var(--muted)}
 .step-card span{display:flex;align-items:center;gap:5px;color:var(--red);font:600 12px/1.4 Arial,sans-serif;margin-top:10px}
-.step-card svg{width:15px;height:15px}
+.step-card .symbol{width:15px;height:15px}
 .step-card:is(:hover,:focus-visible) span{text-decoration:underline;text-underline-offset:3px}
 
 #manualPDF{border:1px solid var(--line);margin:12px 0 0;width:100%;color:var(--red)}
@@ -342,7 +340,7 @@ section.detail #exitCorner:hover{background:#892e1c}
 dialog h2{white-space:pre-line}
 #body .model-notes h3{border-top:1px solid var(--line);padding-top:16px;margin-top:24px}
 .model-notes h3 span{margin:0;color:inherit}
-.model-notes p[lang=en]{margin-bottom:4px}
+.model-notes p[lang]:not([lang=zh-Hant]){margin-bottom:4px}
 .model-notes p[lang=zh-Hant]{margin-top:0;color:#575349}
 .units{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .units th,.units td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}

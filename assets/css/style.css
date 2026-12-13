@@ -31,8 +31,8 @@ nav{overflow:auto;padding:0 11px 40px;scrollbar-width:thin;scrollbar-color:#ddd9
 .group{font-size:13px;min-height:46px}
 .group em{font:700 16px var(--serif)}
 .group small{margin-left:auto;color:#817e75;font-size:12px}
-.group svg{width:14px}
-.group.open svg{transform:rotate(90deg)}
+.group .symbol{width:14px}
+.group.open .symbol{transform:rotate(90deg)}
 .open,.part.active,#tabs .active,.toolbar .active{color:var(--red)}
 .part{padding:8px 10px;gap:11px;white-space:normal}
 .part.active{background:#f5e8de}
@@ -164,7 +164,7 @@ header strong{display:none}
 }
 @media(max-width:970px) and (min-width:851px), (max-width:660px){
  a[download]{padding:7px 5px}
- a[download] svg{display:none}
+ a[download] .symbol{display:none}
  a[download]::after{font:600 11px Arial}
  #scad::after{content:"SCAD"}
  #stl::after{content:"STL"}

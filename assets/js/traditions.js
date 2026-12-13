@@ -153,10 +153,10 @@ function studyUnit(model){
 }
 function studyNotes(model){
  const m=traditions[model]
- return '<p>試作 · Experimental model</p><p>'+m.note+'</p><p>尺寸及榫卯部分為示意。<br>Profiles, joints and finishes include illustrative choices. Measurements describe model bounds. One '+studyUnit(model)+' is displayed as approximately 30 cm.</p><p><a target="_blank" rel="noopener" href="'+m.url+'">'+m.source+' ↗</a></p>'+
+ return '<p>試作 · Experimental model</p><p>'+m.note+'</p><p>尺寸及榫卯部分為示意。<br>Profiles, joints and finishes include illustrative choices. Measurements describe model bounds. One '+studyUnit(model)+' is displayed as approximately 30 cm.</p><p><a target="_blank" rel="noopener" href="'+m.url+'">'+m.source+' <span class="symbol" aria-hidden="true">open_in_new</span></a></p>'+
  (model==='qing'?'<p>彩畫紋樣及色值為推定。 Bracket and beam colours interpret the gilded and ink schedules. Volume 59 provides bracket materials by size. The court manual informs the beam ornament. Motif placement, exact colours and application to other building types are inferred.</p><p>'+Object.keys(qingSources).filter(k=>k!=='hall').map(k=>{
   const {name,url}=qingSource(k)
-  return '<a target="_blank" rel="noopener" href="'+url+'">'+name+' ↗</a>'
+  return '<a target="_blank" rel="noopener" href="'+url+'">'+name+' <span class="symbol" aria-hidden="true">open_in_new</span></a>'
  }).join(' · ')+'</p>':'')
 }
 const studyLayers={
@@ -280,7 +280,7 @@ function studyBuilding(c,instructions=false){
    })
   }
   const color=Object.keys(materials).find(k=>materials[k]===layer.children[0].material)
-  layer.userData={color,note:['示意構件 · '+title.split(' · ')[0],[...new Set(group.children.map(m=>memberNames[m.name]))].slice(0,5).join(' · ')],collection:id}
+  layer.userData={color,key:id,label:title.split(' · ')[1],note:['示意構件 · '+title.split(' · ')[0],[...new Set(group.children.map(m=>memberNames[m.name]))].slice(0,5).join(' · ')],collection:id}
   levels.push(layer);root.add(layer)
  }
  return {root,levels,projection:s.projection,frames:[{w:s.w,d:s.d}],parts,thatch:s.thatch,owned}

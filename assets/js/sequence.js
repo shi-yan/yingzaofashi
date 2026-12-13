@@ -7,9 +7,9 @@ function assemblySteps(levels){
  // the open interior. Keep the generator's order within each roof tier.
  const frame=['臺基','搭頭木','柱腳方','普拍方','平坐鋪作','鋪版方','樓板','叉柱造','纏柱造','廊柱','柱','闌額','斗栱','轉角鋪作','梁栿','橑檐方','腰椽','承座']
  const fittings=['平坐泥壁','平坐壁版','栱眼壁','栱眼壁版','內圈額上泥壁','內圈額上壁版','牆壁','窗牖與壁','欞窗','門扇','鉤闌']
- const key=l=>l.name.replace(/^\dF · /,'').split(' · ')[0]
- const topFloor=Math.max(...levels.map(l=>Number(l.name.match(/^(\d)F/)?.[1]||1)))
- const floor=l=>Number(l.name.match(/^(\d)F/)?.[1]||(key(l)==='臺基'?1:topFloor))
+ const key=l=>l.userData.key
+ const topFloor=Math.max(...levels.map(l=>l.userData.storey||1))
+ const floor=l=>l.userData.storey||(key(l)==='臺基'?1:topFloor)
  function rank(layer){
   const name=key(layer),level=floor(layer)
   if(frame.includes(name))return level*100+frame.indexOf(name)
@@ -47,7 +47,7 @@ function assemblySteps(levels){
     brackets.add(storey)
    }
   }else{
-   const title=layer.name.replace(/^\dF · /,'')
+   const title=layer.userData.title
    plan.push({name,title,storey,fitting:fittings.includes(name),
     meshes:new Set(layer.children),layers:[layer]})
   }
@@ -238,7 +238,7 @@ function showStep(index){
  $('#stepParts').innerHTML=step.parts.map((part,i)=>{
   const [cn,english]=part.note||stockNotes[part.id]?.slice(1)||assemblyNotes[part.id]||notes[part.id]
   const link=part.ref===part.id?'構件圖錄 · Timber Atlas':'圖錄參照 · Related atlas study'
-  return '<a class="step-card" href="'+atlas+(part.note?studyHash(cfg,part.id):'#'+part.ref)+'" target="_blank" rel="noopener"><div><b>'+partLetter(i)+'</b><strong>'+part.title+'</strong><em>× '+part.samples.length+'</em></div><p>'+cn+'</p><p>'+english+'</p><span>'+icon('book')+link+' ↗</span></a>'
+  return '<a class="step-card" href="'+atlas+(part.note?studyHash(cfg,part.id):'#'+part.ref)+'" target="_blank" rel="noopener"><div><b>'+partLetter(i)+'</b><strong>'+part.title+'</strong><em>× '+part.samples.length+'</em></div><p>'+cn+'</p><p>'+english+'</p><span>'+icon('book')+link+' <span class="symbol" aria-hidden="true">open_in_new</span></span></a>'
  }).join('')
  $('#manual').scrollTop=0
  const back=previous===index+1

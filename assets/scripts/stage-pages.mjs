@@ -1,17 +1,21 @@
-import {cpSync,mkdirSync,copyFileSync,readFileSync,writeFileSync} from 'node:fs'
+import {pages,scripts,html,javascript,read,descriptions,imageAlt} from './messages.mjs'
+import {languages,locales,translator,menu,atlasLabels,manualData} from './i18n.mjs'
+import {cpSync,mkdirSync,copyFileSync,writeFileSync} from 'node:fs'
 
 const base='https://shi-yan.github.io/yingzaofashi/'
 const image=base+'assets/img/pavilion-card.png'
-const alt='A two-storey Chinese timber pavilion with red columns, blue tiled roofs and trees, beside the 營造法式 seal.'
-function published(page,atlas=false){
- const url=atlas?base+'atlas.html':base
- const title=atlas?'營造法式 · Timber Atlas':'營造法式 · Pavilion Studio'
- const description=atlas?
-  'Explore the timber components of the Yingzao Fashi in 3D, with bilingual notes, dimensions, OpenSCAD code and downloadable STL models.':
-  'Design a Chinese timber pavilion in 3D. Adjust the roof, columns and floors, then pull the layers apart to see how Song dynasty timber joints fit together.'
- return page.replace(/<link rel="icon" [^>]+>/,`<link rel="icon" type="image/png" href="assets/img/favicon.png">
-<link rel="apple-touch-icon" sizes="180x180" href="assets/img/favicon.png">
-<link rel="canonical" href="${url}">
+const route=file=>file==='index.html'?'':file
+function published(page,file,lang,t){
+ const url=base+(lang?lang+'/':'')+route(file)
+ const prefix=lang?'../':''
+ const title=page.match(/<title>(.*?)<\/title>/)[1]
+ const description=t(descriptions[file])
+ const alt=t(imageAlt)
+ const alternate=[...locales,'x-default'].map(l=>
+  `<link rel="alternate" hreflang="${l}" href="${base}${l==='x-default'?'':l+'/'}${route(file)}">`).join('\n')
+ return page.replace(/<link rel="icon" [^>]+>/,`<link rel="icon" type="image/png" href="${prefix}assets/img/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="${prefix}assets/img/favicon.png">
+<link rel="canonical" href="${url}">\n${alternate}
 <meta name="theme-color" content="#a93822">
 <meta name="description" content="${description}">
 <meta property="og:type" content="website">
@@ -38,33 +42,64 @@ const analytics=`<script>
   gtag('js', new Date());
 </script>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-N3VDGGNN"></script>`
-mkdirSync('dist',{recursive:true})
-for(const [source,target] of [['Timber-Atlas.html','atlas.html'],['Pavilion.html','index.html']]){
- let page=published(readFileSync(source,'utf8'),target==='atlas.html')
- if(target==='index.html')page=page.replace(/<script type="text\/plain" id="ez-source">[\s\S]*?<\/script>/,'')
- if(target==='index.html')page=page.replace(/<script type="application\/json" id="ambient-data">[\s\S]*?<\/script>/,'')
- if(target==='index.html')page=page.replace(/<script type="text\/plain" data-manual="[^"]+">[\s\S]*?<\/script>/g,'')
- if(process.env.GITHUB_ACTIONS==='true'){
-  const title='</title>'
-  if(!page.includes(title))throw Error('Missing title in '+source)
-  page=page.replace(title,title+'\n'+analytics)
- }
- writeFileSync('dist/'+target,page)
+function write(path,data){
+ mkdirSync('dist/'+path.slice(0,path.lastIndexOf('/')+1),{recursive:true})
+ writeFileSync('dist/'+path,data)
 }
-cpSync('assets/sounds','dist/assets/sounds',{recursive:true})
-mkdirSync('dist/assets/js/vendor',{recursive:true})
-for(const path of ['vendor/jspdf.umd.min.js','vendor/jspdf.LICENSE','manual-data.js','manual.js'])
- copyFileSync('assets/js/'+path,'dist/assets/js/'+path)
-copyFileSync('assets/js/vendor/ez-tree.umd.js','dist/assets/js/vendor/ez-tree.umd.js')
-writeFileSync('dist/building.html',published(readFileSync('building.html','utf8')))
+// Keep the large libraries, geometry and sounds at one cacheable URL.
+const shared=['assets/css','assets/fonts','assets/sounds','assets/js/vendor','assets/js/catalog.js',
+ 'assets/js/building-data.js','assets/js/symbols.js','assets/js/language.js',
+ 'assets/img/favicon.png','assets/img/github.svg','assets/img/pavilion-card.png','experiments/render/trace.bundle.js']
+for(const path of shared)cpSync(path,'dist/'+path,{recursive:true})
 copyFileSync('LICENSE','dist/LICENSE.txt')
-mkdirSync('dist/assets/img',{recursive:true})
-for(const image of ['favicon.png','pavilion-card.png'])copyFileSync('assets/img/'+image,'dist/assets/img/'+image)
-
-// The render tab loads its own model scripts. Studio only passes a URL.
-const renderPage=readFileSync('render.html','utf8')
-const renderAssets=[...renderPage.matchAll(/<script src="([^"]+)"/g)].map(match=>match[1])
-for(const path of ['render.html','assets/css/building.css',...renderAssets,'experiments/render/trace.bundle.js']){
- if(path.includes('/'))mkdirSync('dist/'+path.slice(0,path.lastIndexOf('/')),{recursive:true})
- copyFileSync(path,'dist/'+path)
+for(const lang of locales){
+ const t=translator(lang)
+ const paths=new Map()
+ for(const file of scripts){
+  const original=read(file)
+  const js=javascript(original,t).replaceAll('lang="en"',`lang="${lang}"`)
+   .replace("'assets/sounds/","'../assets/sounds/")
+   .replace("'assets/js/vendor/","'../assets/js/vendor/")
+   .replace("script.src='assets/js/'+path","script.src=(path.startsWith('vendor/')?'../':'')+'assets/js/'+path")
+   .replace("const site='"+base+"'","const site='"+base+lang+"/'")
+  const common=js===original&&file!=='assets/js/manual.js'
+  paths.set(file,(common?'../':'')+file)
+  write((common?'':lang+'/')+file,js)
+ }
+ write(lang+'/assets/js/manual-data.js',manualData(t))
+ write(lang+'/assets/js/atlas-labels.js',atlasLabels(t))
+ for(const file of pages){
+  let page=html(read(file),t).replace('<html lang="zh-Hant">',`<html lang="${lang}">`)
+   .replace('<a class="home"','<a lang="zh-Hant" class="home"')
+   .replace('<!-- language menu -->',()=>menu(lang,t))
+   .replace('src="assets/img/github.svg"','src="../assets/img/github.svg"')
+   .replaceAll('href="assets/css/','href="../assets/css/')
+   .replace(/<script src="([^"]+)"><\/script>/g,(_,src)=>`<script src="${paths.get(src)||'../'+src}"></script>`+
+    (src==='assets/js/catalog.js'?'<script src="assets/js/atlas-labels.js"></script>':''))
+   .replace("new Worker('experiments/","new Worker('../experiments/")
+   .replace('</html>','<script src="../assets/js/language.js"></script>\n</html>')
+  page=published(page,file,lang,t)
+  if(process.env.GITHUB_ACTIONS==='true')page=page.replace('</title>',()=>'</title>\n'+analytics)
+  write(lang+'/'+file,page)
+ }
 }
+// The language-neutral URLs are also the legacy bookmark entry points.
+for(const file of [...pages,'building.html']){
+ const target=route(file==='building.html'?'index.html':file)
+ const destination=file==='building.html'?'index.html':file
+ const title=read(destination).match(/<title>.*?<\/title>/)[0]
+ const entry=`<!doctype html><html lang="zh-Hant"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/img/favicon.png">\n${title}
+<script>
+ const languages=${JSON.stringify(locales)}
+ let lang
+ try{lang=localStorage.getItem('yingzao.language')}catch{}
+ if(!languages.includes(lang))lang=(navigator.languages||[navigator.language]).map(l=>l.toLowerCase().split('-')[0]).find(l=>languages.includes(l))||'en'
+ location.replace(lang+'/${target}'+location.search+location.hash)
+</script>
+${locales.map(l=>`<a lang="${l}" href="${l}/${target}">${languages[l]}</a>`).join(' · ')}</html>`
+ write(file,published(entry,destination,'',translator('en')))
+}
+const urls=locales.flatMap(l=>pages.map(p=>`<url><loc>${base}${l}/${route(p)}</loc></url>`))
+write('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.join('')+'</urlset>')

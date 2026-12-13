@@ -10,6 +10,7 @@
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
 <title>營造法式 · Pavilion Studio</title>
 <link rel="stylesheet" href="assets/css/building.css">
+<link rel="stylesheet" href="assets/css/symbols.css">
 <header>
 <a class="home" href="index.html" aria-label="營造法式 · Home"><span class="seal" aria-hidden="true">營造<br>法式</span><strong>營造法式</strong></a><span class="brand">樓閣工坊 · Pavilion Studio</span>
 <a class="github" href="https://github.com/shi-yan/yingzaofashi" target="_blank" rel="noopener noreferrer" aria-label="GitHub 專案 · GitHub repository" title="GitHub 專案 · GitHub repository"><img src="assets/img/github.svg" alt="" width="21" height="21"></a>
@@ -18,6 +19,7 @@
 <input id="designFile" type="file" accept=".json,application/json" hidden>
 <button id="importDesign" data-icon="folder" title="載入 · Load">載入 · Load</button>
 <button id="save" data-icon="disk" title="儲存 · Save">儲存 · Save</button>
+<!-- language menu -->
 </header>
 <main>
 <aside id="settings">
@@ -43,7 +45,7 @@
 <button data-choice="technical">製圖 <span>Technical drawing</span></button>
 </div>
 <div id="paintPanel">
-<h3 id="paintHeading">彩畫 <span>Paint scheme</span><a id="paintSource" hidden target="_blank" rel="noopener" aria-label="彩畫出處 · Paint source (opens in new tab)" title="彩畫出處 · Paint source">↗</a></h3>
+<h3 id="paintHeading">彩畫 <span>Paint scheme</span><a id="paintSource" hidden target="_blank" rel="noopener" aria-label="彩畫出處 · Paint source (opens in new tab)" title="彩畫出處 · Paint source"><span class="symbol" aria-hidden="true">open_in_new</span></a></h3>
 <div class="options" id="paintRule" role="group" aria-labelledby="paintHeading"></div>
 <small id="paintDetail"></small>
 </div>
@@ -56,8 +58,8 @@
 </div>
 </fieldset>
 <div id="parameters"></div>
-<button id="bill" type="button" aria-controls="inventory" aria-expanded="false"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M15 4v16"/></svg>用料清單 · Bill of materials <span>→</span></button>
-<button id="sequence" type="button" aria-controls="manual" aria-expanded="false" data-icon="layers">搭建步驟 · Building sequence <span>→</span></button>
+<button id="bill" type="button" aria-controls="inventory" aria-expanded="false"><span class="symbol" aria-hidden="true">list</span>用料清單 · Bill of materials <span class="symbol" aria-hidden="true">arrow_forward</span></button>
+<button id="sequence" type="button" aria-controls="manual" aria-expanded="false" data-icon="layers">搭建步驟 · Building sequence <span class="symbol" aria-hidden="true">arrow_forward</span></button>
 <fieldset id="debug">
 <h3>除錯 <span>Debug</span></h3>
 <label class="landscape"><input id="evidenceView" type="checkbox"> 依據 · Evidence overlay</label>
@@ -85,15 +87,15 @@
  <div aria-hidden="true"></div>
 </div>
 <nav id="stepNav" aria-label="步驟 · Steps" hidden>
-<button id="stepPrev" title="上一步 · Previous step" aria-label="上一步 · Previous step">←</button>
+<button id="stepPrev" title="上一步 · Previous step" aria-label="上一步 · Previous step"><span class="symbol" aria-hidden="true">arrow_back</span></button>
 <div id="stepNumbers"></div>
-<button id="stepNext" title="下一步 · Next step" aria-label="下一步 · Next step">→</button>
+<button id="stepNext" title="下一步 · Next step" aria-label="下一步 · Next step"><span class="symbol" aria-hidden="true">arrow_forward</span></button>
 </nav>
 <svg id="measures" aria-hidden="true"></svg>
 <svg id="stepMarks" aria-hidden="true"></svg>
 <svg id="lines" aria-hidden="true"></svg>
 <div id="guide" hidden><button id="allLayers">全覽 · Full stack</button><div id="cards"></div></div>
-<div class="title"><button id="exitCorner">← 返回全樓 · Back to building</button><h1></h1><div id="stats"></div></div>
+<div class="title"><button id="exitCorner"><span class="symbol" aria-hidden="true">arrow_back</span> 返回全樓 · Back to building</button><h1></h1><div id="stats"></div></div>
 <div class="tools">
 <select id="projection" aria-label="投影方式 · Projection"><option value="ortho">正交 · Orthographic</option><option value="perspective">透視 · Perspective</option></select>
 <select aria-label="視角 · Camera preset" id="camera"><option value="Oblique">斜視 · Oblique</option><option value="Front">正面 · Front</option><option value="Side">側面 · Side</option><option value="Plan">平面 · Plan</option><option value="Corner">轉角 · Corner</option></select>
@@ -101,7 +103,7 @@
 <button data-icon="layers" id="layers" title="顯示或隱藏圖層 · Show or hide layers">圖層 · Layers</button>
 </div>
 <div id="locator" hidden aria-hidden="true"></div>
-<button id="showBuilding" hidden>← 全樓 · Show building</button>
+<button id="showBuilding" hidden><span class="symbol" aria-hidden="true">arrow_back</span> 全樓 · Show building</button>
 <div id="parts" hidden></div>
 <div class="bar">
 <button data-icon="play" id="spin">旋轉 · Turntable</button><i></i>
@@ -138,6 +140,7 @@ const viewerStartup=(()=>{
  }
 })()
 </script>
+<script src="assets/js/symbols.js"></script>
 <script src="assets/js/vendor/three.min.js"></script>
 <script>viewerStartup('engine','載入構件 · Loading parts')</script>
 <script src="assets/js/building-data.js"></script>

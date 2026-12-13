@@ -1,0 +1,2333 @@
+{
+  "pavilion.projecting.arm": {
+    "en": "Projecting arm",
+    "ko": "돌출 살미",
+    "ja": "出肘木",
+    "es": "Brazo saliente",
+    "fr": "Bras saillant",
+    "de": "Kragarm",
+    "vi": "Tay củng nhô"
+  },
+  "traditions.dougong": {
+    "en": "Dougong",
+    "ko": "두공",
+    "ja": "斗栱（ときょう）",
+    "es": "Dougong",
+    "fr": "Dougong",
+    "de": "Dougong",
+    "vi": "Đấu củng"
+  },
+  "traditions.purlin": {
+    "en": "Purlin",
+    "ko": "도리",
+    "ja": "母屋桁",
+    "es": "Correa",
+    "fr": "Panne",
+    "de": "Pfette",
+    "vi": "Xà gồ"
+  },
+  "traditions.rafter": {
+    "en": "Rafter",
+    "ko": "서까래",
+    "ja": "垂木",
+    "es": "Cabio",
+    "fr": "Chevron",
+    "de": "Sparren",
+    "vi": "Rui"
+  },
+  "traditions.beam": {
+    "en": "Beam",
+    "ko": "보",
+    "ja": "梁",
+    "es": "Viga",
+    "fr": "Poutre",
+    "de": "Balken",
+    "vi": "Dầm"
+  },
+  "bill.base.block": {
+    "en": "Base block",
+    "ko": "주두",
+    "ja": "大斗",
+    "es": "Dado de base",
+    "fr": "Bloc de base",
+    "de": "Grundblock",
+    "vi": "Đấu lớn"
+  },
+  "bill.column": {
+    "en": "Column",
+    "ko": "기둥",
+    "ja": "柱",
+    "es": "Columna",
+    "fr": "Colonne",
+    "de": "Säule",
+    "vi": "Cột"
+  },
+  "glossary.timber.modules": {
+    "en": "Timber modules",
+    "ko": "재목 모듈",
+    "ja": "材の基準寸法",
+    "es": "Módulos de madera",
+    "fr": "Modules de bois",
+    "de": "Holzmodule",
+    "vi": "Mô đun gỗ"
+  },
+  "glossary.bracket.arms": {
+    "en": "Bracket arms",
+    "ko": "공포 살미와 첨차",
+    "ja": "組物の肘木",
+    "es": "Brazos de ménsula",
+    "fr": "Bras de console",
+    "de": "Konsolenarme",
+    "vi": "Tay củng"
+  },
+  "glossary.cantilever.arms": {
+    "en": "Cantilever arms",
+    "ko": "내민 부재",
+    "ja": "Cantileverの腕",
+    "es": "Armas destilables",
+    "fr": "Armes à cantilever",
+    "de": "Kragarme",
+    "vi": "Cánh tay nhân tạo."
+  },
+  "glossary.balcony.framing": {
+    "en": "Balcony framing",
+    "ko": "평좌 골조",
+    "ja": "バルコニーフラミング",
+    "es": "Codificación de balcones",
+    "fr": "Cadrage de balcon",
+    "de": "Balkonrahmen",
+    "vi": "Màn hình Ban công"
+  },
+  "glossary.lintels.ties": {
+    "en": "Lintels & ties",
+    "ko": "인방과 연결재",
+    "ja": "リンテルス&タイリング",
+    "es": "Lintels &quot; tiesos",
+    "fr": "Lintels & liens",
+    "de": "Lintels und Krawatten",
+    "vi": "Lintel & cà vạt"
+  },
+  "glossary.short.posts.braces": {
+    "en": "Short posts & braces",
+    "ko": "동자기둥과 버팀대",
+    "ja": "短い投稿と括弧",
+    "es": "Cargos cortos &quot;",
+    "fr": "Articles et accessoires courts",
+    "de": "Kurze Posts & Braces",
+    "vi": "Cột & ngắn"
+  },
+  "glossary.bargeboards": {
+    "en": "Bargeboards",
+    "ko": "박공널",
+    "ja": "バージボード",
+    "es": "Tablas de borde del hastial",
+    "fr": "Panneaux de barge",
+    "de": "Ortgangbretter",
+    "vi": "Bảng thanh"
+  },
+  "glossary.bearing.timbers": {
+    "en": "Bearing timbers",
+    "ko": "받침목",
+    "ja": "軸受け材木",
+    "es": "Maderas cojinetes",
+    "fr": "Bois de roulement",
+    "de": "Lagerholz",
+    "vi": "Mang gỗ"
+  },
+  "glossary.roof.geometry": {
+    "en": "Roof geometry",
+    "ko": "지붕 형상",
+    "ja": "屋根の幾何学",
+    "es": "Geometría del tejado",
+    "fr": "Géométrie du toit",
+    "de": "Dachgeometrie",
+    "vi": "Roof hình học"
+  },
+  "glossary.plank.doors": {
+    "en": "Plank doors",
+    "ko": "널문",
+    "ja": "プランクドア",
+    "es": "Puertas de madera",
+    "fr": "Portes en planche",
+    "de": "Plankentüren",
+    "vi": "Cửa phẳng"
+  },
+  "glossary.openwork.gates": {
+    "en": "Openwork gates",
+    "ko": "투각문",
+    "ja": "開所ゲート",
+    "es": "Puertas abiertas",
+    "fr": "Portes ouvertes",
+    "de": "Offene Tore",
+    "vi": "Mở cổng thành"
+  },
+  "glossary.paneled.doors": {
+    "en": "Paneled doors",
+    "ko": "판문",
+    "ja": "パネルドア",
+    "es": "Puertas paneladas",
+    "fr": "Portes à panneaux",
+    "de": "Verkleidungstüren",
+    "vi": "Cửa đã đóng kín"
+  },
+  "glossary.split.bar.windows": {
+    "en": "Split-bar windows",
+    "ko": "삼각살창",
+    "ja": "スプリットバーウィンドウ",
+    "es": "Ventanas de barra dividida",
+    "fr": "Fenêtres à barres fractionnées",
+    "de": "Split-Bar-Fenster",
+    "vi": "Cửa sổ thanh tách"
+  },
+  "glossary.curved.bar.windows": {
+    "en": "Curved-bar windows",
+    "ko": "굽은살창",
+    "ja": "カーブドバーウィンドウ",
+    "es": "Ventanas de barra curvada",
+    "fr": "Fenêtres à barres courbes",
+    "de": "Gebogene Balkenfenster",
+    "vi": "Cửa sổ cong- thanh"
+  },
+  "glossary.flat.bar.windows": {
+    "en": "Flat-bar windows",
+    "ko": "납작살창",
+    "ja": "フラットバーの窓",
+    "es": "Ventanas de barra plana",
+    "fr": "Fenêtres à barres plates",
+    "de": "Fenster mit flachen Balken",
+    "vi": "Cửa sổ thanh phẳng"
+  },
+  "glossary.board.partitions": {
+    "en": "Board partitions",
+    "ko": "널벽",
+    "ja": "ボードの仕切り",
+    "es": "Particiones de la Junta",
+    "fr": "Partages de commissions",
+    "de": "Board-Trennwände",
+    "vi": "Vách ván"
+  },
+  "glossary.screen.frames": {
+    "en": "Screen frames",
+    "ko": "칸막이 틀",
+    "ja": "スクリーン フレーム",
+    "es": "Marcos de pantalla",
+    "fr": "Cadres d'écran",
+    "de": "Bildschirmrahmen",
+    "vi": "Khung màn hình"
+  },
+  "glossary.partition.rails": {
+    "en": "Partition rails",
+    "ko": "칸막이 가로대",
+    "ja": "仕切りの柵",
+    "es": "Carriles de partición",
+    "fr": "Rails de cloisonnement",
+    "de": "Trennschienen",
+    "vi": "Đường ray phân vùng"
+  },
+  "glossary.open.fences": {
+    "en": "Open fences",
+    "ko": "개방형 울타리",
+    "ja": "フェンスを開く",
+    "es": "Barcos abiertos",
+    "fr": "C clôtures ouvertes",
+    "de": "Offene Zäune",
+    "vi": "Mở hàng rào"
+  },
+  "glossary.board.awnings": {
+    "en": "Board awnings",
+    "ko": "널 차양",
+    "ja": "ボードの日除",
+    "es": "Junta de toldos",
+    "fr": "Auvents de planches",
+    "de": "Board Markisen",
+    "vi": "Lên mái hiên"
+  },
+  "glossary.gutters": {
+    "en": "Gutters",
+    "ko": "물받이",
+    "ja": "ガターズ",
+    "es": "Canalones",
+    "fr": "Boutons",
+    "de": "Rinnen",
+    "vi": "Máng nước"
+  },
+  "glossary.well.houses": {
+    "en": "Well houses",
+    "ko": "우물집",
+    "ja": "ウェルハウス",
+    "es": "Bueno casas",
+    "fr": "Les maisons",
+    "de": "Brunnenhäuser",
+    "vi": "Nhà ở."
+  },
+  "glossary.raised.floors": {
+    "en": "Raised floors",
+    "ko": "높인 마루",
+    "ja": "上げられた床",
+    "es": "Pisos elevados",
+    "fr": "Planchers surélevés",
+    "de": "Erhöhte Böden",
+    "vi": "Sàn nâng lên"
+  },
+  "glossary.lattice.doors": {
+    "en": "Lattice doors",
+    "ko": "격자문",
+    "ja": "格子ドア",
+    "es": "Puertas de celo",
+    "fr": "Portes en treillis",
+    "de": "Gittertüren",
+    "vi": "Cửa đóng băng"
+  },
+  "glossary.hook.windows": {
+    "en": "Hook windows",
+    "ko": "걸창",
+    "ja": "ホックの窓",
+    "es": "Ventanas de gancho",
+    "fr": "Fenêtres à crochet",
+    "de": "Hakenfenster",
+    "vi": "móc cửa sổ"
+  },
+  "glossary.palace.partitions": {
+    "en": "Palace partitions",
+    "ko": "궁전 칸막이",
+    "ja": "宮殿の仕切り",
+    "es": "Particiones de palacio",
+    "fr": "Les cloisons du palais",
+    "de": "Palasttrennwände",
+    "vi": "Vách cung điện"
+  },
+  "glossary.hall.partitions": {
+    "en": "Hall partitions",
+    "ko": "전각 칸막이",
+    "ja": "ホールの仕切り",
+    "es": "Particiones Hall",
+    "fr": "Les cloisons de la salle",
+    "de": "Hallentrennwände",
+    "vi": "Phân vùng Phòng làm việc"
+  },
+  "glossary.palace.screens": {
+    "en": "Palace screens",
+    "ko": "궁전 가림막",
+    "ja": "パレススクリーン",
+    "es": "Pantallas de palacio",
+    "fr": "Ecrans de palais",
+    "de": "Palastschirme",
+    "vi": "Màn hình Cung điện"
+  },
+  "glossary.sun.screens": {
+    "en": "Sun screens",
+    "ko": "햇빛 가리개",
+    "ja": "サンスクリーン",
+    "es": "Pantallas solares",
+    "fr": "Ecrans solaires",
+    "de": "Sonnenschirme",
+    "vi": "Màn hình Mặt Trời"
+  },
+  "glossary.gallery.screens": {
+    "en": "Gallery screens",
+    "ko": "회랑 가림막",
+    "ja": "ギャラリー画面",
+    "es": "Pantallas de galería",
+    "fr": "Écrans de galerie",
+    "de": "Galerie-Bildschirme",
+    "vi": "Màn hình Gallery"
+  },
+  "glossary.gable.pendants": {
+    "en": "Gable pendants",
+    "ko": "박공 드리개",
+    "ja": "可燃性ペンダント",
+    "es": "Colgantes de gran tamaño",
+    "fr": "Pendentifs à pignon",
+    "de": "Giebelanhänger",
+    "vi": "Trang trí treo đầu hồi"
+  },
+  "glossary.beam.cladding": {
+    "en": "Beam cladding",
+    "ko": "보 덮개",
+    "ja": "ビームクラッディング",
+    "es": "Revestimiento de viga",
+    "fr": "Revêtement de faisceaux",
+    "de": "Strahlverkleidungen",
+    "vi": "Bông vải"
+  },
+  "glossary.curtain.rods": {
+    "en": "Curtain rods",
+    "ko": "휘장대",
+    "ja": "カーテンロッド",
+    "es": "Varillas de cortina",
+    "fr": "Barres de rideau",
+    "de": "Gardinenstangen",
+    "vi": "Cột màn hình"
+  },
+  "glossary.net.battens": {
+    "en": "Net battens",
+    "ko": "그물 누름대",
+    "ja": "ネットバテン",
+    "es": "Bates netos",
+    "fr": "Battons nets",
+    "de": "Netzlatten",
+    "vi": "Nẹp lưới"
+  },
+  "glossary.ceiling.panels": {
+    "en": "Ceiling panels",
+    "ko": "천장판",
+    "ja": "天井パネル",
+    "es": "Paneles de techo",
+    "fr": "Panneaux de plafond",
+    "de": "Deckentafeln",
+    "vi": "Bảng làm việc"
+  },
+  "glossary.octagonal.caissons": {
+    "en": "Octagonal caissons",
+    "ko": "팔각 조정",
+    "ja": "オクタゴンキャサソン",
+    "es": "Caissons Octagonal",
+    "fr": "Caissons octagonaux",
+    "de": "Caisons octagonale",
+    "vi": "Dao cạo hình sáu cạnh"
+  },
+  "glossary.small.caissons": {
+    "en": "Small caissons",
+    "ko": "소형 조정",
+    "ja": "小さなカワソン",
+    "es": "Pequeños caissons",
+    "fr": "Petits caissons",
+    "de": "Kleine Caissons",
+    "vi": "Tảo tỉnh nhỏ"
+  },
+  "glossary.juma.yizi": {
+    "en": "Juma yizi",
+    "ko": "거마의자",
+    "ja": "ユマ・イジ",
+    "es": "Juma yizi",
+    "fr": "Juma yizi",
+    "de": "Juma yizi",
+    "vi": "Juma Yizi"
+  },
+  "glossary.balustrades": {
+    "en": "Balustrades",
+    "ko": "난간",
+    "ja": "バルトラデス",
+    "es": "Balaustradas",
+    "fr": "Balustrades",
+    "de": "Balustraden",
+    "vi": "Lan can"
+  },
+  "glossary.tree.enclosures": {
+    "en": "Tree enclosures",
+    "ko": "나무 울타리",
+    "ja": "ツリーエンクロージャ",
+    "es": "Cáceres de árboles",
+    "fr": "Enclos d'arbres",
+    "de": "Baumbereiche",
+    "vi": "Bao quanh cây"
+  },
+  "glossary.well.pavilions": {
+    "en": "Well pavilions",
+    "ko": "우물 정자",
+    "ja": "井戸パビリオン",
+    "es": "Bueno pabellones",
+    "fr": "Pavillons de puits",
+    "de": "Gutpavillons",
+    "vi": "Những cái lều tốt"
+  },
+  "glossary.signboards": {
+    "en": "Signboards",
+    "ko": "현판",
+    "ja": "サインボード",
+    "es": "Letreros",
+    "fr": "Panneaux d'affichage",
+    "de": "Schilder",
+    "vi": "Bảng"
+  },
+  "glossary.shrines": {
+    "en": "Shrines",
+    "ko": "불도 장막",
+    "ja": "宮島神社",
+    "es": "Santuarios",
+    "fr": "Sanctuaires",
+    "de": "Schreine",
+    "vi": "Shranes"
+  },
+  "glossary.aproned.shrines": {
+    "en": "Aproned shrines",
+    "ko": "다리 달린 장막",
+    "ja": "神社仏閣",
+    "es": "Santuarios coronados",
+    "fr": "Sanctuaires abrités",
+    "de": "Schürzenschreine",
+    "vi": "Các đền thờ được xây cất"
+  },
+  "glossary.nine.ridge.shrines": {
+    "en": "Nine-ridge shrines",
+    "ko": "구척 소장",
+    "ja": "根尾神社",
+    "es": "Santuarios de nueve crestas",
+    "fr": "Sanctuaires à neuf briques",
+    "de": "Neunrückenschreine",
+    "vi": "Khám chín nóc"
+  },
+  "glossary.wall.shrines": {
+    "en": "Wall shrines",
+    "ko": "벽장",
+    "ja": "壁の神社",
+    "es": "Santuarios de pared",
+    "fr": "Sanctuaires muraux",
+    "de": "Wandschreine",
+    "vi": "Các điện thờ trên Tường"
+  },
+  "glossary.rotating.repositories": {
+    "en": "Rotating repositories",
+    "ko": "윤장대",
+    "ja": "回転リポジトリ",
+    "es": "Repositorios de rotación",
+    "fr": "Dépôts rotatifs",
+    "de": "Rotierende Datenspeicher",
+    "vi": "Đang phục hồi các kho"
+  },
+  "glossary.wall.repositories": {
+    "en": "Wall repositories",
+    "ko": "벽면 경장",
+    "ja": "壁のリポジトリ",
+    "es": "Repositorios de pared",
+    "fr": "Dépôts muraux",
+    "de": "Wandlager",
+    "vi": "Các kho lưu trữ trên Tường"
+  },
+  "glossary.timber.module.grade.1": {
+    "en": "Timber module · Grade 1",
+    "ko": "재목 모듈 · 등급 1",
+    "ja": "材の基準寸法 · 等級 1",
+    "es": "Módulo de madera · Clase 1",
+    "fr": "Module en bois · Classe 1",
+    "de": "Holzmodul · Klasse 1",
+    "vi": "Mô đun gỗ · Cấp 1"
+  },
+  "glossary.timber.module.grade.2": {
+    "en": "Timber module · Grade 2",
+    "ko": "재목 모듈 · 등급 2",
+    "ja": "材の基準寸法 · 等級 2",
+    "es": "Módulo de madera · Clase 2",
+    "fr": "Module en bois · Classe 2",
+    "de": "Holzmodul · Klasse 2",
+    "vi": "Mô đun gỗ · Cấp 2"
+  },
+  "glossary.timber.module.grade.3": {
+    "en": "Timber module · Grade 3",
+    "ko": "재목 모듈 · 등급 3",
+    "ja": "材の基準寸法 · 等級 3",
+    "es": "Módulo de madera · Clase 3",
+    "fr": "Module en bois · Classe 3",
+    "de": "Holzmodul · Klasse 3",
+    "vi": "Mô đun gỗ · Cấp 3"
+  },
+  "glossary.timber.module.grade.4": {
+    "en": "Timber module · Grade 4",
+    "ko": "재목 모듈 · 등급 4",
+    "ja": "材の基準寸法 · 等級 4",
+    "es": "Módulo de madera · Clase 4",
+    "fr": "Module en bois · Classe 4",
+    "de": "Holzmodul · Klasse 4",
+    "vi": "Mô đun gỗ · Cấp 4"
+  },
+  "glossary.timber.module.grade.5": {
+    "en": "Timber module · Grade 5",
+    "ko": "재목 모듈 · 등급 5",
+    "ja": "材の基準寸法 · 等級 5",
+    "es": "Módulo de madera · Clase 5",
+    "fr": "Module en bois · Classe 5",
+    "de": "Holzmodul · Klasse 5",
+    "vi": "Mô đun gỗ · Cấp 5"
+  },
+  "glossary.timber.module.grade.6": {
+    "en": "Timber module · Grade 6",
+    "ko": "재목 모듈 · 등급 6",
+    "ja": "材の基準寸法 · 等級 6",
+    "es": "Módulo de madera · Clase 6",
+    "fr": "Module en bois · Classe 6",
+    "de": "Holzmodul · Klasse 6",
+    "vi": "Mô đun gỗ · Cấp 6"
+  },
+  "glossary.timber.module.grade.7": {
+    "en": "Timber module · Grade 7",
+    "ko": "재목 모듈 · 등급 7",
+    "ja": "材の基準寸法 · 等級 7",
+    "es": "Módulo de madera · Clase 7",
+    "fr": "Module en bois · Classe 7",
+    "de": "Holzmodul · Klasse 7",
+    "vi": "Mô đun gỗ · Cấp 7"
+  },
+  "glossary.timber.module.grade.8": {
+    "en": "Timber module · Grade 8",
+    "ko": "재목 모듈 · 등급 8",
+    "ja": "材の基準寸法 · 等級 8",
+    "es": "Módulo de madera · Clase 8",
+    "fr": "Module en bois · Classe 8",
+    "de": "Holzmodul · Klasse 8",
+    "vi": "Mô đun gỗ · Cấp 8"
+  },
+  "glossary.spacer.module": {
+    "en": "Spacer module",
+    "ko": "간격재",
+    "ja": "スペーサモジュール",
+    "es": "Módulo Spacer",
+    "fr": "Module d'espacement",
+    "de": "Abstandshaltermodul",
+    "vi": "Mô- đun bộ điều khiển"
+  },
+  "glossary.full.depth.module": {
+    "en": "Full-depth module",
+    "ko": "전체 높이의 재목",
+    "ja": "フルディープモジュール",
+    "es": "Módulo completo",
+    "fr": "Module complet",
+    "de": "Volltiefenmodul",
+    "vi": "Mô- đun đầy đủ"
+  },
+  "glossary.concealed.spacer": {
+    "en": "Concealed spacer",
+    "ko": "숨은 간격재",
+    "ja": "隠されたスペーサー",
+    "es": "Spacer sellado",
+    "fr": "Espaceur dissimulé",
+    "de": "Verdeckter Abstandshalter",
+    "vi": "Khoảng cách & ẩn"
+  },
+  "glossary.double.ended.projecting.arm": {
+    "en": "Double-ended projecting arm",
+    "ko": "양끝 돌출 살미",
+    "ja": "両端が突出した肘木",
+    "es": "Brazo saliente en ambos extremos",
+    "fr": "Bras saillant aux deux extrémités",
+    "de": "Beidseitiger Kragarm",
+    "vi": "Tay củng nhô hai đầu"
+  },
+  "glossary.intercolumn.projecting.arm": {
+    "en": "Intercolumn projecting arm",
+    "ko": "주간포 돌출 살미",
+    "ja": "柱間の出肘木",
+    "es": "Brazo saliente entre columnas",
+    "fr": "Bras saillant entre colonnes",
+    "de": "Kragarm zwischen Säulen",
+    "vi": "Tay củng nhô giữa hai cột"
+  },
+  "glossary.spanning.eaves.arm": {
+    "en": "Spanning eaves arm",
+    "ko": "처마 연결 살미",
+    "ja": "スパンリングの軒の腕",
+    "es": "Brazo de las olas",
+    "fr": "Bras de garde-fous",
+    "de": "Spanning Eaves Arm",
+    "vi": "Cánh tay lộng lẫy."
+  },
+  "glossary.stub.bracket.arm": {
+    "en": "Stub bracket arm",
+    "ko": "짧은 살미",
+    "ja": "スタブブラケットアーム",
+    "es": "Brazo de fijación",
+    "fr": "Bras de support",
+    "de": "Haltearm",
+    "vi": "Cánh tay nắm chặt"
+  },
+  "glossary.melon.seed.arm": {
+    "en": "Melon-seed arm",
+    "ko": "과자공",
+    "ja": "メロンシードアーム",
+    "es": "Brazo de semilla de melón",
+    "fr": "Bras à graines de melon",
+    "de": "Melonenkernarm",
+    "vi": "Cánh tay hạt giống Melon"
+  },
+  "glossary.long.upper.arm": {
+    "en": "Long upper arm",
+    "ko": "긴 상부 첨차",
+    "ja": "ロングアッパーアーム",
+    "es": "Brazo superior largo",
+    "fr": "Bras long",
+    "de": "Langer Oberarm",
+    "vi": "Tay trên dài"
+  },
+  "glossary.crowning.arm.full.depth": {
+    "en": "Crowning arm · full depth",
+    "ko": "상부 첨차 · 전체 높이",
+    "ja": "クラウンアーム・全深さ",
+    "es": "Brazo de corona · profundidad",
+    "fr": "Bras de couronnement · pleine profondeur",
+    "de": "Kronenarm · volle Tiefe",
+    "vi": "Cánh tay lắc lư, chiều sâu."
+  },
+  "glossary.long.upper.arm.full.depth": {
+    "en": "Long upper arm · full depth",
+    "ko": "긴 상부 첨차 · 전체 높이",
+    "ja": "ロングアッパーアーム・全深さ",
+    "es": "Brazo largo superior · profundidad completa",
+    "fr": "Long bras supérieur · pleine profondeur",
+    "de": "Langer Oberarm · volle Tiefe",
+    "vi": "Tay củng dài phía trên · đủ chiều cao"
+  },
+  "glossary.short.arm.tip": {
+    "en": "Short arm tip",
+    "ko": "짧은 살미 끝",
+    "ja": "短い腕の先端",
+    "es": "Punta corta del brazo",
+    "fr": "Pointe courte du bras",
+    "de": "Kurzarmspitze",
+    "vi": "Mẹo tay ngắn"
+  },
+  "glossary.inner.arm.shortened.by.2": {
+    "en": "Inner arm · shortened by 2",
+    "ko": "내부 첨차 · 2 단축",
+    "ja": "内腕・2で短縮",
+    "es": "Brazo interior · acortado por 2",
+    "fr": "Bras intérieur · raccourci de 2",
+    "de": "Innenarm · verkürzt um 2",
+    "vi": "Inner arm* rút ngắn bởi 2"
+  },
+  "glossary.second.arm.shortened.by.4": {
+    "en": "Second arm · shortened by 4",
+    "ko": "두 번째 첨차 · 4 단축",
+    "ja": "第二の肘木 · 4短縮",
+    "es": "Segundo brazo · acortado por 4",
+    "fr": "Deuxième bras · raccourci de 4",
+    "de": "Zweiter Arm · Verkürzt um 4",
+    "vi": "Tay củng thứ hai · rút ngắn 4"
+  },
+  "glossary.spanning.arm.maximum": {
+    "en": "Spanning arm · maximum",
+    "ko": "연결 첨차 · 최대",
+    "ja": "スパニングアーム・最大",
+    "es": "Brazo de recambio · máximo",
+    "fr": "Bras d'évasement · maximum",
+    "de": "Spannarm · maximal",
+    "vi": "Cánh tay lấp lánh là tối đa"
+  },
+  "glossary.descending.cantilever": {
+    "en": "Descending cantilever",
+    "ko": "하앙",
+    "ja": "絶え間ないカンチレバー",
+    "es": "Descendiente el cantiler",
+    "fr": "Descendant Cantilever",
+    "de": "Absteigender Cantilever",
+    "vi": "Giảm tốc có thể kéo dài"
+  },
+  "glossary.bamboo.cut.cantilever": {
+    "en": "Bamboo-cut cantilever",
+    "ko": "죽절형 앙",
+    "ja": "竹カットカンチレバー",
+    "es": "Voladizo con corte de bambú",
+    "fr": "Cantilever coupé en bambou",
+    "de": "Bambus-Cantileber",
+    "vi": "Ngang vát kiểu chẻ tre"
+  },
+  "glossary.rising.cantilever": {
+    "en": "Rising cantilever",
+    "ko": "상앙",
+    "ja": "ライジングカンチレバー",
+    "es": "Cantilete de aumento",
+    "fr": "Cantilever montant",
+    "de": "Steigender Cantilever",
+    "vi": "Ngang hướng lên"
+  },
+  "glossary.inserted.cantilever": {
+    "en": "Inserted cantilever",
+    "ko": "삽입식 앙",
+    "ja": "インサートカンチレバー",
+    "es": "Inserción de la caja",
+    "fr": "Cantilever inséré",
+    "de": "Eingesetzter Cantilever",
+    "vi": "Ngang cài"
+  },
+  "glossary.cantilever.pin": {
+    "en": "Cantilever pin",
+    "ko": "앙 고정핀",
+    "ja": "Cantilever ピン",
+    "es": "Pin Cantilever",
+    "fr": "Épingle de cantilever",
+    "de": "Kragbolzen",
+    "vi": "Pin Canlitever"
+  },
+  "glossary.cantilever.support.tip": {
+    "en": "Cantilever support tip",
+    "ko": "앙 받침 끝",
+    "ja": "Cantilever サポート先端",
+    "es": "Punta de soporte de Cantilever",
+    "fr": "Conseil de support Cantilever",
+    "de": "Kragstütze",
+    "vi": "Mẹo hỗ trợ loài cá sấu"
+  },
+  "glossary.projecting.tie.head": {
+    "en": "Projecting tie head",
+    "ko": "돌출 연결재 머리",
+    "ja": "ネクタイヘッドの企画",
+    "es": "Proyección de la cabeza de la corbata",
+    "fr": "Projection de la tête de cravate",
+    "de": "Vorspringender Ankerkopf",
+    "vi": "Dự án cột đầu"
+  },
+  "glossary.single.depth.tie.head": {
+    "en": "Single-depth tie head",
+    "ko": "단재 연결재 머리",
+    "ja": "シングルディープティーヘッド",
+    "es": "Cabeza de corbata de un solo fondo",
+    "fr": "Tête d'attache à une seule profondeur",
+    "de": "Einfachtiefenbindekopf",
+    "vi": "Đầu cà vạt đơn"
+  },
+  "glossary.column.head.block": {
+    "en": "Column-head block",
+    "ko": "주두",
+    "ja": "コラムヘッドブロック",
+    "es": "Bloque de cabeza de columna",
+    "fr": "Bloc de tête de colonne",
+    "de": "Säulenkopfblock",
+    "vi": "khối đầu cột"
+  },
+  "glossary.two.ear.base.block": {
+    "en": "Two-ear base block",
+    "ko": "두 귀 주두",
+    "ja": "耳二つの大斗",
+    "es": "Bloque de base de dos puntas",
+    "fr": "Bloc de base à deux oreilles",
+    "de": "Zwei-Ohr-Basisblock",
+    "vi": "Khối cơ sở hai tai"
+  },
+  "glossary.corner.base.block": {
+    "en": "Corner base block",
+    "ko": "귀주두",
+    "ja": "コーナーベースブロック",
+    "es": "Bloque de base de esquina",
+    "fr": "Bloc de base du coin",
+    "de": "Eckgrundblock",
+    "vi": "Khối căn cứ góc"
+  },
+  "glossary.round.base.block": {
+    "en": "Round base block",
+    "ko": "원형 주두",
+    "ja": "ラウンドベースブロック",
+    "es": "Bloque de base redondo",
+    "fr": "Bloc de base rond",
+    "de": "Runder Basisblock",
+    "vi": "Các khối cơ sở tròn"
+  },
+  "glossary.cross.slot.block": {
+    "en": "Cross-slot block",
+    "ko": "십자홈 소로",
+    "ja": "クロススロットブロック",
+    "es": "Bloque de trama cruzada",
+    "fr": "Bloc à intersections",
+    "de": "Sperrschlitzsperre",
+    "vi": "Khối chéo"
+  },
+  "glossary.single.slot.block": {
+    "en": "Single-slot block",
+    "ko": "일자홈 소로",
+    "ja": "シングルスロットブロック",
+    "es": "Bloque de trama simple",
+    "fr": "Bloc monobloc",
+    "de": "Block mit einem Schlitz",
+    "vi": "Khối đơn"
+  },
+  "glossary.beam.bearing.block": {
+    "en": "Beam bearing block",
+    "ko": "보 받침 소로",
+    "ja": "ビーム軸受けブロック",
+    "es": "Bloqueo de cojinete de vapor",
+    "fr": "Bloc de roulement de faisceau",
+    "de": "Balkenlagerbock",
+    "vi": "Đấu đỡ dầm"
+  },
+  "glossary.center.block": {
+    "en": "Center block",
+    "ko": "중앙 소로",
+    "ja": "センターブロック",
+    "es": "Bloque del centro",
+    "fr": "Bloc central",
+    "de": "Mittelblock",
+    "vi": "Khối giữa"
+  },
+  "glossary.cross.slot.center.block": {
+    "en": "Cross-slot center block",
+    "ko": "십자홈 중앙 소로",
+    "ja": "クロススロットセンターブロック",
+    "es": "Bloque del centro de trama cruzada",
+    "fr": "Bloc du centre de la route",
+    "de": "Querschlitzmittelblock",
+    "vi": "Khối xuyên vô số trung tâm"
+  },
+  "glossary.flat.bearing.block": {
+    "en": "Flat bearing block",
+    "ko": "평소로",
+    "ja": "フラット ベアリング ブロック",
+    "es": "Bloqueo de cojinete plano",
+    "fr": "Bloc de roulement plat",
+    "de": "Flachlagerbock",
+    "vi": "Đấu phẳng"
+  },
+  "glossary.arm.end.block": {
+    "en": "Arm-end block",
+    "ko": "첨차 끝 소로",
+    "ja": "アームエンドブロック",
+    "es": "Bloque de cierre de armas",
+    "fr": "Bloc d'extrémité de bras",
+    "de": "Armblock",
+    "vi": "Khối cánh tay"
+  },
+  "glossary.plain.tie": {
+    "en": "Plain tie",
+    "ko": "일반 연결재",
+    "ja": "プレーンタイ",
+    "es": "La corbata.",
+    "fr": "Cravate simple",
+    "de": "Leinwandbindung",
+    "vi": "Cột thường"
+  },
+  "glossary.rafter.bearer": {
+    "en": "Rafter bearer",
+    "ko": "서까래 받침",
+    "ja": "後退ベアラー",
+    "es": "Portador de Rafter",
+    "fr": "Au porteur de la couronne",
+    "de": "Radsatzträger",
+    "vi": "Gỗ đỡ rui"
+  },
+  "glossary.first.projection.joint.study": {
+    "en": "First projection · joint study",
+    "ko": "첫 돌출 · 결구 연구",
+    "ja": "ファーストプロジェクション・共同研究",
+    "es": "Primera proyección · estudio conjunto",
+    "fr": "Première projection · étude conjointe",
+    "de": "Erste Projektion · Gemeinsame Studie",
+    "vi": "Nghiên cứu chung đầu tiên ."
+  },
+  "glossary.continuous.cap.timber": {
+    "en": "Continuous cap timber",
+    "ko": "연속 덮개목",
+    "ja": "連続キャップ材",
+    "es": "Madera aserrada de gorro continuo",
+    "fr": "Bois à capuchon continu",
+    "de": "Endloskappenholz",
+    "vi": "Gỗ mũ liên tục"
+  },
+  "glossary.post.foot.timber": {
+    "en": "Post-foot timber",
+    "ko": "기둥발 목재",
+    "ja": "ポストフィートの木材",
+    "es": "Madera aserrada de pie",
+    "fr": "Bois d'oeuvre après le pied",
+    "de": "Postfußholz",
+    "vi": "Gỗ sau chân"
+  },
+  "glossary.wing.board": {
+    "en": "Wing board",
+    "ko": "날개판",
+    "ja": "ウィングボード",
+    "es": "Alambrado",
+    "fr": "Planche d'aile",
+    "de": "Flügelbrett",
+    "vi": "Bàn cánh"
+  },
+  "glossary.deep.cap.timber": {
+    "en": "Deep cap timber",
+    "ko": "두꺼운 덮개목",
+    "ja": "深い帽子の木材",
+    "es": "Madera aserrada en capas profundas",
+    "fr": "Bois à capuchon profond",
+    "de": "Tiefkappenholz",
+    "vi": "Gỗ mũ sâu"
+  },
+  "glossary.floor.tie": {
+    "en": "Floor tie",
+    "ko": "층 연결재",
+    "ja": "フロアタイ",
+    "es": "Pañala de piso",
+    "fr": "Cravate de sol",
+    "de": "Bodenschweller",
+    "vi": "Giữ chặt sàn."
+  },
+  "glossary.platform.head.timber": {
+    "en": "Platform head timber",
+    "ko": "평좌 상부 목재",
+    "ja": "プラットホームの頭部の木材",
+    "es": "Madera aserrada en cabeza de plataforma",
+    "fr": "Tête de plate-forme bois",
+    "de": "Bahnsteigkopf",
+    "vi": "Gỗ đầu nền"
+  },
+  "glossary.grounded.platform.post": {
+    "en": "Grounded platform post",
+    "ko": "지면에 닿는 평좌 기둥",
+    "ja": "グラウンドプラットフォームポスト",
+    "es": "Puesto de plataforma terrestre",
+    "fr": "Poste de plate-forme au sol",
+    "de": "Post am Boden des Bahnsteigs",
+    "vi": "Nền tảng bị nền tảng chặn"
+  },
+  "glossary.four.rafter.beam": {
+    "en": "Four-rafter beam",
+    "ko": "사연보",
+    "ja": "四椽梁",
+    "es": "Viga de cuatro derivas",
+    "fr": "Faisceau quatre-routes",
+    "de": "Vierachsträger",
+    "vi": "Tia bốn chiều"
+  },
+  "glossary.five.rafter.beam": {
+    "en": "Five-rafter beam",
+    "ko": "오연보",
+    "ja": "五椽梁",
+    "es": "Viga de cinco derivas",
+    "fr": "Faisceau cinq fois supérieur",
+    "de": "Fünfsparrenbalken",
+    "vi": "Tia năm chiều"
+  },
+  "glossary.six.rafter.beam": {
+    "en": "Six-rafter beam",
+    "ko": "육연보",
+    "ja": "六椽梁",
+    "es": "Viga de seis litros",
+    "fr": "Faisceau à six rapports",
+    "de": "Sechssparrenträger",
+    "vi": "Sáu bước sau"
+  },
+  "glossary.seven.rafter.beam": {
+    "en": "Seven-rafter beam",
+    "ko": "칠연보",
+    "ja": "七椽梁",
+    "es": "haz de siete tras siete",
+    "fr": "Faisceau de sept rapports",
+    "de": "Siebensparrenbalken",
+    "vi": "Tia bảy"
+  },
+  "glossary.eight.rafter.beam": {
+    "en": "Eight-rafter beam",
+    "ko": "팔연보",
+    "ja": "八椽梁",
+    "es": "Viga de ocho litros",
+    "fr": "Faisceau de huit rapports",
+    "de": "Achtsparrenbalken",
+    "vi": "Tia tám chiều"
+  },
+  "glossary.two.rafter.beam": {
+    "en": "Two-rafter beam",
+    "ko": "이연보",
+    "ja": "二椽梁",
+    "es": "Viga de dos derivas",
+    "fr": "Faisceau à deux rapports",
+    "de": "Zweiachsträger",
+    "vi": "Tia hai chiều"
+  },
+  "glossary.three.rafter.beam": {
+    "en": "Three-rafter beam",
+    "ko": "삼연보",
+    "ja": "三椽梁",
+    "es": "Viga de tres derivas",
+    "fr": "Faisceau à trois rapports",
+    "de": "Dreilenker",
+    "vi": "Tia ba chiều"
+  },
+  "glossary.short.tie.beam": {
+    "en": "Short tie beam",
+    "ko": "짧은 연결보",
+    "ja": "短いタイのビーム",
+    "es": "Corta viga de corbata",
+    "fr": "Faisceau de liaison court",
+    "de": "Kurzer Zuganker",
+    "vi": "chùm tia ngắn"
+  },
+  "glossary.upper.beam": {
+    "en": "Upper beam",
+    "ko": "상부 보",
+    "ja": "アッパービーム",
+    "es": "Viga superior",
+    "fr": "Faisceau supérieur",
+    "de": "Oberlicht",
+    "vi": "Trục trên"
+  },
+  "glossary.hall.beam": {
+    "en": "Hall beam",
+    "ko": "전각 보",
+    "ja": "ホールビーム",
+    "es": "Viga de salón",
+    "fr": "Faisceau de salle",
+    "de": "Hallenbalken",
+    "vi": "Dầm điện"
+  },
+  "glossary.concealed.beam": {
+    "en": "Concealed beam",
+    "ko": "숨은 보",
+    "ja": "隠されたビーム",
+    "es": "Viga sellada",
+    "fr": "Faisceau dissimulé",
+    "de": "Verdeckter Balken",
+    "vi": "Ánh sáng ẩn"
+  },
+  "glossary.backing.timber": {
+    "en": "Backing timber",
+    "ko": "보강목",
+    "ja": "裏付け木材",
+    "es": "Madera asistida",
+    "fr": "Bois d'appui",
+    "de": "Rückholz",
+    "vi": "Gỗ hậu"
+  },
+  "glossary.moon.beam": {
+    "en": "Moon beam",
+    "ko": "달보",
+    "ja": "ムーンビーム",
+    "es": "Viga de luna",
+    "fr": "Faisceau de lune",
+    "de": "Mondstrahl",
+    "vi": "Ánh trăng"
+  },
+  "glossary.camelback.support": {
+    "en": "Camelback support",
+    "ko": "낙타등 받침",
+    "ja": "キャメルバックサポート",
+    "es": "Apoyo a Camelback",
+    "fr": "Support camelback",
+    "de": "Unterstützung für Kamele",
+    "vi": "Hỗ trợ lạc đà"
+  },
+  "glossary.three.rafter.beam.six.ranks": {
+    "en": "Three-rafter beam · six ranks",
+    "ko": "삼연보 · 여섯 단",
+    "ja": "三椽梁 · 六段",
+    "es": "Viga de tres derivas · seis filas",
+    "fr": "Poutre trois-rafters · six rangs",
+    "de": "Dreisparrenbalken · sechs Reihen",
+    "vi": "Ba lần sau, tia· sáu hàng"
+  },
+  "glossary.short.tie.flush": {
+    "en": "Short tie · flush",
+    "ko": "짧은 연결재 · 맞춤형",
+    "ja": "ショートタイ・フラッシュ",
+    "es": "corbata corta · rubor",
+    "fr": "Attache courte · flush",
+    "de": "Kurze Bindung",
+    "vi": "Cột ngắn e·bush"
+  },
+  "glossary.upper.beam.six.ranks": {
+    "en": "Upper beam · six ranks",
+    "ko": "상부 보 · 여섯 단",
+    "ja": "上梁 · 六段",
+    "es": "Viga superior · seis rangos",
+    "fr": "Faisceau supérieur · six rangs",
+    "de": "Oberlicht · sechs Reihen",
+    "vi": "Dầm trên · sáu cấp"
+  },
+  "glossary.hall.beam.three.rafters": {
+    "en": "Hall beam · three rafters",
+    "ko": "전각 보 · 서까래 셋",
+    "ja": "殿堂の梁 · 垂木三本",
+    "es": "Viga de salón · tres vigas",
+    "fr": "Poutre de couloir · trois chevrons",
+    "de": "Hallbalken · drei Dachsparren",
+    "vi": "Dầm điện · ba rui"
+  },
+  "glossary.column.lintel": {
+    "en": "Column lintel",
+    "ko": "기둥 인방",
+    "ja": "コラムリンテル",
+    "es": "Litel de columna",
+    "fr": "Colonne linteau",
+    "de": "Säulensturz",
+    "vi": "Mục lục cột"
+  },
+  "glossary.lintel.without.intermediate.sets": {
+    "en": "Lintel without intermediate sets",
+    "ko": "중간 공포 없는 인방",
+    "ja": "中間セットのないLintel",
+    "es": "Lintel sin juegos intermedios",
+    "fr": "Lintel sans ensembles intermédiaires",
+    "de": "Lintel ohne Zwischensätze",
+    "vi": "Lintel không có bộ giữa"
+  },
+  "glossary.eaves.lintel": {
+    "en": "Eaves lintel",
+    "ko": "처마 인방",
+    "ja": "Eaves lintel, イギリス",
+    "es": "Dintel del alero",
+    "fr": "Linteau d'oreilles",
+    "de": "Traufsturz",
+    "vi": "Eaves litel"
+  },
+  "glossary.lower.fascia.tie": {
+    "en": "Lower fascia tie",
+    "ko": "하부 평고대 연결재",
+    "ja": "より低いフェシアネクタイ",
+    "es": "La corbata de fascia inferior",
+    "fr": "Équité inférieure en fascia",
+    "de": "Unterer Fasziengurt",
+    "vi": "Hạ bộ phát xít."
+  },
+  "glossary.secondary.lintel": {
+    "en": "Secondary lintel",
+    "ko": "보조 인방",
+    "ja": "二次リンテル",
+    "es": "Lintel secundario",
+    "fr": "Linteau secondaire",
+    "de": "Sekundärsturz",
+    "vi": "Danh sách thiết bị nhập chuẩn"
+  },
+  "glossary.interior.lintel": {
+    "en": "Interior lintel",
+    "ko": "내부 인방",
+    "ja": "インテリア・リンテル",
+    "es": "Lintel interior",
+    "fr": "Linteau intérieur",
+    "de": "Innensturz",
+    "vi": "Mục nội thất"
+  },
+  "glossary.ground.sill": {
+    "en": "Ground sill",
+    "ko": "하방",
+    "ja": "地上の土台",
+    "es": "Sillón de tierra",
+    "fr": "Seuil au sol",
+    "de": "Bodenschweller",
+    "vi": "Đáy Đất"
+  },
+  "glossary.lintel.tapered.shoulders": {
+    "en": "Lintel · tapered shoulders",
+    "ko": "인방 · 좁아지는 어깨",
+    "ja": "リンテル・テーパーショルダー",
+    "es": "Lintel · hombros cónicos",
+    "fr": "Lintel · épaules effilées",
+    "de": "Lintel · verjüngte Schultern",
+    "vi": "Lanh tô · vai thuôn"
+  },
+  "glossary.palace.column": {
+    "en": "Palace column",
+    "ko": "궁전 기둥",
+    "ja": "パレスコラム",
+    "es": "Columna del palacio",
+    "fr": "Colonne du palais",
+    "de": "Palastsäule",
+    "vi": "Cột cung"
+  },
+  "glossary.minor.building.column": {
+    "en": "Minor building column",
+    "ko": "소형 건물 기둥",
+    "ja": "マイナービルドカラム",
+    "es": "Columna del edificio menor",
+    "fr": "Colonne de bâtiment mineure",
+    "de": "Nebengebäudesäule",
+    "vi": "Cột tòa nhà nhỏ"
+  },
+  "glossary.tapered.column": {
+    "en": "Tapered column",
+    "ko": "점차 가늘어지는 기둥",
+    "ja": "テーパーコラム",
+    "es": "Columna ajustada",
+    "fr": "Colonne cintrée",
+    "de": "Verjüngungssäule",
+    "vi": "Cột băng"
+  },
+  "glossary.column.foot.pad": {
+    "en": "Column foot pad",
+    "ko": "기둥 밑받침",
+    "ja": "コラムのフィートのパッド",
+    "es": "Almohadilla de pie de columna",
+    "fr": "Pad à pied colonne",
+    "de": "Säulenfußpolster",
+    "vi": "miếng cột"
+  },
+  "glossary.corner.post.3.bays": {
+    "en": "Corner post · 3 bays",
+    "ko": "귀기둥 · 3칸",
+    "ja": "コーナーポスト・3ベイ",
+    "es": "Posición de esquina · 3 bahías",
+    "fr": "Poste d'angle · 3 baies",
+    "de": "Eckpfosten · 3 Buchten",
+    "vi": "Góc 3 Vịnh"
+  },
+  "glossary.corner.post.5.bays": {
+    "en": "Corner post · 5 bays",
+    "ko": "귀기둥 · 5칸",
+    "ja": "コーナーポスト・5ベイ",
+    "es": "Post de esquina · 5 bahías",
+    "fr": "Poste d'angle · 5 baies",
+    "de": "Eckpfosten · 5 Buchten",
+    "vi": "Góc 5 Vịnh"
+  },
+  "glossary.corner.post.7.bays": {
+    "en": "Corner post · 7 bays",
+    "ko": "귀기둥 · 7칸",
+    "ja": "コーナーポスト・7ベイ",
+    "es": "Post de esquina · 7 bahías",
+    "fr": "Poste d'angle · 7 baies",
+    "de": "Eckpfosten · 7 Buchten",
+    "vi": "Góc 7 Vịnh"
+  },
+  "glossary.corner.post.9.bays": {
+    "en": "Corner post · 9 bays",
+    "ko": "귀기둥 · 9칸",
+    "ja": "コーナーポスト・9ベイ",
+    "es": "Post de esquina · 9 bahías",
+    "fr": "Poste d'angle · 9 baies",
+    "de": "Eckpfosten · 9 Buchten",
+    "vi": "Góc 9 Vịnh"
+  },
+  "glossary.corner.post.11.bays": {
+    "en": "Corner post · 11 bays",
+    "ko": "귀기둥 · 11칸",
+    "ja": "コーナーポスト・11ベイ",
+    "es": "Posición de esquina · 11 bahías",
+    "fr": "Poste d'angle · 11 baies",
+    "de": "Eckpfosten · 11 Buchten",
+    "vi": "Góc 11 Vịnh"
+  },
+  "glossary.corner.post.13.bays": {
+    "en": "Corner post · 13 bays",
+    "ko": "귀기둥 · 13칸",
+    "ja": "コーナーポスト・13ベイ",
+    "es": "Posición de esquina · 13 bahías",
+    "fr": "Poste d'angle · 13 baies",
+    "de": "Eckpfosten · 13 Buchten",
+    "vi": "Góc 13 Vịnh"
+  },
+  "glossary.main.hip.beam": {
+    "en": "Main hip beam",
+    "ko": "주 추녀",
+    "ja": "主要なヒップ ビーム",
+    "es": "Viga de cadera principal",
+    "fr": "Poutre de hanche principale",
+    "de": "Hüftgelenk",
+    "vi": "Dầm góc chính"
+  },
+  "glossary.concealed.hip.beam": {
+    "en": "Concealed hip beam",
+    "ko": "숨은 추녀",
+    "ja": "隠されたヒップ ビーム",
+    "es": "Viga de cadera concebida",
+    "fr": "Poutre de hanche dissimulée",
+    "de": "Verdeckter Hüftbaum",
+    "vi": "Chốt hông ẩn"
+  },
+  "glossary.ridge.post": {
+    "en": "Ridge post",
+    "ko": "마루 기둥",
+    "ja": "リッジポスト",
+    "es": "Poste de cumbrera",
+    "fr": "Poste de commandement",
+    "de": "Kämme",
+    "vi": "Cột"
+  },
+  "glossary.ridge.brace": {
+    "en": "Ridge brace",
+    "ko": "마루 버팀대",
+    "ja": "リッジ ブラス",
+    "es": "Riostra de cumbrera",
+    "fr": "Brace à cheval",
+    "de": "Radsatzstütze",
+    "vi": "Bám chắc vào."
+  },
+  "glossary.purlin.strut": {
+    "en": "Purlin strut",
+    "ko": "도리 버팀대",
+    "ja": "プルリンの支柱",
+    "es": "Puntal de correa",
+    "fr": "Pâte de Purlin",
+    "de": "Pflanzliche Strebe",
+    "vi": "(Tiếng Tây Ban Nha)"
+  },
+  "glossary.longitudinal.tie": {
+    "en": "Longitudinal tie",
+    "ko": "세로 연결재",
+    "ja": "縦方向タイ",
+    "es": "La corbata longitudinal",
+    "fr": "Attache longitudinale",
+    "de": "Längsanker",
+    "vi": "Cà vạt dài"
+  },
+  "glossary.ridge.post.tie": {
+    "en": "Ridge post tie",
+    "ko": "마루 기둥 연결재",
+    "ja": "リッジポストタイ",
+    "es": "La corbata de postes Ridge",
+    "fr": "Cote de la colonne vertébrale",
+    "de": "Sattelkupplung",
+    "vi": "Cột trên đỉnh núi"
+  },
+  "glossary.transverse.tie": {
+    "en": "Transverse tie",
+    "ko": "가로 연결재",
+    "ja": "横断タイ",
+    "es": "Corbata transversal",
+    "fr": "Cravate transversale",
+    "de": "Quersteg",
+    "vi": "Tuỳ chọn"
+  },
+  "glossary.concealed.tie": {
+    "en": "Concealed tie",
+    "ko": "숨은 연결재",
+    "ja": "隠されたタイ",
+    "es": "La corbata concebida",
+    "fr": "Cravate dissimulée",
+    "de": "Verdeckte Schwelle",
+    "vi": "Cà vạt giấu kín"
+  },
+  "glossary.palace.purlin": {
+    "en": "Palace purlin",
+    "ko": "궁전 도리",
+    "ja": "パレス プルリン",
+    "es": "Correa de palacio",
+    "fr": "Purlin du palais",
+    "de": "Palastpurlinen",
+    "vi": "Xà gồ cung điện"
+  },
+  "glossary.hall.purlin": {
+    "en": "Hall purlin",
+    "ko": "전각 도리",
+    "ja": "ホール・プリンリン",
+    "es": "Purín de salón",
+    "fr": "Purline de salle",
+    "de": "Hallenputz",
+    "vi": "Xà gồ điện"
+  },
+  "glossary.minor.building.purlin": {
+    "en": "Minor building purlin",
+    "ko": "소형 건물 도리",
+    "ja": "マイナービル プルリン",
+    "es": "Purín de construcción menor",
+    "fr": "Petit bâtiment purlin",
+    "de": "Kleinstbaupfanne",
+    "vi": "purlin xây dựng nhỏ"
+  },
+  "glossary.eaves.purlin.timber": {
+    "en": "Eaves purlin timber",
+    "ko": "처마도리 목재",
+    "ja": "Eaves purlin 木材",
+    "es": "Madera aserrada de purín",
+    "fr": "Bois purlins de cave",
+    "de": "Breitbeeren",
+    "vi": "Gỗ nghe trộm"
+  },
+  "glossary.eaves.raising.wedge": {
+    "en": "Eaves raising wedge",
+    "ko": "처마 높임 쐐기",
+    "ja": "羽根を上げるエイブ",
+    "es": "Olas levantando cuñas",
+    "fr": "Serres montantes",
+    "de": "Traufen heben Keil",
+    "vi": "Nêm nâng hiên"
+  },
+  "glossary.auxiliary.rafter.purlin": {
+    "en": "Auxiliary rafter purlin",
+    "ko": "보조 서까래 도리",
+    "ja": "補助rafterの母屋",
+    "es": "Purín auxiliar de retina",
+    "fr": "Couteaux de chevrons auxiliaires purlin",
+    "de": "Auxiliary Rafter Pullin",
+    "vi": "Xà gồ phụ đỡ rui"
+  },
+  "glossary.gable.bargeboard": {
+    "en": "Gable bargeboard",
+    "ko": "박공널",
+    "ja": "ガブルバージボード",
+    "es": "Tablero de barcazas",
+    "fr": "Péniche à pignon",
+    "de": "Giebelbarschbrett",
+    "vi": "Ván chắn đầu hồi"
+  },
+  "glossary.bearing.timber.single.block": {
+    "en": "Bearing timber · single block",
+    "ko": "받침목 · 소로 하나",
+    "ja": "軸受け材木屋・単一のブロック",
+    "es": "Madera de rodamiento · bloque único",
+    "fr": "Bois de roulement · monobloc",
+    "de": "Lagerholz · Einblock",
+    "vi": "Mang theo một khối gỗ duy nhất."
+  },
+  "glossary.bearing.timber.crown.arm": {
+    "en": "Bearing timber · crown arm",
+    "ko": "받침목 · 상부 첨차",
+    "ja": "軸受け材木屋・王冠の腕",
+    "es": "Madera aserrada de cojinetes · brazo coronado",
+    "fr": "Bois de roulement · bras de la couronne",
+    "de": "Lagerholz · Kronenarm",
+    "vi": "Tay cầm vương miện gỗ"
+  },
+  "glossary.bearing.timber.double.arms": {
+    "en": "Bearing timber · double arms",
+    "ko": "받침목 · 겹첨차",
+    "ja": "軸受け材木・二重腕",
+    "es": "Madera aserrada de rodamiento · brazos dobles",
+    "fr": "Bois de roulement · doubles bras",
+    "de": "Trageholz · Doppelarme",
+    "vi": "Mang hai cánh tay gỗ"
+  },
+  "glossary.gable.bearing.timber": {
+    "en": "Gable bearing timber",
+    "ko": "박공 받침목",
+    "ja": "Gable 軸受け材木",
+    "es": "Madera aserrada de rodamientos",
+    "fr": "Bois à pignon",
+    "de": "Giebellagerholz",
+    "vi": "Gỗ đỡ đầu hồi"
+  },
+  "glossary.rafter.6.fen": {
+    "en": "Rafter · 6 fen",
+    "ko": "서까래 · 6분",
+    "ja": "後退・後退 6 fen",
+    "es": "Cabio · 6 fen",
+    "fr": "Après 6 fen",
+    "de": "Sparren · 6 Fen",
+    "vi": "Rui · 6 phân"
+  },
+  "glossary.rafter.7.fen": {
+    "en": "Rafter · 7 fen",
+    "ko": "서까래 · 7분",
+    "ja": "後退・後退 7 fen",
+    "es": "Cabio · 7 fen",
+    "fr": "Après 7 fen",
+    "de": "Sparren · 7 Fen",
+    "vi": "Rui · 7 phân"
+  },
+  "glossary.rafter.8.fen": {
+    "en": "Rafter · 8 fen",
+    "ko": "서까래 · 8분",
+    "ja": "後退・後退 8 fen",
+    "es": "Cabio · 8 fen",
+    "fr": "Après 8 fen",
+    "de": "Sparren · 8 Fen",
+    "vi": "Rui · 8 phân"
+  },
+  "glossary.rafter.9.fen": {
+    "en": "Rafter · 9 fen",
+    "ko": "서까래 · 9분",
+    "ja": "後退・後退 9 fen",
+    "es": "Cabio · 9 fen",
+    "fr": "Après 9 fen",
+    "de": "Sparren · 9 Fen",
+    "vi": "Rui · 9 phân"
+  },
+  "glossary.rafter.10.fen": {
+    "en": "Rafter · 10 fen",
+    "ko": "서까래 · 10분",
+    "ja": "後退・後退 10 fen",
+    "es": "Cabio · 10 fen",
+    "fr": "Après 10 fen",
+    "de": "Sparren · 10 Fen",
+    "vi": "Rui · 10 phân"
+  },
+  "glossary.main.eaves.fascia": {
+    "en": "Main eaves fascia",
+    "ko": "큰 평고대",
+    "ja": "主要な軒のフェッシア",
+    "es": "Olas principales fascia",
+    "fr": "Principales eaves fascia",
+    "de": "Haupttaubeeren Fascia",
+    "vi": "Diềm hiên chính"
+  },
+  "glossary.small.eaves.fascia": {
+    "en": "Small eaves fascia",
+    "ko": "작은 평고대",
+    "ja": "小さな軒のフェッシア",
+    "es": "Pequeñas olas fascia",
+    "fr": "Petits pains fascia",
+    "de": "Kleine Traufen Faszien",
+    "vi": "Diềm hiên nhỏ"
+  },
+  "glossary.palace.roof.4.rafter.spans": {
+    "en": "Palace roof · 4 rafter spans",
+    "ko": "궁전 지붕 · 4경간",
+    "ja": "宮殿屋根・4本垂れ",
+    "es": "Tejado de palacio · 4 lapsos de rosca",
+    "fr": "toit du palais · 4 travées de chevrons",
+    "de": "Palastdach · 4 Sparrenspannweiten",
+    "vi": "Mái cung điện l· 4 Khoảng cách cây"
+  },
+  "glossary.palace.roof.6.rafter.spans": {
+    "en": "Palace roof · 6 rafter spans",
+    "ko": "궁전 지붕 · 6경간",
+    "ja": "宮殿屋根・6基のスパン",
+    "es": "Tejado de palacio · 6 lapsos de vigas",
+    "fr": "Toit du palais · 6 travées de rafting",
+    "de": "Palastdach · 6 Sparrenspannweiten",
+    "vi": "Mái cung điện l· 6 Khoảng cách cây"
+  },
+  "glossary.palace.roof.8.rafter.spans": {
+    "en": "Palace roof · 8 rafter spans",
+    "ko": "궁전 지붕 · 8경간",
+    "ja": "宮殿の屋根・8本スパン",
+    "es": "Tejado de palacio · 8 lapsos de rosca",
+    "fr": "toit du palais · 8 travées de chevrons",
+    "de": "Palastdach · 8 Sparrenspannweiten",
+    "vi": "Mái cung điện l· 8 đôi cánh xà ngang"
+  },
+  "glossary.palace.roof.10.rafter.spans": {
+    "en": "Palace roof · 10 rafter spans",
+    "ko": "궁전 지붕 · 10경간",
+    "ja": "宮殿屋根・10rafterスパン",
+    "es": "Tejado de palacio · 10 lapsos",
+    "fr": "Toit du palais · 10 travées de rafting",
+    "de": "Palastdach · 10 Sparrenspannweiten",
+    "vi": "Mái cung điện là·10 bước"
+  },
+  "glossary.door.pivot.board.7.chi": {
+    "en": "Door pivot board · 7 chi",
+    "ko": "문지도리판 · 7척",
+    "ja": "ドアのピボット板 · 7 chi",
+    "es": "Tabla de pivote de puerta · 7 chi",
+    "fr": "Panneau de pivotement de la porte · 7 chi",
+    "de": "Türschwenkbrett · 7 chi",
+    "vi": "Ván trục cửa · 7 thước"
+  },
+  "glossary.door.pivot.board.8.chi": {
+    "en": "Door pivot board · 8 chi",
+    "ko": "문지도리판 · 8척",
+    "ja": "ドアのピボット板 · 8 chi",
+    "es": "Tabla de pivote de puerta · 8 chi",
+    "fr": "Panneau de pivotement de la porte · 8 chi",
+    "de": "Türschwenkbrett · 8 chi",
+    "vi": "Ván trục cửa · 8 thước"
+  },
+  "glossary.door.pivot.board.10.chi": {
+    "en": "Door pivot board · 10 chi",
+    "ko": "문지도리판 · 10척",
+    "ja": "ドアのピボット板 · 10 chi",
+    "es": "Tabla de pivote de puerta · 10 chi",
+    "fr": "Panneau de pivotement de la porte · 10 chi",
+    "de": "Türschwenkbrett · 10 chi",
+    "vi": "Ván trục cửa · 10 thước"
+  },
+  "glossary.door.pivot.board.12.chi": {
+    "en": "Door pivot board · 12 chi",
+    "ko": "문지도리판 · 12척",
+    "ja": "ドアのピボット板 · 12 chi",
+    "es": "Tabla de pivote de puerta · 12 chi",
+    "fr": "Panneau de pivotement de la porte · 12 chi",
+    "de": "Türschwenkbrett · 12 chi",
+    "vi": "Ván trục cửa · 12 thước"
+  },
+  "glossary.door.pivot.board.15.chi": {
+    "en": "Door pivot board · 15 chi",
+    "ko": "문지도리판 · 15척",
+    "ja": "ドアのピボット板 · 15 chi",
+    "es": "Tabla de pivote de puerta · 15 chi",
+    "fr": "Panneau de pivotement de la porte · 15 chi",
+    "de": "Türschwenkbrett · 15 chi",
+    "vi": "Ván trục cửa · 15 thước"
+  },
+  "glossary.door.pivot.board.24.chi": {
+    "en": "Door pivot board · 24 chi",
+    "ko": "문지도리판 · 24척",
+    "ja": "ドアのピボット板 · 24 chi",
+    "es": "Tabla de pivote de puerta · 24 chi",
+    "fr": "Panneau de pivotement de la porte · 24 chi",
+    "de": "Türschwenkbrett · 24 chi",
+    "vi": "Ván trục cửa · 24 thước"
+  },
+  "glossary.secondary.pivot.board": {
+    "en": "Secondary pivot board",
+    "ko": "보조 지도리판",
+    "ja": "二次ピボットボード",
+    "es": "Junta de pivote secundaria",
+    "fr": "Tableau de pivotement secondaire",
+    "de": "Sekundärschwenkbrett",
+    "vi": "Bảng xoay trục thứ hai"
+  },
+  "glossary.pivot.bearing.blank": {
+    "en": "Pivot bearing blank",
+    "ko": "지도리 받침 원재",
+    "ja": "ピボットベアリングブランク",
+    "es": "Pivot rodamiento en blanco",
+    "fr": "Pivot en blanc",
+    "de": "Schwenklagerrohling",
+    "vi": "Pivot mang trống"
+  },
+  "glossary.door.pin": {
+    "en": "Door pin",
+    "ko": "문빗장",
+    "ja": "ドア ピン",
+    "es": "Pin de puerta",
+    "fr": "Poignée de porte",
+    "de": "Türstift",
+    "vi": "Bảng điều khiển cửa"
+  },
+  "glossary.plank.door.one.leaf": {
+    "en": "Plank door · one leaf",
+    "ko": "널문 · 외짝",
+    "ja": "プランクドア・ワンリーフ",
+    "es": "Puerta de madera · una hoja",
+    "fr": "Porte de la planche · une feuille",
+    "de": "Planentür · ein Blatt",
+    "vi": "Cửa ván · một cánh"
+  },
+  "glossary.gate.pivot.stile": {
+    "en": "Gate pivot stile",
+    "ko": "대문 지도리 선대",
+    "ja": "ゲートのピボット タイル",
+    "es": "Puerta pivote stile",
+    "fr": "Stile pivot de porte",
+    "de": "Torschwenkstiel",
+    "vi": "Thanh đứng trục cổng"
+  },
+  "glossary.square.gate.stile": {
+    "en": "Square gate stile",
+    "ko": "대문 각선대",
+    "ja": "正方形のゲートのタイル",
+    "es": "Puerta cuadrada stile",
+    "fr": "Stile de porte carrée",
+    "de": "Square Gate Still",
+    "vi": "Cổng hình vuông xốp."
+  },
+  "glossary.panel.door.pivot.stile": {
+    "en": "Panel door pivot stile",
+    "ko": "판문 지도리 선대",
+    "ja": "パネル ドアのピボット タイル",
+    "es": "pivote de la puerta del panel stile",
+    "fr": "Pivot de porte de panneau stile",
+    "de": "Türschwenkstiel",
+    "vi": "Thanh đứng trục cửa ván"
+  },
+  "glossary.panel.door.stile": {
+    "en": "Panel door stile",
+    "ko": "판문 선대",
+    "ja": "パネルのドアのタイル",
+    "es": "Puerta de panel stile",
+    "fr": "Stile de porte de panneau",
+    "de": "Türstiel der Verkleidung",
+    "vi": "Thanh đứng cửa ván"
+  },
+  "glossary.triangular.window.bar": {
+    "en": "Triangular window bar",
+    "ko": "삼각 창살",
+    "ja": "三角形の窓棒",
+    "es": "Barra de ventana triangular",
+    "fr": "Barre de fenêtre triangulaire",
+    "de": "Dreiecksfensterleiste",
+    "vi": "Thanh cửa sổ ba góc"
+  },
+  "glossary.curved.window.bar.4.bends": {
+    "en": "Curved window bar · 4 bends",
+    "ko": "굽은 창살 · 4굽이",
+    "ja": "曲げられた窓棒・4つのくねり",
+    "es": "Barra curvada de la ventana · 4 curvas",
+    "fr": "Barre de fenêtre courbe · 4 virages",
+    "de": "Gebogene Fensterleiste · 4 Kurven",
+    "vi": "Thanh cửa sổ cong · 4 cong"
+  },
+  "glossary.curved.window.bar.3.bends": {
+    "en": "Curved window bar · 3 bends",
+    "ko": "굽은 창살 · 3굽이",
+    "ja": "曲げられた窓棒・3つのくね",
+    "es": "Barra curvada de la ventana · 3 curvas",
+    "fr": "Barre de fenêtre courbe · 3 virages",
+    "de": "Gebogene Fensterleiste · 3 Kurven",
+    "vi": "Thanh cửa sổ cong · 3 bẻ cong"
+  },
+  "glossary.flat.window.bar": {
+    "en": "Flat window bar",
+    "ko": "납작한 창살",
+    "ja": "フラットウィンドウバー",
+    "es": "Barra de ventana plana",
+    "fr": "Barre de fenêtre plate",
+    "de": "Flache Fensterleiste",
+    "vi": "Thanh cửa sổ phẳng"
+  },
+  "glossary.window.jamb": {
+    "en": "Window jamb",
+    "ko": "창설주",
+    "ja": "窓の妨害機",
+    "es": "Mermelada de ventana",
+    "fr": "Jambage de la fenêtre",
+    "de": "Fensterpfosten",
+    "vi": "Lặt vặt cửa sổ"
+  },
+  "glossary.partition.post": {
+    "en": "Partition post",
+    "ko": "칸막이 기둥",
+    "ja": "パーティションポスト",
+    "es": "Puesto de partición",
+    "fr": "Poste de partage",
+    "de": "Trennstelle",
+    "vi": "Cột phân vùng"
+  },
+  "glossary.screen.stile": {
+    "en": "Screen stile",
+    "ko": "가림막 선대",
+    "ja": "スクリーンのstile",
+    "es": "Pantalla stile",
+    "fr": "Ecran stile",
+    "de": "Screen Stile",
+    "vi": "Thanh đứng bình phong"
+  },
+  "glossary.horizontal.partition.rail": {
+    "en": "Horizontal partition rail",
+    "ko": "칸막이 가로대",
+    "ja": "横の仕切りの柵",
+    "es": "Carril de partición horizontal",
+    "fr": "Barre de séparation horizontale",
+    "de": "Horizontale Trennwand",
+    "vi": "Mở theo chiều ngang"
+  },
+  "glossary.fence.post": {
+    "en": "Fence post",
+    "ko": "울타리 기둥",
+    "ja": "塀のポスト",
+    "es": "Poste de cerca",
+    "fr": "Poste de clôture",
+    "de": "Zaunpfosten",
+    "vi": "Bài báo"
+  },
+  "glossary.awning.frame.member": {
+    "en": "Awning frame member",
+    "ko": "차양틀 부재",
+    "ja": "Awningフレーム会員",
+    "es": "Pieza del marco de la marquesina",
+    "fr": "Membre du cadre auvent",
+    "de": "Markettenrahmenteil",
+    "vi": "Alaming thành viên khung"
+  },
+  "glossary.gutter.side.board": {
+    "en": "Gutter side board",
+    "ko": "물받이 측판",
+    "ja": "溝側板",
+    "es": "Armario lateral de Gutter",
+    "fr": "Panneau latéral de gouttière",
+    "de": "Dachter Side Board",
+    "vi": "Bảng bên Gutter"
+  },
+  "glossary.gutter.bottom": {
+    "en": "Gutter bottom",
+    "ko": "물받이 바닥",
+    "ja": "溝の底",
+    "es": "Al fondo de la goma",
+    "fr": "Fond de la gouttière",
+    "de": "Rinnenboden",
+    "vi": "Gutter dưới"
+  },
+  "glossary.well.house.post": {
+    "en": "Well-house post",
+    "ko": "우물집 기둥",
+    "ja": "ウェルハウスポスト",
+    "es": "Posición de la casa",
+    "fr": "Poste bien situé",
+    "de": "Wellhouse Post",
+    "vi": "Bài viết tốt"
+  },
+  "glossary.floor.joist": {
+    "en": "Floor joist",
+    "ko": "마루 장선",
+    "ja": "フロア・ジョイスト",
+    "es": "Pasillo de piso",
+    "fr": "Couloir du plancher",
+    "de": "Fußbodenträger",
+    "vi": "Nghệ sĩ vẽ sàn"
+  },
+  "glossary.square.lattice.stile": {
+    "en": "Square-lattice stile",
+    "ko": "사각 격자 선대",
+    "ja": "正方形格子のタイル",
+    "es": "Stile de celo cuadrado",
+    "fr": "Stilaire à plat carré",
+    "de": "Quadratgitterstile",
+    "vi": "Thanh đứng lưới vuông"
+  },
+  "glossary.diagonal.lattice.stile": {
+    "en": "Diagonal-lattice stile",
+    "ko": "대각 격자 선대",
+    "ja": "対角格子のタイル",
+    "es": "Stile de celogonal",
+    "fr": "Stilaire diagonal-latice",
+    "de": "Diagonalgitter-Stile",
+    "vi": "Thanh đứng lưới chéo"
+  },
+  "glossary.square.grid.muntin": {
+    "en": "Square-grid muntin",
+    "ko": "사각 창살",
+    "ja": "スクエアグリッドムンチン",
+    "es": "Muntin cuadrado-grid",
+    "fr": "Muntine à grille carrée",
+    "de": "Quadratgittermuntin",
+    "vi": "muntin vuông"
+  },
+  "glossary.square.lattice.leaf": {
+    "en": "Square-lattice leaf",
+    "ko": "사각 격자 문짝",
+    "ja": "スクエア格子葉",
+    "es": "Hoja de celo cuadrado",
+    "fr": "Feuille carrée-plate",
+    "de": "Quadratisches Gitterblatt",
+    "vi": "Lá cây hình vuông"
+  },
+  "glossary.square.lattice.double.waist": {
+    "en": "Square lattice · double waist",
+    "ko": "사각 격자 · 겹가로대",
+    "ja": "スクエア格子・ダブルウエスト",
+    "es": "Latiga cuadrada · doble cintura",
+    "fr": "treillis carré · double taille",
+    "de": "Quadratisches Gitter · Doppelte Taille",
+    "vi": "Lưới vuông · hai thanh ngang"
+  },
+  "glossary.window.subframe.stile": {
+    "en": "Window subframe stile",
+    "ko": "보조 창틀 선대",
+    "ja": "窓のサブフレームのタイル",
+    "es": "Subframe de ventana stile",
+    "fr": "Sous-cadre de fenêtre stile",
+    "de": "Fenster-Subframe-Stillstand",
+    "vi": "Thanh đứng khung phụ cửa sổ"
+  },
+  "glossary.window.muntin": {
+    "en": "Window muntin",
+    "ko": "창살",
+    "ja": "窓のムンチン",
+    "es": "Muntin de ventana",
+    "fr": "Fenêtre muntin",
+    "de": "Fenstersprosse",
+    "vi": "Comment"
+  },
+  "glossary.palace.partition.stile": {
+    "en": "Palace partition stile",
+    "ko": "궁전 칸막이 선대",
+    "ja": "宮殿の仕切りのタイル",
+    "es": "Palacio de partición stile",
+    "fr": "Stile de cloison de palais",
+    "de": "Palast-Trennwand",
+    "vi": "Thanh đứng vách cung điện"
+  },
+  "glossary.hall.partition.stile": {
+    "en": "Hall partition stile",
+    "ko": "전각 칸막이 선대",
+    "ja": "ホールの仕切りのタイル",
+    "es": "Partición de la sala stile",
+    "fr": "Stile de cloison de la salle",
+    "de": "Hallentrennwand",
+    "vi": "Thanh đứng vách điện"
+  },
+  "glossary.screen.lintel": {
+    "en": "Screen lintel",
+    "ko": "가림막 인방",
+    "ja": "スクリーンlintel",
+    "es": "Guión de pantalla",
+    "fr": "Linteau d'écran",
+    "de": "Screen-Lintel",
+    "vi": "Danh sách màn hình"
+  },
+  "glossary.sun.screen.lintel": {
+    "en": "Sun-screen lintel",
+    "ko": "차양 인방",
+    "ja": "日焼け止めのlintel",
+    "es": "Litel de pantalla solar",
+    "fr": "Linteau à écran solaire",
+    "de": "Sonnenschutzsturz",
+    "vi": "Danh sách màn hình mặt trời"
+  },
+  "glossary.gallery.screen.post": {
+    "en": "Gallery screen post",
+    "ko": "회랑 가림막 기둥",
+    "ja": "ギャラリー画面投稿",
+    "es": "Galería de fotos post",
+    "fr": "Affiche d'écran de la galerie",
+    "de": "Galerie-Bildschirm Post",
+    "vi": "Gallery Screen post"
+  },
+  "glossary.pendant.blank": {
+    "en": "Pendant blank",
+    "ko": "드리개 원재",
+    "ja": "ペンダントブランク",
+    "es": "Colgante en blanco",
+    "fr": "Pendentif en blanc",
+    "de": "Pendantrohling",
+    "vi": "Bỏ qua trắng"
+  },
+  "glossary.floral.blank": {
+    "en": "Floral blank",
+    "ko": "꽃장식 원재",
+    "ja": "フローラルブランク",
+    "es": "Floral en blanco",
+    "fr": "Floral blanc",
+    "de": "Florer Rohling",
+    "vi": "Độ trống Hoa"
+  },
+  "glossary.single.bracket.infill": {
+    "en": "Single bracket infill",
+    "ko": "공포 사이 막이 한 겹",
+    "ja": "単一ブラケットのinfill",
+    "es": "Interruptor de soporte único",
+    "fr": "Remplissage de support unique",
+    "de": "Einzelhalterfüllung",
+    "vi": "dấu ngoặc đơn"
+  },
+  "glossary.double.bracket.infill": {
+    "en": "Double bracket infill",
+    "ko": "공포 사이 막이 두 겹",
+    "ja": "二重ブラケットのinfill",
+    "es": "Interruptor doble",
+    "fr": "Remplissage de deux supports",
+    "de": "Doppelhaltereinfüllmenge",
+    "vi": "dấu ngoặc kép"
+  },
+  "glossary.infill.labour.schedule": {
+    "en": "Infill · labour schedule",
+    "ko": "사이막이 · 공수 기준",
+    "ja": "インフィル・労働スケジュール",
+    "es": "Infill · horario laboral",
+    "fr": "Remplir le calendrier de travail",
+    "de": "Füllung · Arbeitsplan",
+    "vi": "Thời gian biểu lao động không đầy đủ"
+  },
+  "glossary.hall.side.board": {
+    "en": "Hall side board",
+    "ko": "전각 측판",
+    "ja": "ホールサイドボード",
+    "es": "Sala de juntas",
+    "fr": "Panneau latéral de la salle",
+    "de": "Hallenseitenbord",
+    "vi": "Bảng bên sảnh"
+  },
+  "glossary.hall.soffit.board": {
+    "en": "Hall soffit board",
+    "ko": "전각 밑판",
+    "ja": "ホールソフィボード",
+    "es": "Sala de juntas de soficos",
+    "fr": "Panneau de soffit de salle",
+    "de": "Hall Soffit Board",
+    "vi": "Hội trường soffit bảng"
+  },
+  "glossary.hall.beam.jacket": {
+    "en": "Hall beam jacket",
+    "ko": "전각 보 덮개",
+    "ja": "ホールビームジャケット",
+    "es": "Chaqueta de vigas Hall",
+    "fr": "Veste de poutre de salle",
+    "de": "Hallenbalkenmantel",
+    "vi": "Áo khoác của sảnh tia sáng"
+  },
+  "glossary.aisle.side.board": {
+    "en": "Aisle side board",
+    "ko": "통로 측판",
+    "ja": "通路の側面板",
+    "es": "Tabla lateral del pasillo",
+    "fr": "Tableau latéral de l'allée",
+    "de": "Gänge Sideboard",
+    "vi": "Bảng điều khiển bên tiếng Aisle"
+  },
+  "glossary.aisle.soffit.board": {
+    "en": "Aisle soffit board",
+    "ko": "통로 밑판",
+    "ja": "通路のsoffit板",
+    "es": "Tabla inferior del pasillo",
+    "fr": "Tableau de bord de soffit de l'allée",
+    "de": "Ais soffit board",
+    "vi": "Ván đáy hành lang"
+  },
+  "glossary.aisle.beam.jacket": {
+    "en": "Aisle beam jacket",
+    "ko": "통로 보 덮개",
+    "ja": "通路のビーム ジャケット",
+    "es": "Chaqueta de vigas de pasillo",
+    "fr": "Veste de poutre d'allée",
+    "de": "Ummantelung für Gangträger",
+    "vi": "Áo khoác bằng tia sáng của Aisle"
+  },
+  "glossary.square.curtain.rod": {
+    "en": "Square curtain rod",
+    "ko": "각진 휘장대",
+    "ja": "正方形のカーテン・ロッド",
+    "es": "Cuadrilla de la cortina",
+    "fr": "Barre de rideau carrée",
+    "de": "Viereckige Gardinenstange",
+    "vi": "Màn hình vuông"
+  },
+  "glossary.screen.batten": {
+    "en": "Screen batten",
+    "ko": "가림막 누름대",
+    "ja": "スクリーンの打たれ",
+    "es": "Batido de pantalla",
+    "fr": "Ecran de chasse",
+    "de": "Screen Batten",
+    "vi": "Đèn màn hình"
+  },
+  "glossary.ceiling.border": {
+    "en": "Ceiling border",
+    "ko": "천장 테두리",
+    "ja": "天井のボーダー",
+    "es": "Borde del techo",
+    "fr": "Frontière du plafond",
+    "de": "Deckengrenze",
+    "vi": "Viền gạch chân"
+  },
+  "glossary.ceiling.backboard": {
+    "en": "Ceiling backboard",
+    "ko": "천장 뒷판",
+    "ja": "天井のバックボード",
+    "es": "Tabla trasera del techo",
+    "fr": "Revêtement de plafond",
+    "de": "Deckenrückbord",
+    "vi": "Đóng khung cửa sau"
+  },
+  "glossary.caisson.three.tiers": {
+    "en": "Caisson · three tiers",
+    "ko": "조정 · 세 단",
+    "ja": "藻井 · 三段",
+    "es": "Caisson · tres niveles",
+    "fr": "Caisson · trois niveaux",
+    "de": "Caisson · drei Ebenen",
+    "vi": "Tảo tỉnh · ba tầng"
+  },
+  "glossary.square.stage.module": {
+    "en": "Square-stage module",
+    "ko": "방형 단 모듈",
+    "ja": "スクエアステージモジュール",
+    "es": "Módulo de etapas cuadradas",
+    "fr": "Module en étage carré",
+    "de": "Modul für quadratische Bühnen",
+    "vi": "Mô- đun sân khấu vuông"
+  },
+  "glossary.small.caisson.module": {
+    "en": "Small caisson module",
+    "ko": "소형 조정 모듈",
+    "ja": "小型キャスソンモジュール",
+    "es": "Módulo pequeño de caisson",
+    "fr": "Petit module de caisson",
+    "de": "Kleines Caisson-Modul",
+    "vi": "Mô- đun caisson nhỏ"
+  },
+  "glossary.caisson.fascia": {
+    "en": "Caisson fascia",
+    "ko": "조정 가장자리판",
+    "ja": "カイソンファスシア",
+    "es": "Friso del artesonado",
+    "fr": "Caïsson fascia",
+    "de": "Caisson fascia CAS-Nr.",
+    "vi": "Diềm tảo tỉnh"
+  },
+  "glossary.railing.post": {
+    "en": "Railing post",
+    "ko": "난간 기둥",
+    "ja": "柵のポスト",
+    "es": "Puesto de referencia",
+    "fr": "Poste ferroviaire",
+    "de": "Geländerpost",
+    "vi": "Bài tập"
+  },
+  "glossary.plain.railing.slat": {
+    "en": "Plain railing slat",
+    "ko": "민난간 살",
+    "ja": "明白な柵の平たい箱",
+    "es": "Slat de barandilla",
+    "fr": "Lamelles à rails simples",
+    "de": "Leinwandlatte",
+    "vi": "♪ Tiếng sóng vỗ nhẹ ♪"
+  },
+  "glossary.through.rail.slat": {
+    "en": "Through-rail slat",
+    "ko": "관통 난간 살",
+    "ja": "スルーレールスレート",
+    "es": "A través de la carretilla",
+    "fr": "Lamelles traversantes",
+    "de": "Durchgangsschienenlatte",
+    "vi": "Lắp ráp bằng đường sắt"
+  },
+  "glossary.horizontal.railing.rail": {
+    "en": "Horizontal railing rail",
+    "ko": "난간 가로대",
+    "ja": "横の柵の柵",
+    "es": "Carril de ferrocarril horizontal",
+    "fr": "rails horizontaux",
+    "de": "Horizontalrelingschiene",
+    "vi": "Đường ray ngang"
+  },
+  "glossary.end.stile": {
+    "en": "End stile",
+    "ko": "끝 선대",
+    "ja": "エンド タイル",
+    "es": "Montante final",
+    "fr": "Stile fin",
+    "de": "Endenstein",
+    "vi": "Kết thúc stile"
+  },
+  "glossary.lower.apron.blank": {
+    "en": "Lower apron blank",
+    "ko": "하부 장식판 원재",
+    "ja": "より低いエプロンブランク",
+    "es": "Baja delantal en blanco",
+    "fr": "Plaquette blanche inférieure",
+    "de": "Unterer Schürzenrohling",
+    "vi": "tạp dề dưới trống"
+  },
+  "glossary.railing.sill": {
+    "en": "Railing sill",
+    "ko": "난간 하방",
+    "ja": "柵の土台",
+    "es": "Muelle de techo",
+    "fr": "Seuil de rails",
+    "de": "Geländerschweller",
+    "vi": "Đà chân lan can"
+  },
+  "glossary.interior.railing.bay": {
+    "en": "Interior railing bay",
+    "ko": "실내 난간 한 칸",
+    "ja": "内部の柵の湾",
+    "es": "Baya de barandilla interior",
+    "fr": "Rampe de rail intérieur",
+    "de": "Innenrelingsbucht",
+    "vi": "Vịnh nội địa"
+  },
+  "glossary.double.tier.newel": {
+    "en": "Double-tier newel",
+    "ko": "이층 난간 기둥",
+    "ja": "二重層ニューデル",
+    "es": "Newel de doble nivel",
+    "fr": "Nouveauté à deux niveaux",
+    "de": "Zweistöckiger Newel",
+    "vi": "Tin mới đôi"
+  },
+  "glossary.cloud.arm.blank": {
+    "en": "Cloud arm blank",
+    "ko": "구름형 첨차 원재",
+    "ja": "クラウドアームブランク",
+    "es": "Brazo de nube en blanco",
+    "fr": "Bras nuageux vide",
+    "de": "Rohling des Arms",
+    "vi": "Cánh tay mây trống không"
+  },
+  "glossary.four.post.enclosure.upright": {
+    "en": "Four-post enclosure upright",
+    "ko": "사주 울타리 기둥",
+    "ja": "四柱の囲いの支柱",
+    "es": "Cuatro puestos de cierre vertical",
+    "fr": "Enceinte à quatre poteaux dressée",
+    "de": "Vierpfostengehäuse aufrecht",
+    "vi": "Bao vây bốn cột thẳng đứng"
+  },
+  "glossary.six.sided.enclosure.upright": {
+    "en": "Six-sided enclosure upright",
+    "ko": "육각 울타리 기둥",
+    "ja": "六角囲いの支柱",
+    "es": "Cierre de seis caras",
+    "fr": "Enceinte à six côtés verticale",
+    "de": "Sechsseitiges Gehäuse aufrecht",
+    "vi": "Bao vây sáu mặt thẳng đứng"
+  },
+  "glossary.eight.sided.enclosure.upright": {
+    "en": "Eight-sided enclosure upright",
+    "ko": "팔각 울타리 기둥",
+    "ja": "八角囲いの支柱",
+    "es": "Cierre de ocho lados recto",
+    "fr": "Enceinte à huit côtés verticale",
+    "de": "Achtseitiges Gestänge aufrecht",
+    "vi": "Bao vây tám bên thẳng đứng"
+  },
+  "glossary.pavilion.post": {
+    "en": "Pavilion post",
+    "ko": "정자 기둥",
+    "ja": "パビリオンポスト",
+    "es": "Puesto de pabellón",
+    "fr": "Poste de pavillon",
+    "de": "Pavillonstelle",
+    "vi": "Trạm Lâu"
+  },
+  "glossary.tapered.sign.face": {
+    "en": "Tapered sign face",
+    "ko": "위가 좁은 현판",
+    "ja": "先を細くされた印の表面",
+    "es": "Cara de señal ajustada",
+    "fr": "Visage de signalisation",
+    "de": "Verjüngtes Zeichengesicht",
+    "vi": "Mặt kí tự băng"
+  },
+  "glossary.shrine.foot.blank": {
+    "en": "Shrine foot blank",
+    "ko": "장막 다리 원재",
+    "ja": "神社足ブランク",
+    "es": "Pie de Santuario en blanco",
+    "fr": "Sanctuaire pied blanc",
+    "de": "Rohlingsrohling",
+    "vi": "Bóng trắng bàn chân Shrine"
+  },
+  "glossary.shrine.base.rail": {
+    "en": "Shrine base rail",
+    "ko": "장막 하부 가로대",
+    "ja": "神社の基地の柵",
+    "es": "Carril de base de santuario",
+    "fr": "Barre de base du sanctuaire",
+    "de": "Schreinbasisschiene",
+    "vi": "Đường ray cơ sở Shrane"
+  },
+  "glossary.aproned.shrine.foot": {
+    "en": "Aproned shrine foot",
+    "ko": "장막 장식 다리",
+    "ja": "紅葉の足跡",
+    "es": "Pie de Santuario Apto",
+    "fr": "Pied du sanctuaire",
+    "de": "Schürzenfuß",
+    "vi": "Bàn chân được xây dựng"
+  },
+  "glossary.base.corner.post": {
+    "en": "Base corner post",
+    "ko": "기단 귀기둥",
+    "ja": "ベースコーナーポスト",
+    "es": "Puesto de esquina básico",
+    "fr": "Poste d ' angle de base",
+    "de": "Eckpfeiler",
+    "vi": "Cột cơ bản"
+  },
+  "glossary.infill.panel": {
+    "en": "Infill panel",
+    "ko": "사이막이판",
+    "ja": "インフィルパネル",
+    "es": "Panel de relleno",
+    "fr": "Panneau de remplissage",
+    "de": "Füllfeld",
+    "vi": "Bảng màu"
+  },
+  "glossary.small.shrine.foot": {
+    "en": "Small shrine foot",
+    "ko": "소형 장막 다리",
+    "ja": "小さな神社の足",
+    "es": "Pie de Santuario pequeño",
+    "fr": "Petit pied de sanctuaire",
+    "de": "Kleiner Schreinfuß",
+    "vi": "Chân đền nhỏ"
+  },
+  "glossary.small.shrine.post": {
+    "en": "Small shrine post",
+    "ko": "소형 장막 기둥",
+    "ja": "小さな神社の投稿",
+    "es": "Pequeño santuario post",
+    "fr": "Petit poste de sanctuaire",
+    "de": "Kleine Schreinpforte",
+    "vi": "Trạm điện thờ nhỏ"
+  },
+  "glossary.wall.shrine.post": {
+    "en": "Wall shrine post",
+    "ko": "벽장 기둥",
+    "ja": "壁の神社のポスト",
+    "es": "Papel de santuario de pared",
+    "fr": "Poste de sanctuaire mural",
+    "de": "Wall Shrine Post",
+    "vi": "Trạm điện ảnh"
+  },
+  "glossary.outer.repository.post": {
+    "en": "Outer repository post",
+    "ko": "경장 바깥 기둥",
+    "ja": "外部リポジトリの投稿",
+    "es": "Puesto de repositorio externo",
+    "fr": "Poste de dépôt externe",
+    "de": "Äußere Endlagerstelle",
+    "vi": "Bài kho chứa bên ngoài"
+  },
+  "glossary.repository.band": {
+    "en": "Repository band",
+    "ko": "경장 띠",
+    "ja": "リポジトリバンド",
+    "es": "Banda de depósitos",
+    "fr": "Bande de dépôt",
+    "de": "Speicherband",
+    "vi": "Đai tủ kinh"
+  },
+  "glossary.wall.repository.foot": {
+    "en": "Wall repository foot",
+    "ko": "벽면 경장 다리",
+    "ja": "壁のリポジトリの足",
+    "es": "Pie de repositorio de pared",
+    "fr": "Pied de dépôt mural",
+    "de": "Wand-Repository Fuß",
+    "vi": "Kho phần mềm"
+  }
+}

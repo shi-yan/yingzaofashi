@@ -26,10 +26,12 @@ progress{display:block;width:100%;accent-color:var(--red);margin:0 0 8px;height:
 @media(max-width:830px){h2{font-size:19px;margin:10px 0}fieldset{padding:12px 0}#settings .row{margin-bottom:8px}}
 @media(max-width:450px){#settings #save{font-size:13px}#studio{padding-inline:4px;font-size:12px}}
 </style>
+<link rel="stylesheet" href="assets/css/symbols.css">
 <header>
 <a class="home" href="index.html" aria-label="營造法式 · Home"><span class="seal" aria-hidden="true">營造<br>法式</span><strong>營造法式</strong></a>
 <span class="brand">樓閣工坊 · Pavilion Studio</span>
-<a id="studio" href="index.html">← 返回工坊 · Studio</a>
+<a id="studio" href="index.html"><span class="symbol" aria-hidden="true">arrow_back</span> 返回工坊 · Studio</a>
+<!-- language menu -->
 </header>
 <main>
 <aside id="settings">
@@ -164,8 +166,8 @@ start.onclick=async()=>{
     out.textContent=canvas.width+' × '+canvas.height+' · '+m.done+'/'+samples+' spp · '+elapsed()+' s'+(m.done===samples?' · First image '+job.first+' s':'')
    }
    if(m.stage){
-    const zh={'Building scene':'組裝模型','Building BVH':'建立加速結構',Tracing:'渲染中'}
-    out.textContent=zh[m.stage]+' · '+m.stage+' · '+elapsed()+' s'
+    const stages={'Building scene':'組裝模型 · Building scene','Building BVH':'建立加速結構 · Building BVH',Tracing:'渲染中 · Tracing'}
+    out.textContent=stages[m.stage]+' · '+elapsed()+' s'
    }
    if(m.progress){
     meter.value=+m.progress

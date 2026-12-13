@@ -63,8 +63,8 @@ function billOfMaterials(levels){
   entry.sizes.set(label,(entry.sizes.get(label)||0)+1)
  }
  for(const l of levels){
-  const [key,label]=l.name.replace(/^\dF · /,'').split(' · ')
-  const en=label.replace(/ \d+$/,'')
+  const {key,label}=l.userData
+  const en=(label||'').replace(/ \d+$/,'')
   const groupBox=new T.Box3()
   let assembly
   for(const mesh of l.children){

@@ -161,7 +161,7 @@ function paintBuilding(model,c){
  }
 }
 
-const evidenceColours={Documented:'#147765',Derived:'#276ba2',Reconstructed:'#ce7d26',Illustrative:'#974c8b',Unreviewed:'#898987'}
+const evidenceColours={['Documented']:'#147765',['Derived']:'#276ba2',['Reconstructed']:'#ce7d26',['Illustrative']:'#974c8b',['Unreviewed']:'#898987'}
 const evidenceMaterials=new Map()
 function evidenceLevel(mesh,c){
  if(c.model==='qing')return qingEvidence(c,mesh.name,mesh.parent.userData.collection).level

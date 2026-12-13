@@ -19,7 +19,9 @@ const references=Object.fromEntries(parts.map(({id,g,zh,en,note,dims,sources})=>
 fs.writeFileSync('assets/js/manual-data.js','const atlasReadings='+JSON.stringify(references))
 const manuals=['vendor/jspdf.umd.min.js','manual-data.js','manual.js'].map(path=>
  '<script type="text/plain" data-manual="'+path+'">'+read('assets/js/'+path).replaceAll('</script','<\\/script').replace(/[ \t]+$/gm,'')+'</script>').join('\n')
-const page=read('index.html').replace('assets/img/github.svg','data:image/svg+xml;base64,'+fs.readFileSync('assets/img/github.svg').toString('base64'))
+const page=read('index.html')
+ .replace('<link rel="stylesheet" href="assets/css/symbols.css">',()=>'<style>'+read('assets/css/symbols.css').replace('../fonts/material-symbols.ttf','data:font/ttf;base64,'+fs.readFileSync('assets/fonts/material-symbols.ttf').toString('base64'))+'</style>')
+ .replace('assets/img/github.svg','data:image/svg+xml;base64,'+fs.readFileSync('assets/img/github.svg').toString('base64'))
  .replace('assets/img/favicon.png','data:image/png;base64,'+fs.readFileSync('assets/img/favicon.png').toString('base64'))
  .replace('<link rel="stylesheet" href="assets/css/building.css">',()=>'<style>'+read('assets/css/building.css')+'</style>')
 .replace(/<script src="(.*?)"><\/script>/g,(_,src)=>'<script>'+read(src).replaceAll('</script','<\\/script')+'</script>')
@@ -27,4 +29,4 @@ const sounds=Object.fromEntries(fs.readdirSync('assets/sounds').filter(name=>nam
  .map(name=>[name,'data:audio/mpeg;base64,'+fs.readFileSync('assets/sounds/'+name).toString('base64')]))
 const offline=page.replace('<!-- Manual offline bundle -->',()=>manuals).replace('<!-- Ambient audio offline bundle -->',()=>'<script type="application/json" id="ambient-data">'+JSON.stringify(sounds)+'</script>')
  .replace('<!-- EZ Tree offline bundle -->',()=>'<script type="text/plain" id="ez-source">'+read('assets/js/vendor/ez-tree.umd.js').replace(/[ \t]+$/gm,'')+'</script>')
-fs.writeFileSync('Pavilion.html','<!doctype html><!--\n'+read('assets/js/vendor/LICENSE')+'\n'+read('assets/js/vendor/ez-tree.LICENSE')+'\n'+read('assets/js/vendor/jspdf.LICENSE')+'-->\n'+offline.replace('<!doctype html>',''))
+fs.writeFileSync('Pavilion.html','<!doctype html><!--\n'+read('assets/fonts/LICENSE')+'\n'+read('assets/js/vendor/LICENSE')+'\n'+read('assets/js/vendor/ez-tree.LICENSE')+'\n'+read('assets/js/vendor/jspdf.LICENSE')+'-->\n'+offline.replace('<!doctype html>',''))

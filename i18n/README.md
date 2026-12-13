@@ -1,0 +1,9 @@
+# Editing translations
+
+Keep Traditional Chinese in the original templates and model records. Add the English secondary phrase and its six translations together under a stable descriptive ID in messages.json, glossary.json (architectural terms) or readings.json (longer passages and notes). Reuse a row for repeated text of the same meaning. Keep model IDs, numbers, quoted Chinese, measurement units, and historical qualifications intact. Mark the scope of uncertain reconstructions accurately. English and Chinese remain searchable in the localized Atlas.
+
+The build matches the English wording in the existing bilingual templates to the en field. On a copy change keep the row ID and review all translations together. If the same word has two meanings, separate the contexts in the extractor, as for book volume and sound volume. Keep templates and markup out of translations. Use complete sentences where possible.
+
+Run npm run i18n:check. A missing phrase, unused source, duplicate English lookup, empty locale, changed numeric sequence or disallowed icon fails the build. The inventory in assets/scripts/messages.mjs inspects HTML text and attributes, JavaScript string and template tokens, and generated records. It does not infer every possible UI string or judge meaning. Check new rendering patterns and mixed-language fragments manually. Test with npm run build:pages and serve dist/ locally. Verify both viewers, Render, menus, tooltips, search, and narrow layouts. Use the complete build after changing any models.
+
+The initial translation pass used offline Argos models with subsequent editing, including manual corrections to navigation, model controls and architectural vocabulary. These are working translations. Review longer descriptions, generated sentence fragments and technical terminology with fluent readers. No model downloads or external credentials are required to build.

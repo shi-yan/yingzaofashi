@@ -1,0 +1,4 @@
+interface:
+  display_name: "Localize Yingzao Fashi"
+  short_description: "Check translations and generate localized viewers"
+  default_prompt: "Use $localize-yingzao to verify translations and refresh all localized pages and offline bundles."

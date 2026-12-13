@@ -1,0 +1,11 @@
+@font-face{font-family:'Material Symbols Outlined';src:url(../fonts/material-symbols.ttf) format('truetype');font-display:block}
+.symbol.symbol{font:normal 19px/1 'Material Symbols Outlined';font-feature-settings:'liga';text-transform:none;letter-spacing:normal;white-space:nowrap;display:inline-block;flex:none;width:1em;overflow:hidden;vertical-align:middle;color:inherit}
+.language{position:relative;display:flex;align-items:center;gap:5px;flex:none;padding:8px;border-radius:6px;font-size:13px}
+.language select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.language:hover,.language:focus-within{background:#ae88661a;color:var(--red)}
+.language:focus-within{outline:2px solid currentColor}
+@media(max-width:1350px){header .brand{display:none}}
+@media(max-width:1060px){.language small{display:none}header #atlas,header #info,header #studio:has(.symbol){font-size:0;gap:0;padding:7px}}
+@media(max-width:600px){header .home strong{display:none}header .language{padding:5px}header #save{font-size:0;gap:0;padding:7px}header{padding-inline:4px;gap:2px}}
+.options button,.view-switches label,.toolbar select,.tools>*{min-width:0;overflow-wrap:anywhere}
+#tabs button,.group,.part{white-space:normal;overflow-wrap:anywhere}

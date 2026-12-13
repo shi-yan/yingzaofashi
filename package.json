@@ -5,12 +5,16 @@
     "experiments/render"
   ],
   "scripts": {
-    "build": "npm run build:three && node assets/scripts/build.mjs && node assets/scripts/bundle.mjs && node assets/scripts/studio-bundle.mjs && python3 assets/scripts/verify.py && node assets/scripts/check-pavilion.mjs && npm run build --workspace experiments/render && node assets/scripts/stage-pages.mjs",
-    "build:three": "esbuild assets/scripts/three-entry.js --bundle --minify --format=iife --supported:template-literal=false --global-name=THREE --outfile=assets/js/vendor/three.min.js"
+    "build": "npm run build:three && node assets/scripts/build.mjs && node assets/scripts/bundle.mjs && node assets/scripts/studio-bundle.mjs && python3 assets/scripts/verify.py && node assets/scripts/check-pavilion.mjs && npm run build --workspace experiments/render && npm run build:pages",
+    "build:three": "esbuild assets/scripts/three-entry.js --bundle --minify --format=iife --supported:template-literal=false --global-name=THREE --outfile=assets/js/vendor/three.min.js",
+    "i18n:check": "node assets/scripts/i18n.mjs",
+    "build:pages": "node assets/scripts/stage-pages.mjs && node assets/scripts/check-pages.mjs",
+    "build:offline": "npm run build:pages && node assets/scripts/offline.mjs"
   },
   "devDependencies": {
+    "acorn": "^8.15.0",
+    "esbuild": "0.25.12",
     "openscad-wasm": "0.0.4",
-    "three": "0.187.0",
-    "esbuild": "0.25.12"
+    "three": "0.187.0"
   }
 }

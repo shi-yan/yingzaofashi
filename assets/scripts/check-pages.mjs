@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict'
+import {existsSync} from 'node:fs'
+import {join} from 'node:path'
+import {parse} from 'acorn'
+import {locales,translator} from './i18n.mjs'
+import {pages,read,html,javascript} from './messages.mjs'
+// Regression checks for the two most common ways to add a control.
+const french=translator('fr')
+assert.throws(()=>html('<button>新 · Unregistered button</button>',french),/Unknown message/)
+assert.throws(()=>javascript("button.title='新 · Unregistered tooltip'",french),/Unknown message/)
+assert.equal(javascript("const cameraId='Corner'",french),"const cameraId='Corner'")
+assert.equal(html('<button title="儲存 · Save">儲存 · Save</button>',french),
+ '<button title="儲存 · Enregistrer">儲存 · Enregistrer</button>')
+assert(existsSync('dist/assets/fonts/material-symbols.ttf'))
+const parsed=new Set()
+for(const lang of locales){
+ const t=translator(lang)
+ for(const file of pages){
+  const dir='dist/'+lang
+  const page=read(dir+'/'+file)
+  assert(page.includes('<html lang="'+lang+'">'))
+  assert(page.includes('語言 · '+t('Language')))
+  assert(page.includes('value="'+lang+'" selected'))
+  assert.equal((page.match(/hreflang=/g)||[]).length,locales.length+1)
+  assert(page.includes('營造法式'))
+  assert(page.includes('>language</span>'))
+  if(file!=='render.html')assert.match(page,/<a class="github"[^>]*><img src="\.\.\/assets\/img\/github\.svg" alt=""/)
+  if(file==='render.html')assert(page.includes("'Building BVH':'建立加速結構 · "+t('Building BVH')+"'"))
+  for(const [,url] of page.matchAll(/(?:src|href)="([^"#]+)"/g)){
+   if(url.startsWith('https:'))continue
+   const path=join(dir,url)
+   assert(existsSync(path),path)
+   if(path.endsWith('.js')&&!parsed.has(path)&&!path.includes('/vendor/')){
+    parse(read(path),{ecmaVersion:'latest'})
+    parsed.add(path)
+   }
+  }
+  for(const [,type,source] of page.matchAll(/<script( type="module")?>([\s\S]*?)<\/script>/g))
+   parse(source,{ecmaVersion:'latest',sourceType:type?'module':'script'})
+ }
+ for(const file of ['manual-data.js','manual.js'])parse(read('dist/'+lang+'/assets/js/'+file),{ecmaVersion:'latest'})
+}
+console.log('Verified '+locales.length*pages.length+' localized pages, scripts and links')
