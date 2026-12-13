@@ -44,7 +44,10 @@ function previewDesign(settings){
   const side=512/renderer.getPixelRatio()
   renderer.shadowMap.enabled=false
   renderer.setSize(side,side,false)
-  renderer.render(stage,view)
+  if(settings.finish==="technical"){
+   model.drawing=sectionDrawing(model,true)
+   model.drawing.renderStep(renderer,stage,view)
+  }else renderer.render(stage,view)
   const thumb=document.createElement('canvas')
   thumb.width=thumb.height=256
   thumb.getContext('2d').drawImage(renderer.domElement,0,0,256,256)

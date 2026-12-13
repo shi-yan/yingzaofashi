@@ -139,6 +139,7 @@ h1 span{font:20px Georgia;letter-spacing:0;margin-left:12px}
 #expand{right:3%;width:48px}
 section.full{position:fixed;inset:0;z-index:9}
 dialog{width:min(550px,95%);border:1px solid var(--line);background:var(--paper);color:inherit;border-radius:12px;max-height:85dvh;padding:5px 23px 22px}
+dialog>.row{position:sticky;top:-5px;background:var(--paper);z-index:1;border-bottom:1px solid var(--line)}
 dialog::backdrop{background:#29251d66}
 #body{line-height:1.6}
 #body a{display:inline;padding:0;color:var(--red);text-decoration:underline}
@@ -285,6 +286,8 @@ section.detail #exitCorner:hover{background:#892e1c}
 #tones h3{margin-top:14px}
 #finishes button{display:grid;grid-template-columns:26px auto;column-gap:9px;text-align:left}
 #finishes button:before{content:"";grid-row:1/3;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1px #29170722;background:var(--sample)}
+#finish{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#finish [data-choice=technical]{grid-column:1/-1;--sample:repeating-linear-gradient(135deg,#cadbe1 0 4px,#204566 4px 5px)}
 #finish [data-choice=painted]{--sample:linear-gradient(120deg,#a63820 40%,#d39b47 40% 54%,#1f4847 54%)}
 #finish [data-choice=plain]{--sample:linear-gradient(120deg,#f6eedc 50%,#a96e45 50%)}
 #tone [data-choice=light]{--sample:linear-gradient(115deg,#d29c66,#bb7e46)}
@@ -406,6 +409,16 @@ section.detail #exitCorner:hover{background:#892e1c}
 .saved-card small,#body>small{color:var(--muted)}
 #body .saved-card:hover{border-color:var(--red)}
 @media(max-width:480px){#saveDesign:not([hidden]){gap:9px}#body #saveLocal{font-size:12px;padding:9px 3px}}
+dialog h2{white-space:pre-line}
+#body .model-notes h3{border-top:1px solid var(--line);padding-top:16px;margin-top:24px}
+.model-notes h3 span{margin:0;color:inherit}
+.model-notes p[lang=en]{margin-bottom:4px}
+.model-notes p[lang=zh-Hant]{margin-top:0;color:#575349}
+.units{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.units th,.units td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}
+.units th:first-child{text-align:left}
+.units th [lang=zh-Hant]{font-weight:400}
+.units thead{background:#f5f2eb}
 </style>
 <header>
 <div class="seal">營造<br>法式</div><strong>營造法式</strong><span class="brand">樓閣工坊 · Pavilion Studio</span>
@@ -436,6 +449,7 @@ section.detail #exitCorner:hover{background:#892e1c}
 <div class="options" id="finish">
 <button data-choice="painted">彩繪 <span>Painted</span></button>
 <button data-choice="plain">素面 <span>Plain</span></button>
+<button data-choice="technical">製圖 <span>Technical drawing</span></button>
 </div>
 <div id="tones" hidden>
 <h3>木色 <span>Timber tone</span></h3>
@@ -4582,6 +4596,7 @@ function windowPlan(bays,seed=0){
  }
  return plan
 }
+function fenInCun(grade){return [0,.6,.55,.5,.48,.44,.4,.35,.3][grade]}
 function pavilion(cfg,study=false,instructions=false){
  const plan=footprint(cfg),{rect,n}=plan
  let {outline,w,d,posts,bays,cross}=plan
@@ -4676,7 +4691,7 @@ function pavilion(cfg,study=false,instructions=false){
    quad(up(p,y),up(p,y+h),up(q,y+h),up(q,y),paint)
   })
  }
- const factor=[0,.6,.55,.5,.48,.44,.4,.35,.3][cfg.grade]/.4
+ const factor=fenInCun(cfg.grade)/.4
  const dia=1.44*factor, floors=cfg.floors||1,enclosed=cfg.walls&&cfg.walls!=='open'
  const fen=.04*factor,jumps=cfg.jumps||1,step=30*fen,projection=jumps*step
  const wrapped=cfg.postJoint==='wrapped'
@@ -6329,45 +6344,46 @@ function sectionDrawing(model,instructions=false,print=false){
   lines.add(line);owned.push(geo)
   pairs.push({l,m,body,line,filter:body?.isInstancedMesh?sectionInstances(m,body):null})
  }
- // Opaque, offset surfaces occlude rear linework in the assembly guide.
- const faces=[]
- if(instructions){
-  ink.defines=print?{PRINT_LINES:1}:{INSTRUCTIONS:1}
-  other.normal.set(0,0,0)
-  for(const hex of [0xcadbe1,0xffac46]){
-   faces.push(print?basic({side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2}):new T.MeshLambertMaterial({color:new T.Color(hex).convertSRGBToLinear(),side:T.DoubleSide,
-    polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2}))
-  }
- }
+ // The assembly guide and technical finish share offset faces and contours.
+ // Keep a separate clipping normal for ink on the solid side of a section.
+ const solidInk=ink.clone()
+ solidInk.defines=print?{PRINT_LINES:1}:{INSTRUCTIONS:1}
+ const faces=[0xcadbe1,0xffac46].map(hex=>{
+  const offset={side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2}
+  return print?basic(offset):new T.MeshLambertMaterial({...offset,color:new T.Color(hex).convertSRGBToLinear()})
+ })
  function renderStep(renderer,scene,camera,active){
+  solidInk.uniforms.section.value.set(0,0,0)
+  lines.overrideMaterial=solidInk
   const clear=renderer.autoClear,shadows=renderer.shadowMap.enabled
   try{
    renderer.shadowMap.enabled=false
    for(const pair of pairs){
     pair.saved=pair.m.material
-    pair.m.material=faces[active.has(pair.m)?1:0]
+    pair.m.material=faces[active?.has(pair.m)?1:0]
    }
    renderer.render(scene,camera)
    renderer.autoClear=false
    for(const {l,m,line} of pairs){
-    line.visible=l.visible&&m.visible
+    line.visible=l.visible&&m.visible&&camera.layers.test(m.layers)
     line.matrix.copy(m.matrixWorld);line.matrixWorldNeedsUpdate=true
    }
    if(print&&active.size){
-    ink.uniforms.weight.value=.46
+    solidInk.uniforms.weight.value=.46
     for(const {line,m} of pairs)if(active.has(m))line.visible=false
     renderer.render(lines,camera)
-    ink.uniforms.weight.value=1
+    solidInk.uniforms.weight.value=1
     for(const {line,m,l} of pairs)line.visible=l.visible&&m.visible&&active.has(m)
    }
    renderer.render(lines,camera)
   }finally{
+   lines.overrideMaterial=null
    for(const pair of pairs)pair.m.material=pair.saved
    renderer.shadowMap.enabled=shadows
    renderer.autoClear=clear
   }
  }
- function render(renderer,scene,camera){
+ function render(renderer,scene,camera,technical=false){
   const previous=other.normal.clone()
   sectionNormal(camera,other.normal)
   const rotated=!previous.equals(other.normal)
@@ -6375,6 +6391,7 @@ function sectionDrawing(model,instructions=false,print=false){
   plane.quaternion.setFromUnitVectors(V(0,0,1),other.normal)
   const clip=renderer.clippingPlanes,clear=renderer.autoClear,override=scene.overrideMaterial
   try{
+   if(technical)scene.overrideMaterial=faces[0]
    renderer.clippingPlanes=[cut]
    renderer.render(scene,camera)
    renderer.autoClear=false
@@ -6392,6 +6409,11 @@ function sectionDrawing(model,instructions=false,print=false){
    mask.overrideMaterial=exit;renderer.render(mask,camera)
    renderer.clippingPlanes=[]
    renderer.render(caps,camera)
+   if(technical){
+    solidInk.uniforms.section.value.copy(cut.normal)
+    lines.overrideMaterial=solidInk
+    renderer.render(lines,camera)
+   }
    // The drawing half contributes depth but no surface colour.
    renderer.clippingPlanes=[other]
    scene.overrideMaterial=hidden
@@ -6402,6 +6424,7 @@ function sectionDrawing(model,instructions=false,print=false){
    lines.overrideMaterial=null
    renderer.render(lines,camera)
   }finally{
+   lines.overrideMaterial=null
    scene.overrideMaterial=override
    renderer.clippingPlanes=clip
    renderer.autoClear=clear
@@ -6409,7 +6432,7 @@ function sectionDrawing(model,instructions=false,print=false){
  }
  function dispose(){
   for(const {body} of pairs)if(body?.isInstancedMesh)body.dispose()
-  for(const obj of [...faces,...owned,plane.geometry,enter,exit,fill,hidden,ink,paper])obj.dispose()
+  for(const obj of [...faces,...owned,plane.geometry,enter,exit,fill,hidden,ink,solidInk,paper])obj.dispose()
  }
  return {render,renderStep,dispose}
 }
@@ -7725,7 +7748,10 @@ function previewDesign(settings){
   const side=512/renderer.getPixelRatio()
   renderer.shadowMap.enabled=false
   renderer.setSize(side,side,false)
-  renderer.render(stage,view)
+  if(settings.finish==="technical"){
+   model.drawing=sectionDrawing(model,true)
+   model.drawing.renderStep(renderer,stage,view)
+  }else renderer.render(stage,view)
   const thumb=document.createElement('canvas')
   thumb.width=thumb.height=256
   thumb.getContext('2d').drawImage(renderer.domElement,0,0,256,256)
@@ -7857,7 +7883,7 @@ function readParameters(q,target){
  for(const [k,v] of q){
   if(Object.hasOwn(range,k)&&Number.isFinite(+v))target[k]=clamp(+v,...range[k])
   if(k==='eaves'&&Number.isFinite(+v))target.eaves=clamp(+v*2,4,14)/2
-  if(k==='finish'&&['painted','plain'].includes(v))target.finish=v
+  if(k==='finish'&&['painted','plain','technical'].includes(v))target.finish=v
   if(k==='tone'&&['light','dark'].includes(v))target.tone=v
   if(k==='postJoint'&&['forked','wrapped'].includes(v))target.postJoint=v
   if(k==='arm'&&['hua','xia','pizhu'].includes(v))target.arm=v
@@ -7980,7 +8006,7 @@ function fields(){
   (r?slider('nx','面闊間數 · Bays across','')+slider('nz','進深間數 · Bays deep',''):slider('splits','每邊間數 · Bays per side',''))+
   '<svg id="mini" viewBox="0 0 280 106" role="img" aria-label="柱網平面 · Column plan"></svg>'+
   slider('height','柱高 · Column height')+
-  '<div class="row control"><label for="grade">材等 · Grade</label><select id="grade">'+[1,2,3,4,5,6,7,8].map((i)=>`<option value="${i}" ${cfg.grade===i?'selected':''}>${'一二三四五六七八'[i-1]} · ${[9,8.25,7.5,7.2,6.6,6,5.25,4.5][i-1]} 寸 cun</option>`).join('')+'</select></div>')
+  '<div class="row control"><label for="grade">材等 · Grade</label><select id="grade">'+[1,2,3,4,5,6,7,8].map((i)=>`<option value="${i}" ${cfg.grade===i?'selected':''}>${'一二三四五六七八'[i-1]} · ${+(15*fenInCun(i)).toFixed(2)} 寸 cun</option>`).join('')+'</select></div>')
  +section('Top roof tiers','頂層簷數',
  options('tiers',[[1,'單簷 · Single'],[2,'重簷 · Double'],[3,'三簷 · Triple']])+
  (r&&cfg.tiers===1?'<div class="control">'+options('profile',[['smooth','自由曲線 · Free curve'],['fold','舉折 · 8 spans']])+'</div>':'')+
@@ -8030,11 +8056,11 @@ function previewPlan(){
  ${cross.map(([a,b])=>`<path d="M${xy(a)}L${xy(b)}" fill="none" stroke="#a8937a"/>`).join('')}
  ${posts.map(({p})=>`<circle cx="${xy(p)[0]}" cy="${xy(p)[1]}" r="3.4" fill="#a63822" stroke="#fff"/>`).join('')}
  <text x="172" y="43" font-size="23" font-family="Georgia">${posts.length}</text><text x="172" y="62" font-size="13">柱 · columns</text>
- <text x="172" y="81" fill="#736f65" font-size="12">Ø ${+([.6,.55,.5,.48,.44,.4,.35,.3][cfg.grade-1]*36).toFixed(2)} 寸 cun</text>`
+ <text x="172" y="81" fill="#736f65" font-size="12">Ø ${+(fenInCun(cfg.grade)*36).toFixed(2)} 寸 cun</text>`
  const min=Math.min(...building.plans.at(-1).bays.flat().map(([a,b])=>a.distanceTo(b)))
  const warning=$('#mini').nextElementSibling
  if(warning.classList.contains('warning'))warning.remove()
- if(min<3.2*([.6,.55,.5,.48,.44,.4,.35,.3][cfg.grade-1]/.4))$('#mini').insertAdjacentHTML('afterend','<p class="warning">鋪作可能相撞，請減少間數或縮小用材。<br>Bracket sets may overlap. Reduce bays or use a smaller timber section.</p>')
+ if(min<3.2*(fenInCun(cfg.grade)/.4))$('#mini').insertAdjacentHTML('afterend','<p class="warning">鋪作可能相撞，請減少間數或縮小用材。<br>Bracket sets may overlap. Reduce bays or use a smaller timber section.</p>')
 }
 function layerColor(key){
  const {color,map}=materials[key]
@@ -8455,11 +8481,14 @@ function animate(now){
    building.drawing??=sectionDrawing(building,true)
    building.drawing.renderStep(renderer,scene,camera,steps[stepIndex].meshes)
    stepMarkers()
-  }else if(cfg.sectionView&&!inventoryOpen&&!flight){
+  }else if(((cfg.sectionView&&!inventoryOpen)||cfg.finish==='technical')&&!flight){
    const wasVisible=floor.visible
    floor.visible=grid.visible=false
    building.drawing??=sectionDrawing(building)
-   try{building.drawing.render(renderer,scene,camera)}
+   try{
+    if(cfg.sectionView&&!inventoryOpen)building.drawing.render(renderer,scene,camera,cfg.finish==='technical')
+    else building.drawing.renderStep(renderer,scene,camera)
+   }
    finally{floor.visible=wasVisible}
   }else renderer.render(scene,camera)
   dimensionOverlay();connectors();dirty=false
@@ -8470,42 +8499,85 @@ fields()
 if(new URLSearchParams(location.search).get('study')==='dougong')toggleStudy(true)
 else{rebuild();fit()}
 animate()
-function show(title,content){$('dialog h2').textContent=title;$('#body').innerHTML=content;$('dialog').showModal()}
+function show(title,content){$('dialog h2').textContent=title;$('#body').innerHTML=content;$('dialog').showModal();$('dialog').scrollTop=0}
 $('#close').onclick=()=>$('dialog').close()
-$('#info').onclick=()=>show('模型說明 · Model notes',`
+function unitGuide(grade){
+ const fen=fenInCun(grade)
+ const row=(en,zh,chi)=>{
+  const [,metric,imperial]=dimensions(chi)
+  return `<tr><th scope="row"><span lang="en">${en}</span><br><span lang="zh-Hant">${zh}</span></th><td>${metric}</td><td>${imperial}</td></tr>`
+ }
+ return `<h3 lang="en">Traditional units<br><span lang="zh-Hant">傳統尺度</span></h3>
+<p lang="en">The studio uses an illustrative scale of 30 cm per chi (Chinese foot). A span of 10 chi is 3 m, or about 9.84 ft. One chi contains 10 cun (Chinese inches). Each cun divides into 10 ordinary fen.</p>
+<p lang="zh-Hant">本模型以一尺約合 30 公分作示意換算。十尺合 3 公尺，約為 9.84 英尺。一尺為十寸，一寸為十分。</p>
+<table class="units">
+<thead><tr><th lang="en">Unit<br><span lang="zh-Hant">單位</span></th><th lang="en">Metric<br><span lang="zh-Hant">公制</span></th><th lang="en">Inches<br><span lang="zh-Hant">英寸</span></th></tr></thead>
+<tbody>
+${row('Chi','尺',1)}
+${row('Cun','寸',.1)}
+${row('Ordinary fen','分（長度）',.01)}
+${row('Modular fen','材分',fen/10)}
+</tbody></table>
+<p lang="en">For timber, <a href="https://zh.wikisource.org/wiki/營造法式/第四卷" target="_blank">Volume 4</a> uses a different fen. A standard timber section measures 15 modular fen by 10. At your selected grade (${grade}), one modular fen equals ${fen} cun. Changing the grade changes the timber sizes.</p>
+<p lang="zh-Hant">《營造法式》卷四以材分定構件尺寸。每材廣十五分，厚十分。按目前所選的第${'一二三四五六七八'[grade-1]}等材，一材分合 ${fen} 寸。更改材等，構件尺寸也會隨之改變。</p>`
+}
+$('#info').onclick=()=>show('Model notes\n模型說明',`
+<div class="model-notes">
 <p lang="en">Traditional Chinese timber buildings can look intricate, yet many of their parts fit together like LEGO bricks. In the <em>Yingzao Fashi</em> (營造法式, <em>Treatise on Architectural Methods</em>), published in 1103 during the Song dynasty, Li Jie (李誡) described how to size, shape, and assemble these standardized timber parts. This project brings those rules into 3D. Timber Atlas is a digital library of individual components. Pavilion Studio is a parametric building model you can adjust and pull apart to see how the pieces fit together.</p>
 <p lang="zh-Hant">中國傳統木構建築看似繁複，許多構件卻像樂高積木一樣，依照統一的規格彼此組合。北宋李誡所著的《營造法式》於 1103 年刊行，記載了木構件的尺寸、形制與組裝方法。本計畫將這些規則轉化為三維模型。您可以在「構件圖錄」中逐件查看數位化的木構件，也可以在「樓閣工坊」中調整建築參數，逐層拆解模型，觀察各構件如何相互配合。</p>
-<p>This timber building is a design study. Spans, supports, joints and loads have not been validated for construction.</p>
-<h3>聚焦斗栱 · Focus on dougong</h3>
-<p>聚焦首層角柱及相鄰兩組鋪作。拖曳拆解滑桿，逐層查看枓、栱、昂及橫材。若原佈局僅有轉角鋪作，則在跨中增設一組示意鋪作。</p>
-<p>Study the first-floor corner and its neighboring bracket set. Separate the courses to see how the arms, blocks and beams meet. Where a plan has only corner sets, this view adds an illustrative midspan set. The beams are cut short for viewing. Zoom out to see the whole post.</p>
-<h3>構件比例 · Proportions from the atlas</h3>
-<p>Grade sets the size of a modular fen. Each <a href="${atlas}#hall-post" target="_blank">柱 · Hall column</a> is 36 fen across. Ground-floor columns use a <a href="${atlas}#base" target="_blank">柱下櫍 · Foot pad</a>. See also the <a href="${atlas}#dougong" target="_blank">斗栱 · Bracket core</a>. These use the atlas STL meshes. Column length follows your height setting.</p>
-<h3>From bracket to roof · 鋪作</h3>
-<p><a href="https://zh.wikisource.org/wiki/營造法式/第四卷#:~:text=自四鋪作至八鋪作" target="_blank">卷四 · 總鋪作次序 · Bracket sequence</a> places the 令栱 beneath the <a href="${atlas}#eave" target="_blank">橑檐方 · Eaves beam</a>. Here each jump adds 30 modular fen, the stated upper limit. Corner sets use the <a href="${atlas}#lu-corner" target="_blank">角柱櫨枓 · 36-fen corner block</a> and extend diagonally. Extra sets fit between columns where spacing permits.</p>
-<p><a href="https://zh.wikisource.org/wiki/營造法式/第五卷#:~:text=造檐之製" target="_blank">卷五 · 檐 · Eaves</a> measures overhang from the beam center. The default 3.5 chi corresponds to a 3-cun rafter. Other extensions are exploratory. The 檐口 here omits additional fly rafters.</p>
-<p><a href="https://zh.wikisource.org/wiki/營造法式/第四卷#飛昂" target="_blank">卷四 · 飛昂 · Cantilevers</a> describes the descending <a href="${atlas}#xia" target="_blank">下昂 · Descending arm</a> and pointed <a href="${atlas}#pizhu" target="_blank">批竹昂 · Bamboo-cut arm</a>. Select either to see one angled arm for one jump, a rounded arm followed by an angled arm for two, or a rounded arm followed by two angled arms for three. 華栱 repeats horizontal arms for comparison. The atlas study uses a 25° incline. Tail lengths, flat bearing seats and diagonal extensions are schematic. The extra 由昂 and exact joinery remain unmodeled.</p>
-<p><a href="https://zh.wikisource.org/wiki/營造法式/第十三卷#:~:text=若栱眼壁" target="_blank">卷十三 · 泥作 · Plaster</a> specifies coarse and fine plaster coats. <a href="https://zh.wikisource.org/wiki/營造法式/第七卷#:~:text=造栱眼壁版" target="_blank">卷七 · 栱眼壁版 · Infill boards</a> describes fitted boards. Both surfaces are schematic. Open exposes the frame.</p>
-<p>卷五記闌額入柱，卷七記壁版入槽。廊內額上封閉方式及先立架、後封壁的演示次序為模型推定。</p>
-<p><a href="https://zh.wikisource.org/wiki/營造法式/第五卷#闌額" target="_blank">卷五 · Lintels</a> describes lintels mortised into posts. The gallery’s inner wall closure and its placement after framing in this guide are interpretive choices.</p>
-<p><a href="https://www.youtube.com/watch?v=aD90WXdgFxU&amp;t=250s" target="_blank">組裝示範 · Assembly demonstration · 4:10</a> shows a horizontal member resting on paired blocks.</p>
-<h3>樓層與圍護 · Floors and enclosure</h3>
-<p>卷四記「四周安雁翅版」，未明言平坐鋪作間須全部封閉。模型借用卷七、卷十三的栱眼壁做法，在鋪作後方設木版或泥面隔壁。選「敞開」可查看柱腳。</p>
-<p>Volume 4 calls for boards (雁翅版) around the platform edge. It leaves the enclosure behind the brackets unspecified. Bracket infill adapts the timber and plaster treatments above to this space. Choose Open to inspect the post feet.</p>
-<p><a href="https://zh.wikisource.org/wiki/營造法式/第四卷#平坐" target="_blank">卷四 · 平坐 · Platforms</a> specifies one or two fewer outward bracket steps for the platform than for the building above. The model uses one platform step for two or three eaves steps, and a flush frame for one. The setback is a design choice measured as a percentage of half the shorter ground-floor span on each side, capped for clearance. Balconies enable upper doors. <a href="https://zh.wikisource.org/wiki/營造法式/第五卷#:~:text=纏腰" target="_blank">卷五 · 舉折 · Roof rise</a> gives a half-run rise for 纏腰, applied to the intermediate roofs separately from the top tiers.</p>
-<p><a href="https://zh.wikisource.org/wiki/營造法式/第七卷#:~:text=凡胡梯" target="_blank">卷七 · 胡梯 · Stairs</a> describes stairs in towers and two or three flights for tall ascents. The stair study uses two flights and adapts tread count and width to fit. Where no shaft fits, the stair is omitted. Interior partitions, connections and headroom remain unverified. The paired <a href="${atlas}#leaf" target="_blank">版門 · Door leaves</a> and <a href="${atlas}#lattice-double" target="_blank">格子門 · Lattice screens</a> use scaled atlas meshes. Using lattice leaves as windows over a sill and the solid wall treatment are design choices.</p>
-<p><a href="https://zh.wikisource.org/wiki/營造法式/第六卷#:~:text=凡安窗" target="_blank">卷六 · 窗 · Windows</a> gives <a href="${atlas}#triangle" target="_blank">破子欞窗 · Split bars</a> a sill 3–4 chi above the floor and aligns window and door heads. Short openings and sides use <a href="${atlas}#slat" target="_blank">版欞窗 · Flat bars</a>. High rear openings use <a href="${atlas}#curve" target="_blank">睒電窗 · Curved bars</a>. Mirrored bay selection, widths, vertical repetition and fitted bar spacing are viewer choices. Shuffle changes the pattern stored in the address.</p>
-<p>上層柱腳依<a href="https://zh.wikisource.org/wiki/營造法式/第四卷#平坐" target="_blank">卷四 · 平坐</a>分為叉柱造及纏柱造。叉柱造每角一櫨枓，纏柱造每角三櫨枓，內側柱腳方廣三材、厚二材，上開柱腳卯。開叉及榫卯深度、附角枓間距、內柱承座與多角形轉角均為示意。</p>
-<p>Upper posts use timber joints. A forked corner (叉柱造) rests on one block. A wrapped corner (纏柱造) has three blocks outside a mortised <a href="${atlas}#foot" target="_blank">post-foot sill (柱腳方)</a> measuring 45 × 30 modular fen. The fork and tenon cuts, spacing, interior seats and polygon corners are interpretations. The platform arms simplify the recommended double-arm arrangement. Use Separate to inspect the hidden feet.</p>
-<h3>屋頂形式 · Roof form</h3>
-<p>The <a href="https://zh.wikisource.org/wiki/營造法式/第五卷#陽馬" target="_blank">宋本 · Song text</a> calls the hip-and-gable form 廈兩頭造 or 九脊殿. The upper end is vertical above a sloping skirt. The gable setback and decoration here are illustrative.</p>
-<h3>景觀 · Landscape</h3>
-<p>原創建築模型、圖樣與說明 · Original architectural models, drawings and documentation © shi-yan and contributors · <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a></p>
-<p>樹木由 <a href="https://github.com/dgreenheck/ez-tree" target="_blank">EZ Tree · 樹木生成器</a> 即時生成。 更換樹種後可用網址分享。 Shuffle trees to mix pine, oak, aspen and ash. The URL saves the tree seed. It hides in corner and separated views and is excluded from GLB exports.</p>
-<h3>設計取捨 · Design choices</h3>
-<p>外廊沿牆外增設柱列，廊深從牆柱中心量至廊柱中心。 The optional gallery adds an outer bearing line beyond the wall posts. Width and depth still measure between the original column lines. The terrace adds 2.25 chi on each side. The inner polygon follows a 52% radius. Bay counts are per edge. A full rectangular grid needs at least two bays each way.</p>
-<p>Roof tiers mean stacked eaves. Each upper ring uses 68% of the previous short radius. Pitch sets rise divided by horizontal run. The single rectangular roof can use the eight-span 舉折 rule with ridge rise equal to one third of the distance between the eaves beams. Its eaves extend the lowest slope. Free curves, corner lift, posts and hip transitions are interpretations. See the <a href="${atlas}#roof-4" target="_blank">舉折 · Roof profile</a> for the textual rule.</p>
-<p>Stonework, lintels, railings, tile courses, purlins, upper supports and ornament are generated illustrations. Bracket orientation at corners is simplified. The separation slider is an inspection aid.</p>`)
+<p lang="en">This timber building is a design study. Spans, supports, joints and loads have not been validated for construction.</p>
+<p lang="zh-Hant">本模型供設計研究使用。跨度、支承、接合與荷載均未經施工驗證。</p>
+${unitGuide(cfg.grade)}
+<h3 lang="en">Focus on dougong<br><span lang="zh-Hant">聚焦斗栱</span></h3>
+<p lang="en">Study the first-floor corner and its neighboring bracket set. Separate the courses to see how the arms, blocks and beams meet. Where a plan has only corner sets, this view adds an illustrative midspan set. The beams are cut short for viewing. Zoom out to see the whole post.</p>
+<p lang="zh-Hant">聚焦首層角柱及相鄰兩組鋪作。拖曳拆解滑桿，逐層查看枓、栱、昂及橫材。若原佈局僅有轉角鋪作，則在跨中增設一組示意鋪作。梁端為便於觀察而截短，縮小視圖即可看到整根柱。</p>
+<h3 lang="en">Proportions from the atlas<br><span lang="zh-Hant">構件比例</span></h3>
+<p lang="en">Grade sets the size of a modular fen. Each <a href="${atlas}#hall-post" target="_blank">Hall column</a> is 36 fen across. Ground-floor columns use a <a href="${atlas}#base" target="_blank">Foot pad</a>. See also the <a href="${atlas}#dougong" target="_blank">Bracket core</a>. These use the atlas STL meshes. Column length follows your height setting.</p>
+<p lang="zh-Hant">材等決定每一材分的長度。殿閣柱徑為三十六材分，柱長依所設柱高調整。底層柱下設櫍。柱、柱下櫍與斗栱均採用圖錄中的 STL 模型。</p>
+<h3 lang="en">From bracket to roof<br><span lang="zh-Hant">從鋪作到屋頂</span></h3>
+<p lang="en"><a href="https://zh.wikisource.org/wiki/營造法式/第四卷#:~:text=自四鋪作至八鋪作" target="_blank">Volume 4 · Bracket sequence</a> places the transverse arm (令栱) beneath the <a href="${atlas}#eave" target="_blank">Eaves beam</a>. Here each jump adds 30 modular fen, the stated upper limit. Corner sets use the <a href="${atlas}#lu-corner" target="_blank">角柱櫨枓 · 36-fen corner block</a> and extend diagonally. Extra sets fit between columns where spacing permits.</p>
+<p lang="zh-Hant">卷四〈總鋪作次序〉記令栱承托橑檐方。模型每跳出三十材分，取書中所列上限。轉角鋪作以三十六材分見方的角柱櫨枓承托，沿對角線出跳。柱間空間足夠時加設補間鋪作。</p>
+<p lang="en"><a href="https://zh.wikisource.org/wiki/營造法式/第五卷#:~:text=造檐之製" target="_blank">Volume 5 · Eaves</a> measures overhang from the beam center. The default 3.5 chi corresponds to a 3-cun rafter. Other extensions are exploratory. The eave here omits additional fly rafters.</p>
+<p lang="zh-Hant">卷五〈造檐之製〉自橑檐方中心量出檐。預設出檐三尺五寸，對應三寸椽。其他出檐尺寸供試驗，檐口省略飛椽。</p>
+<p lang="en"><a href="https://zh.wikisource.org/wiki/營造法式/第四卷#飛昂" target="_blank">Volume 4 · Cantilevers</a> describes the descending <a href="${atlas}#xia" target="_blank">Descending arm</a> and pointed <a href="${atlas}#pizhu" target="_blank">Bamboo-cut arm</a>. Select either to see one angled arm for one jump, a rounded arm followed by an angled arm for two, or a rounded arm followed by two angled arms for three. The huagong option repeats horizontal arms for comparison. The atlas study uses a 25° incline. Tail lengths, flat bearing seats and diagonal extensions are schematic. The extra arm (由昂) and exact joinery remain unmodeled.</p>
+<p lang="zh-Hant">卷四〈飛昂〉記下昂及尖頭的批竹昂。選用其中一種時，一跳出一昂，兩跳先出一栱再出一昂，三跳則先出一栱再出兩昂。另可選華栱，逐跳平出以供比較。圖錄取斜度 25°，昂尾長度、承托平面及轉角斜出均為示意，未製作由昂及細部榫卯。</p>
+<p lang="en"><a href="https://zh.wikisource.org/wiki/營造法式/第十三卷#:~:text=若栱眼壁" target="_blank">Volume 13 · Plaster</a> specifies coarse and fine plaster coats. <a href="https://zh.wikisource.org/wiki/營造法式/第七卷#:~:text=造栱眼壁版" target="_blank">Volume 7 · Infill boards</a> describes fitted boards. Both surfaces are schematic. Open exposes the frame.</p>
+<p lang="zh-Hant">卷十三〈泥作〉載粗泥與細泥分層抹面，卷七〈栱眼壁版〉載木版嵌裝法。兩種表面均為示意，選「敞開」可查看木架。</p>
+<p lang="en"><a href="https://zh.wikisource.org/wiki/營造法式/第五卷#闌額" target="_blank">Volume 5 · Lintels</a> describes lintels mortised into posts. Volume 7 describes boards fitted into grooves. The gallery’s inner wall closure and its placement after framing in this guide are interpretive choices.</p>
+<p lang="zh-Hant">卷五記闌額入柱，卷七記壁版入槽。廊內額上封閉方式及先立架、後封壁的演示次序為模型推定。</p>
+<p lang="en"><a href="https://www.youtube.com/watch?v=aD90WXdgFxU&amp;t=250s" target="_blank">Assembly demonstration · 4:10</a> shows a horizontal member resting on paired blocks.</p>
+<p lang="zh-Hant">組裝示範影片在 4 分 10 秒處展示橫材如何架在一對枓上。</p>
+<h3 lang="en">Floors and enclosure<br><span lang="zh-Hant">樓層與圍護</span></h3>
+<p lang="en">Volume 4 calls for boards (雁翅版) around the platform edge. It leaves the enclosure behind the brackets unspecified. Bracket infill adapts the timber and plaster treatments above to this space. Choose Open to inspect the post feet.</p>
+<p lang="zh-Hant">卷四記「四周安雁翅版」，未明言平坐鋪作間須全部封閉。模型借用卷七、卷十三的栱眼壁做法，在鋪作後方設木版或泥面隔壁。選「敞開」可查看柱腳。</p>
+<p lang="en"><a href="https://zh.wikisource.org/wiki/營造法式/第四卷#平坐" target="_blank">Volume 4 · Platforms</a> specifies one or two fewer outward bracket steps for the platform than for the building above. The model uses one platform step for two or three eaves steps, and a flush frame for one. The setback is a design choice measured as a percentage of half the shorter ground-floor span on each side, capped for clearance. Balconies enable upper doors. <a href="https://zh.wikisource.org/wiki/營造法式/第五卷#:~:text=纏腰" target="_blank">Volume 5 · Roof rise</a> gives a half-run rise for intermediate eaves (纏腰), applied to the intermediate roofs separately from the top tiers.</p>
+<p lang="zh-Hant">卷四〈平坐〉規定平坐比上層鋪作少出一至兩跳。模型在檐下出兩至三跳時，平坐出一跳，檐下僅一跳時則不出跳。每側退進按底層短邊一半的百分比計算，並預留淨距。設陽臺後，上層可開門。卷五〈舉折〉所載纏腰舉高為水平進深的一半，模型將腰檐與頂層屋頂分開計算。</p>
+<p lang="en"><a href="https://zh.wikisource.org/wiki/營造法式/第七卷#:~:text=凡胡梯" target="_blank">Volume 7 · Stairs</a> describes stairs in towers and two or three flights for tall ascents. The stair study uses two flights and adapts tread count and width to fit. Where no shaft fits, the stair is omitted. Interior partitions, connections and headroom remain unverified. The paired <a href="${atlas}#leaf" target="_blank">Door leaves</a> and <a href="${atlas}#lattice-double" target="_blank">Lattice screens</a> use scaled atlas meshes. Using lattice leaves as windows over a sill and the solid wall treatment are design choices.</p>
+<p lang="zh-Hant">卷七〈胡梯〉記樓閣設梯，高者分兩至三段。模型採兩段式，依空間調整踏步數與梯寬，無處設梯時省略。室內隔間、接合與淨高尚未驗證。雙扇版門和格子門採用縮放後的圖錄模型。檻上以格扇作窗及實牆做法均為設計選擇。</p>
+<p lang="en"><a href="https://zh.wikisource.org/wiki/營造法式/第六卷#:~:text=凡安窗" target="_blank">Volume 6 · Windows</a> gives <a href="${atlas}#triangle" target="_blank">Split bars</a> a sill 3–4 chi above the floor and aligns window and door heads. Short openings and sides use <a href="${atlas}#slat" target="_blank">Flat bars</a>. High rear openings use <a href="${atlas}#curve" target="_blank">Curved bars</a>. Mirrored bay selection, widths, vertical repetition and fitted bar spacing are viewer choices. Shuffle changes the pattern stored in the address.</p>
+<p lang="zh-Hant">卷六〈窗〉載破子欞窗下檻離地三至四尺，窗頂與門頂齊平。較矮的洞口與側面用版欞窗，後方高窗用睒電窗。開間對稱配置、窗寬、豎向重複及欞條間距由模型設定。隨機更換後，網址會記錄新配置。</p>
+<p lang="en">Upper posts use timber joints. A forked corner (叉柱造) rests on one block. A wrapped corner (纏柱造) has three blocks outside a mortised <a href="${atlas}#foot" target="_blank">post-foot sill (柱腳方)</a> measuring 45 × 30 modular fen. The fork and tenon cuts, spacing, interior seats and polygon corners are interpretations. The platform arms simplify the recommended double-arm arrangement. Use Separate to inspect the hidden feet.</p>
+<p lang="zh-Hant">上層柱腳依<a href="https://zh.wikisource.org/wiki/營造法式/第四卷#平坐" target="_blank">卷四 · 平坐</a>分為叉柱造及纏柱造。叉柱造每角一櫨枓，纏柱造每角三櫨枓，內側柱腳方廣三材、厚二材，上開柱腳卯。開叉及榫卯深度、附角枓間距、內柱承座與多角形轉角均為示意。平坐鋪作簡化了原書所述的重栱做法。拖曳拆解滑桿可查看柱腳。</p>
+<h3 lang="en">Roof form<br><span lang="zh-Hant">屋頂形式</span></h3>
+<p lang="en">The <a href="https://zh.wikisource.org/wiki/營造法式/第五卷#陽馬" target="_blank">Song text</a> calls the hip-and-gable form 廈兩頭造 or 九脊殿. The upper end is vertical above a sloping skirt. The gable setback and decoration here are illustrative.</p>
+<p lang="zh-Hant">卷五〈陽馬〉稱歇山頂為廈兩頭造或九脊殿。山面上部直立，下部為斜坡。模型的收山與裝飾均為示意。</p>
+<h3 lang="en">Landscape<br><span lang="zh-Hant">景觀</span></h3>
+<p lang="en">Trees are generated by <a href="https://github.com/dgreenheck/ez-tree" target="_blank">EZ Tree</a>. Shuffle trees to mix pine, oak, aspen and ash. The URL saves the tree seed. Trees are hidden in corner and separated views and excluded from GLB exports.</p>
+<p lang="zh-Hant">樹木由 EZ Tree 即時生成，可隨機搭配松、橡、山楊與梣樹。網址會記錄隨機種子，方便分享。聚焦轉角或拆解時隱藏樹木，匯出 GLB 時也會略去。</p>
+<h3 lang="en">Design choices<br><span lang="zh-Hant">設計取捨</span></h3>
+<p lang="en">The optional gallery adds an outer bearing line beyond the wall posts. Width and depth still measure between the original column lines. The terrace adds 2.25 chi on each side. The inner polygon follows a 52% radius. Bay counts are per edge. A full rectangular grid needs at least two bays each way.</p>
+<p lang="zh-Hant">外廊沿牆外增設柱列，廊深從牆柱中心量至廊柱中心。面闊與進深仍以原柱列為準。臺基每側外擴二尺二寸五分。多角形內圈半徑為外圈的 52%，開間數按每邊計。矩形滿柱網的兩個方向均至少需兩間。</p>
+<p lang="en">Roof tiers mean stacked eaves. Each upper ring uses 68% of the previous short radius. Pitch sets rise divided by horizontal run. The single rectangular roof can use the eight-span 舉折 rule with ridge rise equal to one third of the distance between the eaves beams. Its eaves extend the lowest slope. Free curves, corner lift, posts and hip transitions are interpretations. See the <a href="${atlas}#roof-4" target="_blank">Roof profile</a> for the textual rule.</p>
+<p lang="zh-Hant">屋頂層數指重檐層數。每層短半徑為下一層的 68%。坡度為舉高與水平距離之比。矩形單檐可採八架椽舉折法，脊高取兩橑檐方間距的三分之一，檐部沿最低一段坡度延伸。自由曲線、起翹、立柱及轉角過渡為模型推定。詳見圖錄〈舉折〉。</p>
+<p lang="en">Stonework, lintels, railings, tile courses, purlins, upper supports and ornament are generated illustrations. Bracket orientation at corners is simplified. The separation slider is an inspection aid.</p>
+<p lang="zh-Hant">石作、闌額、鉤闌、瓦壟、槫、上層支承及裝飾均為示意。轉角鋪作方向經簡化，拆解滑桿僅供觀察構件。</p>
+<h3 lang="en">Credits<br><span lang="zh-Hant">著作權</span></h3>
+<p lang="en">Original architectural models, drawings and documentation © shi-yan and contributors · <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a></p>
+<p lang="zh-Hant">原創建築模型、圖樣與說明 © shi-yan 及貢獻者，採用 CC BY-NC-SA 4.0 授權。</p>
+<h3 lang="en">Disclaimer and feedback<br><span lang="zh-Hant">免責聲明與意見回饋</span></h3>
+<p lang="en">I'm not an architecture expert. There are almost certainly still historical inaccuracies and modeling mistakes. I'm treating this as a hobby project and a way to learn about traditional Chinese architecture, and I would love to hear from anyone who knows more about the subject. If you spot an error, please let me know on <a href="https://github.com/shi-yan/yingzaofashi/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.</p>
+<p lang="zh-Hant">我並非建築專家，這裡的史實與模型幾乎肯定還有錯漏。我出於興趣做了這個專案，也藉此學習中國傳統建築。很期待向熟悉這個領域的朋友請教。如果您發現錯誤，歡迎到 <a href="https://github.com/shi-yan/yingzaofashi/discussions" target="_blank" rel="noopener">GitHub 討論區</a>告訴我。</p>
+</div>`)
 function download(blob,name){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000)
 }

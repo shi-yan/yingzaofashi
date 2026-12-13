@@ -183,45 +183,46 @@ function sectionDrawing(model,instructions=false,print=false){
   lines.add(line);owned.push(geo)
   pairs.push({l,m,body,line,filter:body?.isInstancedMesh?sectionInstances(m,body):null})
  }
- // Opaque, offset surfaces occlude rear linework in the assembly guide.
- const faces=[]
- if(instructions){
-  ink.defines=print?{PRINT_LINES:1}:{INSTRUCTIONS:1}
-  other.normal.set(0,0,0)
-  for(const hex of [0xcadbe1,0xffac46]){
-   faces.push(print?basic({side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2}):new T.MeshLambertMaterial({color:new T.Color(hex).convertSRGBToLinear(),side:T.DoubleSide,
-    polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2}))
-  }
- }
+ // The assembly guide and technical finish share offset faces and contours.
+ // Keep a separate clipping normal for ink on the solid side of a section.
+ const solidInk=ink.clone()
+ solidInk.defines=print?{PRINT_LINES:1}:{INSTRUCTIONS:1}
+ const faces=[0xcadbe1,0xffac46].map(hex=>{
+  const offset={side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2}
+  return print?basic(offset):new T.MeshLambertMaterial({...offset,color:new T.Color(hex).convertSRGBToLinear()})
+ })
  function renderStep(renderer,scene,camera,active){
+  solidInk.uniforms.section.value.set(0,0,0)
+  lines.overrideMaterial=solidInk
   const clear=renderer.autoClear,shadows=renderer.shadowMap.enabled
   try{
    renderer.shadowMap.enabled=false
    for(const pair of pairs){
     pair.saved=pair.m.material
-    pair.m.material=faces[active.has(pair.m)?1:0]
+    pair.m.material=faces[active?.has(pair.m)?1:0]
    }
    renderer.render(scene,camera)
    renderer.autoClear=false
    for(const {l,m,line} of pairs){
-    line.visible=l.visible&&m.visible
+    line.visible=l.visible&&m.visible&&camera.layers.test(m.layers)
     line.matrix.copy(m.matrixWorld);line.matrixWorldNeedsUpdate=true
    }
    if(print&&active.size){
-    ink.uniforms.weight.value=.46
+    solidInk.uniforms.weight.value=.46
     for(const {line,m} of pairs)if(active.has(m))line.visible=false
     renderer.render(lines,camera)
-    ink.uniforms.weight.value=1
+    solidInk.uniforms.weight.value=1
     for(const {line,m,l} of pairs)line.visible=l.visible&&m.visible&&active.has(m)
    }
    renderer.render(lines,camera)
   }finally{
+   lines.overrideMaterial=null
    for(const pair of pairs)pair.m.material=pair.saved
    renderer.shadowMap.enabled=shadows
    renderer.autoClear=clear
   }
  }
- function render(renderer,scene,camera){
+ function render(renderer,scene,camera,technical=false){
   const previous=other.normal.clone()
   sectionNormal(camera,other.normal)
   const rotated=!previous.equals(other.normal)
@@ -229,6 +230,7 @@ function sectionDrawing(model,instructions=false,print=false){
   plane.quaternion.setFromUnitVectors(V(0,0,1),other.normal)
   const clip=renderer.clippingPlanes,clear=renderer.autoClear,override=scene.overrideMaterial
   try{
+   if(technical)scene.overrideMaterial=faces[0]
    renderer.clippingPlanes=[cut]
    renderer.render(scene,camera)
    renderer.autoClear=false
@@ -246,6 +248,11 @@ function sectionDrawing(model,instructions=false,print=false){
    mask.overrideMaterial=exit;renderer.render(mask,camera)
    renderer.clippingPlanes=[]
    renderer.render(caps,camera)
+   if(technical){
+    solidInk.uniforms.section.value.copy(cut.normal)
+    lines.overrideMaterial=solidInk
+    renderer.render(lines,camera)
+   }
    // The drawing half contributes depth but no surface colour.
    renderer.clippingPlanes=[other]
    scene.overrideMaterial=hidden
@@ -256,6 +263,7 @@ function sectionDrawing(model,instructions=false,print=false){
    lines.overrideMaterial=null
    renderer.render(lines,camera)
   }finally{
+   lines.overrideMaterial=null
    scene.overrideMaterial=override
    renderer.clippingPlanes=clip
    renderer.autoClear=clear
@@ -263,7 +271,7 @@ function sectionDrawing(model,instructions=false,print=false){
  }
  function dispose(){
   for(const {body} of pairs)if(body?.isInstancedMesh)body.dispose()
-  for(const obj of [...faces,...owned,plane.geometry,enter,exit,fill,hidden,ink,paper])obj.dispose()
+  for(const obj of [...faces,...owned,plane.geometry,enter,exit,fill,hidden,ink,solidInk,paper])obj.dispose()
  }
  return {render,renderStep,dispose}
 }

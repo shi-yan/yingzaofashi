@@ -193,6 +193,7 @@ function windowPlan(bays,seed=0){
  }
  return plan
 }
+function fenInCun(grade){return [0,.6,.55,.5,.48,.44,.4,.35,.3][grade]}
 function pavilion(cfg,study=false,instructions=false){
  const plan=footprint(cfg),{rect,n}=plan
  let {outline,w,d,posts,bays,cross}=plan
@@ -287,7 +288,7 @@ function pavilion(cfg,study=false,instructions=false){
    quad(up(p,y),up(p,y+h),up(q,y+h),up(q,y),paint)
   })
  }
- const factor=[0,.6,.55,.5,.48,.44,.4,.35,.3][cfg.grade]/.4
+ const factor=fenInCun(cfg.grade)/.4
  const dia=1.44*factor, floors=cfg.floors||1,enclosed=cfg.walls&&cfg.walls!=='open'
  const fen=.04*factor,jumps=cfg.jumps||1,step=30*fen,projection=jumps*step
  const wrapped=cfg.postJoint==='wrapped'
