@@ -48,7 +48,7 @@ function qingFiles(item){
  item.code='// '+item.zh+' · '+item.en+' | mm | '+(data.closed?'mesh study':'open surface, not a printable solid')+'\n// 300 mm per model chi. Preserve aspect ratio by default.\nsize_factor = 1;\nscale([size_factor,size_factor,size_factor]) polyhedron(\n points='+JSON.stringify(data.points)+',\n faces='+JSON.stringify(data.faces.map(([a,b,c])=>[a,c,b]))+', convexity=16);'
  for(const ext of ['scad','stl']){
   const a=$('#'+ext)
-  a.download='qing-'+item.zh+'-'+item.variant.dims.join('x')+'.'+ext
+  a.download='qing-'+item.zh+'-'+item.variant.dims.join('x')+(item.variant.cut>1?'-cut'+item.variant.cut:'')+'.'+ext
   a.href=URL.createObjectURL(new Blob([ext==='stl'?qingSTL(data):item.code],{type:ext==='stl'?'model/stl':'text/plain'}))
  }
 }

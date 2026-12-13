@@ -6,6 +6,12 @@ function qingParts(span,{columnRatio=80,eaveRatio=30,upperSlope=76,railing=0}={}
   purlin:span+3*d, inner:span/2+3*d, king:1.5*d,
   corner:[3*d*1.4,1.5*(d-.1),d+.2]}
 }
+// Compact pavilions derive the bracket unit from the opening, in chi.
+function pavilionUnit(c){
+ const halfTurn=Math.PI/[4,6,8,c.circlePosts||6][c.planShape]
+ const factor=c.planShape===3?Math.sin(halfTurn):Math.tan(halfTurn)
+ return Math.min(.01*c.bayWidth,c.bayWidth*factor/40)
+}
 function nagareParts(span,porch){
  const d=span*.1
  return {span,d,opening:.6*span,depth:span*.82,porch:span*porch,

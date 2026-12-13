@@ -209,13 +209,14 @@ async function buildManual(settings,report){
   }
  }
  async function qingManual(){
-  const dimensionsText=v=>v.size.map(n=>+n.toFixed(5)).join(' × ')
+  const dimensionsText=v=>v.size.map(n=>+n.toFixed(5)).join(' × ')+cutLabel(v.mesh?.userData?.cut)
   pdf.setProperties({title:'Qing architecture | '+designName(settings)})
   start('01    /    清式建築     QING ARCHITECTURE',designName(settings))
   picture(null,210,800)
   text(bill.length+' 類 families    /    '+count+' 規格 sizes    /    '+steps.length+' 步 steps',margin,1088,25,true)
   let y=paragraph('《工程做法》模型研究。尺寸為模型外廓，非下料尺寸。榫卯、支承、裝飾及步驟含推定。',1160)
   y=paragraph('An interpretive study of Gongcheng Zuofa. Local X × Y × Z in chi, with Y up. The display scale is 30 cm per chi. Counts include surface panels and decorative pieces. Not a cutting list or a verified construction sequence.',y+18)
+  if(qingBasis(settings))y=paragraph(qingBasis(settings),y+18,21)
   paragraph('Documented = a recorded measure. Derived = calculated from a rule. Reconstructed = interpreted geometry. Illustrative = a visual proxy. Evidence applies only to the relationship stated.',y+26)
   await finish()
   start('01    /    參數     PARAMETERS','本案設定   /   Design settings')

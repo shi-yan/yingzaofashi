@@ -30,7 +30,7 @@ for(const [id,c] of cases){
  assert.deepEqual(totals(plan.flatMap(s=>s.parts)),totals(billOfMaterials(studyBuilding(c).levels)),id)
  const bracket=plan.filter(s=>s.focus)
  if(bracket.length){
-  assert.equal(bracket.length,3*c.bracketJumps+6,id)
+  assert.equal(bracket.length,3*c.bracketJumps+6+(c.bracketJumps===3&&c.infillSets?2:0),id)
   assert.equal(bracket[0].parts[0].id,'大斗')
   assert.equal(bracket.at(-1).parts[0].id,'桁碗')
   for(let i=1;i<bracket.length;i++)assert.ok(bracket[i].course>=bracket[i-1].course)

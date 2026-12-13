@@ -174,7 +174,10 @@ $('#joint').onclick=()=>{
  if(!current.study)return gotoPart('dougong')
  const params=new URLSearchParams(studyBack)
  if(params.has('joint'))for(const k of ['joint','gradeCun','jumpsQ'])params.delete(k)
- else params.set('joint','平身科')
+ else{
+  const group=current.variant.group
+  params.set('joint',['柱頭科','平身科','角科'].includes(group)?group:compactQing(studyConfig)&&!studyConfig.infillSets?'角科':'平身科')
+ }
  openCollection('qing',params)
 }
 const wiki=g=>'https://zh.wikisource.org/wiki/營造法式/第'+vol(g)+'卷'+(g<18?'#'+groups[g][0]:'')

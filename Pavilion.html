@@ -447,12 +447,17 @@ dialog h2{white-space:pre-line}
 #evidenceLegend span{display:block}
 #evidenceLegend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px}
 #paintPanel[hidden],#evidenceLegend[hidden]{display:none}
+.model-notes details{border-bottom:1px solid var(--line)}
+.model-notes summary{cursor:pointer;padding:10px 0;font-weight:600}
+.model-notes summary::marker,.model-notes summary:hover{color:var(--red)}
+.model-notes ul{padding-left:1.3em}
+.model-notes li{margin:5px 0}
 </style>
 <header>
 <div class="seal">營造<br>法式</div><strong>營造法式</strong><span class="brand">樓閣工坊 · Pavilion Studio</span>
 <a class="github" href="https://github.com/shi-yan/yingzaofashi" target="_blank" rel="noopener noreferrer" aria-label="GitHub 專案 · GitHub repository" title="GitHub 專案 · GitHub repository"><img src="data:image/svg+xml;base64,PCEtLSBodHRwczovL2dpdGh1Yi5jb20vcHJpbWVyL29jdGljb25zL2Jsb2IvbWFpbi9pY29ucy9tYXJrLWdpdGh1Yi0xNi5zdmcKTUlUIExpY2Vuc2UKCkNvcHlyaWdodCAoYykgMjAyNiBHaXRIdWIgSW5jLgoKUGVybWlzc2lvbiBpcyBoZXJlYnkgZ3JhbnRlZCwgZnJlZSBvZiBjaGFyZ2UsIHRvIGFueSBwZXJzb24gb2J0YWluaW5nIGEgY29weQpvZiB0aGlzIHNvZnR3YXJlIGFuZCBhc3NvY2lhdGVkIGRvY3VtZW50YXRpb24gZmlsZXMgKHRoZSAiU29mdHdhcmUiKSwgdG8gZGVhbAppbiB0aGUgU29mdHdhcmUgd2l0aG91dCByZXN0cmljdGlvbiwgaW5jbHVkaW5nIHdpdGhvdXQgbGltaXRhdGlvbiB0aGUgcmlnaHRzCnRvIHVzZSwgY29weSwgbW9kaWZ5LCBtZXJnZSwgcHVibGlzaCwgZGlzdHJpYnV0ZSwgc3VibGljZW5zZSwgYW5kL29yIHNlbGwKY29waWVzIG9mIHRoZSBTb2Z0d2FyZSwgYW5kIHRvIHBlcm1pdCBwZXJzb25zIHRvIHdob20gdGhlIFNvZnR3YXJlIGlzCmZ1cm5pc2hlZCB0byBkbyBzbywgc3ViamVjdCB0byB0aGUgZm9sbG93aW5nIGNvbmRpdGlvbnM6CgpUaGUgYWJvdmUgY29weXJpZ2h0IG5vdGljZSBhbmQgdGhpcyBwZXJtaXNzaW9uIG5vdGljZSBzaGFsbCBiZSBpbmNsdWRlZCBpbiBhbGwKY29waWVzIG9yIHN1YnN0YW50aWFsIHBvcnRpb25zIG9mIHRoZSBTb2Z0d2FyZS4KClRIRSBTT0ZUV0FSRSBJUyBQUk9WSURFRCAiQVMgSVMiLCBXSVRIT1VUIFdBUlJBTlRZIE9GIEFOWSBLSU5ELCBFWFBSRVNTIE9SCklNUExJRUQsIElOQ0xVRElORyBCVVQgTk9UIExJTUlURUQgVE8gVEhFIFdBUlJBTlRJRVMgT0YgTUVSQ0hBTlRBQklMSVRZLApGSVRORVNTIEZPUiBBIFBBUlRJQ1VMQVIgUFVSUE9TRSBBTkQgTk9OSU5GUklOR0VNRU5ULiBJTiBOTyBFVkVOVCBTSEFMTCBUSEUKQVVUSE9SUyBPUiBDT1BZUklHSFQgSE9MREVSUyBCRSBMSUFCTEUgRk9SIEFOWSBDTEFJTSwgREFNQUdFUyBPUiBPVEhFUgpMSUFCSUxJVFksIFdIRVRIRVIgSU4gQU4gQUNUSU9OIE9GIENPTlRSQUNULCBUT1JUIE9SIE9USEVSV0lTRSwgQVJJU0lORyBGUk9NLApPVVQgT0YgT1IgSU4gQ09OTkVDVElPTiBXSVRIIFRIRSBTT0ZUV0FSRSBPUiBUSEUgVVNFIE9SIE9USEVSIERFQUxJTkdTIElOIFRIRQpTT0ZUV0FSRS4KLS0+CjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZD0iTTYuNzY2IDExLjMyOGMtMi4wNjMtLjI1LTMuNTE2LTEuNzM0LTMuNTE2LTMuNjU2IDAtLjc4MS4yODEtMS42MjUuNzUtMi4xODgtLjIwMy0uNTE1LS4xNzItMS42MDkuMDYzLTIuMDYyLjYyNS0uMDc4IDEuNDY4LjI1IDEuOTY4LjcwMy41OTQtLjE4NyAxLjIxOS0uMjgxIDEuOTg1LS4yODEuNzY1IDAgMS4zOS4wOTQgMS45NTMuMjY1LjQ4NC0uNDM3IDEuMzQ0LS43NjUgMS45NjktLjY4Ny4yMTguNDIyLjI1IDEuNTE1LjA0NiAyLjA0Ny41LjU5My43NjYgMS4zOS43NjYgMi4yMDMgMCAxLjkyMi0xLjQ1MyAzLjM3NS0zLjU0NyAzLjY0LjUzMS4zNDQuODkgMS4wOTQuODkgMS45NTR2MS42MjVjMCAuNDY4LjM5MS43MzQuODYuNTQ3QzEzLjc4MSAxNC4zNTkgMTYgMTEuNTMgMTYgOC4wMyAxNiAzLjYxIDEyLjQwNiAwIDcuOTg0IDAgMy41NjMgMCAwIDMuNjEgMCA4LjAzMWE3Ljg4IDcuODggMCAwIDAgNS4xNzIgNy40MjJjLjQyMi4xNTYuODI4LS4xMjUuODI4LS41NDd2LTEuMjVjLS4yMTkuMDk0LS41LjE1Ni0uNzUuMTU2LTEuMDMxIDAtMS42NC0uNTYyLTIuMDc4LTEuNjA5LS4xNzItLjQyMi0uMzYtLjY3Mi0uNzE5LS43MTktLjE4Ny0uMDE1LS4yNS0uMDkzLS4yNS0uMTg3IDAtLjE4OC4zMTMtLjMyOC42MjUtLjMyOC40NTMgMCAuODQ0LjI4MSAxLjI1Ljg2LjMxMy40NTIuNjQuNjU1IDEuMDMxLjY1NXMuNjQxLS4xNCAxLS41Yy4yNjYtLjI2NS40Ny0uNS42NTctLjY1NiIvPjwvc3ZnPgo=" alt="" width="21" height="21"></a>
 <a id="atlas" href="atlas.html" data-icon="book">構件圖錄 · Timber Atlas</a>
-<button id="info" data-icon="info" aria-label="模型說明 · Model notes">模型說明 · Model notes</button>
+<button id="info" data-icon="info" aria-label="關於 · About" title="關於 · About">關於 · About</button>
 <input id="designFile" type="file" accept=".json,application/json" hidden>
 <button id="importDesign" data-icon="folder" title="載入 · Load">載入 · Load</button>
 <button id="save" data-icon="disk" title="儲存 · Save">儲存 · Save</button>
@@ -5632,6 +5637,12 @@ function qingParts(span,{columnRatio=80,eaveRatio=30,upperSlope=76,railing=0}={}
   purlin:span+3*d, inner:span/2+3*d, king:1.5*d,
   corner:[3*d*1.4,1.5*(d-.1),d+.2]}
 }
+// Compact pavilions derive the bracket unit from the opening, in chi.
+function pavilionUnit(c){
+ const halfTurn=Math.PI/[4,6,8,c.circlePosts||6][c.planShape]
+ const factor=c.planShape===3?Math.sin(halfTurn):Math.tan(halfTurn)
+ return Math.min(.01*c.bayWidth,c.bayWidth*factor/40)
+}
 function nagareParts(span,porch){
  const d=span*.1
  return {span,d,opening:.6*span,depth:span*.82,porch:span*porch,
@@ -5871,8 +5882,13 @@ function qingBrackets(shop,u,seat,jumps=3){
   arm('廂拱',y+.6,reach,7.2,1.4)
   const length=[0,12.54,15.6,21.6,27.6][jumps]
   box(column?'桃尖梁':'螞蚱頭','deep',...at(0,y+1,column?-5:0).toArray(),(column?3:1)*u,2*u,(column?2*reach+16:length*diagonal)*u,angle)
+  // Vol. 29, 單翹重昂平身科, courses five and six. The rear
+  // cross arm sits on the rear block at the previous projection.
+  const rear=kind==='平身科'&&jumps===3
+  if(rear)block('十八斗',0,y+1.6,-reach)
   mark(jumps+1)
   box('撐頭木','jade',...at(0,y+3,0).toArray(),u,2*u,[0,6,15.54,21.54,27.54][jumps]*diagonal*u,angle)
+  if(rear)arm('廂拱',y+3.2,-reach,7.2,1.4)
   // Curved bearing under the outer purlin. Local profile along the projection.
   const r=1.6
   const arc=samples(16,t=>[reach+r*Math.cos(Math.PI*t),y+4+r-r*Math.sin(Math.PI*t)])
@@ -6246,10 +6262,28 @@ function qingGallery(shop,c,bounds){
  const a=L/2,R=a+eave,b=.94,top=b+h
  const factor=round?Math.sin(turn/2):Math.tan(turn/2)
  const half=a*factor,offset=round?a*Math.cos(turn/2):a
- const u=Math.min(d/7,half/20)
- const bracket=brackets?qingBrackets(shop,u,top+board[1],bracketJumps):null
- const spring=top+board[1]+(brackets?(13.5+(bracketJumps-3)*2.6)*u:0)
- const seat=qingEaves(shop,a,a,spring,eave,eaveTiers,sides,round,'jade')+d/2
+ const u=pavilionUnit({planShape,circlePosts:sides,bayWidth:L})
+ // Use a continuous plate for the reconstructed bracketed option.
+ const plate=brackets?2*u:board[1]
+ const bracket=brackets?qingBrackets(shop,u,top+plate,bracketJumps):null
+ const spring=top+plate+(brackets?(13.5+(bracketJumps-3)*2.6)*u:0)
+ // Keep the underside of the waist roof above the projected purlin.
+ // At its outer edge the lowest sector is the centre, without corner lift.
+ let waist=eave
+ if(brackets&&eaveTiers>1){
+  const reach=(3*bracketJumps+1.6)*u/(round?Math.cos(turn/2):1)
+  const height=run=>1.08*run*.48*Math.max(0,1-reach/(1.28*run))**1.5
+  if(height(waist)<2.85*u){
+   let lo=eave,hi=eave+reach
+   for(let j=0;j<20;j++){
+    const mid=(lo+hi)/2
+    if(height(mid)<2.85*u)lo=mid
+    else hi=mid
+   }
+   waist=hi
+  }
+ }
+ const seat=qingEaves(shop,a,a,spring,waist,eaveTiers,sides,round,'jade')+d/2
  layer('stone')
  for(const [y,w,t,c] of [[.14,1.7,.28,'shade'],[.46,1.62,.36,'stone'],[.7,1.68,.12,'light']]){
   if(sides===4&&!round)box('台明',c,0,y,0,L*w,t,L*w)
@@ -6269,18 +6303,27 @@ function qingGallery(shop,c,bounds){
   for(const y of [b,top-d*1.5])post('柱箍','ox',x,y,z,d*1.04,.1)
   const bar=(n,c,y,w,t,depth,o=offset)=>box(n,c,...P(0,y,o).toArray(),w,t,depth,angle)
   bar('檐枋','blue',top-d/2,2*half+d,tie[1],tie[2])
-  if(round)sweep('圓枋','jade',samples(14,t=>field(a*(2*t-1),top+board[1]/2,a)),board[1]/2)
-  else bar('墊板','jade',top+board[1]/2,2*half-d*.8,board[1],board[2])
+  if(brackets)bar('平板枋','jade',top+plate/2,2*half,plate,Math.max(3*u,d*.72))
+  else if(round)sweep('圓枋','jade',samples(14,t=>field(a*(2*t-1),top+plate/2,a)),plate/2)
+  else bar('墊板','jade',top+plate/2,2*half-corner[2],plate,board[2])
   for(const y of [top-.94*d,top-.06*d])bar('彩畫','gold',y,2*half,.045,d-.15)
   for(const s of signs){
    const pos=P(s*half*.52,top-d/2,offset+d*.37)
    box('彩畫','deep',...pos.toArray(),half*.46,d*.66,.06,angle)
    box('彩畫','gold',...P(s*half*.52,top-d/2,offset+d*.39).toArray(),.25,.25,.07,angle).rotateZ(Math.PI/4)
   }
-  box('花梁頭','blue',x,top+board[1]/2,z,...corner,angle+turn/2)
+  if(!brackets){
+   // Vol. 22 uses the diagonal stock length. Vol. 23 uses three diameters.
+   // Rotate local X onto the radial bisector. The shaped ends are inferred.
+   const halfLength=(round?3*d:corner[0])/2,H=corner[1],w=corner[2]
+   const end=[[w/2,0],[halfLength*.62,H*.22],[halfLength*.78,H*.22],
+    [halfLength*.85,H*.54],[halfLength,H*.72],[halfLength,H]]
+   shop.outline('花梁頭','blue',[...end.slice().reverse().map(([x,y])=>[-x,y]),...end],
+    w,x,top+plate-H,z,angle+turn/2-Math.PI/2)
+  }
   if(bracket){
-   const opening=spring-top-board[1]-5*u
-   bar('墊拱板','ox',top+board[1]+opening/2,2*half,opening,u)
+   const opening=spring-top-plate-5*u
+   bar('墊拱板','ox',top+plate+opening/2,2*half,opening,u)
    bar('正心枋','red',spring-2.5*u,2*half,5*u,2*u)
    const reach=3*bracketJumps*u,radius=offset+reach,run=radius*Math.tan(turn/2)
    bar('挑檐枋','red',spring-1.5*u,2*run,2*u,2*u,radius)
@@ -6328,14 +6371,27 @@ function qingGallery(shop,c,bounds){
   }
   // Seat the diagonal below the purlin centre. Its outer corners extend
   // into the descending pitch. Keep the bearing and king post on its top.
-  const tieSeat=seat-.32*d,tieTop=tieSeat+(d+.2)*.6
+  const square=planShape===0
+  const tieH=(d+.2)*1.2
+  const padH=L/8+Math.floor(d*100/3)/100-tieH
+  const tieTop=square?seat+L/8-d/2-padH:seat-.32*d+tieH/2
+  const tieSeat=tieTop-tieH/2
   const other=field(0,tieSeat,a),support=other.clone().applyAxisAngle(V(0,1,0),turn)
-  if(!round)beam('抹角梁','ox',support,other,d+.2,(d+.2)*1.2)
+  if(square){
+   // Vol. 22 nominal diagonal, including the purlin allowance. The
+   // bevels at the two ends are inferred to clear the roof slope.
+   const halfLen=Math.floor((a+.3*d)*1.4*100+1e-6)/200
+   const centre=field(a/2,tieTop-tieH,a/2)
+   shop.outline('抹角梁','ox',[[-halfLen,0],[halfLen,0],[halfLen,tieH*.65],
+    [halfLen-d,tieH],[d-halfLen,tieH],[-halfLen,tieH*.65]],
+    d+.2,...centre.toArray(),angle+turn/2)
+  }else if(!round)beam('抹角梁','ox',support,other,d+.2,tieH)
   if(!round&&sides!==4)beam('承梁','ox',support.clone().lerp(other,.5),field(a/2,tieSeat,a/2),d,d)
   bar('金枋','jade',seat+L/8-d*.77,half,d-.2,d-.4,offset/2)
   // The diagonal tie carries a short bearing under each inner purlin crossing.
   const bearing=seat+L/8-d/2,foot=tieTop
-  if(!round)post('交金墩','wood',...field(a/2,foot,a/2).toArray(),d,bearing-foot,'cube')
+  if(square)box('交金墩','wood',...field(a/2,foot+padH/2,a/2).toArray(),3*d,padH,d,angle+turn/2)
+  else if(!round)post('交金墩','wood',...field(a/2,foot,a/2).toArray(),d,bearing-foot,'cube')
   if(!enclosure&&p.railing&&(i||p.railing===2)){
    const runs=i?[[-half,half]]:[[-half,-half*.48],[half*.48,half]]
    for(const [left,right] of runs){
@@ -6463,7 +6519,11 @@ function hall(shop,p,study){
  const {storeys=1,gallery=1,enclosure=2,infillSets=1,roofForm=0,roofRise=100,cornerUnits=10}=options
  const {brackets=1,veranda=2,eaveTiers=1,bracketJumps=3}=options
  const reach=3*bracketJumps,delta=brackets?(bracketJumps-3)*2.6:0
- const D=depth/2,ground=10*u,base=ground+(storeys-1)*height,top=base+height,seat=top-(13+delta)*u
+ const D=depth/2,ground=10*u,base=ground+(storeys-1)*height
+ // Vol. 1 measures from the top of the stone base. The reference
+ // bracket height is 2.8 chi at 2.5 cun, excluding the bearing plate.
+ const foot=base+2*u,top=foot+height,seat=top-((brackets?11.2:13)+delta)*u
+ const saddle=seat+(13+delta)*u
  const center=Math.floor(bays.length/2)
  const pyramid=roofForm===2,gable=roofForm>=3
  const bracket=qingBrackets(shop,u,seat,bracketJumps)
@@ -6471,23 +6531,31 @@ function hall(shop,p,study){
   const at=(a,y,b=0)=>V(a,y,offset+b).applyAxisAngle(V(0,1,0),angle)
   const width=coords.at(-1)-coords[0]
   layer('frame')
-  for(const [y,dep,w,h,c,n] of [[-4,0,4,4,'blue','大額枋'],[-1,0,3,2,'jade','平板枋'],[-6,0,3,.48,'gold','彩畫'],[11+delta,0,2,5,'red','正心枋'],[12+delta,reach,2,2,'red','挑檐枋'],[13+delta,reach,2.4,.45,'gold','彩畫']]){
+  for(const [y,dep,w,h,c,n] of [[11+delta,0,2,5,'red','正心枋'],[12+delta,reach,2,2,'red','挑檐枋'],[13+delta,reach,2.4,.45,'gold','彩畫']]){
    if((!brackets||gable&&angle%Math.PI!==0)&&dep)continue
    box(n,c,...at(0,seat+y*u,dep*u).toArray(),width+2*Math.max(0,dep)*u,h*u,w*u,angle)
   }
   if(brackets&&(!gable||angle%Math.PI===0)){
    box('墊拱板','ox',...at(0,seat+(8.5+delta)*u/2).toArray(),width,(8.5+delta)*u,.52*u,angle)
-   beam('挑檐桁','red',at(-width/2-reach*u,top+1.6*u,reach*u),at(width/2+reach*u,top+1.6*u,reach*u),3.2*u,3.2*u,true)
+   beam('挑檐桁','red',at(-width/2-reach*u,saddle+1.6*u,reach*u),at(width/2+reach*u,saddle+1.6*u,reach*u),3.2*u,3.2*u,true)
   }else box('檐枋','red',...at(0,seat+5.5*u).toArray(),width,11*u,3*u,angle)
   for(let i=0;i<coords.length;i++){
    layer('frame')
    const a=coords[i],edge=!i||i===coords.length-1
    if(i<coords.length-1){
     const mid=(a+coords[i+1])/2, span=coords[i+1]-a
+    // Vol. 1 gives the clear length between posts separately from tenons.
+    const clear=span-6*u,depth=6*u-.2
+    box('平板枋','jade',...at(mid,seat-u).toArray(),span,2*u,3*u,angle)
+    box('大額枋','blue',...at(mid,seat-5*u).toArray(),clear,6*u,depth,angle)
+    if(brackets){
+     box('由額墊板','ox',...at(mid,seat-9*u).toArray(),clear,2*u,u,angle)
+     box('小額枋','jade',...at(mid,seat-12*u).toArray(),clear,4*u,4*u-.2,angle)
+    }
     for(const f of [-.26,0,.26]){
-     const center=at(mid+f*span,seat-4*u,2.02*u)
+     const center=at(mid+f*span,seat-5*u,depth/2+.02*u)
      box('彩畫','deep',...center.toArray(),span*.24,2.7*u,.2*u,angle)
-     box('彩畫','gold',...at(mid+f*span,seat-4*u,2.17*u).toArray(),1.4*u,1.4*u,.18*u,angle).rotateZ(Math.PI/4)
+     box('彩畫','gold',...at(mid+f*span,seat-5*u,depth/2+.17*u).toArray(),1.4*u,1.4*u,.18*u,angle).rotateZ(Math.PI/4)
     }
    }
    if(!edge||!angle||angle===Math.PI){
@@ -6584,8 +6652,8 @@ function hall(shop,p,study){
   if(brackets&&!gable)bracket(s*A,t*D,Math.atan2(s,t),'角科')
  // Vol. 1, 金柱, 桃尖梁, 老檐枋, 天花墊板. The reference truncates
  // the two rises independently to fen. Additional tiers are an adaptation.
- const support=qingEaves(shop,A,D,top+2*u,eave,gable?1:eaveTiers)
- const tierHeight=support-top-2*u
+ const support=qingEaves(shop,A,D,saddle+2*u,eave,gable?1:eaveTiers)
+ const tierHeight=support-saddle-2*u
  const fen=n=>Math.floor(n*100+1e-7)/100
  const projection=brackets?reach*u:0,slope=.5*roofRise/100
  const postRise=fen((step+projection)*slope)
@@ -6612,17 +6680,21 @@ function hall(shop,p,study){
    part('老檐墊板','red',innerTop,4*u,u,postD)
   }
  }
+ function innerColumn(x,z){
+  post('柱礎','shade',x,base,z,9*u,2*u)
+  post('金柱','red',x,foot,z,6*u+.2,innerTop-foot)
+ }
  for(const s of signs){
   layer('frame')
   const z=s*(s<0&&veranda===1?D:B)
   const line=[-W,...xs.filter(x=>Math.abs(x)<W-4*u),W]
   if(Math.abs(z)<D){
-   for(const x of line)post('金柱','red',x,base,z,6*u+.2,innerTop-base)
+   for(const x of line)innerColumn(x,z)
    head(line,z,false)
   }
   if(W<A){
    const sideLine=[-B,...zs.filter(z=>Math.abs(z)<B-4*u),B]
-   for(const z of sideLine.slice(1,-1))post('金柱','red',s*W,base,z,6*u+.2,innerTop-base)
+   for(const z of sideLine.slice(1,-1))innerColumn(s*W,z)
    head(sideLine,s*W,true)
   }
   if(enclosure)wall(s,base,enclosure,z,line)
@@ -6647,7 +6719,7 @@ function hall(shop,p,study){
  function rise(t){
   return step*roofRise/100*slopes.reduce((v,s,i)=>v+s*Math.min(1,Math.max(0,t/step-i)),0)
  }
- const correction=veranda?postRise+4*u-rise(step):0
+ const correction=veranda?postRise+4*u-rise(step)-(saddle-top):0
  const H=t=>support+rise(t)+correction*Math.min(t/step,1)
  // Use the same hip boundary, lift and eave datum as the tiled fields.
  // A recessed enclosure meets the slope inboard of the bracket line.
@@ -7386,6 +7458,12 @@ const qingPresets={
  tower:['樓閣 · Double eaves',{roofForm:1,frontBays:3,storeys:2,eaveTiers:2,lowerWall:3}]
 }
 const compactQing=c=>c.model==='qing'&&!c.frameRule&&c.roofForm===2&&(c.frontBays===1||c.planShape>0)
+function qingBasis(c){
+ if(compactQing(c)&&[1,2].includes(c.planShape))return '推定 · Polygon adapted from the square pavilion. Bracket seating and eave tiers are reconstructed.'
+ if(c.eaveTiers>1&&!c.frameRule&&c.roofForm<3)return '推定 · Roof tier spacing and support are reconstructed.'
+ if(c.storeys===2&&!c.frameRule&&!compactQing(c))return '推定 · Upper floor and access are reconstructed.'
+ return ''
+}
 function designName(c){
  if(c.model!=='qing')return traditions[c.model].name
  if(c.frameRule===3)return '八檁卷棚 · Eight-purlin curved roof'
@@ -7455,11 +7533,38 @@ const memberNames={
  由戧:'Upper hip support',腦椽:'Upper rafter',交金墩:'Purlin support',老角梁:'Lower hip beam',仔角梁:'Upper hip beam',欄杆:'Railing',望柱:'Rail post',
  下檐柱:'Lower post',承重梁:'Floor beam',樓板:'Floorboard',樓梯:'Stair tread',梯梁:'Stair stringer',山花:'Gable panel',博風板:'Bargeboard',戧脊:'Corner ridge',
  台明:'Platform',踏步:'Steps',柱礎:'Column base',檐柱:'Eave column',柱箍:'Collar',檐枋:'Eave tie',墊板:'Packing board',彩畫:'Painted trim',花梁頭:'Beam head',檐桁:'Eave purlin',金桁:'Inner purlin',抹角梁:'Diagonal beam',金枋:'Inner tie',檐椽:'Eave rafter',飛檐椽:'Flying rafter',椽頭:'Rafter tip',角梁:'Hip beam',望板:'Roof board',連檐:'Fascia',筒瓦:'Tile roll',瓦當:'Tile end',瓦釘:'Tile pin',垂脊:'Hip ridge',雷公柱:'King post',承梁:'Support beam',寶頂:'Finial',
- 大額枋:'Architrave',平板枋:'Bearing plate',正心枋:'Central tie',挑檐枋:'Projecting tie',大斗:'Main block',大斗底:'Block foot',單翹:'Projecting arm',十八斗:'Outer block',十八斗底:'Outer block foot',正心瓜拱:'Short central arm',槽升:'Slotted block',槽升底:'Slotted block foot',頭昂:'First descending arm',正心萬拱:'Long central arm',單才瓜拱:'Short cross arm',三才升:'Small block',三才升底:'Small block foot',二昂:'Second descending arm',單才萬拱:'Long cross arm',廂拱:'Outer arm',螞蚱頭:'Projecting head',撐頭木:'Head support',桃尖梁:'Projecting beam',金柱:'Inner post',山牆:'End wall',隔扇:'Panel',裙板:'Lower panel',窗紙:'Window paper',欞:'Lattice',桁:'Purlin',山面桁:'End purlin',七架梁:'Seven-purlin beam',五架梁:'Five-purlin beam',瓜柱:'Strut',三架梁:'Three-purlin beam',脊桁:'Ridge purlin',椽:'Rafter',瓦面:'Roof surface',脊飾:'Ridge ornament',正脊:'Main ridge',脊筒:'Ridge roll',正吻:'Ridge end',
+ 小額枋:'Lower architrave',由額墊板:'Architrave packing board',大額枋:'Upper architrave',平板枋:'Bearing plate',正心枋:'Central tie',挑檐枋:'Projecting tie',大斗:'Main block',大斗底:'Block foot',單翹:'Projecting arm',十八斗:'Outer block',十八斗底:'Outer block foot',正心瓜拱:'Short central arm',槽升:'Slotted block',槽升底:'Slotted block foot',頭昂:'First descending arm',正心萬拱:'Long central arm',單才瓜拱:'Short cross arm',三才升:'Small block',三才升底:'Small block foot',二昂:'Second descending arm',單才萬拱:'Long cross arm',廂拱:'Outer arm',螞蚱頭:'Projecting head',撐頭木:'Head support',桃尖梁:'Projecting beam',金柱:'Inner post',山牆:'End wall',隔扇:'Panel',裙板:'Lower panel',窗紙:'Window paper',欞:'Lattice',桁:'Purlin',山面桁:'End purlin',七架梁:'Seven-purlin beam',五架梁:'Five-purlin beam',瓜柱:'Strut',三架梁:'Three-purlin beam',脊桁:'Ridge purlin',椽:'Rafter',瓦面:'Roof surface',脊飾:'Ridge ornament',正脊:'Main ridge',脊筒:'Ridge roll',正吻:'Ridge end',
  基壇:'Platform',木階:'Timber step',礎石:'Base stone',身舎柱:'Main post',金具:'Fitting',向拝柱:'Porch post',貫:'Through tie',長押:'Horizontal rail',妻板:'Gable board',向拝繋梁:'Porch tie',肘木:'Bracket arm',斗:'Bearing block',母屋:'Purlin',束:'Short post',梁:'Beam',叉首:'Raking strut',縁束:'Veranda post',階桁:'Stringer',棟木:'Ridge beam',向拝桁:'Porch beam',虹梁:'Rainbow beam',縁板:'Veranda board',板壁:'Board wall',方立:'Door jamb',扉:'Door',扉板:'Door board',八双金具:'Strap fitting',鋲:'Stud',飾金具:'Decorative fitting',小壁:'Transom',高欄:'Railing',登高欄:'Stair rail',垂木:'Rafter',木口:'End grain',茅負:'Eave fascia',屋根:'Roof surface',軒付:'Eave edge',葺足:'Roof course',破風:'Bargeboard',破風縁:'Bargeboard trim',覆輪:'Edge cap',大棟:'Ridge',棟端:'Ridge end',懸魚:'Gable pendant',六葉:'Rosette',
  土台下:'Foundation',角柱:'Square post',大引:'Floor girder',土台:'Sill',縁框:'Veranda edge',板戸:'Plank door',框:'Frame',桟:'Rail',羽目板:'Boarding',障子:'Shōji panel',腰板:'Lower board',組子:'Lattice',畳:'Tatami',畳縁:'Mat border',襖:'Fusuma panel',引手:'Pull',床の間:'Alcove',掛軸:'Scroll',墨絵:'Ink detail',違い棚:'Staggered shelf',沓脱石:'Stepping stone',小屋梁:'Roof beam',小屋束:'Roof post',妻壁:'Gable wall',妻梁:'Gable beam',隅木:'Hip rafter',野地板:'Roof decking',隅棟:'Hip ridge',
  丸柱:'Round post',根巻:'Foot binding',腰壁:'Dado',連子窓:'Lattice window',連子:'Window bar',桟唐戸:'Panel door',床板:'Floorboard',石階:'Stone step',擬宝珠:'Finial',柱上束:'Post extension',巻斗:'Small block',丸桁:'Eave purlin',登梁:'Sloping beam',丸瓦:'Round tile',軒丸瓦:'Eave tile',鬼瓦:'Ridge ornament',土間:'Earthen floor',上がり框:'Threshold',囲炉裏:'Hearth',灰:'Ash',扠首:'Paired roof timber',縄:'Lashing',合掌梁:'Attic beam',鴨居:'Lintel',窓奥:'Window recess',窓枠:'Window frame',茅葺:'Thatch',茅下地:'Thatch backing',ケラバ:'Gable edge',茅端:'Cut reed',棟押え:'Ridge batten',烏踊り:'Transverse ridge timber'
 }
+// The same outer size can conceal different lap cuts. Compare local
+// geometry before batching. Ignore placement, material and mesh origin.
+function classifyCuts(inventory){
+ const groups=new Map()
+ function matches(a,b){
+  if(a.geometry===b.geometry&&a.scale.equals(b.scale))return true
+  const g=a.geometry,h=b.geometry,p=g.attributes.position,q=h.attributes.position
+  if(p.count!==q.count||g.index?.count!==h.index?.count)return false
+  if(g.index&&!g.index.array.every((v,i)=>v===h.index.array[i]))return false
+  const v=V(),w=V()
+  for(let i=0;i<p.count;i++){
+   v.fromBufferAttribute(p,i).sub(g.boundingBox.min).multiply(a.scale)
+   w.fromBufferAttribute(q,i).sub(h.boundingBox.min).multiply(b.scale)
+   if(v.distanceToSquared(w)>1e-9)return false
+  }
+  return true
+ }
+ for(const m of inventory){
+  const key=m.name+'|'+m.userData.dimensions.map(n=>n.toFixed(5)).join(',')
+  if(!groups.has(key))groups.set(key,[])
+  const cuts=groups.get(key)
+  const found=cuts.findIndex(other=>matches(other,m))
+  if(found===-1)cuts.push(m)
+  m.userData.cut=found===-1?cuts.length:found+1
+ }
+}
+function cutLabel(cut){return cut>1?' · Cut '+cut:''}
 function buildStudy(c){
  const s=workshop()
  let w,d,projection
@@ -7499,6 +7604,7 @@ function buildStudy(c){
    if(['筒瓦','瓦當','脊筒','正吻','脊飾','垂脊','戧脊'].includes(m.name))m.material=materials[roll]||materials.wood
   }
  }
+ if(c.model==='qing')classifyCuts(s.inventory)
  return {...s,w,d,projection}
 }
 // Keep repeated timber instances together. Each variant is measured in its
@@ -7515,7 +7621,7 @@ function studyBuilding(c,instructions=false){
    // Instruction batches must never span two stages of assembly.
    const {course,tier,run,lowerWall,gallery}=m.userData
    const stage=instructions?[course,tier,run,lowerWall,gallery].join('/'):''
-   const key=stage+'|'+m.name+'|'+m.material.id+'|'+m.geometry.id+(m.geometry===stock.cube?'|'+m.scale.toArray().join(','):'')
+   const key=stage+'|'+m.userData.cut+'|'+m.name+'|'+m.material.id+'|'+m.geometry.id+(m.geometry===stock.cube?'|'+m.scale.toArray().join(','):'')
    if(!batches.has(key))batches.set(key,[])
    batches.get(key).push(m)
    if(!shared.has(m.geometry))owned.add(m.geometry)
@@ -7524,6 +7630,7 @@ function studyBuilding(c,instructions=false){
    const {name,geometry,material}=batch[0]
    const mesh=new T.InstancedMesh(geometry,material,batch.length)
    mesh.name=name
+   mesh.userData.cut=batch[0].userData.cut
    if(instructions)Object.assign(mesh.userData,batch[0].userData)
    mesh.castShadow=mesh.receiveShadow=true
    mesh.frustumCulled=false
@@ -7599,6 +7706,10 @@ function qingEvidence(c,id,group){
   return inferred('joint','Course and position follow the projection setting. Arm profiles, corner orientation and bearing cuts are approximate.')
  }
  if(ref==='hall'){
+  if(id==='大額枋'||id==='小額枋'||id==='由額墊板'){
+   const h={'大額枋':6,'小額枋':4,'由額墊板':2}[id]
+   return derived('hall','Clear length between posts. Height '+h+' doukou, thickness '+(id==='由額墊板'?'one doukou':'height less two cun')+'. Tenons omitted. Other frames adapted.')
+  }
   if(id==='天花墊板')return derived('hall','Rise less inner eave tie and projecting beam heights. Vol. 1 example: 3.87 − 1 − 2.12 = 0.75 chi. Clear spans, tiers and nonstandard frames are adapted.')
   if(id==='老檐墊板')return derived('hall','Height four doukou, thickness one doukou. Modeled spans omit tenons and approximate beam-end clearances.')
   if(id==='老檐枋')return derived('hall','Height four doukou, thickness reduced by two cun. Clear lengths omit tenons.')
@@ -7615,7 +7726,10 @@ function qingEvidence(c,id,group){
  if(pavilion&&c.planShape===3&&id==='井口扒梁')return derived('round','The six-post example uses one face width, half the diameter. The model retains that proportion at other post counts. Seating is reconstructed.')
  if(pavilion&&c.planShape===3&&id==='交金墩')return derived('round','Height = rise + one third of purlin diameter less beam height. Pad placement and saddle contact are inferred.')
  if(pavilion&&c.planShape===3&&id==='扒梁')return derived('round','Length = 0.85 × span + 0.3 × purlin diameter. Placement is inferred.')
- if(pavilion&&[1,2].includes(c.planShape))return inferred('index','The polygon uses a radial adaptation of pavilion framing. The circular pavilion chapter does not specify this polygon.')
+ if(pavilion&&id==='花梁頭')return inferred(c.planShape===3?'round':'square','Corner beam head along the angle bisector. Stock adapted to the plan. The shaped ends are illustrative.')
+ if(pavilion&&id==='平板枋')return inferred('hall','A continuous bearing plate is adapted from bracketed hall framing. Its use on this pavilion is inferred.')
+ if(pavilion&&c.planShape===0&&id==='交金墩')return derived('square','Length three purlin diameters, width one diameter. Height is the rise plus saddle allowance less diagonal beam depth. Seats are reconstructed.')
+ if(pavilion&&c.planShape===0&&id==='抹角梁')return derived('square','Half-span plus three tenths of the purlin diameter, multiplied by 1.4. Bevels are inferred.')
  if(ref==='eight'&&id==='月梁')return derived(ref,'Three purlin diameters between centres, plus one diameter at each end. Crown curve inferred.')
  if((minor||ref==='eight')&&id==='檐柱'){
   const {h,d}=minorSection(c)
@@ -7624,7 +7738,7 @@ function qingEvidence(c,id,group){
  if(minor&&['五架梁','四架梁'].includes(id))return derived(ref,'Body depth plus one purlin diameter at each end. End cuts are omitted.')
  if(c.frameRule===2&&id==='中柱')return derived('gate','Height 1.4 × span. Square section 0.1 × span.')
  if(c.frameRule===2&&id==='垂蓮柱')return derived('gate','One third of the central post height. Diameter 0.6 times its width. Carving is illustrative.')
- if(pavilion&&id==='檐柱')return derived(ref,'Diameter 0.07 × span. The height ratio is adjustable. The square example uses 80%.')
+ if(pavilion&&![1,2].includes(c.planShape)&&id==='檐柱')return derived(ref,'Diameter 0.07 × span. The height ratio is adjustable. The square example uses 80%.')
  if(ref==='hall'&&id==='檐柱')return derived('hall','Diameter 6 × '+D+' = '+round(6*D)+' chi. Clear height follows the selected seat, base and bracket courses.')
  if(id==='廊椽'||id==='溝瓦')return inferred('corner','Volume 3 describes corner framing. The attached gallery uses a computed roof intersection. No matching historical cut, bearing detail or drainage layout has been verified.')
  if(id==='彩畫')return info('Illustrative','courtPaint','The gilded and ink finishes interpret court paint schedules. Ornament scale, placement and screen colours are reconstructed.')
@@ -7633,6 +7747,7 @@ function qingEvidence(c,id,group){
  if(id==='坐凳欄杆')return inferred('court','The court manual lists gallery bench railings by panel for labour and materials. The geometric pattern is reconstructed.')
  if(id==='倒掛楣子')return inferred('museum','The museum describes hanging lattice paired with bench railings. The motif and spacing here are an interpretation.')
  if(['瓦釘','脊飾','正吻','蓮瓣','寶頂','金具','腰檐','檐廊','腰檐桁','腰檐角梁','檐廊短柱','廊梁','廊枋','雀替'].includes(id))return info('Illustrative','index','Shape and placement are visual approximations. There is no verified cutting rule for this mesh.')
+ if(pavilion&&[1,2].includes(c.planShape))return inferred('index','The polygon uses a radial adaptation of pavilion framing. The circular pavilion chapter does not specify this polygon.')
  return inferred(ref,'Model geometry from the selected frame and adjacent members. This reference identifies the related construction family. Exact cuts are unverified.')
 }
 </script>
@@ -7660,7 +7775,7 @@ const qingGrounds=[
 ]
 const songBlocks=['lu','lu-corner','jiao','san']
 const songArms=['hua','nidao','ling','xia','pizhu','platform-hua','huatou']
-const qingTies=['大額枋','平板枋','正心枋','老檐枋','天花枋','檐枋','金枋','挑檐枋','穿插枋','脊額枋','廊枋','廊梁','承重梁','抱頭梁','月梁']
+const qingTies=['小額枋','大額枋','平板枋','正心枋','老檐枋','天花枋','檐枋','金枋','挑檐枋','穿插枋','脊額枋','廊枋','廊梁','承重梁','抱頭梁','月梁']
 function paintKind(mesh,c){
  const id=mesh.name.split(' · ')[0]
  if(c.model==='qing'){
@@ -7926,7 +8041,7 @@ function paintControls(model,c){
 function initialDesign(model){
  const next={...defaults,...studySettings(model)}
  if(model!=='song'){
-  next.viewMode='ortho'
+  if(model!=='qing')next.viewMode='ortho'
   next.paintRule=0
   if(['nagare','shoin','minka'].includes(model))next.finish='plain'
   if(model==='minka')next.tone='dark'
@@ -8023,7 +8138,7 @@ function modelFields(){
   }else group.push(`<div class="control"><div class="row"><label for="${key}">${label}</label><output for="${key}">${cfg[key]} <small>${unit}</small></output></div><input type="range" id="${key}" step="${step}" min="${min}" max="${max}" value="${cfg[key]}"></div>`)
  }
  const rooms=['minka','shoin'].includes(cfg.model)
- $('#parameters').innerHTML='<div class="model-picker"><label for="qingPreset">範例 · Preset</label><select id="qingPreset"></select></div>'+fields.map(f=>'<fieldset>'+f.join('')+'</fieldset>').join('')+`
+ $('#parameters').innerHTML='<div class="model-picker"><label for="qingPreset">範例 · Preset</label><select id="qingPreset"></select></div><small id="qingBasis"></small>'+fields.map(f=>'<fieldset>'+f.join('')+'</fieldset>').join('')+`
  <fieldset><h3>檢視 <span>View</span></h3><div id="studyViews" class="options">
  <button data-preset="all">全覽<span>Whole</span></button>
  <button data-preset="frame">木架<span>Frame</span></button>
@@ -8078,6 +8193,7 @@ function fieldsForRoof(id){
 }
 function modelTitle(){
  showPreset($('#qingPreset'),cfg)
+ $('#qingBasis').textContent=qingBasis(cfg)
  const [zh,en]=designName(cfg).split(' · ')
  $('h1').innerHTML=zh+'<span>'+en+'</span>'
  const {w,d}=building.frames[0]
@@ -8400,7 +8516,7 @@ function billOfMaterials(levels){
   return rows.get(id)
  }
  function add(entry,point,size,mesh,transform,path){
-  const label=size.map(n=>+n.toFixed(5)).join(' × ')
+  const label=size.map(n=>+n.toFixed(5)).join(' × ')+(mesh?.userData?.cut?cutLabel(mesh.userData.cut):'')
   entry.samples.push({point,span:Math.max(...size),label,path,rotation:transform?new T.Quaternion().setFromRotationMatrix(new T.Matrix4().extractRotation(transform)):null})
   if(!entry.variants.has(label))entry.variants.set(label,{size,mesh,transform:transform?.clone()})
   entry.sizes.set(label,(entry.sizes.get(label)||0)+1)
@@ -9352,6 +9468,8 @@ function qingSteps(levels){
  named('金柱','金柱 · Inner posts','立起內圈較高的柱。','Stand the inner posts inside the eave line.')
  named('穿插枋 抱頭梁','穿插枋與梁 · Through ties','以橫材連接柱架。','Fit the transverse members into the post frame.')
  named('垂蓮柱 蓮瓣','垂蓮柱 · Hanging posts','從穿插枋懸下垂蓮柱。','Suspend the carved posts from the through ties.')
+ named('小額枋','小額枋 · Lower architraves','在相鄰檐柱之間架設小額枋。','Fit the lower architraves between adjacent eave posts.')
+ named('由額墊板','由額墊板 · Packing boards','在大小額枋之間裝入墊板。','Set the packing board between the two architraves.')
  named('大額枋 檐枋 圓枋 脊額枋','額枋 · Column ties','沿柱列連接柱頭。','Join the post heads along each side.')
  named('天花枋 天花墊板','天花枋 · Ceiling ties','在內柱間安放天花枋及墊板。','Fit the ceiling ties and packing boards between the inner posts.')
  named('老檐枋 老檐墊板','老檐枋 · Inner eave ties','沿內柱列補齊上部枋板。','Complete the band above the ceiling ties.')
@@ -9380,6 +9498,8 @@ function qingSteps(levels){
    course(n,'槽升 三才升 十八斗','升斗 · Bearing blocks '+n,'在拱端和出跳處落升斗。','Seat the small blocks on the ends of the arms before adding the next course.')
   }
   course(last,'撐頭木','撐頭木 · Head supports','沿出跳方向安撐頭木。','Set the head supports above the projecting heads.')
+  course(last,'廂拱','後廂拱 · Rear cross arm','在後十八斗上安放廂拱。','Seat the rear cross arm on the block behind the projecting head.')
+  course(last,'三才升','後升 · Rear blocks','在後廂拱兩端安放三才升。','Set a small block at each end of the rear arm.')
   course(last,'桁碗','桁碗 · Purlin saddles','槽口朝上，預備承接挑檐桁。','Turn the curved seats up to receive the projecting purlin.')
  }
  named('墊拱板','墊拱板 · Bracket infill','在斗科之間補入墊拱板。','Fill the intervals between bracket sets.')
@@ -10082,13 +10202,14 @@ async function buildManual(settings,report){
   }
  }
  async function qingManual(){
-  const dimensionsText=v=>v.size.map(n=>+n.toFixed(5)).join(' × ')
+  const dimensionsText=v=>v.size.map(n=>+n.toFixed(5)).join(' × ')+cutLabel(v.mesh?.userData?.cut)
   pdf.setProperties({title:'Qing architecture | '+designName(settings)})
   start('01    /    清式建築     QING ARCHITECTURE',designName(settings))
   picture(null,210,800)
   text(bill.length+' 類 families    /    '+count+' 規格 sizes    /    '+steps.length+' 步 steps',margin,1088,25,true)
   let y=paragraph('《工程做法》模型研究。尺寸為模型外廓，非下料尺寸。榫卯、支承、裝飾及步驟含推定。',1160)
   y=paragraph('An interpretive study of Gongcheng Zuofa. Local X × Y × Z in chi, with Y up. The display scale is 30 cm per chi. Counts include surface panels and decorative pieces. Not a cutting list or a verified construction sequence.',y+18)
+  if(qingBasis(settings))y=paragraph(qingBasis(settings),y+18,21)
   paragraph('Documented = a recorded measure. Derived = calculated from a rule. Reconstructed = interpreted geometry. Illustrative = a visual proxy. Evidence applies only to the relationship stated.',y+26)
   await finish()
   start('01    /    參數     PARAMETERS','本案設定   /   Design settings')
@@ -10402,7 +10523,7 @@ function sizeSelector(detail,row){
  const select=document.createElement('select')
  select.setAttribute('aria-label','尺寸 · Size')
  for(const [key,v] of row.variants){
-  select.add(new Option(v.code+' · '+v.size.map(n=>+n.toFixed(5)).join(' × ')+' 尺   × '+v.count,key))
+  select.add(new Option(v.code+' · '+v.size.map(n=>+n.toFixed(5)).join(' × ')+' 尺'+(v.mesh?.userData?.cut?cutLabel(v.mesh.userData.cut):'')+'   × '+v.count,key))
  }
  select.value=measuredSample.label
  select.onchange=()=>selectPart(row,false,select.value)
@@ -10661,7 +10782,7 @@ function loadSettings(){
  if(model&&!modelEnabled(model))return
  if(modelEnabled(model))Object.assign(cfg,initialDesign(model))
  // Older shared URLs sometimes specify only a subset of the parameters.
- if(cfg.model==='song'&&[...q.keys()].some(k=>k!=='model'&&k!=='sectionView'&&k!=='landscape'&&k!=='treeSeed'&&k!=='postJoint'&&k!=='finish'&&k!=='paintRule'&&k!=='tone'))Object.assign(cfg,{walls:'lattice',floors:1,viewMode:'ortho',porch:'none'})
+ if(!model&&cfg.model==='song'&&[...q.keys()].some(k=>k!=='model'&&k!=='sectionView'&&k!=='landscape'&&k!=='treeSeed'&&k!=='postJoint'&&k!=='finish'&&k!=='paintRule'&&k!=='tone'))Object.assign(cfg,{walls:'lattice',floors:1,porch:'none'})
  if(q.has('shape')&&!q.has('roof'))Object.assign(cfg,{roof:'hip',walls:'open'})
  readParameters(q,cfg)
 }
@@ -11316,13 +11437,16 @@ performance.mark('studio:submitted')
 requestAnimationFrame(()=>requestAnimationFrame(()=>viewerStartup('ready')))
 function show(title,content){$('dialog h2').textContent=title;$('#body').innerHTML=content;$('dialog').showModal();$('dialog').scrollTop=0}
 $('#close').onclick=()=>$('dialog').close()
-function unitGuide(grade){
+function unitGuide(c){
+ const {grade}=c
+ const song=c.model==='song',pavilion=!song&&compactQing(c)
+ const moduleSize=song||c.frameRule||(pavilion&&!c.brackets)?null:pavilion?+pavilionUnit(c).toFixed(7):c.doukou/10
  const fen=fenInCun(grade)
  const row=(en,zh,chi)=>{
   const [,metric,imperial]=dimensions(chi)
   return `<tr><th scope="row"><span lang="en">${en}</span><br><span lang="zh-Hant">${zh}</span></th><td>${metric}</td><td>${imperial}</td></tr>`
  }
- return `<h3 lang="en">Traditional units<br><span lang="zh-Hant">傳統尺度</span></h3>
+ return `<h3 lang="en">Traditional units · <span lang="zh-Hant">傳統尺度</span></h3>
 <p lang="en">The studio uses an illustrative scale of 30 cm per chi (Chinese foot). A span of 10 chi is 3 m, or about 9.84 ft. One chi contains 10 cun (Chinese inches). Each cun divides into 10 ordinary fen.</p>
 <p lang="zh-Hant">本模型以一尺約合 30 公分作示意換算。十尺合 3 公尺，約為 9.84 英尺。一尺為十寸，一寸為十分。</p>
 <table class="units">
@@ -11331,26 +11455,55 @@ function unitGuide(grade){
 ${row('Chi','尺',1)}
 ${row('Cun','寸',.1)}
 ${row('Ordinary fen','分（長度）',.01)}
-${row('Modular fen','材分',fen/10)}
+${song?row('Modular fen','材分',fen/10):moduleSize?row('Doukou','斗口',moduleSize):''}
 </tbody></table>
+${song?`
 <p lang="en">For timber, <a href="https://zh.wikisource.org/wiki/營造法式/第四卷" target="_blank">Volume 4</a> uses a different fen. A standard timber section measures 15 modular fen by 10. At your selected grade (${grade}), one modular fen equals ${fen} cun. Changing the grade changes the timber sizes.</p>
-<p lang="zh-Hant">《營造法式》卷四以材分定構件尺寸。每材廣十五分，厚十分。按目前所選的第${'一二三四五六七八'[grade-1]}等材，一材分合 ${fen} 寸。更改材等，構件尺寸也會隨之改變。</p>`
+<p lang="zh-Hant">《營造法式》卷四以材分定構件尺寸。每材廣十五分，厚十分。按目前所選的第${'一二三四五六七八'[grade-1]}等材，一材分合 ${fen} 寸。更改材等，構件尺寸也會隨之改變。</p>`:moduleSize?`
+<p lang="en">One doukou, the module used to size this bracket set, measures ${+(moduleSize*10).toFixed(6)} cun. ${pavilion?'The pavilion derives it from the span and plan geometry.':'Adjust the module to resize the brackets and column grid.'}</p>
+<p lang="zh-Hant">本組斗科以斗口定尺寸，一斗口合 ${+(moduleSize*10).toFixed(6)} 寸。${pavilion?'亭子的斗口依面闊與平面形狀推算。':'調整斗口可改變斗科與柱網尺寸。'}</p>`:''}`
 }
-$('#info').onclick=()=>building.parts?show(designName(cfg),studyNotes(cfg.model)):show('Model notes\n模型說明',`
-<div class="model-notes">
-<p>彩畫紋樣及色值為推定。 五彩遍裝 uses the beam and bracket border widths and ground-colour pairings in <a target="_blank" rel="noopener" href="https://zh.wikisource.org/zh-hant/營造法式/第十四卷">卷十四 · 彩畫作</a>. Flowers, end treatments and RGB colours are interpretations. Borders follow the projected face bounds.</p>
-<p lang="en">Traditional Chinese timber buildings can look intricate, yet many of their parts fit together like LEGO bricks. In the <em>Yingzao Fashi</em> (營造法式, <em>Treatise on Architectural Methods</em>), published in 1103 during the Song dynasty, Li Jie (李誡) described how to size, shape, and assemble these standardized timber parts. This project brings those rules into 3D. Timber Atlas is a digital library of individual components. Pavilion Studio is a parametric building model you can adjust and pull apart to see how the pieces fit together.</p>
-<p lang="zh-Hant">中國傳統木構建築看似繁複，許多構件卻像樂高積木一樣，依照統一的規格彼此組合。北宋李誡所著的《營造法式》於 1103 年刊行，記載了木構件的尺寸、形制與組裝方法。本計畫將這些規則轉化為三維模型。您可以在「構件圖錄」中逐件查看數位化的木構件，也可以在「樓閣工坊」中調整建築參數，逐層拆解模型，觀察各構件如何相互配合。</p>
-<p lang="en">This timber building is a design study. Spans, supports, joints and loads have not been validated for construction.</p>
-<p lang="zh-Hant">本模型供設計研究使用。跨度、支承、接合與荷載均未經施工驗證。</p>
-${unitGuide(cfg.grade)}
-<h3 lang="en">Focus on dougong<br><span lang="zh-Hant">聚焦斗栱</span></h3>
+function aboutSources(){
+ const ref=id=>{
+  const {name,url}=qingSource(id)
+  return `<a target="_blank" rel="noopener" href="${url}">${name}</a>`
+ }
+ const song=n=>`<a target="_blank" rel="noopener" href="https://zh.wikisource.org/wiki/營造法式/第${n}卷">卷${n}</a>`
+ return `<h3>Sources and references · 文獻與參考</h3>
+<p><strong>Song · 北宋</strong>　李誡《營造法式》 (1103)</p>
+<ul>
+<li>Timber framing · 大木作　${song('四')} · ${song('五')}</li>
+<li>Windows and doors · 小木作　${song('六')} · ${song('七')}</li>
+<li>Plaster and paint · 泥作與彩畫作　${song('十三')} · ${song('十四')}</li>
+</ul>
+<p><strong>Qing · 清</strong>　工部《工程做法》 (1734) · ${ref('index')}</p>
+<details><summary>Chapters and related works · 卷目與相關資料</summary>
+${[['Halls and gates · 殿宇與門','hall','eight','gate','corner'],['Pavilions · 亭','square','round','museum'],['Minor works · 小式','four','five','six','seven'],['Brackets · 斗科','bay','post','joint'],['Walls and finishes · 牆體與彩畫','wall','paint','court','courtPaint']].map(([label,...ids])=>`<p><strong>${label}</strong><br>${ids.map(ref).join(' · ')}</p>`).join('')}
+</details>`
+}
+function qingModelNotes(c){
+ return `<p lang="en">The model adapts worked examples from volumes 1, 8 and 21–29. You can combine grids, roofs and enclosures beyond those examples. Measurements show the outer dimensions of the modeled pieces, including any projecting ends.</p>
+<p lang="zh-Hant">模型取材自卷一、卷八及卷二十一至二十九。柱網、屋頂與圍護可自由搭配，部分組合超出原書所載。標註尺寸取構件外廓，包含伸出部分。</p>
+${qingBasis(c)?`<p>${qingBasis(c)}</p>`:''}
+<details><summary>Frame and assembly · 構架與安裝</summary>
+<p lang="en">Follow a column up to the bracket set. The assembly guide separates arms and blocks into smaller steps so you can see their bearing surfaces. Volume 29 groups the work into courses. Joint profiles and the animation sequence include reconstructions.</p>
+<p lang="zh-Hant">沿柱向上可見斗科。卷二十九按層記述安裝，組裝指南再將各層的栱、斗分步顯示，方便觀察承托面。榫卯形狀與動畫順序部分為推定。</p>
+</details>
+<details><summary>Paint · 彩畫</summary>
+<p lang="en">Volume 59 lists materials for bracket sets by size. The gilded and ink schemes draw on those schedules and the court manual’s beam decoration. Motif placement and screen colours are interpretations.</p>
+<p lang="zh-Hant">卷五十九按斗科尺寸列出彩畫用料。金琢墨與煙琢墨配色參考這些用料及《內庭工程做法》的梁枋彩畫。紋樣位置與螢幕色值為推定。</p>
+</details>`
+}
+function songModelNotes(){
+ return `<details><summary>Focus on dougong · <span lang="zh-Hant">聚焦斗栱</span></summary>
 <p lang="en">Study the first-floor corner and its neighboring bracket set. Separate the courses to see how the arms, blocks and beams meet. Where a plan has only corner sets, this view adds an illustrative midspan set. The beams are cut short for viewing. Zoom out to see the whole post.</p>
 <p lang="zh-Hant">聚焦首層角柱及相鄰兩組鋪作。拖曳拆解滑桿，逐層查看枓、栱、昂及橫材。若原佈局僅有轉角鋪作，則在跨中增設一組示意鋪作。梁端為便於觀察而截短，縮小視圖即可看到整根柱。</p>
-<h3 lang="en">Proportions from the atlas<br><span lang="zh-Hant">構件比例</span></h3>
+</details>
+<details><summary>Proportions from the atlas · <span lang="zh-Hant">構件比例</span></summary>
 <p lang="en">Grade sets the size of a modular fen. Each <a href="${atlas}#hall-post" target="_blank">Hall column</a> is 36 fen across. Ground-floor columns use a <a href="${atlas}#base" target="_blank">Foot pad</a>. See also the <a href="${atlas}#dougong" target="_blank">Bracket core</a>. These use the atlas STL meshes. Column length follows your height setting.</p>
 <p lang="zh-Hant">材等決定每一材分的長度。殿閣柱徑為三十六材分，柱長依所設柱高調整。底層柱下設櫍。柱、柱下櫍與斗栱均採用圖錄中的 STL 模型。</p>
-<h3 lang="en">From bracket to roof<br><span lang="zh-Hant">從鋪作到屋頂</span></h3>
+</details>
+<details><summary>From bracket to roof · <span lang="zh-Hant">從鋪作到屋頂</span></summary>
 <p lang="en"><a href="https://zh.wikisource.org/wiki/營造法式/第四卷#:~:text=自四鋪作至八鋪作" target="_blank">Volume 4 · Bracket sequence</a> places the transverse arm (令栱) beneath the <a href="${atlas}#eave" target="_blank">Eaves beam</a>. Here each jump adds 30 modular fen, the stated upper limit. Corner sets use the <a href="${atlas}#lu-corner" target="_blank">角柱櫨枓 · 36-fen corner block</a> and extend diagonally. Extra sets fit between columns where spacing permits.</p>
 <p lang="zh-Hant">卷四〈總鋪作次序〉記令栱承托橑檐方。模型每跳出三十材分，取書中所列上限。轉角鋪作以三十六材分見方的角柱櫨枓承托，沿對角線出跳。柱間空間足夠時加設補間鋪作。</p>
 <p lang="en"><a href="https://zh.wikisource.org/wiki/營造法式/第五卷#:~:text=造檐之製" target="_blank">Volume 5 · Eaves</a> measures overhang from the beam center. The default 3.5 chi corresponds to a 3-cun rafter. Other extensions are exploratory. The eave here omits additional fly rafters.</p>
@@ -11363,7 +11516,8 @@ ${unitGuide(cfg.grade)}
 <p lang="zh-Hant">卷五記闌額入柱，卷七記壁版入槽。廊內額上封閉方式及先立架、後封壁的演示次序為模型推定。</p>
 <p lang="en"><a href="https://www.youtube.com/watch?v=aD90WXdgFxU&amp;t=250s" target="_blank">Assembly demonstration · 4:10</a> shows a horizontal member resting on paired blocks.</p>
 <p lang="zh-Hant">組裝示範影片在 4 分 10 秒處展示橫材如何架在一對枓上。</p>
-<h3 lang="en">Floors and enclosure<br><span lang="zh-Hant">樓層與圍護</span></h3>
+</details>
+<details><summary>Floors and enclosure · <span lang="zh-Hant">樓層與圍護</span></summary>
 <p lang="en">Volume 4 calls for boards (雁翅版) around the platform edge. It leaves the enclosure behind the brackets unspecified. Bracket infill adapts the timber and plaster treatments above to this space. Choose Open to inspect the post feet.</p>
 <p lang="zh-Hant">卷四記「四周安雁翅版」，未明言平坐鋪作間須全部封閉。模型借用卷七、卷十三的栱眼壁做法，在鋪作後方設木版或泥面隔壁。選「敞開」可查看柱腳。</p>
 <p lang="en"><a href="https://zh.wikisource.org/wiki/營造法式/第四卷#平坐" target="_blank">Volume 4 · Platforms</a> specifies one or two fewer outward bracket steps for the platform than for the building above. The model uses one platform step for two or three eaves steps, and a flush frame for one. The setback is a design choice measured as a percentage of half the shorter ground-floor span on each side, capped for clearance. Balconies enable upper doors. <a href="https://zh.wikisource.org/wiki/營造法式/第五卷#:~:text=纏腰" target="_blank">Volume 5 · Roof rise</a> gives a half-run rise for intermediate eaves (纏腰), applied to the intermediate roofs separately from the top tiers.</p>
@@ -11374,25 +11528,46 @@ ${unitGuide(cfg.grade)}
 <p lang="zh-Hant">卷六〈窗〉載破子欞窗下檻離地三至四尺，窗頂與門頂齊平。較矮的洞口與側面用版欞窗，後方高窗用睒電窗。開間對稱配置、窗寬、豎向重複及欞條間距由模型設定。隨機更換後，網址會記錄新配置。</p>
 <p lang="en">Upper posts use timber joints. A forked corner (叉柱造) rests on one block. A wrapped corner (纏柱造) has three blocks outside a mortised <a href="${atlas}#foot" target="_blank">post-foot sill (柱腳方)</a> measuring 45 × 30 modular fen. The fork and tenon cuts, spacing, interior seats and polygon corners are interpretations. The platform arms simplify the recommended double-arm arrangement. Use Separate to inspect the hidden feet.</p>
 <p lang="zh-Hant">上層柱腳依<a href="https://zh.wikisource.org/wiki/營造法式/第四卷#平坐" target="_blank">卷四 · 平坐</a>分為叉柱造及纏柱造。叉柱造每角一櫨枓，纏柱造每角三櫨枓，內側柱腳方廣三材、厚二材，上開柱腳卯。開叉及榫卯深度、附角枓間距、內柱承座與多角形轉角均為示意。平坐鋪作簡化了原書所述的重栱做法。拖曳拆解滑桿可查看柱腳。</p>
-<h3 lang="en">Roof form<br><span lang="zh-Hant">屋頂形式</span></h3>
+</details>
+<details><summary>Roof form · <span lang="zh-Hant">屋頂形式</span></summary>
 <p lang="en">The <a href="https://zh.wikisource.org/wiki/營造法式/第五卷#陽馬" target="_blank">Song text</a> calls the hip-and-gable form 廈兩頭造 or 九脊殿. The upper end is vertical above a sloping skirt. The gable setback and decoration here are illustrative.</p>
 <p lang="zh-Hant">卷五〈陽馬〉稱歇山頂為廈兩頭造或九脊殿。山面上部直立，下部為斜坡。模型的收山與裝飾均為示意。</p>
-<h3 lang="en">Landscape<br><span lang="zh-Hant">景觀</span></h3>
+</details>
+<details><summary>Landscape · <span lang="zh-Hant">景觀</span></summary>
 <p lang="en">Trees are generated by <a href="https://github.com/dgreenheck/ez-tree" target="_blank">EZ Tree</a>. Shuffle trees to mix pine, oak, aspen and ash. The URL saves the tree seed. Trees are hidden in corner and separated views and excluded from GLB exports.</p>
 <p lang="zh-Hant">樹木由 EZ Tree 即時生成，可隨機搭配松、橡、山楊與梣樹。網址會記錄隨機種子，方便分享。聚焦轉角或拆解時隱藏樹木，匯出 GLB 時也會略去。</p>
-<h3 lang="en">Design choices<br><span lang="zh-Hant">設計取捨</span></h3>
+</details>
+<details><summary>Design choices · <span lang="zh-Hant">設計取捨</span></summary>
 <p lang="en">The optional gallery adds an outer bearing line beyond the wall posts. Width and depth still measure between the original column lines. The terrace adds 2.25 chi on each side. The inner polygon follows a 52% radius. Bay counts are per edge. A full rectangular grid needs at least two bays each way.</p>
 <p lang="zh-Hant">外廊沿牆外增設柱列，廊深從牆柱中心量至廊柱中心。面闊與進深仍以原柱列為準。臺基每側外擴二尺二寸五分。多角形內圈半徑為外圈的 52%，開間數按每邊計。矩形滿柱網的兩個方向均至少需兩間。</p>
 <p lang="en">Roof tiers mean stacked eaves. Each upper ring uses 68% of the previous short radius. Pitch sets rise divided by horizontal run. The single rectangular roof can use the eight-span 舉折 rule with ridge rise equal to one third of the distance between the eaves beams. Its eaves extend the lowest slope. Free curves, corner lift, posts and hip transitions are interpretations. See the <a href="${atlas}#roof-4" target="_blank">Roof profile</a> for the textual rule.</p>
 <p lang="zh-Hant">屋頂層數指重檐層數。每層短半徑為下一層的 68%。坡度為舉高與水平距離之比。矩形單檐可採八架椽舉折法，脊高取兩橑檐方間距的三分之一，檐部沿最低一段坡度延伸。自由曲線、起翹、立柱及轉角過渡為模型推定。詳見圖錄〈舉折〉。</p>
 <p lang="en">Stonework, lintels, railings, tile courses, purlins, upper supports and ornament are generated illustrations. Bracket orientation at corners is simplified. The separation slider is an inspection aid.</p>
 <p lang="zh-Hant">石作、闌額、鉤闌、瓦壟、槫、上層支承及裝飾均為示意。轉角鋪作方向經簡化，拆解滑桿僅供觀察構件。</p>
-<h3 lang="en">Credits<br><span lang="zh-Hant">著作權</span></h3>
+</details>
+<details><summary>Paint · 彩畫</summary>
+<p lang="en">For five-colour painting (五彩遍裝), Volume 14 gives border widths for beams and brackets and pairs border colours with background colours. The model fits the borders to each projected face. Flowers, end treatments and screen colours are interpretations.</p>
+<p lang="zh-Hant">五彩遍裝依卷十四〈彩畫作〉所載的梁栱緣道寬度與地色配搭繪製。邊框按構件投影面的範圍調整。花紋、端部處理與螢幕色值為推定。</p>
+</details>`
+}
+$('#info').onclick=()=>show('About · 關於',`
+<div class="model-notes">
+<p lang="en">Pavilion Studio lets you build and take apart traditional Chinese timber buildings. Change the span or roof, then step through the assembly to see how the pieces meet. Open <a href="${atlas}" target="_blank" rel="noopener">Timber Atlas</a> to inspect and measure individual parts.</p>
+<p lang="zh-Hant">在「樓閣工坊」裡，您可以搭建與拆解中國傳統木構建築。改變面闊或屋頂，再逐步組裝，看看構件如何銜接。開啟「構件圖錄」可逐件查看與量測。</p>
+<h3>Why this project · 緣起</h3>
+<p lang="en">How does a change in one bracket affect the roof above it? This project began as a way to learn traditional architecture by turning the measurements in historical manuals into working 3D models.</p>
+<p lang="zh-Hant">改變一組斗栱的尺寸，會如何影響上方的屋頂？這個計畫源於對傳統建築的興趣，透過把古籍記載的尺寸轉化為可調整的三維模型，探索構件之間的關係。</p>
+${unitGuide(cfg)}
+${aboutSources()}
+<h3>Model notes · 模型說明</h3>
+<strong>${designName(cfg)}</strong>
+${cfg.model==='qing'?qingModelNotes(cfg):songModelNotes()}
+<h3>Limitations and feedback · 限制與回饋</h3>
+<p lang="en">These models are for study. Spans, supports, joints and loads have not been validated for construction. If you spot a historical or modeling error, please share it on <a href="https://github.com/shi-yan/yingzaofashi/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.</p>
+<p lang="zh-Hant">模型供學習研究使用。跨度、支承、接合與荷載均未經施工驗證。若發現史實或模型有誤，歡迎到 GitHub 討論區指正。</p>
+<h3 lang="en">Credits · <span lang="zh-Hant">著作權</span></h3>
 <p lang="en">Original architectural models, drawings and documentation © shi-yan and contributors · <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a></p>
 <p lang="zh-Hant">原創建築模型、圖樣與說明 © shi-yan 及貢獻者，採用 CC BY-NC-SA 4.0 授權。</p>
-<h3 lang="en">Disclaimer and feedback<br><span lang="zh-Hant">免責聲明與意見回饋</span></h3>
-<p lang="en">I'm not an architecture expert. There are almost certainly still historical inaccuracies and modeling mistakes. I'm treating this as a hobby project and a way to learn about traditional Chinese architecture, and I would love to hear from anyone who knows more about the subject. If you spot an error, please let me know on <a href="https://github.com/shi-yan/yingzaofashi/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.</p>
-<p lang="zh-Hant">我並非建築專家，這裡的史實與模型幾乎肯定還有錯漏。我出於興趣做了這個專案，也藉此學習中國傳統建築。很期待向熟悉這個領域的朋友請教。如果您發現錯誤，歡迎到 <a href="https://github.com/shi-yan/yingzaofashi/discussions" target="_blank" rel="noopener">GitHub 討論區</a>告訴我。</p>
 </div>`)
 function download(blob,name){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000)

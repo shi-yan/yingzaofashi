@@ -27,14 +27,23 @@ Regenerate from the project root with `node assets/scripts/audit-traditions.mjs 
 | Pass | [Qing 59](https://www.shidianguji.com/zh/book/JZ001/chapter/1l6pcecnq6jvs) 單昂 貼金油 in qian per set at 1, 2½, 5 and 6 cun | Expected 1.08 × 6.78 × 27.2 × 39.06, measured 1.08 × 6.78 × 27.2 × 39.06 |
 | Pass | Qing gilding schedule exclusions | No extrapolation to other assemblies, ink finishes or intermediate sizes |
 | Pass | Song Atlas paired passage keys | 214 entries, missing none |
+| Pass | [Qing 1](https://www.shidianguji.com/book/JZ001/chapter/1l6pcc0ho8sv7) clear eave shaft height × diameter in chi | Expected 14.2 × 1.5, measured 14.2 × 1.5 |
+| Pass | [Qing 1](https://www.shidianguji.com/book/JZ001/chapter/1l6pcc0ho8sv7) central bay 大額枋 in chi | Expected 17.75 × 1.5 × 1.3, measured 17.75 × 1.5 × 1.3 |
+| Pass | [Qing 1](https://www.shidianguji.com/book/JZ001/chapter/1l6pcc0ho8sv7) central bay 小額枋 in chi | Expected 17.75 × 1 × 0.8, measured 17.75 × 1 × 0.8 |
+| Pass | [Qing 1](https://www.shidianguji.com/book/JZ001/chapter/1l6pcc0ho8sv7) central bay 由額墊板 in chi | Expected 17.75 × 0.5 × 0.25, measured 17.75 × 0.5 × 0.25 |
+| Pass | [Qing 1](https://www.shidianguji.com/book/JZ001/chapter/1l6pcc0ho8sv7) central bay 平板枋 in chi | Expected 19.25 × 0.5 × 0.75, measured 19.25 × 0.5 × 0.75 |
+| Pass | [Qing 29](https://www.shidianguji.com/book/JZ001/chapter/1l6pcd59bpn37) 十八斗 and 廂拱 per 單翹重昂平身科 | Expected 6 × 2, measured 6 × 2 |
 | Pass | [Qing 1](https://www.shidianguji.com/book/JZ001/chapter/1l6pcc0ho8sv7) inner column height and ceiling board height × thickness in chi | Expected 21.37 × 0.75 × 0.25, measured 21.37 × 0.75 × 0.25 |
 | Pass | [Qing 28](https://www.shidianguji.com/book/JZ001/chapter/1l6pcd335gumn) 平身科 block length × depth × height in doukou | Expected 3 × 3 × 2, measured 3 × 3 × 2 |
 | Pass | [Qing 28](https://www.shidianguji.com/book/JZ001/chapter/1l6pcd335hjwv) 柱頭科 block length × depth × height in doukou | Expected 4 × 3 × 2, measured 4 × 3 × 2 |
+| Pass | [Qing 22](https://www.shidianguji.com/book/JZ001/chapter/1l6pccxcmrmdr) 抹角梁 length × height × thickness in chi | Expected 7.29 × 1.08 × 0.9, measured 7.29 × 1.08 × 0.9 |
+| Pass | [Qing 22](https://www.shidianguji.com/book/JZ001/chapter/1l6pccxcmrmdr) 交金墩 length × height × thickness in chi | Expected 2.1 × 0.4 × 0.7, measured 2.1 × 0.4 × 0.7 |
+| Pass | [Qing 22](https://www.shidianguji.com/book/JZ001/chapter/1l6pccxcmrmdr) 花梁頭 length × height × thickness in chi | Expected 2.94 × 0.9 × 0.9, measured 2.94 × 0.9 × 0.9 |
 | Pass | [Qing 22](https://www.shidianguji.com/book/JZ001/chapter/1l6pccxcmrmdr) eave post height × diameter in chi | Expected 8 × 0.7, measured 8 × 0.7 |
 | Pass | [Qing 8](https://www.shidianguji.com/book/7483498839458971659/chapter/1kvwjd6a4rodl) eave post height × diameter in chi | Expected 9.6 × 0.84, measured 9.6 × 0.84 |
 | Pass | [Qing 23](https://www.shidianguji.com/zh/book/JZ001/chapter/1l6pccxcnf5e7) long and short beam lengths in chi | Expected 8.71 × 5, measured 8.71 × 5 |
 
-25 checks, 0 failures. Grade 7 follows the stated section dimensions. The Atlas notes a conflicting gloss.
+34 checks, 0 failures. Grade 7 follows the stated section dimensions. The Atlas notes a conflicting gloss.
 
 ## Known gaps outside those checks
 
@@ -97,14 +106,14 @@ Each row counts distinct part names per layer. Labels describe individual claims
 
 | Preset | Documented | Derived | Reconstructed | Illustrative |
 |---|---:|---:|---:|---:|
-| enclosedHexagon | 0 | 6 | 71 | 0 |
-| imperial | 8 | 18 | 61 | 3 |
-| hexagon | 0 | 6 | 64 | 0 |
-| octagon | 0 | 6 | 58 | 0 |
-| mainTower | 8 | 18 | 73 | 8 |
-| pavilion | 0 | 1 | 25 | 3 |
-| square | 8 | 18 | 58 | 3 |
-| residence | 0 | 5 | 33 | 2 |
+| enclosedHexagon | 0 | 6 | 62 | 8 |
+| imperial | 8 | 21 | 60 | 3 |
+| hexagon | 0 | 6 | 55 | 8 |
+| octagon | 0 | 6 | 54 | 3 |
+| mainTower | 8 | 21 | 72 | 8 |
+| pavilion | 0 | 3 | 23 | 3 |
+| square | 8 | 21 | 57 | 3 |
+| residence | 0 | 6 | 32 | 2 |
 | minor | 0 | 2 | 27 | 0 |
 | curved | 0 | 2 | 23 | 0 |
 | front | 0 | 2 | 29 | 0 |
@@ -114,12 +123,12 @@ Each row counts distinct part names per layer. Labels describe individual claims
 | passage | 0 | 2 | 31 | 4 |
 | wing | 0 | 2 | 35 | 4 |
 | gardenWalk | 0 | 3 | 37 | 4 |
-| storehouse | 0 | 1 | 34 | 2 |
+| storehouse | 0 | 2 | 33 | 2 |
 | round | 0 | 4 | 20 | 3 |
-| gateTower | 8 | 17 | 45 | 5 |
-| lookout | 8 | 18 | 64 | 6 |
-| vault | 0 | 1 | 32 | 2 |
-| tower | 8 | 18 | 74 | 8 |
+| gateTower | 8 | 20 | 44 | 5 |
+| lookout | 8 | 21 | 63 | 6 |
+| vault | 0 | 2 | 31 | 2 |
+| tower | 8 | 21 | 73 | 8 |
 
 ## Review queue
 
@@ -152,7 +161,7 @@ Qing part names with reconstructed or illustrative claims, ordered by number of 
 - 三架梁 (14 presets, e.g. imperial, mainTower)
 - 檐桁 (13 presets, e.g. enclosedHexagon, hexagon)
 - 檻牆 (13 presets, e.g. enclosedHexagon, mainTower)
-- 墊板 (12 presets, e.g. enclosedHexagon, hexagon)
+- 平板枋 (12 presets, e.g. enclosedHexagon, imperial)
 - 正心枋 (12 presets, e.g. enclosedHexagon, imperial)
 - 金桁 (12 presets, e.g. enclosedHexagon, hexagon)
 - 金柱 (12 presets, e.g. imperial, mainTower)
@@ -166,9 +175,8 @@ Qing part names with reconstructed or illustrative claims, ordered by number of 
 - 螞蚱頭 (9 presets, e.g. enclosedHexagon, imperial)
 - 撐頭木 (9 presets, e.g. enclosedHexagon, imperial)
 - 桁碗 (9 presets, e.g. enclosedHexagon, imperial)
-- 大額枋 (9 presets, e.g. imperial, mainTower)
-- 平板枋 (9 presets, e.g. imperial, mainTower)
 - 桁 (9 presets, e.g. imperial, mainTower)
+- 墊板 (9 presets, e.g. pavilion, minor)
 - 大斗 (8 presets, e.g. enclosedHexagon, imperial)
 - 單翹 (8 presets, e.g. enclosedHexagon, imperial)
 - 十八斗 (8 presets, e.g. enclosedHexagon, imperial)
@@ -190,7 +198,6 @@ Qing part names with reconstructed or illustrative claims, ordered by number of 
 - 桃尖梁 (6 presets, e.g. imperial, mainTower)
 - 山花 (6 presets, e.g. mainTower, passage)
 - 脊瓜柱 (6 presets, e.g. minor, front)
-- 花梁頭 (5 presets, e.g. enclosedHexagon, hexagon)
 - 金枋 (5 presets, e.g. enclosedHexagon, hexagon)
 - 老角梁 (5 presets, e.g. enclosedHexagon, hexagon)
 - 飛檐椽 (5 presets, e.g. enclosedHexagon, hexagon)
@@ -204,11 +211,11 @@ Qing part names with reconstructed or illustrative claims, ordered by number of 
 - 腰檐角梁 (4 presets, e.g. enclosedHexagon, hexagon)
 - 腰檐 (4 presets, e.g. enclosedHexagon, hexagon)
 - 檐廊 (4 presets, e.g. enclosedHexagon, hexagon)
-- 抹角梁 (4 presets, e.g. enclosedHexagon, hexagon)
-- 交金墩 (4 presets, e.g. enclosedHexagon, hexagon)
 - 仔角梁 (4 presets, e.g. enclosedHexagon, hexagon)
 - 檐柱 (3 presets, e.g. enclosedHexagon, hexagon)
+- 抹角梁 (3 presets, e.g. enclosedHexagon, hexagon)
 - 承梁 (3 presets, e.g. enclosedHexagon, hexagon)
+- 交金墩 (3 presets, e.g. enclosedHexagon, hexagon)
 - 七架梁 (3 presets, e.g. imperial, storehouse)
 - 戧脊 (3 presets, e.g. mainTower, lookout)
 - 廊柱 (3 presets, e.g. passage, wing)
@@ -224,6 +231,7 @@ Qing part names with reconstructed or illustrative claims, ordered by number of 
 - 樓梯 (2 presets, e.g. mainTower, tower)
 - 望柱 (2 presets, e.g. mainTower, tower)
 - 欄杆 (2 presets, e.g. mainTower, tower)
+- 花梁頭 (2 presets, e.g. pavilion, round)
 - 墩台 (2 presets, e.g. gateTower, lookout)
 - 壓頂 (2 presets, e.g. gateTower, lookout)
 - 月梁 (1 presets, e.g. curved)

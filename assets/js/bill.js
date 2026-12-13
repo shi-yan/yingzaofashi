@@ -57,7 +57,7 @@ function billOfMaterials(levels){
   return rows.get(id)
  }
  function add(entry,point,size,mesh,transform,path){
-  const label=size.map(n=>+n.toFixed(5)).join(' × ')
+  const label=size.map(n=>+n.toFixed(5)).join(' × ')+(mesh?.userData?.cut?cutLabel(mesh.userData.cut):'')
   entry.samples.push({point,span:Math.max(...size),label,path,rotation:transform?new T.Quaternion().setFromRotationMatrix(new T.Matrix4().extractRotation(transform)):null})
   if(!entry.variants.has(label))entry.variants.set(label,{size,mesh,transform:transform?.clone()})
   entry.sizes.set(label,(entry.sizes.get(label)||0)+1)

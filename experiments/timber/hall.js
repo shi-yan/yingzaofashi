@@ -23,7 +23,11 @@ function hall(shop,p,study){
  const {storeys=1,gallery=1,enclosure=2,infillSets=1,roofForm=0,roofRise=100,cornerUnits=10}=options
  const {brackets=1,veranda=2,eaveTiers=1,bracketJumps=3}=options
  const reach=3*bracketJumps,delta=brackets?(bracketJumps-3)*2.6:0
- const D=depth/2,ground=10*u,base=ground+(storeys-1)*height,top=base+height,seat=top-(13+delta)*u
+ const D=depth/2,ground=10*u,base=ground+(storeys-1)*height
+ // Vol. 1 measures from the top of the stone base. The reference
+ // bracket height is 2.8 chi at 2.5 cun, excluding the bearing plate.
+ const foot=base+2*u,top=foot+height,seat=top-((brackets?11.2:13)+delta)*u
+ const saddle=seat+(13+delta)*u
  const center=Math.floor(bays.length/2)
  const pyramid=roofForm===2,gable=roofForm>=3
  const bracket=qingBrackets(shop,u,seat,bracketJumps)
@@ -31,23 +35,31 @@ function hall(shop,p,study){
   const at=(a,y,b=0)=>V(a,y,offset+b).applyAxisAngle(V(0,1,0),angle)
   const width=coords.at(-1)-coords[0]
   layer('frame')
-  for(const [y,dep,w,h,c,n] of [[-4,0,4,4,'blue','大額枋'],[-1,0,3,2,'jade','平板枋'],[-6,0,3,.48,'gold','彩畫'],[11+delta,0,2,5,'red','正心枋'],[12+delta,reach,2,2,'red','挑檐枋'],[13+delta,reach,2.4,.45,'gold','彩畫']]){
+  for(const [y,dep,w,h,c,n] of [[11+delta,0,2,5,'red','正心枋'],[12+delta,reach,2,2,'red','挑檐枋'],[13+delta,reach,2.4,.45,'gold','彩畫']]){
    if((!brackets||gable&&angle%Math.PI!==0)&&dep)continue
    box(n,c,...at(0,seat+y*u,dep*u).toArray(),width+2*Math.max(0,dep)*u,h*u,w*u,angle)
   }
   if(brackets&&(!gable||angle%Math.PI===0)){
    box('墊拱板','ox',...at(0,seat+(8.5+delta)*u/2).toArray(),width,(8.5+delta)*u,.52*u,angle)
-   beam('挑檐桁','red',at(-width/2-reach*u,top+1.6*u,reach*u),at(width/2+reach*u,top+1.6*u,reach*u),3.2*u,3.2*u,true)
+   beam('挑檐桁','red',at(-width/2-reach*u,saddle+1.6*u,reach*u),at(width/2+reach*u,saddle+1.6*u,reach*u),3.2*u,3.2*u,true)
   }else box('檐枋','red',...at(0,seat+5.5*u).toArray(),width,11*u,3*u,angle)
   for(let i=0;i<coords.length;i++){
    layer('frame')
    const a=coords[i],edge=!i||i===coords.length-1
    if(i<coords.length-1){
     const mid=(a+coords[i+1])/2, span=coords[i+1]-a
+    // Vol. 1 gives the clear length between posts separately from tenons.
+    const clear=span-6*u,depth=6*u-.2
+    box('平板枋','jade',...at(mid,seat-u).toArray(),span,2*u,3*u,angle)
+    box('大額枋','blue',...at(mid,seat-5*u).toArray(),clear,6*u,depth,angle)
+    if(brackets){
+     box('由額墊板','ox',...at(mid,seat-9*u).toArray(),clear,2*u,u,angle)
+     box('小額枋','jade',...at(mid,seat-12*u).toArray(),clear,4*u,4*u-.2,angle)
+    }
     for(const f of [-.26,0,.26]){
-     const center=at(mid+f*span,seat-4*u,2.02*u)
+     const center=at(mid+f*span,seat-5*u,depth/2+.02*u)
      box('彩畫','deep',...center.toArray(),span*.24,2.7*u,.2*u,angle)
-     box('彩畫','gold',...at(mid+f*span,seat-4*u,2.17*u).toArray(),1.4*u,1.4*u,.18*u,angle).rotateZ(Math.PI/4)
+     box('彩畫','gold',...at(mid+f*span,seat-5*u,depth/2+.17*u).toArray(),1.4*u,1.4*u,.18*u,angle).rotateZ(Math.PI/4)
     }
    }
    if(!edge||!angle||angle===Math.PI){
@@ -144,8 +156,8 @@ function hall(shop,p,study){
   if(brackets&&!gable)bracket(s*A,t*D,Math.atan2(s,t),'角科')
  // Vol. 1, 金柱, 桃尖梁, 老檐枋, 天花墊板. The reference truncates
  // the two rises independently to fen. Additional tiers are an adaptation.
- const support=qingEaves(shop,A,D,top+2*u,eave,gable?1:eaveTiers)
- const tierHeight=support-top-2*u
+ const support=qingEaves(shop,A,D,saddle+2*u,eave,gable?1:eaveTiers)
+ const tierHeight=support-saddle-2*u
  const fen=n=>Math.floor(n*100+1e-7)/100
  const projection=brackets?reach*u:0,slope=.5*roofRise/100
  const postRise=fen((step+projection)*slope)
@@ -172,17 +184,21 @@ function hall(shop,p,study){
    part('老檐墊板','red',innerTop,4*u,u,postD)
   }
  }
+ function innerColumn(x,z){
+  post('柱礎','shade',x,base,z,9*u,2*u)
+  post('金柱','red',x,foot,z,6*u+.2,innerTop-foot)
+ }
  for(const s of signs){
   layer('frame')
   const z=s*(s<0&&veranda===1?D:B)
   const line=[-W,...xs.filter(x=>Math.abs(x)<W-4*u),W]
   if(Math.abs(z)<D){
-   for(const x of line)post('金柱','red',x,base,z,6*u+.2,innerTop-base)
+   for(const x of line)innerColumn(x,z)
    head(line,z,false)
   }
   if(W<A){
    const sideLine=[-B,...zs.filter(z=>Math.abs(z)<B-4*u),B]
-   for(const z of sideLine.slice(1,-1))post('金柱','red',s*W,base,z,6*u+.2,innerTop-base)
+   for(const z of sideLine.slice(1,-1))innerColumn(s*W,z)
    head(sideLine,s*W,true)
   }
   if(enclosure)wall(s,base,enclosure,z,line)
@@ -207,7 +223,7 @@ function hall(shop,p,study){
  function rise(t){
   return step*roofRise/100*slopes.reduce((v,s,i)=>v+s*Math.min(1,Math.max(0,t/step-i)),0)
  }
- const correction=veranda?postRise+4*u-rise(step):0
+ const correction=veranda?postRise+4*u-rise(step)-(saddle-top):0
  const H=t=>support+rise(t)+correction*Math.min(t/step,1)
  // Use the same hip boundary, lift and eave datum as the tiled fields.
  // A recessed enclosure meets the slope inboard of the bracket line.

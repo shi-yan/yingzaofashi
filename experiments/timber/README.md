@@ -1,5 +1,7 @@
 # Qing and Japanese timber studies
 
+See the [Qing gap review](QING-GAPS.md) for reference dimensions, fixes and remaining limits.
+
 Run `node experiments/timber/build.mjs` from the repository to generate two self-contained, orbitable files in `experiments/timber/out/`. Drag to rotate and scroll to zoom. No Studio UI or deployed bundle changes. The build takes the camera, OrbitControls, WebGL renderer and lighting from Studio and uses the existing pavilion materials and grain. Rebuild after editing sources.
 
 Run `node experiments/timber/render.mjs` for screenshots, JSON mesh inventories and GLB exports. This optional check needs playwright-core (tested with the locally installed copy) and Chrome (set CHROME for a different executable). It checks finite dimensions and transforms, column counts, selected span relationships and GLB mesh counts. It does not test structural fit.
@@ -56,7 +58,7 @@ The [masonry section](https://www.shidianguji.com/zh/book/JZ001/chapter/1l6pcdtn
 
 In Atlas, **Explore the joint** opens an independent bracket assembly. Change its position, module or projection and separate the courses. Return to building parts to restore the Studio configuration. The bench uses 1–6 cun in half-cun steps. Compact pavilions size their brackets from the geometry of the opening.
 
-The source labels apply to the dimension or relationship in the note. Documented means a stated rule or dimension. Derived means a calculation using the reference. Reconstructed means an inferred arrangement. Illustrative marks a visual choice. A citation to a family does not verify every timber. The manual gives one representative drawing per family and counts by local bounding size. Equal bounding dimensions can group different cuts.
+The source labels apply to the dimension or relationship in the note. Documented means a stated rule or dimension. Derived means a calculation using the reference. Reconstructed means an inferred arrangement. Illustrative marks a visual choice. A citation to a family does not verify every timber. The manual gives one representative drawing per family and counts by local bounding size. Cut numbers distinguish different local meshes with equal bounding dimensions.
 
 SCAD and STL download the selected local part geometry at the display conversion of 300 mm per chi. SCAD wraps the triangulated surface in a scalable polyhedron. The open-surface warning uses edge counts only. These exports and PDF steps are for study. Neither complete joinery nor fabrication tolerances have been checked.
 
@@ -65,6 +67,7 @@ Run from the project root with Chrome installed. Set CHROME to override its exec
 ```sh
 node assets/scripts/studio-bundle.mjs
 node assets/scripts/bundle.mjs
+node assets/scripts/stage-pages.mjs
 node experiments/timber/check-qing.mjs
 node experiments/timber/check-ui.mjs
 ```

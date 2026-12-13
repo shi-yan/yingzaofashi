@@ -6,10 +6,28 @@ function qing(shop,p,lift,options={}){
  const a=L/2,R=a+eave,b=.94,top=b+h
  const factor=round?Math.sin(turn/2):Math.tan(turn/2)
  const half=a*factor,offset=round?a*Math.cos(turn/2):a
- const u=Math.min(d/7,half/20)
- const bracket=brackets?qingBrackets(shop,u,top+board[1],bracketJumps):null
- const spring=top+board[1]+(brackets?(13.5+(bracketJumps-3)*2.6)*u:0)
- const seat=qingEaves(shop,a,a,spring,eave,eaveTiers,sides,round,'jade')+d/2
+ const u=pavilionUnit({planShape,circlePosts:sides,bayWidth:L})
+ // Use a continuous plate for the reconstructed bracketed option.
+ const plate=brackets?2*u:board[1]
+ const bracket=brackets?qingBrackets(shop,u,top+plate,bracketJumps):null
+ const spring=top+plate+(brackets?(13.5+(bracketJumps-3)*2.6)*u:0)
+ // Keep the underside of the waist roof above the projected purlin.
+ // At its outer edge the lowest sector is the centre, without corner lift.
+ let waist=eave
+ if(brackets&&eaveTiers>1){
+  const reach=(3*bracketJumps+1.6)*u/(round?Math.cos(turn/2):1)
+  const height=run=>1.08*run*.48*Math.max(0,1-reach/(1.28*run))**1.5
+  if(height(waist)<2.85*u){
+   let lo=eave,hi=eave+reach
+   for(let j=0;j<20;j++){
+    const mid=(lo+hi)/2
+    if(height(mid)<2.85*u)lo=mid
+    else hi=mid
+   }
+   waist=hi
+  }
+ }
+ const seat=qingEaves(shop,a,a,spring,waist,eaveTiers,sides,round,'jade')+d/2
  layer('stone')
  for(const [y,w,t,c] of [[.14,1.7,.28,'shade'],[.46,1.62,.36,'stone'],[.7,1.68,.12,'light']]){
   if(sides===4&&!round)box('台明',c,0,y,0,L*w,t,L*w)
@@ -29,18 +47,27 @@ function qing(shop,p,lift,options={}){
   for(const y of [b,top-d*1.5])post('柱箍','ox',x,y,z,d*1.04,.1)
   const bar=(n,c,y,w,t,depth,o=offset)=>box(n,c,...P(0,y,o).toArray(),w,t,depth,angle)
   bar('檐枋','blue',top-d/2,2*half+d,tie[1],tie[2])
-  if(round)sweep('圓枋','jade',samples(14,t=>field(a*(2*t-1),top+board[1]/2,a)),board[1]/2)
-  else bar('墊板','jade',top+board[1]/2,2*half-d*.8,board[1],board[2])
+  if(brackets)bar('平板枋','jade',top+plate/2,2*half,plate,Math.max(3*u,d*.72))
+  else if(round)sweep('圓枋','jade',samples(14,t=>field(a*(2*t-1),top+plate/2,a)),plate/2)
+  else bar('墊板','jade',top+plate/2,2*half-corner[2],plate,board[2])
   for(const y of [top-.94*d,top-.06*d])bar('彩畫','gold',y,2*half,.045,d-.15)
   for(const s of signs){
    const pos=P(s*half*.52,top-d/2,offset+d*.37)
    box('彩畫','deep',...pos.toArray(),half*.46,d*.66,.06,angle)
    box('彩畫','gold',...P(s*half*.52,top-d/2,offset+d*.39).toArray(),.25,.25,.07,angle).rotateZ(Math.PI/4)
   }
-  box('花梁頭','blue',x,top+board[1]/2,z,...corner,angle+turn/2)
+  if(!brackets){
+   // Vol. 22 uses the diagonal stock length. Vol. 23 uses three diameters.
+   // Rotate local X onto the radial bisector. The shaped ends are inferred.
+   const halfLength=(round?3*d:corner[0])/2,H=corner[1],w=corner[2]
+   const end=[[w/2,0],[halfLength*.62,H*.22],[halfLength*.78,H*.22],
+    [halfLength*.85,H*.54],[halfLength,H*.72],[halfLength,H]]
+   shop.outline('花梁頭','blue',[...end.slice().reverse().map(([x,y])=>[-x,y]),...end],
+    w,x,top+plate-H,z,angle+turn/2-Math.PI/2)
+  }
   if(bracket){
-   const opening=spring-top-board[1]-5*u
-   bar('墊拱板','ox',top+board[1]+opening/2,2*half,opening,u)
+   const opening=spring-top-plate-5*u
+   bar('墊拱板','ox',top+plate+opening/2,2*half,opening,u)
    bar('正心枋','red',spring-2.5*u,2*half,5*u,2*u)
    const reach=3*bracketJumps*u,radius=offset+reach,run=radius*Math.tan(turn/2)
    bar('挑檐枋','red',spring-1.5*u,2*run,2*u,2*u,radius)
@@ -88,14 +115,27 @@ function qing(shop,p,lift,options={}){
   }
   // Seat the diagonal below the purlin centre. Its outer corners extend
   // into the descending pitch. Keep the bearing and king post on its top.
-  const tieSeat=seat-.32*d,tieTop=tieSeat+(d+.2)*.6
+  const square=planShape===0
+  const tieH=(d+.2)*1.2
+  const padH=L/8+Math.floor(d*100/3)/100-tieH
+  const tieTop=square?seat+L/8-d/2-padH:seat-.32*d+tieH/2
+  const tieSeat=tieTop-tieH/2
   const other=field(0,tieSeat,a),support=other.clone().applyAxisAngle(V(0,1,0),turn)
-  if(!round)beam('抹角梁','ox',support,other,d+.2,(d+.2)*1.2)
+  if(square){
+   // Vol. 22 nominal diagonal, including the purlin allowance. The
+   // bevels at the two ends are inferred to clear the roof slope.
+   const halfLen=Math.floor((a+.3*d)*1.4*100+1e-6)/200
+   const centre=field(a/2,tieTop-tieH,a/2)
+   shop.outline('抹角梁','ox',[[-halfLen,0],[halfLen,0],[halfLen,tieH*.65],
+    [halfLen-d,tieH],[d-halfLen,tieH],[-halfLen,tieH*.65]],
+    d+.2,...centre.toArray(),angle+turn/2)
+  }else if(!round)beam('抹角梁','ox',support,other,d+.2,tieH)
   if(!round&&sides!==4)beam('承梁','ox',support.clone().lerp(other,.5),field(a/2,tieSeat,a/2),d,d)
   bar('金枋','jade',seat+L/8-d*.77,half,d-.2,d-.4,offset/2)
   // The diagonal tie carries a short bearing under each inner purlin crossing.
   const bearing=seat+L/8-d/2,foot=tieTop
-  if(!round)post('交金墩','wood',...field(a/2,foot,a/2).toArray(),d,bearing-foot,'cube')
+  if(square)box('交金墩','wood',...field(a/2,foot+padH/2,a/2).toArray(),3*d,padH,d,angle+turn/2)
+  else if(!round)post('交金墩','wood',...field(a/2,foot,a/2).toArray(),d,bearing-foot,'cube')
   if(!enclosure&&p.railing&&(i||p.railing===2)){
    const runs=i?[[-half,half]]:[[-half,-half*.48],[half*.48,half]]
    for(const [left,right] of runs){

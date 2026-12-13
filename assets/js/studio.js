@@ -28,7 +28,7 @@ function loadSettings(){
  if(model&&!modelEnabled(model))return
  if(modelEnabled(model))Object.assign(cfg,initialDesign(model))
  // Older shared URLs sometimes specify only a subset of the parameters.
- if(cfg.model==='song'&&[...q.keys()].some(k=>k!=='model'&&k!=='sectionView'&&k!=='landscape'&&k!=='treeSeed'&&k!=='postJoint'&&k!=='finish'&&k!=='paintRule'&&k!=='tone'))Object.assign(cfg,{walls:'lattice',floors:1,viewMode:'ortho',porch:'none'})
+ if(!model&&cfg.model==='song'&&[...q.keys()].some(k=>k!=='model'&&k!=='sectionView'&&k!=='landscape'&&k!=='treeSeed'&&k!=='postJoint'&&k!=='finish'&&k!=='paintRule'&&k!=='tone'))Object.assign(cfg,{walls:'lattice',floors:1,porch:'none'})
  if(q.has('shape')&&!q.has('roof'))Object.assign(cfg,{roof:'hip',walls:'open'})
  readParameters(q,cfg)
 }
@@ -683,13 +683,16 @@ performance.mark('studio:submitted')
 requestAnimationFrame(()=>requestAnimationFrame(()=>viewerStartup('ready')))
 function show(title,content){$('dialog h2').textContent=title;$('#body').innerHTML=content;$('dialog').showModal();$('dialog').scrollTop=0}
 $('#close').onclick=()=>$('dialog').close()
-function unitGuide(grade){
+function unitGuide(c){
+ const {grade}=c
+ const song=c.model==='song',pavilion=!song&&compactQing(c)
+ const moduleSize=song||c.frameRule||(pavilion&&!c.brackets)?null:pavilion?+pavilionUnit(c).toFixed(7):c.doukou/10
  const fen=fenInCun(grade)
  const row=(en,zh,chi)=>{
   const [,metric,imperial]=dimensions(chi)
   return `<tr><th scope="row"><span lang="en">${en}</span><br><span lang="zh-Hant">${zh}</span></th><td>${metric}</td><td>${imperial}</td></tr>`
  }
- return `<h3 lang="en">Traditional units<br><span lang="zh-Hant">傳統尺度</span></h3>
+ return `<h3 lang="en">Traditional units · <span lang="zh-Hant">傳統尺度</span></h3>
 <p lang="en">The studio uses an illustrative scale of 30 cm per chi (Chinese foot). A span of 10 chi is 3 m, or about 9.84 ft. One chi contains 10 cun (Chinese inches). Each cun divides into 10 ordinary fen.</p>
 <p lang="zh-Hant">本模型以一尺約合 30 公分作示意換算。十尺合 3 公尺，約為 9.84 英尺。一尺為十寸，一寸為十分。</p>
 <table class="units">
@@ -698,26 +701,55 @@ function unitGuide(grade){
 ${row('Chi','尺',1)}
 ${row('Cun','寸',.1)}
 ${row('Ordinary fen','分（長度）',.01)}
-${row('Modular fen','材分',fen/10)}
+${song?row('Modular fen','材分',fen/10):moduleSize?row('Doukou','斗口',moduleSize):''}
 </tbody></table>
+${song?`
 <p lang="en">For timber, <a href="https://zh.wikisource.org/wiki/營造法式/第四卷" target="_blank">Volume 4</a> uses a different fen. A standard timber section measures 15 modular fen by 10. At your selected grade (${grade}), one modular fen equals ${fen} cun. Changing the grade changes the timber sizes.</p>
-<p lang="zh-Hant">《營造法式》卷四以材分定構件尺寸。每材廣十五分，厚十分。按目前所選的第${'一二三四五六七八'[grade-1]}等材，一材分合 ${fen} 寸。更改材等，構件尺寸也會隨之改變。</p>`
+<p lang="zh-Hant">《營造法式》卷四以材分定構件尺寸。每材廣十五分，厚十分。按目前所選的第${'一二三四五六七八'[grade-1]}等材，一材分合 ${fen} 寸。更改材等，構件尺寸也會隨之改變。</p>`:moduleSize?`
+<p lang="en">One doukou, the module used to size this bracket set, measures ${+(moduleSize*10).toFixed(6)} cun. ${pavilion?'The pavilion derives it from the span and plan geometry.':'Adjust the module to resize the brackets and column grid.'}</p>
+<p lang="zh-Hant">本組斗科以斗口定尺寸，一斗口合 ${+(moduleSize*10).toFixed(6)} 寸。${pavilion?'亭子的斗口依面闊與平面形狀推算。':'調整斗口可改變斗科與柱網尺寸。'}</p>`:''}`
 }
-$('#info').onclick=()=>building.parts?show(designName(cfg),studyNotes(cfg.model)):show('Model notes\n模型說明',`
-<div class="model-notes">
-<p>彩畫紋樣及色值為推定。 五彩遍裝 uses the beam and bracket border widths and ground-colour pairings in <a target="_blank" rel="noopener" href="https://zh.wikisource.org/zh-hant/營造法式/第十四卷">卷十四 · 彩畫作</a>. Flowers, end treatments and RGB colours are interpretations. Borders follow the projected face bounds.</p>
-<p lang="en">Traditional Chinese timber buildings can look intricate, yet many of their parts fit together like LEGO bricks. In the <em>Yingzao Fashi</em> (營造法式, <em>Treatise on Architectural Methods</em>), published in 1103 during the Song dynasty, Li Jie (李誡) described how to size, shape, and assemble these standardized timber parts. This project brings those rules into 3D. Timber Atlas is a digital library of individual components. Pavilion Studio is a parametric building model you can adjust and pull apart to see how the pieces fit together.</p>
-<p lang="zh-Hant">中國傳統木構建築看似繁複，許多構件卻像樂高積木一樣，依照統一的規格彼此組合。北宋李誡所著的《營造法式》於 1103 年刊行，記載了木構件的尺寸、形制與組裝方法。本計畫將這些規則轉化為三維模型。您可以在「構件圖錄」中逐件查看數位化的木構件，也可以在「樓閣工坊」中調整建築參數，逐層拆解模型，觀察各構件如何相互配合。</p>
-<p lang="en">This timber building is a design study. Spans, supports, joints and loads have not been validated for construction.</p>
-<p lang="zh-Hant">本模型供設計研究使用。跨度、支承、接合與荷載均未經施工驗證。</p>
-${unitGuide(cfg.grade)}
-<h3 lang="en">Focus on dougong<br><span lang="zh-Hant">聚焦斗栱</span></h3>
+function aboutSources(){
+ const ref=id=>{
+  const {name,url}=qingSource(id)
+  return `<a target="_blank" rel="noopener" href="${url}">${name}</a>`
+ }
+ const song=n=>`<a target="_blank" rel="noopener" href="https://zh.wikisource.org/wiki/營造法式/第${n}卷">卷${n}</a>`
+ return `<h3>Sources and references · 文獻與參考</h3>
+<p><strong>Song · 北宋</strong>　李誡《營造法式》 (1103)</p>
+<ul>
+<li>Timber framing · 大木作　${song('四')} · ${song('五')}</li>
+<li>Windows and doors · 小木作　${song('六')} · ${song('七')}</li>
+<li>Plaster and paint · 泥作與彩畫作　${song('十三')} · ${song('十四')}</li>
+</ul>
+<p><strong>Qing · 清</strong>　工部《工程做法》 (1734) · ${ref('index')}</p>
+<details><summary>Chapters and related works · 卷目與相關資料</summary>
+${[['Halls and gates · 殿宇與門','hall','eight','gate','corner'],['Pavilions · 亭','square','round','museum'],['Minor works · 小式','four','five','six','seven'],['Brackets · 斗科','bay','post','joint'],['Walls and finishes · 牆體與彩畫','wall','paint','court','courtPaint']].map(([label,...ids])=>`<p><strong>${label}</strong><br>${ids.map(ref).join(' · ')}</p>`).join('')}
+</details>`
+}
+function qingModelNotes(c){
+ return `<p lang="en">The model adapts worked examples from volumes 1, 8 and 21–29. You can combine grids, roofs and enclosures beyond those examples. Measurements show the outer dimensions of the modeled pieces, including any projecting ends.</p>
+<p lang="zh-Hant">模型取材自卷一、卷八及卷二十一至二十九。柱網、屋頂與圍護可自由搭配，部分組合超出原書所載。標註尺寸取構件外廓，包含伸出部分。</p>
+${qingBasis(c)?`<p>${qingBasis(c)}</p>`:''}
+<details><summary>Frame and assembly · 構架與安裝</summary>
+<p lang="en">Follow a column up to the bracket set. The assembly guide separates arms and blocks into smaller steps so you can see their bearing surfaces. Volume 29 groups the work into courses. Joint profiles and the animation sequence include reconstructions.</p>
+<p lang="zh-Hant">沿柱向上可見斗科。卷二十九按層記述安裝，組裝指南再將各層的栱、斗分步顯示，方便觀察承托面。榫卯形狀與動畫順序部分為推定。</p>
+</details>
+<details><summary>Paint · 彩畫</summary>
+<p lang="en">Volume 59 lists materials for bracket sets by size. The gilded and ink schemes draw on those schedules and the court manual’s beam decoration. Motif placement and screen colours are interpretations.</p>
+<p lang="zh-Hant">卷五十九按斗科尺寸列出彩畫用料。金琢墨與煙琢墨配色參考這些用料及《內庭工程做法》的梁枋彩畫。紋樣位置與螢幕色值為推定。</p>
+</details>`
+}
+function songModelNotes(){
+ return `<details><summary>Focus on dougong · <span lang="zh-Hant">聚焦斗栱</span></summary>
 <p lang="en">Study the first-floor corner and its neighboring bracket set. Separate the courses to see how the arms, blocks and beams meet. Where a plan has only corner sets, this view adds an illustrative midspan set. The beams are cut short for viewing. Zoom out to see the whole post.</p>
 <p lang="zh-Hant">聚焦首層角柱及相鄰兩組鋪作。拖曳拆解滑桿，逐層查看枓、栱、昂及橫材。若原佈局僅有轉角鋪作，則在跨中增設一組示意鋪作。梁端為便於觀察而截短，縮小視圖即可看到整根柱。</p>
-<h3 lang="en">Proportions from the atlas<br><span lang="zh-Hant">構件比例</span></h3>
+</details>
+<details><summary>Proportions from the atlas · <span lang="zh-Hant">構件比例</span></summary>
 <p lang="en">Grade sets the size of a modular fen. Each <a href="${atlas}#hall-post" target="_blank">Hall column</a> is 36 fen across. Ground-floor columns use a <a href="${atlas}#base" target="_blank">Foot pad</a>. See also the <a href="${atlas}#dougong" target="_blank">Bracket core</a>. These use the atlas STL meshes. Column length follows your height setting.</p>
 <p lang="zh-Hant">材等決定每一材分的長度。殿閣柱徑為三十六材分，柱長依所設柱高調整。底層柱下設櫍。柱、柱下櫍與斗栱均採用圖錄中的 STL 模型。</p>
-<h3 lang="en">From bracket to roof<br><span lang="zh-Hant">從鋪作到屋頂</span></h3>
+</details>
+<details><summary>From bracket to roof · <span lang="zh-Hant">從鋪作到屋頂</span></summary>
 <p lang="en"><a href="https://zh.wikisource.org/wiki/營造法式/第四卷#:~:text=自四鋪作至八鋪作" target="_blank">Volume 4 · Bracket sequence</a> places the transverse arm (令栱) beneath the <a href="${atlas}#eave" target="_blank">Eaves beam</a>. Here each jump adds 30 modular fen, the stated upper limit. Corner sets use the <a href="${atlas}#lu-corner" target="_blank">角柱櫨枓 · 36-fen corner block</a> and extend diagonally. Extra sets fit between columns where spacing permits.</p>
 <p lang="zh-Hant">卷四〈總鋪作次序〉記令栱承托橑檐方。模型每跳出三十材分，取書中所列上限。轉角鋪作以三十六材分見方的角柱櫨枓承托，沿對角線出跳。柱間空間足夠時加設補間鋪作。</p>
 <p lang="en"><a href="https://zh.wikisource.org/wiki/營造法式/第五卷#:~:text=造檐之製" target="_blank">Volume 5 · Eaves</a> measures overhang from the beam center. The default 3.5 chi corresponds to a 3-cun rafter. Other extensions are exploratory. The eave here omits additional fly rafters.</p>
@@ -730,7 +762,8 @@ ${unitGuide(cfg.grade)}
 <p lang="zh-Hant">卷五記闌額入柱，卷七記壁版入槽。廊內額上封閉方式及先立架、後封壁的演示次序為模型推定。</p>
 <p lang="en"><a href="https://www.youtube.com/watch?v=aD90WXdgFxU&amp;t=250s" target="_blank">Assembly demonstration · 4:10</a> shows a horizontal member resting on paired blocks.</p>
 <p lang="zh-Hant">組裝示範影片在 4 分 10 秒處展示橫材如何架在一對枓上。</p>
-<h3 lang="en">Floors and enclosure<br><span lang="zh-Hant">樓層與圍護</span></h3>
+</details>
+<details><summary>Floors and enclosure · <span lang="zh-Hant">樓層與圍護</span></summary>
 <p lang="en">Volume 4 calls for boards (雁翅版) around the platform edge. It leaves the enclosure behind the brackets unspecified. Bracket infill adapts the timber and plaster treatments above to this space. Choose Open to inspect the post feet.</p>
 <p lang="zh-Hant">卷四記「四周安雁翅版」，未明言平坐鋪作間須全部封閉。模型借用卷七、卷十三的栱眼壁做法，在鋪作後方設木版或泥面隔壁。選「敞開」可查看柱腳。</p>
 <p lang="en"><a href="https://zh.wikisource.org/wiki/營造法式/第四卷#平坐" target="_blank">Volume 4 · Platforms</a> specifies one or two fewer outward bracket steps for the platform than for the building above. The model uses one platform step for two or three eaves steps, and a flush frame for one. The setback is a design choice measured as a percentage of half the shorter ground-floor span on each side, capped for clearance. Balconies enable upper doors. <a href="https://zh.wikisource.org/wiki/營造法式/第五卷#:~:text=纏腰" target="_blank">Volume 5 · Roof rise</a> gives a half-run rise for intermediate eaves (纏腰), applied to the intermediate roofs separately from the top tiers.</p>
@@ -741,25 +774,46 @@ ${unitGuide(cfg.grade)}
 <p lang="zh-Hant">卷六〈窗〉載破子欞窗下檻離地三至四尺，窗頂與門頂齊平。較矮的洞口與側面用版欞窗，後方高窗用睒電窗。開間對稱配置、窗寬、豎向重複及欞條間距由模型設定。隨機更換後，網址會記錄新配置。</p>
 <p lang="en">Upper posts use timber joints. A forked corner (叉柱造) rests on one block. A wrapped corner (纏柱造) has three blocks outside a mortised <a href="${atlas}#foot" target="_blank">post-foot sill (柱腳方)</a> measuring 45 × 30 modular fen. The fork and tenon cuts, spacing, interior seats and polygon corners are interpretations. The platform arms simplify the recommended double-arm arrangement. Use Separate to inspect the hidden feet.</p>
 <p lang="zh-Hant">上層柱腳依<a href="https://zh.wikisource.org/wiki/營造法式/第四卷#平坐" target="_blank">卷四 · 平坐</a>分為叉柱造及纏柱造。叉柱造每角一櫨枓，纏柱造每角三櫨枓，內側柱腳方廣三材、厚二材，上開柱腳卯。開叉及榫卯深度、附角枓間距、內柱承座與多角形轉角均為示意。平坐鋪作簡化了原書所述的重栱做法。拖曳拆解滑桿可查看柱腳。</p>
-<h3 lang="en">Roof form<br><span lang="zh-Hant">屋頂形式</span></h3>
+</details>
+<details><summary>Roof form · <span lang="zh-Hant">屋頂形式</span></summary>
 <p lang="en">The <a href="https://zh.wikisource.org/wiki/營造法式/第五卷#陽馬" target="_blank">Song text</a> calls the hip-and-gable form 廈兩頭造 or 九脊殿. The upper end is vertical above a sloping skirt. The gable setback and decoration here are illustrative.</p>
 <p lang="zh-Hant">卷五〈陽馬〉稱歇山頂為廈兩頭造或九脊殿。山面上部直立，下部為斜坡。模型的收山與裝飾均為示意。</p>
-<h3 lang="en">Landscape<br><span lang="zh-Hant">景觀</span></h3>
+</details>
+<details><summary>Landscape · <span lang="zh-Hant">景觀</span></summary>
 <p lang="en">Trees are generated by <a href="https://github.com/dgreenheck/ez-tree" target="_blank">EZ Tree</a>. Shuffle trees to mix pine, oak, aspen and ash. The URL saves the tree seed. Trees are hidden in corner and separated views and excluded from GLB exports.</p>
 <p lang="zh-Hant">樹木由 EZ Tree 即時生成，可隨機搭配松、橡、山楊與梣樹。網址會記錄隨機種子，方便分享。聚焦轉角或拆解時隱藏樹木，匯出 GLB 時也會略去。</p>
-<h3 lang="en">Design choices<br><span lang="zh-Hant">設計取捨</span></h3>
+</details>
+<details><summary>Design choices · <span lang="zh-Hant">設計取捨</span></summary>
 <p lang="en">The optional gallery adds an outer bearing line beyond the wall posts. Width and depth still measure between the original column lines. The terrace adds 2.25 chi on each side. The inner polygon follows a 52% radius. Bay counts are per edge. A full rectangular grid needs at least two bays each way.</p>
 <p lang="zh-Hant">外廊沿牆外增設柱列，廊深從牆柱中心量至廊柱中心。面闊與進深仍以原柱列為準。臺基每側外擴二尺二寸五分。多角形內圈半徑為外圈的 52%，開間數按每邊計。矩形滿柱網的兩個方向均至少需兩間。</p>
 <p lang="en">Roof tiers mean stacked eaves. Each upper ring uses 68% of the previous short radius. Pitch sets rise divided by horizontal run. The single rectangular roof can use the eight-span 舉折 rule with ridge rise equal to one third of the distance between the eaves beams. Its eaves extend the lowest slope. Free curves, corner lift, posts and hip transitions are interpretations. See the <a href="${atlas}#roof-4" target="_blank">Roof profile</a> for the textual rule.</p>
 <p lang="zh-Hant">屋頂層數指重檐層數。每層短半徑為下一層的 68%。坡度為舉高與水平距離之比。矩形單檐可採八架椽舉折法，脊高取兩橑檐方間距的三分之一，檐部沿最低一段坡度延伸。自由曲線、起翹、立柱及轉角過渡為模型推定。詳見圖錄〈舉折〉。</p>
 <p lang="en">Stonework, lintels, railings, tile courses, purlins, upper supports and ornament are generated illustrations. Bracket orientation at corners is simplified. The separation slider is an inspection aid.</p>
 <p lang="zh-Hant">石作、闌額、鉤闌、瓦壟、槫、上層支承及裝飾均為示意。轉角鋪作方向經簡化，拆解滑桿僅供觀察構件。</p>
-<h3 lang="en">Credits<br><span lang="zh-Hant">著作權</span></h3>
+</details>
+<details><summary>Paint · 彩畫</summary>
+<p lang="en">For five-colour painting (五彩遍裝), Volume 14 gives border widths for beams and brackets and pairs border colours with background colours. The model fits the borders to each projected face. Flowers, end treatments and screen colours are interpretations.</p>
+<p lang="zh-Hant">五彩遍裝依卷十四〈彩畫作〉所載的梁栱緣道寬度與地色配搭繪製。邊框按構件投影面的範圍調整。花紋、端部處理與螢幕色值為推定。</p>
+</details>`
+}
+$('#info').onclick=()=>show('About · 關於',`
+<div class="model-notes">
+<p lang="en">Pavilion Studio lets you build and take apart traditional Chinese timber buildings. Change the span or roof, then step through the assembly to see how the pieces meet. Open <a href="${atlas}" target="_blank" rel="noopener">Timber Atlas</a> to inspect and measure individual parts.</p>
+<p lang="zh-Hant">在「樓閣工坊」裡，您可以搭建與拆解中國傳統木構建築。改變面闊或屋頂，再逐步組裝，看看構件如何銜接。開啟「構件圖錄」可逐件查看與量測。</p>
+<h3>Why this project · 緣起</h3>
+<p lang="en">How does a change in one bracket affect the roof above it? This project began as a way to learn traditional architecture by turning the measurements in historical manuals into working 3D models.</p>
+<p lang="zh-Hant">改變一組斗栱的尺寸，會如何影響上方的屋頂？這個計畫源於對傳統建築的興趣，透過把古籍記載的尺寸轉化為可調整的三維模型，探索構件之間的關係。</p>
+${unitGuide(cfg)}
+${aboutSources()}
+<h3>Model notes · 模型說明</h3>
+<strong>${designName(cfg)}</strong>
+${cfg.model==='qing'?qingModelNotes(cfg):songModelNotes()}
+<h3>Limitations and feedback · 限制與回饋</h3>
+<p lang="en">These models are for study. Spans, supports, joints and loads have not been validated for construction. If you spot a historical or modeling error, please share it on <a href="https://github.com/shi-yan/yingzaofashi/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.</p>
+<p lang="zh-Hant">模型供學習研究使用。跨度、支承、接合與荷載均未經施工驗證。若發現史實或模型有誤，歡迎到 GitHub 討論區指正。</p>
+<h3 lang="en">Credits · <span lang="zh-Hant">著作權</span></h3>
 <p lang="en">Original architectural models, drawings and documentation © shi-yan and contributors · <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a></p>
 <p lang="zh-Hant">原創建築模型、圖樣與說明 © shi-yan 及貢獻者，採用 CC BY-NC-SA 4.0 授權。</p>
-<h3 lang="en">Disclaimer and feedback<br><span lang="zh-Hant">免責聲明與意見回饋</span></h3>
-<p lang="en">I'm not an architecture expert. There are almost certainly still historical inaccuracies and modeling mistakes. I'm treating this as a hobby project and a way to learn about traditional Chinese architecture, and I would love to hear from anyone who knows more about the subject. If you spot an error, please let me know on <a href="https://github.com/shi-yan/yingzaofashi/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.</p>
-<p lang="zh-Hant">我並非建築專家，這裡的史實與模型幾乎肯定還有錯漏。我出於興趣做了這個專案，也藉此學習中國傳統建築。很期待向熟悉這個領域的朋友請教。如果您發現錯誤，歡迎到 <a href="https://github.com/shi-yan/yingzaofashi/discussions" target="_blank" rel="noopener">GitHub 討論區</a>告訴我。</p>
 </div>`)
 function download(blob,name){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000)

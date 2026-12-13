@@ -71,6 +71,14 @@ for(const id of Object.keys(q.qingPresets)){
  const find=(name,group)=>data.inventory.find(m=>m.name===name&&(!group||m.parent.name===group))
  const size=(name,axis,group)=>find(name,group)?.userData.dimensions[axis]??NaN
  if(id==='imperial'){
+  measure(link('hall','Qing 1')+' clear eave shaft height × diameter in chi',[size('檐柱',1),size('檐柱',0)],[14.2,1.5])
+  for(const [name,length,h,d] of [['大額枋',17.75,1.5,1.3],['小額枋',17.75,1,.8],['由額墊板',17.75,.5,.25],['平板枋',19.25,.5,.75]]){
+   const centre=data.inventory.find(m=>m.name===name&&Math.abs(m.position.x)<1e-6&&m.position.z>0)
+   measure(link('hall','Qing 1')+' central bay '+name+' in chi',centre?.userData.dimensions||[],[length,h,d])
+  }
+  const bay=data.groups.平身科.children
+  const count=name=>bay.filter(m=>m.name===name).length
+  measure(link('joint','Qing 29')+' 十八斗 and 廂拱 per 單翹重昂平身科',[count('十八斗')/count('大斗'),count('廂拱')/count('大斗')],[6,2])
   measure(link('hall','Qing 1')+' inner column height and ceiling board height × thickness in chi',
    [size('金柱',1),size('天花墊板',1),size('天花墊板',2)],[21.37,.75,.25])
   for(const [group,ref,w] of [['平身科','bay',3],['柱頭科','post',4]])
@@ -78,6 +86,10 @@ for(const id of Object.keys(q.qingPresets)){
     [0,2,1].map(i=>size('大斗',i,group)*10/cfg.doukou),[w,3,2])
  }
  if(id==='eight')measure(link('eight','Qing 8')+' eave post height × diameter in chi',[size('檐柱',1),size('檐柱',0)],[9.6,.84])
+ if(id==='pavilion'){
+  for(const [name,dims] of [['抹角梁',[7.29,1.08,.9]],['交金墩',[2.1,.4,.7]],['花梁頭',[2.94,.9,.9]]])
+   measure(link('square','Qing 22')+' '+name+' length × height × thickness in chi',find(name)?.userData.dimensions||[],dims)
+ }
  if(id==='pavilion')measure(link('square','Qing 22')+' eave post height × diameter in chi',[size('檐柱',1),size('檐柱',0)],[8,.7])
  if(id==='round')measure(link('round','Qing 23')+' long and short beam lengths in chi',[size('扒梁',0),size('井口扒梁',1)],[8.71,5])
 }

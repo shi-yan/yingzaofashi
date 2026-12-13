@@ -52,8 +52,8 @@ function openCollection(model,params=new URLSearchParams()){
  const lookup=new Map(studyItems.map(i=>[i.id,i]))
  for(const m of data.inventory){
   const item=lookup.get(m.name)
-  const dims=m.userData.dimensions.map(n=>+n.toFixed(5)),key=dims.join(' × ')
-  if(!item.variants.has(key))item.variants.set(key,{dims,geo:m.geometry,scale:m.scale,count:0,group:m.parent.name})
+  const dims=m.userData.dimensions.map(n=>+n.toFixed(5)),key=dims.join(' × ')+cutLabel(m.userData.cut)
+  if(!item.variants.has(key))item.variants.set(key,{key,cut:m.userData.cut,dims,geo:m.geometry,scale:m.scale,count:0,group:m.parent.name})
   item.variants.get(key).count++
  }
  const featured={hall:'單翹',qing:compactQing(studyConfig)?'由戧':'單翹',nagare:'虹梁',shoin:'障子',wayo:'肘木',minka:'扠首'}
@@ -62,7 +62,7 @@ function openCollection(model,params=new URLSearchParams()){
 }
 function chooseStudy(item,key){
  const variant=item.variants.get(key)||item.variants.values().next().value
- item.key=variant.dims.join(' × ')
+ item.key=variant.key||variant.dims.join(' × ')
  item.dims=[variant.dims[0],variant.dims[2],variant.dims[1]]
  item.variant=variant
  studyGroup=item.group
@@ -117,7 +117,7 @@ function studyDetails(){
  ref+(current.assembly?'<p>Modelled assembly · Select a part in the sidebar for individual SCAD and STL files.</p>':current.closed?'':'<p>Open surface mesh · Visualization only.</p>')+
  '<p>試作 · '+designName(studyConfig)+' · Model bounds, including separate surface and trim pieces. 1 '+studyUnit(m)+' ≈ 30 cm.</p>'
  const selector=$('#studySize')
- for(const [key,v] of current.variants)selector.add(new Option(key+'  × '+v.count,key))
+ for(const [key,v] of current.variants)selector.add(new Option(key+(v.cut>1?' '+v.group:'')+'  × '+v.count,key))
  selector.value=current.key
  selector.onchange=()=>chooseStudy(current,selector.value)
 }
@@ -126,10 +126,15 @@ function studyDetails(){
 // switching to the bracket bench or following the link back to Studio.
 function bracketBench(params){
  const kind=['平身科','柱頭科','角科'].find(k=>k===params.get('joint'))||'平身科'
- const grade=Math.min(6,Math.max(1,Math.round(2*Number(params.get('gradeCun')||studyConfig.doukou))/2||2.5))
+ const actual=compactQing(studyConfig)?+(10*pavilionUnit(studyConfig)).toFixed(6):studyConfig.doukou
+ const grades=Array.from({length:11},(_,i)=>1+i/2)
+ if(!grades.includes(actual))grades.push(actual)
+ const requested=Number(params.get('gradeCun'))
+ const grade=grades.includes(requested)?requested:actual
  const jumps=Math.max(1,Math.min(4,Math.round(Number(params.get('jumpsQ'))||studyConfig.bracketJumps)))
  const data=workshop()
- qingBrackets(data,grade/10,0,jumps)(0,0,kind==='角科'?Math.PI/4:0,kind)
+ qingBrackets(data,grade/10,0,jumps)(0,0,kind==='角科'?Math.PI/4:0,kind,compactQing(studyConfig)?Math.PI/[4,6,8,studyConfig.circlePosts][studyConfig.planShape]:Math.PI/4)
+ classifyCuts(data.inventory)
  const box=new T.Box3().setFromObject(data.root),center=box.getCenter(V()),size=box.getSize(V())
  const verts=[]
  for(const m of data.inventory){
@@ -148,7 +153,7 @@ function bracketBench(params){
  controls.replaceChildren()
  for(const [key,options,value,title] of [
   ['joint',['平身科','柱頭科','角科'],kind,'Position'],
-  ['gradeCun',Array.from({length:11},(_,i)=>1+i/2),grade,'Doukou'],
+  ['gradeCun',grades,grade,'Doukou'],
   ['jumpsQ',[1,2,3,4],jumps,'Courses']]){
   const el=document.createElement('select')
   el.setAttribute('aria-label',title)

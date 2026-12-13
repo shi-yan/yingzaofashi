@@ -363,6 +363,8 @@ function qingSteps(levels){
  named('金柱','金柱 · Inner posts','立起內圈較高的柱。','Stand the inner posts inside the eave line.')
  named('穿插枋 抱頭梁','穿插枋與梁 · Through ties','以橫材連接柱架。','Fit the transverse members into the post frame.')
  named('垂蓮柱 蓮瓣','垂蓮柱 · Hanging posts','從穿插枋懸下垂蓮柱。','Suspend the carved posts from the through ties.')
+ named('小額枋','小額枋 · Lower architraves','在相鄰檐柱之間架設小額枋。','Fit the lower architraves between adjacent eave posts.')
+ named('由額墊板','由額墊板 · Packing boards','在大小額枋之間裝入墊板。','Set the packing board between the two architraves.')
  named('大額枋 檐枋 圓枋 脊額枋','額枋 · Column ties','沿柱列連接柱頭。','Join the post heads along each side.')
  named('天花枋 天花墊板','天花枋 · Ceiling ties','在內柱間安放天花枋及墊板。','Fit the ceiling ties and packing boards between the inner posts.')
  named('老檐枋 老檐墊板','老檐枋 · Inner eave ties','沿內柱列補齊上部枋板。','Complete the band above the ceiling ties.')
@@ -391,6 +393,8 @@ function qingSteps(levels){
    course(n,'槽升 三才升 十八斗','升斗 · Bearing blocks '+n,'在拱端和出跳處落升斗。','Seat the small blocks on the ends of the arms before adding the next course.')
   }
   course(last,'撐頭木','撐頭木 · Head supports','沿出跳方向安撐頭木。','Set the head supports above the projecting heads.')
+  course(last,'廂拱','後廂拱 · Rear cross arm','在後十八斗上安放廂拱。','Seat the rear cross arm on the block behind the projecting head.')
+  course(last,'三才升','後升 · Rear blocks','在後廂拱兩端安放三才升。','Set a small block at each end of the rear arm.')
   course(last,'桁碗','桁碗 · Purlin saddles','槽口朝上，預備承接挑檐桁。','Turn the curved seats up to receive the projecting purlin.')
  }
  named('墊拱板','墊拱板 · Bracket infill','在斗科之間補入墊拱板。','Fill the intervals between bracket sets.')

@@ -177,6 +177,11 @@ for(let cun=1;cun<=6;cun+=.5)for(const kind of ['柱頭科','平身科','角科'
  assert.equal(arm.position.y,1.2*u)
  assert.ok(shop.inventory.every(m=>Number.isInteger(m.userData.course)))
  assert.equal(shop.inventory.at(-1).userData.course,jumps+2)
+ if(kind==='平身科'&&jumps===3){
+  for(const [name,course] of [['十八斗',4],['廂拱',5]]){
+   assert.ok(shop.inventory.some(m=>m.name===name&&m.position.z<0&&m.userData.course===course))
+  }
+ }
 }
 // Check the default pavilion against the two roof profiles. Check along
 // straight beams too, since a chord can cross the roof between its ends.
@@ -207,6 +212,43 @@ function checkHexagon(data,c){
   }
  }
 }
+// Probe the front lower roof at the actual triangulated surface. Include
+// points along the purlin span, where the corner upturn is absent.
+for(const bracketJumps of [3,4]){
+ const {data}=build('qing',{...qingPresets.enclosedHexagon[1],bayWidth:9,columnRatio:65,eaveRatio:20,cornerLift:1.4,upperSlope:105,bracketJumps})
+ const g=data.inventory.find(m=>m.name==='腰檐').geometry
+ const pos=g.attributes.position,idx=g.index
+ const outer=g.boundingBox.max.z,inner=g.boundingBox.min.z
+ const inside=p=>{
+  const u=(1+p.x/(p.z*Math.tan(Math.PI/6)))*24,v=(p.z-inner)/(outer-inner)*10
+  if(u<0||u>48||v<0)return
+  assert.ok(v<10,'Bearing outside lower roof')
+  const start=6*(Math.min(47,Math.floor(u))*10+Math.floor(v))
+  for(let j=start;j<start+6;j+=3){
+   const [a,b,c]=[0,1,2].map(t=>V().fromBufferAttribute(pos,idx.getX(j+t)))
+   const det=(b.z-c.z)*(a.x-c.x)+(c.x-b.x)*(a.z-c.z)
+   const s=((b.z-c.z)*(p.x-c.x)+(c.x-b.x)*(p.z-c.z))/det
+   const t=((c.z-a.z)*(p.x-c.x)+(a.x-c.x)*(p.z-c.z))/det
+   if(Math.min(s,t,1-s-t)<-1e-4)continue
+   assert.ok(p.y<a.y*s+b.y*t+c.y*(1-s-t),'Bearing through lower roof')
+   return
+  }
+  assert.fail('No covering triangle')
+ }
+ for(const id of ['桁碗','挑檐桁']){
+  const members=data.inventory.filter(m=>m.name===id&&m.position.z>4.49)
+  assert.ok(members.length)
+  for(const m of members){
+   m.updateMatrix()
+   const attr=m.geometry.attributes.position
+   for(let i=0;i<attr.count;i++){
+    const p=V().fromBufferAttribute(attr,i).applyMatrix4(m.matrix)
+    inside(p)
+    if(id==='挑檐桁'){p.x=0;inside(p)}
+   }
+  }
+ }
+}
 for(const [id,[,params]] of Object.entries(qingPresets)){
  const {counts,data,design}=build('qing',params)
  if(id==='enclosedHexagon'){
@@ -214,6 +256,8 @@ for(const [id,[,params]] of Object.entries(qingPresets)){
   assert.equal(counts.檐柱,6)
   assert.equal(counts.腰檐,6)
   assert.ok(counts.檻牆)
+  assert.equal(counts.平板枋,6)
+  assert.ok(!counts.花梁頭)
   checkHexagon(data,design)
  }
  for(const group of Object.values(data.groups))for(const key of new Set(group.children.map(m=>m.name))){
@@ -221,6 +265,8 @@ for(const [id,[,params]] of Object.entries(qingPresets)){
   assert.ok(e.url.startsWith('https://')&&!/undefined|NaN/.test(e.rule),id+' '+key)
  }
  if(id==='imperial'){
+  const arms=data.inventory.filter(m=>m.name==='正心瓜拱')
+  assert.equal(new Set(arms.map(m=>m.userData.cut)).size,2)
   assert.equal(counts.望板,4)
   assert.ok(counts.閘檔板)
   const find=name=>data.inventory.find(m=>m.name===name&&m.position.z===16.5)

@@ -2,7 +2,7 @@ const drafts=new Map()
 function initialDesign(model){
  const next={...defaults,...studySettings(model)}
  if(model!=='song'){
-  next.viewMode='ortho'
+  if(model!=='qing')next.viewMode='ortho'
   next.paintRule=0
   if(['nagare','shoin','minka'].includes(model))next.finish='plain'
   if(model==='minka')next.tone='dark'
@@ -99,7 +99,7 @@ function modelFields(){
   }else group.push(`<div class="control"><div class="row"><label for="${key}">${label}</label><output for="${key}">${cfg[key]} <small>${unit}</small></output></div><input type="range" id="${key}" step="${step}" min="${min}" max="${max}" value="${cfg[key]}"></div>`)
  }
  const rooms=['minka','shoin'].includes(cfg.model)
- $('#parameters').innerHTML='<div class="model-picker"><label for="qingPreset">範例 · Preset</label><select id="qingPreset"></select></div>'+fields.map(f=>'<fieldset>'+f.join('')+'</fieldset>').join('')+`
+ $('#parameters').innerHTML='<div class="model-picker"><label for="qingPreset">範例 · Preset</label><select id="qingPreset"></select></div><small id="qingBasis"></small>'+fields.map(f=>'<fieldset>'+f.join('')+'</fieldset>').join('')+`
  <fieldset><h3>檢視 <span>View</span></h3><div id="studyViews" class="options">
  <button data-preset="all">全覽<span>Whole</span></button>
  <button data-preset="frame">木架<span>Frame</span></button>
@@ -154,6 +154,7 @@ function fieldsForRoof(id){
 }
 function modelTitle(){
  showPreset($('#qingPreset'),cfg)
+ $('#qingBasis').textContent=qingBasis(cfg)
  const [zh,en]=designName(cfg).split(' · ')
  $('h1').innerHTML=zh+'<span>'+en+'</span>'
  const {w,d}=building.frames[0]

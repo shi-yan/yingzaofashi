@@ -92,8 +92,13 @@ function qingBrackets(shop,u,seat,jumps=3){
   arm('廂拱',y+.6,reach,7.2,1.4)
   const length=[0,12.54,15.6,21.6,27.6][jumps]
   box(column?'桃尖梁':'螞蚱頭','deep',...at(0,y+1,column?-5:0).toArray(),(column?3:1)*u,2*u,(column?2*reach+16:length*diagonal)*u,angle)
+  // Vol. 29, 單翹重昂平身科, courses five and six. The rear
+  // cross arm sits on the rear block at the previous projection.
+  const rear=kind==='平身科'&&jumps===3
+  if(rear)block('十八斗',0,y+1.6,-reach)
   mark(jumps+1)
   box('撐頭木','jade',...at(0,y+3,0).toArray(),u,2*u,[0,6,15.54,21.54,27.54][jumps]*diagonal*u,angle)
+  if(rear)arm('廂拱',y+3.2,-reach,7.2,1.4)
   // Curved bearing under the outer purlin. Local profile along the projection.
   const r=1.6
   const arc=samples(16,t=>[reach+r*Math.cos(Math.PI*t),y+4+r-r*Math.sin(Math.PI*t)])

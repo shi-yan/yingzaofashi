@@ -22,7 +22,7 @@ const qingGrounds=[
 ]
 const songBlocks=['lu','lu-corner','jiao','san']
 const songArms=['hua','nidao','ling','xia','pizhu','platform-hua','huatou']
-const qingTies=['大額枋','平板枋','正心枋','老檐枋','天花枋','檐枋','金枋','挑檐枋','穿插枋','脊額枋','廊枋','廊梁','承重梁','抱頭梁','月梁']
+const qingTies=['小額枋','大額枋','平板枋','正心枋','老檐枋','天花枋','檐枋','金枋','挑檐枋','穿插枋','脊額枋','廊枋','廊梁','承重梁','抱頭梁','月梁']
 function paintKind(mesh,c){
  const id=mesh.name.split(' · ')[0]
  if(c.model==='qing'){

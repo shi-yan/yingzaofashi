@@ -53,7 +53,7 @@ try{
     cfg.frameRule===3?['六架梁','四架梁','月梁']:
     cfg.frameRule===1?[cfg.minorPurlins===4?'月梁':'五架梁',cfg.returnWing?'廊柱':'檐柱']:
     cfg.substructure===1?['拱券','壓頂']:cfg.substructure===2?['窗間牆','壓頂']:
-    cfg.planShape===3?['圓桁','井口扒梁']:cfg.storeys===2?['山花','下檐柱','樓板','樓梯','欄杆']:compactQing(cfg)?['腦椽','由戧','交金墩','欄杆']:['檻牆']
+    cfg.planShape===3?['圓桁','井口扒梁']:cfg.storeys===2?['山花','下檐柱','樓板','樓梯','欄杆']:compactQing(cfg)?['腦椽','由戧','交金墩',cfg.enclosure?'檻牆':'欄杆']:['檻牆']
    for(const id of expected)if(!rows.some(r=>r.id===id))throw Error('Missing '+id)
    const bill=rows.map(r=>[r.id,Object.fromEntries(r.sizes)])
    const i=rows.findIndex(r=>r.sizes.size>1)

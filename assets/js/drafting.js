@@ -15,7 +15,7 @@ function sizeSelector(detail,row){
  const select=document.createElement('select')
  select.setAttribute('aria-label','尺寸 · Size')
  for(const [key,v] of row.variants){
-  select.add(new Option(v.code+' · '+v.size.map(n=>+n.toFixed(5)).join(' × ')+' 尺   × '+v.count,key))
+  select.add(new Option(v.code+' · '+v.size.map(n=>+n.toFixed(5)).join(' × ')+' 尺'+(v.mesh?.userData?.cut?cutLabel(v.mesh.userData.cut):'')+'   × '+v.count,key))
  }
  select.value=measuredSample.label
  select.onchange=()=>selectPart(row,false,select.value)

@@ -368,3 +368,8 @@ dialog h2{white-space:pre-line}
 #evidenceLegend span{display:block}
 #evidenceLegend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px}
 #paintPanel[hidden],#evidenceLegend[hidden]{display:none}
+.model-notes details{border-bottom:1px solid var(--line)}
+.model-notes summary{cursor:pointer;padding:10px 0;font-weight:600}
+.model-notes summary::marker,.model-notes summary:hover{color:var(--red)}
+.model-notes ul{padding-left:1.3em}
+.model-notes li{margin:5px 0}
