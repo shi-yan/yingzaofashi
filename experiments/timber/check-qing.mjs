@@ -22,6 +22,35 @@ function build(model,params){
  }
  return {counts,design,data}
 }
+// Check the rendered geometry, independent of the generator's join function.
+// Each strip of a gallery covering has three vertices along the run.
+function galleryClearance(data,legs){
+ const covers=data.inventory.filter(m=>m.name==='瓦面').slice(-legs).map(m=>{
+  const v=m.geometry.attributes.position,n=v.count/3-1
+  const axis=v.getX(0)===v.getX(2)?'getX':'getZ',run=axis==='getX'?'getZ':'getX'
+  return p=>{
+   const x=axis==='getX'?p.x:p.z,z=axis==='getX'?p.z:p.x
+   const f=n*(x-v[axis](0))/(v[axis](3*n)-v[axis](0))
+   if(f<-.001||f>n+.001)return false
+   const i=Math.max(0,Math.min(n-1,Math.floor(f))),t=f-i
+   const edge=(key,j)=>v[key](3*i+j)*(1-t)+v[key](3*i+3+j)*t
+   return z>=edge(run,0)-1e-4&&z<=edge(run,2)+1e-4&&p.y<edge('getY',0)
+  }
+ })
+ for(const m of data.inventory.filter(m=>m.name==='廊椽')){
+  const v=m.geometry.attributes.position
+  for(let i=0;i<v.count;i++){
+   const p=V().fromBufferAttribute(v,i)
+   if(!covers.some(inside=>inside(p)))assert.fail('Gallery rafter outside roof at '+p.toArray())
+  }
+ }
+}
+for(const preset of ['passage','gardenWalk','curved','eight','residence']){
+ for(const returnWing of [1,2]){
+  const {data}=build('qing',{...qingPresets[preset][1],returnWing,galleryBays:2,frontBays:3,brackets:0})
+  galleryClearance(data,returnWing)
+ }
+}
 // Interpolate the actual roof mesh over each vertex of the swept rafters.
 function checkGable(data){
  const skin=data.inventory.find(m=>m.name==='瓦面').geometry.attributes.position
@@ -66,6 +95,7 @@ for(const circlePosts of [4,6,8])for(const bayWidth of [9,10,14]){
 }
 for(const returnWing of [1,2]){
  const {counts,data}=build('qing',{...qingPresets.wing[1],returnWing})
+ galleryClearance(data,returnWing)
  assert.equal(counts.廊柱,returnWing===2?16:8)
  assert.ok(!counts.坐凳板&&!counts.倒掛楣子)
  const posts=data.inventory.filter(m=>m.name==='廊柱')

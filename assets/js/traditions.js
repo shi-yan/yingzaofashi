@@ -140,7 +140,7 @@ function studyUnit(model){
 function studyNotes(model){
  const m=traditions[model]
  return '<p>試作 · Experimental model</p><p>'+m.note+'</p><p>尺寸及榫卯部分為示意。<br>Profiles, joints and finishes include illustrative choices. Measurements describe model bounds. One '+studyUnit(model)+' is displayed as approximately 30 cm.</p><p><a target="_blank" rel="noopener" href="'+m.url+'">'+m.source+' ↗</a></p>'+
- (model==='qing'?'<p>'+Object.keys(qingSources).filter(k=>k!=='hall').map(k=>{
+ (model==='qing'?'<p>彩繪為示意配色。 Painted uses an illustrative palette shared with Song. Volume 59 gives bracket painting materials and quantities. Pigment colours, gilding and patterns have not been reconstructed.</p><p>'+Object.keys(qingSources).filter(k=>k!=='hall').map(k=>{
   const {name,url}=qingSource(k)
   return '<a target="_blank" rel="noopener" href="'+url+'">'+name+' ↗</a>'
  }).join(' · ')+'</p>':'')

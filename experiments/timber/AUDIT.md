@@ -1,0 +1,247 @@
+# Timber model audit
+
+This checks selected reference examples and local citation coverage. An entry with a citation can still have incorrect geometry. No chapter is counted as complete.
+
+Regenerate from the project root with `node assets/scripts/audit-traditions.mjs > experiments/timber/AUDIT.md`. Run `node experiments/timber/check-qing.mjs` separately for geometric checks.
+
+## Reference checks
+
+| Result | Example | Observation |
+|---|---|---|
+| Pass | [Song IV](https://zh.wikisource.org/zh-hant/營造法式/第四卷) grade 1, Studio and Atlas width × thickness in cun | Expected 9 × 6 × 9 × 6, measured 9 × 6 × 9 × 6 |
+| Pass | [Song IV](https://zh.wikisource.org/zh-hant/營造法式/第四卷) grade 2, Studio and Atlas width × thickness in cun | Expected 8.25 × 5.5 × 8.25 × 5.5, measured 8.25 × 5.5 × 8.25 × 5.5 |
+| Pass | [Song IV](https://zh.wikisource.org/zh-hant/營造法式/第四卷) grade 3, Studio and Atlas width × thickness in cun | Expected 7.5 × 5 × 7.5 × 5, measured 7.5 × 5 × 7.5 × 5 |
+| Pass | [Song IV](https://zh.wikisource.org/zh-hant/營造法式/第四卷) grade 4, Studio and Atlas width × thickness in cun | Expected 7.2 × 4.8 × 7.2 × 4.8, measured 7.2 × 4.8 × 7.2 × 4.8 |
+| Pass | [Song IV](https://zh.wikisource.org/zh-hant/營造法式/第四卷) grade 5, Studio and Atlas width × thickness in cun | Expected 6.6 × 4.3999999999999995 × 6.6 × 4.3999999999999995, measured 6.6 × 4.4 × 6.6 × 4.4 |
+| Pass | [Song IV](https://zh.wikisource.org/zh-hant/營造法式/第四卷) grade 6, Studio and Atlas width × thickness in cun | Expected 6 × 4 × 6 × 4, measured 6 × 4 × 6 × 4 |
+| Pass | [Song IV](https://zh.wikisource.org/zh-hant/營造法式/第四卷) grade 7, Studio and Atlas width × thickness in cun | Expected 5.25 × 3.5 × 5.25 × 3.5, measured 5.25 × 3.5 × 5.25 × 3.5 |
+| Pass | [Song IV](https://zh.wikisource.org/zh-hant/營造法式/第四卷) grade 8, Studio and Atlas width × thickness in cun | Expected 4.5 × 3 × 4.5 × 3, measured 4.5 × 3 × 4.5 × 3 |
+| Pass | Song Atlas paired passage keys | 214 entries, missing none |
+| Pass | [Qing 1](https://www.shidianguji.com/book/JZ001/chapter/1l6pcc0ho8sv7) inner column height and ceiling board height × thickness in chi | Expected 21.37 × 0.75 × 0.25, measured 21.37 × 0.75 × 0.25 |
+| Pass | [Qing 28](https://www.shidianguji.com/book/JZ001/chapter/1l6pcd335gumn) 平身科 block length × depth × height in doukou | Expected 3 × 3 × 2, measured 3 × 3 × 2 |
+| Pass | [Qing 28](https://www.shidianguji.com/book/JZ001/chapter/1l6pcd335hjwv) 柱頭科 block length × depth × height in doukou | Expected 4 × 3 × 2, measured 4 × 3 × 2 |
+| Pass | [Qing 22](https://www.shidianguji.com/book/JZ001/chapter/1l6pccxcmrmdr) eave post height × diameter in chi | Expected 8 × 0.7, measured 8 × 0.7 |
+| Pass | [Qing 8](https://www.shidianguji.com/book/7483498839458971659/chapter/1kvwjd6a4rodl) eave post height × diameter in chi | Expected 9.6 × 0.84, measured 9.6 × 0.84 |
+| Pass | [Qing 23](https://www.shidianguji.com/zh/book/JZ001/chapter/1l6pccxcnf5e7) long and short beam lengths in chi | Expected 8.71 × 5, measured 8.71 × 5 |
+
+15 checks, 0 failures. Grade 7 follows the stated section dimensions. The Atlas notes a conflicting gloss.
+
+## Known gaps outside those checks
+
+- [Song XIV](https://zh.wikisource.org/zh-hant/營造法式/第十四卷) gives borders and motifs for 五彩遍裝. These are missing from the painted finish.
+- [Qing 59](https://www.shidianguji.com/zh/book/JZ001/chapter/1l6pcecnq6jvs) describes decoration by bracket module. [Court manual VII](https://www.shidianguji.com/zh/book/JZ002/chapter/1l6pcau43a2w8) lists paint and gold work. The shared palette, including red #a63820 and jade #37766c, is illustrative.
+- [Qing 3](https://www.shidianguji.com/book/SDZJ0559/chapter/1kf9m79y8uq6i) describes raised corner rafters. The attached gallery cut follows modeled roof coverage. Historical bearing and water drainage remain unresolved.
+
+## Qing evidence by preset
+
+Each row counts distinct part names per layer. Labels describe individual claims, not complete members.
+
+| Preset | Documented | Derived | Reconstructed | Illustrative |
+|---|---:|---:|---:|---:|
+| imperial | 8 | 18 | 61 | 3 |
+| hexagon | 0 | 6 | 64 | 0 |
+| octagon | 0 | 6 | 58 | 0 |
+| mainTower | 8 | 18 | 73 | 8 |
+| pavilion | 0 | 1 | 25 | 3 |
+| square | 8 | 18 | 58 | 3 |
+| residence | 0 | 5 | 33 | 2 |
+| minor | 0 | 2 | 27 | 0 |
+| curved | 0 | 2 | 23 | 0 |
+| front | 0 | 2 | 29 | 0 |
+| doublePorch | 0 | 2 | 29 | 0 |
+| eight | 0 | 2 | 27 | 0 |
+| gate | 0 | 2 | 16 | 1 |
+| passage | 0 | 2 | 31 | 4 |
+| wing | 0 | 2 | 35 | 4 |
+| gardenWalk | 0 | 3 | 37 | 4 |
+| storehouse | 0 | 1 | 34 | 2 |
+| round | 0 | 4 | 20 | 3 |
+| gateTower | 8 | 17 | 45 | 5 |
+| lookout | 8 | 18 | 64 | 6 |
+| vault | 0 | 1 | 32 | 2 |
+| tower | 8 | 18 | 74 | 8 |
+
+## Review queue
+
+Qing part names with reconstructed or illustrative claims, ordered by number of affected presets.
+
+- 台明 (22 presets, e.g. imperial, hexagon)
+- 柱礎 (22 presets, e.g. imperial, hexagon)
+- 連檐 (22 presets, e.g. imperial, hexagon)
+- 筒瓦 (22 presets, e.g. imperial, hexagon)
+- 瓦當 (22 presets, e.g. imperial, hexagon)
+- 踏步 (21 presets, e.g. imperial, hexagon)
+- 椽 (18 presets, e.g. imperial, mainTower)
+- 瓦面 (18 presets, e.g. imperial, mainTower)
+- 山牆 (17 presets, e.g. imperial, mainTower)
+- 邊梃 (17 presets, e.g. imperial, mainTower)
+- 抹頭 (17 presets, e.g. imperial, mainTower)
+- 隔扇 (17 presets, e.g. imperial, mainTower)
+- 裙板 (17 presets, e.g. imperial, mainTower)
+- 窗紙 (17 presets, e.g. imperial, mainTower)
+- 欞 (17 presets, e.g. imperial, mainTower)
+- 檐枋 (17 presets, e.g. hexagon, octagon)
+- 彩畫 (16 presets, e.g. imperial, hexagon)
+- 柱箍 (16 presets, e.g. imperial, hexagon)
+- 瓜柱 (16 presets, e.g. imperial, mainTower)
+- 博風板 (16 presets, e.g. mainTower, residence)
+- 脊桁 (15 presets, e.g. imperial, mainTower)
+- 正脊 (15 presets, e.g. imperial, mainTower)
+- 三架梁 (14 presets, e.g. imperial, mainTower)
+- 椽頭 (13 presets, e.g. imperial, hexagon)
+- 望板 (13 presets, e.g. imperial, hexagon)
+- 金柱 (12 presets, e.g. imperial, mainTower)
+- 檐桁 (12 presets, e.g. hexagon, octagon)
+- 檻牆 (12 presets, e.g. mainTower, square)
+- 山尖 (12 presets, e.g. residence, minor)
+- 正心枋 (11 presets, e.g. imperial, hexagon)
+- 墊板 (11 presets, e.g. hexagon, octagon)
+- 金桁 (11 presets, e.g. hexagon, octagon)
+- 垂脊 (10 presets, e.g. imperial, hexagon)
+- 大額枋 (9 presets, e.g. imperial, mainTower)
+- 平板枋 (9 presets, e.g. imperial, mainTower)
+- 桁 (9 presets, e.g. imperial, mainTower)
+- 挑檐枋 (8 presets, e.g. imperial, hexagon)
+- 墊拱板 (8 presets, e.g. imperial, hexagon)
+- 挑檐桁 (8 presets, e.g. imperial, hexagon)
+- 頭昂 (8 presets, e.g. imperial, hexagon)
+- 二昂 (8 presets, e.g. imperial, hexagon)
+- 螞蚱頭 (8 presets, e.g. imperial, hexagon)
+- 撐頭木 (8 presets, e.g. imperial, hexagon)
+- 桁碗 (8 presets, e.g. imperial, hexagon)
+- 脊筒 (8 presets, e.g. imperial, mainTower)
+- 正吻 (8 presets, e.g. imperial, mainTower)
+- 大斗 (7 presets, e.g. imperial, hexagon)
+- 單翹 (7 presets, e.g. imperial, hexagon)
+- 十八斗 (7 presets, e.g. imperial, hexagon)
+- 正心瓜拱 (7 presets, e.g. imperial, hexagon)
+- 槽升 (7 presets, e.g. imperial, hexagon)
+- 正心萬拱 (7 presets, e.g. imperial, hexagon)
+- 單才瓜拱 (7 presets, e.g. imperial, hexagon)
+- 三才升 (7 presets, e.g. imperial, hexagon)
+- 單才萬拱 (7 presets, e.g. imperial, hexagon)
+- 廂拱 (7 presets, e.g. imperial, hexagon)
+- 五架梁 (7 presets, e.g. imperial, mainTower)
+- 角梁 (7 presets, e.g. imperial, mainTower)
+- 桃尖梁 (6 presets, e.g. imperial, mainTower)
+- 檐椽 (6 presets, e.g. hexagon, octagon)
+- 山花 (6 presets, e.g. mainTower, passage)
+- 脊瓜柱 (6 presets, e.g. minor, front)
+- 山面桁 (5 presets, e.g. imperial, mainTower)
+- 脊飾 (5 presets, e.g. imperial, mainTower)
+- 由戧 (5 presets, e.g. hexagon, octagon)
+- 雷公柱 (5 presets, e.g. hexagon, octagon)
+- 寶頂 (5 presets, e.g. hexagon, octagon)
+- 抱頭梁 (5 presets, e.g. front, doublePorch)
+- 花梁頭 (4 presets, e.g. hexagon, octagon)
+- 金枋 (4 presets, e.g. hexagon, octagon)
+- 老角梁 (4 presets, e.g. hexagon, octagon)
+- 飛檐椽 (4 presets, e.g. hexagon, octagon)
+- 腦椽 (4 presets, e.g. hexagon, octagon)
+- 瓦釘 (4 presets, e.g. hexagon, octagon)
+- 七架梁 (3 presets, e.g. imperial, storehouse)
+- 檐廊短柱 (3 presets, e.g. hexagon, mainTower)
+- 腰檐桁 (3 presets, e.g. hexagon, mainTower)
+- 腰檐角梁 (3 presets, e.g. hexagon, mainTower)
+- 腰檐 (3 presets, e.g. hexagon, mainTower)
+- 檐廊 (3 presets, e.g. hexagon, mainTower)
+- 抹角梁 (3 presets, e.g. hexagon, octagon)
+- 交金墩 (3 presets, e.g. hexagon, octagon)
+- 仔角梁 (3 presets, e.g. hexagon, octagon)
+- 戧脊 (3 presets, e.g. mainTower, lookout)
+- 廊柱 (3 presets, e.g. passage, wing)
+- 雀替 (3 presets, e.g. passage, wing)
+- 廊梁 (3 presets, e.g. passage, wing)
+- 廊枋 (3 presets, e.g. passage, wing)
+- 廊椽 (3 presets, e.g. passage, wing)
+- 溝瓦 (3 presets, e.g. passage, wing)
+- 檐柱 (2 presets, e.g. hexagon, octagon)
+- 承梁 (2 presets, e.g. hexagon, octagon)
+- 下檐柱 (2 presets, e.g. mainTower, tower)
+- 承重梁 (2 presets, e.g. mainTower, tower)
+- 樓板 (2 presets, e.g. mainTower, tower)
+- 梯梁 (2 presets, e.g. mainTower, tower)
+- 樓梯 (2 presets, e.g. mainTower, tower)
+- 望柱 (2 presets, e.g. mainTower, tower)
+- 欄杆 (2 presets, e.g. mainTower, tower)
+- 墩台 (2 presets, e.g. gateTower, lookout)
+- 壓頂 (2 presets, e.g. gateTower, lookout)
+- 月梁 (1 presets, e.g. curved)
+- 六架梁 (1 presets, e.g. eight)
+- 四架梁 (1 presets, e.g. eight)
+- 穿插枋 (1 presets, e.g. gate)
+- 蓮瓣 (1 presets, e.g. gate)
+- 脊額枋 (1 presets, e.g. gate)
+- 門扇 (1 presets, e.g. gate)
+- 門軸 (1 presets, e.g. gate)
+- 坐凳欄杆 (1 presets, e.g. gardenWalk)
+- 倒掛楣子 (1 presets, e.g. gardenWalk)
+- 九架梁 (1 presets, e.g. storehouse)
+- 圓枋 (1 presets, e.g. round)
+- 圓桁 (1 presets, e.g. round)
+- 太平梁 (1 presets, e.g. round)
+- 拱券 (1 presets, e.g. gateTower)
+- 窗間牆 (1 presets, e.g. lookout)
+
+### Song Atlas gaps recorded by the catalog
+
+- **材 · Timber modules** — Spacer lengths and grade-specific usage variants
+- **栱 · Bracket arms** — 角栱、蝦須栱、鴛鴦交手栱、切幾頭、列栱 and jump reductions
+- **飛昂 · Cantilever arms** — 琴面昂、角昂、由昂、挑斡、鞾楔 and angled seats
+- **爵頭 · Projecting heads** — Corner and extended heads, concealed joints
+- **枓 · Bearing blocks** — 騎昂交互枓、訛角枓、連珠枓 and ear returns
+- **總鋪作次序 · Bracket assembly** — 四至八鋪作、計心、偷心、影栱 and assembly sequences. Tie sections are assumed.
+- **平坐 · Balcony framing** — 叉柱造、纏柱造、deck assembly. Post and beam sections and cap width assumed.
+- **樑 · Beams** — 丁栿、抹角栿、隱襯角栿、壓槽方、敦㮇 and span, stack and carving variants
+- **闌額 · Lintels & ties** — Joint details and alternate lintel sizes. Secondary widths inferred.
+- **柱 · Columns** — Intermediate post rises, post-head seats and diameter ranges
+- **陽馬 · Hip beams** — Compound hip cuts and roof intersections
+- **侏儒柱 · Short posts & braces** — 合㭼、丁華抹頦栱、矮柱 and brace joints
+- **棟 · Purlins** — 牛脊槫 diameter, 夾際柱子、出際 and end connections
+- **摶風版 · Bargeboards** — 搭掌 joints and raking cuts
+- **柎 · Bearing timbers** — Site-specific gable and continuous lengths
+- **椽 · Rafters** — 短椽、雁腳釘 and corner distribution
+- **檐 · Eaves** — 鷰頷版, flying-rafter cuts and corner curvature
+- **舉折 · Roof geometry** — Unequal bays, tiled halls, galleries and pyramidal roof rules
+- **版門 · Plank doors** — Remaining components, joint cuts and decorative profiles
+- **烏頭門 · Openwork gates** — Remaining components, joint cuts and decorative profiles
+- **軟門 · Paneled doors** — Remaining components, joint cuts and decorative profiles
+- **破子欞窗 · Split-bar windows** — Remaining components, joint cuts and decorative profiles
+- **睒電窗 · Curved-bar windows** — Remaining components, joint cuts and decorative profiles
+- **版欞窗 · Flat-bar windows** — Remaining components, joint cuts and decorative profiles
+- **截間版帳 · Board partitions** — Remaining components, joint cuts and decorative profiles
+- **照壁屏風骨 · Screen frames** — Remaining components, joint cuts and decorative profiles
+- **隔截橫鈐立旌 · Partition rails** — Remaining components, joint cuts and decorative profiles
+- **露籬 · Open fences** — Remaining components, joint cuts and decorative profiles
+- **版引簷 · Board awnings** — Remaining components, joint cuts and decorative profiles
+- **水槽 · Gutters** — Remaining components, joint cuts and decorative profiles
+- **井屋子 · Well houses** — Remaining components, joint cuts and decorative profiles
+- **地棚 · Raised floors** — Remaining components, joint cuts and decorative profiles
+- **格子門 · Lattice doors** — Remaining components, joint cuts and decorative profiles
+- **闌檻鉤窗 · Hook windows** — Remaining components, joint cuts and decorative profiles
+- **殿內截間格子 · Palace partitions** — Remaining components, joint cuts and decorative profiles
+- **堂閣內截間格子 · Hall partitions** — Remaining components, joint cuts and decorative profiles
+- **殿閣照壁版 · Palace screens** — Remaining components, joint cuts and decorative profiles
+- **障日版 · Sun screens** — Remaining components, joint cuts and decorative profiles
+- **廊屋照壁版 · Gallery screens** — Remaining components, joint cuts and decorative profiles
+- **胡梯 · Stairs** — Remaining components, joint cuts and decorative profiles
+- **垂魚惹草 · Gable pendants** — Remaining components, joint cuts and decorative profiles
+- **栱眼壁版 · Bracket infill** — Exact perimeter depends on the two facing bracket ends and their grooves. No carved infill assumed.
+- **裹栿版 · Beam cladding** — Thickness basis, corner seams, carving and interpretation of the listed beam envelopes
+- **擗簾竿 · Curtain rods** — Remaining components, joint cuts and decorative profiles
+- **護殿閣簷竹網木貼 · Net battens** — Remaining components, joint cuts and decorative profiles
+- **平棋 · Ceiling panels** — Remaining components, joint cuts and decorative profiles
+- **鬥八藻井 · Octagonal caissons** — Remaining components, joint cuts and decorative profiles
+- **小鬥八藻井 · Small caissons** — Remaining components, joint cuts and decorative profiles
+- **拒馬義子 · Juma yizi** — Historical record only
+- **義子 · Interior railing** — Ornamental profiles, mortises and the exact spacing at the ends of the bay
+- **鉤闌 · Balustrades** — Remaining components, joint cuts and decorative profiles
+- **棵籠子 · Tree enclosures** — Remaining components, joint cuts and decorative profiles
+- **井亭子 · Well pavilions** — Remaining components, joint cuts and decorative profiles
+- **牌 · Signboards** — Remaining components, joint cuts and decorative profiles
+- **佛道帳 · Shrines** — Remaining components, joint cuts and decorative profiles
+- **牙腳帳 · Aproned shrines** — Remaining components, joint cuts and decorative profiles
+- **九脊小帳 · Nine-ridge shrines** — Remaining components, joint cuts and decorative profiles
+- **壁帳 · Wall shrines** — Remaining components, joint cuts and decorative profiles
+- **轉輪經藏 · Rotating repositories** — Remaining components, joint cuts and decorative profiles
+- **壁藏 · Wall repositories** — Remaining components, joint cuts and decorative profiles

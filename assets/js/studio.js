@@ -693,6 +693,7 @@ ${row('Modular fen','材分',fen/10)}
 }
 $('#info').onclick=()=>building.parts?show(designName(cfg),studyNotes(cfg.model)):show('Model notes\n模型說明',`
 <div class="model-notes">
+<p>彩繪為示意配色。 Painted uses an illustrative palette shared with Qing. The colour borders and motifs in <a target="_blank" rel="noopener" href="https://zh.wikisource.org/zh-hant/營造法式/第十四卷">卷十四 · 彩畫作</a> have not been reconstructed.</p>
 <p lang="en">Traditional Chinese timber buildings can look intricate, yet many of their parts fit together like LEGO bricks. In the <em>Yingzao Fashi</em> (營造法式, <em>Treatise on Architectural Methods</em>), published in 1103 during the Song dynasty, Li Jie (李誡) described how to size, shape, and assemble these standardized timber parts. This project brings those rules into 3D. Timber Atlas is a digital library of individual components. Pavilion Studio is a parametric building model you can adjust and pull apart to see how the pieces fit together.</p>
 <p lang="zh-Hant">中國傳統木構建築看似繁複，許多構件卻像樂高積木一樣，依照統一的規格彼此組合。北宋李誡所著的《營造法式》於 1103 年刊行，記載了木構件的尺寸、形制與組裝方法。本計畫將這些規則轉化為三維模型。您可以在「構件圖錄」中逐件查看數位化的木構件，也可以在「樓閣工坊」中調整建築參數，逐層拆解模型，觀察各構件如何相互配合。</p>
 <p lang="en">This timber building is a design study. Spans, supports, joints and loads have not been validated for construction.</p>

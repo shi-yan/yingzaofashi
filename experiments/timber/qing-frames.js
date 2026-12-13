@@ -292,14 +292,28 @@ function qingGallery(shop,c,bounds){
   const startRoof=x=>leg?from(x):bounds.join?bounds.join(roofY(x))-wall-.23*u:-.8*bounds.projection
   const endRoof=x=>to(x)+(last?1.15*u:0)
   const skin=(x,t,h=0)=>at(x,roofY(x)+h,startRoof(x)*(1-t)+endRoof(x)*t)
-  // Lay parallel rafters, trimming each run at the diagonal hip or valley.
+  // At the house the ridge extends farther back than the eaves. Invert
+  // the actual tiled boundary at each rafter station, allowing for the
+  // tube radius. Use the same lateral samples as the triangulated skin.
+  const strips=32
+  const boundary=Array.from({length:strips+1},(_,i)=>startRoof(radius*i/strips))
+  function coveredWidth(t){
+   if(leg)return radius
+   const limit=t-.115*u
+   const i=boundary.findIndex(z=>z>limit)
+   if(i<0)return radius
+   if(!i)return 0
+   return Math.max(0,radius*(i-1+(limit-boundary[i-1])/(boundary[i]-boundary[i-1]))/strips-.115*u)
+  }
   layer('rafters')
-  for(let j=-6;j<=bays*14+6;j++){
+  const firstRafter=leg?-6:Math.ceil((boundary[0]+.115*u)*14/run)
+  for(let j=firstRafter;j<=bays*14+6;j++){
    const t=j*run/14
+   const width=Math.min(radius-.07*u,coveredWidth(t))
+   if(last&&t+.115*u>endRoof(0))continue
    for(const s of signs){
-    const limit=leg?-t:turn?t-length:-radius
-    if(!leg&&t<startRoof(0)||last&&t>endRoof(0))continue
-    const lo=s<0?0:Math.max(0,limit),hi=s<0?Math.min(radius,-limit):radius
+    const limit=leg?.17*u-t:turn?t-length+.17*u:-radius
+    const lo=s<0?0:Math.max(0,limit),hi=s<0?Math.min(width,-limit):width
     if(hi-lo<.08*u)continue
     sweep('廊椽','wood',samples(6,f=>{
      const x=s*(lo+f*(hi-lo))
@@ -309,7 +323,7 @@ function qingGallery(shop,c,bounds){
   }
   if(turn)for(const s of signs)beam('角梁','ox',skin(0,1,-.28*u),skin(s*radius,1,-.28*u),.32*u,.34*u)
   layer('roof')
-  sheet('瓦面','roof',(f,t)=>skin((2*f-1)*radius,t),64,2)
+  sheet('瓦面','roof',(f,t)=>skin((2*f-1)*radius,t),2*strips,2)
   if(!leg&&bounds.join)for(const s of signs){
    const valley=samples(36,f=>skin(s*radius*f,0,.065*u))
    sweep('溝瓦','cap',valley,.125*u)
