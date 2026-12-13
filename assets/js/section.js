@@ -107,7 +107,7 @@ function sectionDrawing(model,instructions=false,print=false){
  const winding={depthWrite:false,depthTest:false,colorWrite:false,stencilWrite:true,stencilFunc:T.AlwaysStencilFunc}
  const enter=basic({...winding,side:T.BackSide,stencilZPass:T.IncrementWrapStencilOp})
  const exit=basic({...winding,side:T.FrontSide,stencilZPass:T.DecrementWrapStencilOp})
- const fill=basic({color:new T.Color(0xffbd24).convertSRGBToLinear(),side:T.DoubleSide,toneMapped:false,
+ const fill=basic({color:new T.Color(0xffbd24),side:T.DoubleSide,toneMapped:false,
   stencilWrite:true,stencilFunc:T.NotEqualStencilFunc,stencilRef:0})
  const plane=new T.Mesh(new T.PlaneGeometry(400,1600),fill)
  caps.add(plane)
@@ -189,7 +189,7 @@ function sectionDrawing(model,instructions=false,print=false){
  solidInk.defines=print?{PRINT_LINES:1}:{INSTRUCTIONS:1}
  const faces=[0xcadbe1,0xffac46].map(hex=>{
   const offset={side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2}
-  return print?basic(offset):new T.MeshLambertMaterial({...offset,color:new T.Color(hex).convertSRGBToLinear()})
+  return print?basic(offset):new T.MeshLambertMaterial({...offset,color:new T.Color(hex)})
  })
  function renderStep(renderer,scene,camera,active){
   solidInk.uniforms.section.value.set(0,0,0)

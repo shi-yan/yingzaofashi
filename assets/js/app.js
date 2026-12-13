@@ -26,13 +26,14 @@ controls.autoRotateSpeed=1.15
 controls.minDistance=2
 controls.maxDistance=50
 controls.enablePan=false
-const sun=new T.DirectionalLight(0xfff5e3,.92)
+const sun=new T.DirectionalLight(0xfff5e3,Math.PI*.92)
 sun.position.set(3,7,4)
-scene.add(sun,new T.HemisphereLight(0xfff9ef,0xcab6a6,.57))
-const fill=new T.DirectionalLight(0xfffaff,.36)
+scene.add(sun,new T.HemisphereLight(0xfff9ef,0xcab6a6,Math.PI*.57))
+const fill=new T.DirectionalLight(0xfffaff,Math.PI*.36)
 fill.position.set(-4,3,-5)
 scene.add(fill)
 const wood=timberTexture()
+wood.colorSpace=T.SRGBColorSpace
 const mat=new T.MeshLambertMaterial({map:wood,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})
 const edges=new T.LineBasicMaterial({color:0x62391c,transparent:true,opacity:.56})
 const grid=new T.GridHelper(26,44,0x948c7f,0xb0a797)
@@ -44,6 +45,7 @@ const shadow=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:te
  gradient.addColorStop(0,'#43260c70');gradient.addColorStop(.63,'#56311236');gradient.addColorStop(1,'#56311200')
  ctx.fillStyle=gradient;ctx.fillRect(0,0,n,n)
 }),transparent:true,depthWrite:false}))
+shadow.material.map.colorSpace=T.SRGBColorSpace
 shadow.rotation.x=-Math.PI/2
 scene.add(grid,shadow)
 const geometries=new Map()

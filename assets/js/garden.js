@@ -8,7 +8,7 @@ function makePlanting(hasTree,seed){
   positions.push(a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z)
   for(let i=0;i<3;i++)colors.push(color.r,color.g,color.b)
  }
- const tint=(hex,variation=.35)=>new T.Color(hex).convertSRGBToLinear().multiplyScalar(1-variation*.5+variation*rand())
+ const tint=(hex,variation=.35)=>new T.Color(hex).multiplyScalar(1-variation*.5+variation*rand())
  const stone=new T.IcosahedronGeometry(1,0)
  const faces=stone.attributes.position
  function lump(p,rx,ry,rz,paint){
@@ -105,8 +105,7 @@ function createGarden({Tree,TreePreset},seed){
    const size=new T.Box3().setFromObject(tree).getSize(V())
    tree.scale.setScalar(Math.min(17.5/size.y,14/Math.max(size.x,size.z)))
    tree.rotation.y=i*2.4
-   // Three r146 uses encoding instead of colorSpace for color maps.
-   for(const part of [tree.branchesMesh,tree.leavesMesh])part.material.map.encoding=T.sRGBEncoding
+   for(const part of [tree.branchesMesh,tree.leavesMesh])part.material.map.colorSpace=T.SRGBColorSpace
    mesh.add(tree)
   }
   group.add(mesh)

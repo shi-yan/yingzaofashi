@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 const source=name=>readFileSync(new URL(name+'.js',import.meta.url),'utf8')
 const js=name=>source('../../assets/js/'+name)
 const {studyBuilding,qingPresets,qingPreset,assemblySteps,studyLayers,billOfMaterials,setStepVisibility,stepNote}=runInNewContext([
- ...['vendor/three.min','vendor/STLLoader','building-data','pavilion','bill','sequence','traditions'].map(js),
+ ...['vendor/three.min','building-data','pavilion','bill','sequence','traditions'].map(js),
  ...['parts','qing-joinery','qing-frames','qing','hall'].map(source),
  '({studyBuilding,qingPresets,qingPreset,assemblySteps,studyLayers,billOfMaterials,setStepVisibility,stepNote})'
 ].join(';\n'),{atob,TextDecoder,URLSearchParams})

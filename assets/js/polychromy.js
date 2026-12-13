@@ -40,7 +40,7 @@ function paintAtlas(model,c){
  const ctx=canvas.getContext('2d')
  for(const panel of panels)drawPaintPanel(ctx,song,panel,pad)
  const map=new T.CanvasTexture(canvas)
- map.encoding=T.sRGBEncoding;map.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy())
+ map.colorSpace=T.SRGBColorSpace;map.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy())
  model.paintMaterial=new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:.72})
  for(const pattern of model.patterns.values()){
   pattern.geometry=paintedSurface(pattern,canvas)
@@ -184,7 +184,7 @@ function showEvidence(model,c){
   const level=evidenceLevel(mesh,c)
   counts[level]=(counts[level]||0)+(mesh.isInstancedMesh?mesh.count:1)
   model.evidence.set(mesh,mesh.material)
-  if(!evidenceMaterials.has(level))evidenceMaterials.set(level,new T.MeshBasicMaterial({color:new T.Color(evidenceColours[level]).convertSRGBToLinear(),side:T.DoubleSide}))
+  if(!evidenceMaterials.has(level))evidenceMaterials.set(level,new T.MeshBasicMaterial({color:new T.Color(evidenceColours[level]),side:T.DoubleSide}))
   mesh.material=evidenceMaterials.get(level)
  }
  legend.innerHTML=Object.entries(evidenceColours).filter(([k])=>counts[k]).map(([k,v])=>'<span><i style="background:'+v+'"></i>'+k+' · '+counts[k]+'</span>').join('')+

@@ -105,7 +105,7 @@ Run build commands from the repository root. The HTML entry points stay there. B
 
 The generators are assets/scripts/build.mjs and assets/scripts/joinery.mjs. assets/scripts/sources.mjs and assets/data/passages.json supply source records. Edit its definitions for lasting changes. Generated models/*.scad are independent and can also be edited separately in OpenSCAD. Back up individual edits before rebuilding, which overwrites generated files.
 
-With Node 22, npm and Python 3, run `npm ci` followed by `npm run build`. This runs OpenSCAD WebAssembly 0.0.4 for each STL, embeds the meshes and sources, bundles the page and runs assets/scripts/verify.py. The script checks dimensions of the grades, mesh closure, edge orientation and positive volume. It cannot check historical accuracy. For UI-only edits run node assets/scripts/bundle.mjs. Three.js r146, OrbitControls and STLLoader are included under assets/js/vendor/LICENSE.
+With Node 22, npm and Python 3, run `npm ci` followed by `npm run build`. This runs OpenSCAD WebAssembly 0.0.4 for each STL, embeds the meshes and sources, bundles the page and runs assets/scripts/verify.py. The script checks dimensions of the grades, mesh closure, edge orientation and positive volume. It cannot check historical accuracy. For UI-only edits run node assets/scripts/bundle.mjs. Three.js r187, OrbitControls, STLLoader and GLTFExporter are bundled under assets/js/vendor/LICENSE. Run `npm run build:three` to refresh the classic script used by both viewers.
 
 ## How the roof meets the brackets
 

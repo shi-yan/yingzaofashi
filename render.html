@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/img/favicon.png">
+<title>營造法式 · Pavilion Render</title>
+<link rel="stylesheet" href="assets/css/building.css">
+<style>
+[hidden]{display:none!important}
+#studio{margin-left:auto}
+#settings .row{margin-bottom:12px}
+#settings select{min-width:88px}
+#settings button{width:100%;margin-bottom:10px}
+#settings button:not(.primary),#cancel{border:1px solid var(--line)}
+#settings .primary:hover{background:#892e1c;color:white}
+#settings button:disabled{opacity:.55;cursor:wait}
+#compare{gap:6px;margin:0 0 14px}
+output,small{display:block;line-height:1.65;overflow-wrap:anywhere}
+output{color:var(--muted);font-size:13px}
+progress{display:block;width:100%;accent-color:var(--red);margin:0 0 8px;height:8px}
+#preview,#result{position:absolute;inset:0;display:grid;place-items:center;grid-template:100% / 100%}
+#view{cursor:grab}
+#view:active{cursor:grabbing}
+#result{background:var(--paper)}
+#result canvas{max-width:100%;max-height:100%}
+@media(max-width:830px){h2{font-size:19px;margin:10px 0}fieldset{padding:12px 0}#settings .row{margin-bottom:8px}}
+@media(max-width:450px){#settings #save{font-size:13px}#studio{padding-inline:4px;font-size:12px}}
+</style>
+<header>
+<a class="home" href="index.html" aria-label="營造法式 · Home"><span class="seal" aria-hidden="true">營造<br>法式</span><strong>營造法式</strong></a>
+<span class="brand">樓閣工坊 · Pavilion Studio</span>
+<a id="studio" href="index.html">← 返回工坊 · Studio</a>
+</header>
+<main>
+<aside id="settings">
+<h2>渲染 · Render</h2>
+<fieldset>
+<h3>輸出設定 <span>Output</span></h3>
+<label class="row">寬度 · Width (px)<select id="size"><option>480</option><option>800</option><option>1280</option><option>1920</option></select></label>
+<label class="row">每像素採樣 · Samples/pixel<select id="spp"><option>4</option><option selected>16</option><option>32</option><option>64</option><option>128</option></select></label>
+<button class="primary" id="render" disabled>渲染 · Render</button>
+<button class="primary" id="cancel" hidden>取消 · Cancel</button>
+<progress hidden aria-label="渲染進度 · Render progress"></progress>
+<output>載入模型 · Loading model…</output>
+</fieldset>
+<fieldset id="exportImage" hidden>
+<h3>匯出圖片 <span>Export</span></h3>
+<label id="compare"><input id="filter" type="checkbox" checked>降噪 · Denoise</label>
+<button class="primary" id="save">儲存圖片 · Save PNG</button>
+</fieldset>
+<fieldset id="navigation">
+<h3>調整視角 <span>Camera</span></h3>
+<small>拖曳旋轉，滾輪縮放，右鍵拖曳平移。<br>Drag to orbit, scroll to zoom, or right-drag to pan.</small>
+</fieldset>
+</aside>
+<section aria-label="預覽 · Preview">
+<div id="preview"><canvas id="view"></canvas></div>
+<div id="result" hidden><canvas></canvas></div>
+</section>
+</main>
+<script src="assets/js/vendor/three.min.js"></script>
+<script src="assets/js/building-data.js"></script>
+<script src="assets/js/timber-texture.js"></script>
+<script src="assets/js/pavilion.js"></script>
+<script src="experiments/timber/parts.js"></script>
+<script src="experiments/timber/qing-joinery.js"></script>
+<script src="experiments/timber/qing-frames.js"></script>
+<script src="experiments/timber/qing.js"></script>
+<script src="experiments/timber/hall.js"></script>
+<script src="experiments/timber/nagare.js"></script>
+<script src="experiments/timber/japan.js"></script>
+<script src="assets/js/traditions.js"></script>
+<script src="assets/js/qing-evidence.js"></script>
+<script src="assets/js/paint-rules.js"></script>
+<script src="assets/js/polychromy.js"></script>
+<script src="assets/js/study-controls.js"></script>
+<script src="assets/js/garden.js"></script>
+<script src="experiments/render/preview.js"></script>
+<script src="experiments/render/snapshot.js"></script>
+<script type="module">
+const $=s=>document.querySelector(s), frame=$('#preview'), out=$('output'), canvas=$('#result canvas'), panel=$('#result')
+const start=$('#render'), stop=$('#cancel'), save=$('#save')
+const meter=$('progress'), controls=$('#navigation'), imageOptions=$('#exportImage')
+const params=new URLSearchParams(location.hash.slice(1))
+params.delete('camera')
+$('#studio').hash=params.toString()
+let active, model, raw, filtered
+function dimensions(){
+ out.textContent=$('#size').value+' × '+Math.round(+$('#size').value/previewAspect)+' px'
+}
+$('#size').onchange=dimensions
+const filter=$('#filter')
+filter.onchange=()=>canvas.getContext('2d').drawImage(filter.checked?filtered:raw,0,0)
+initPreview().then(()=>{start.disabled=false;dimensions()}).catch(e=>{out.textContent=e.message;console.error(e)})
+function release(){
+ frame.inert=!panel.hidden
+ controls.hidden=!panel.hidden
+ active?.worker?.terminate()
+ active=null
+ start.hidden=false
+ meter.hidden=stop.hidden=true
+ start.disabled=false
+ $('#spp').disabled=$('#size').disabled=!panel.hidden
+ start.classList.toggle('primary',panel.hidden)
+ start.textContent=panel.hidden?'渲染 · Render':'調整視角 · Adjust view'
+}
+function reset(){
+ raw?.close()
+ filtered?.close()
+ raw=filtered=null
+ filter.checked=true
+ imageOptions.hidden=panel.hidden=true
+ canvas.width=canvas.height=1
+ release()
+}
+stop.onclick=()=>{reset();start.focus();out.textContent='已取消 · Cancelled'}
+window.addEventListener('pagehide',reset)
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&(active||!panel.hidden))(active?stop:start).click()})
+save.onclick=()=>canvas.toBlob(blob=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(blob)
+ a.download=model+(filter.checked?'':'-raw')+'.png'
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+})
+start.onclick=async()=>{
+ if(!panel.hidden){reset();dimensions();return}
+ const job=active={time:performance.now()}
+ const elapsed=()=>((performance.now()-job.time)/1000).toFixed(2)
+ const fail=e=>{if(job===active){console.error(e);reset();out.textContent=String(e).split('\n')[0]}}
+ start.disabled=$('#spp').disabled=$('#size').disabled=true
+ start.hidden=controls.hidden=true
+ meter.removeAttribute('value')
+ meter.hidden=stop.hidden=false
+ frame.inert=true
+ stop.focus()
+ out.textContent='準備中 · Capturing viewport…'
+ try{
+  const width=+$('#size').value
+  if(width/previewAspect>2400)throw Error('Use a smaller image width.')
+  const {data,buffers}=await renderSnapshot(width)
+  if(job!==active){data.maps.forEach(m=>m.bitmap.close());return}
+  const samples=data.samples=+$('#spp').value
+  meter.max=samples
+  model=data.model
+  canvas.width=data.width;canvas.height=data.height
+  const worker=job.worker=new Worker('experiments/render/trace.bundle.js')
+  worker.onerror=e=>fail(e.message||'Worker failed. Build the experiment first.')
+  worker.onmessageerror=()=>fail('Could not read the render result.')
+  worker.onmessage=({data:m})=>{
+   if(active!==job)return
+   if(m.error)return fail(m.error)
+   if(m.done===1)job.first=elapsed()
+   if(m.raw)raw=m.raw
+   if(m.bitmap){
+    canvas.getContext('2d').drawImage(m.bitmap,0,0)
+    if(m.done===samples){
+     filtered=m.bitmap
+     imageOptions.hidden=false
+     $('#compare').hidden=!raw
+    }else m.bitmap.close()
+    panel.hidden=false
+    meter.value=m.done
+    out.textContent=canvas.width+' × '+canvas.height+' · '+m.done+'/'+samples+' spp · '+elapsed()+' s'+(m.done===samples?' · First image '+job.first+' s':'')
+   }
+   if(m.stage){
+    const zh={'Building scene':'組裝模型','Building BVH':'建立加速結構',Tracing:'渲染中'}
+    out.textContent=zh[m.stage]+' · '+m.stage+' · '+elapsed()+' s'
+   }
+   if(m.progress){
+    meter.value=+m.progress
+    out.textContent='渲染中 · Tracing · '+m.progress+' / '+samples+' spp · '+elapsed()+' s'
+   }
+   if(!m.progress)console.log('TRACE',elapsed(),JSON.stringify({...m,bitmap:undefined}))
+   if(m.finished){release();save.focus()}
+  }
+  worker.postMessage(data,buffers)
+ }catch(e){fail(e)}
+}
+</script>
+</html>

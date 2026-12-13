@@ -369,7 +369,7 @@ function farmRoof(shop,p){
    ctx.fillRect(rand()*n,rand()*n,1.4,rand()*180)
   }
  })
- map.encoding=T.sRGBEncoding
+ map.colorSpace=T.SRGBColorSpace
  shop.thatch=map
  palette.reed=0xffffff
  const end=a+2.25

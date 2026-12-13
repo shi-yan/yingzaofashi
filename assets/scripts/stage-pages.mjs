@@ -60,3 +60,11 @@ writeFileSync('dist/building.html',published(readFileSync('building.html','utf8'
 copyFileSync('LICENSE','dist/LICENSE.txt')
 mkdirSync('dist/assets/img',{recursive:true})
 for(const image of ['favicon.png','pavilion-card.png'])copyFileSync('assets/img/'+image,'dist/assets/img/'+image)
+
+// The render tab loads its own model scripts. Studio only passes a URL.
+const renderPage=readFileSync('render.html','utf8')
+const renderAssets=[...renderPage.matchAll(/<script src="([^"]+)"/g)].map(match=>match[1])
+for(const path of ['render.html','assets/css/building.css',...renderAssets,'experiments/render/trace.bundle.js']){
+ if(path.includes('/'))mkdirSync('dist/'+path.slice(0,path.lastIndexOf('/')),{recursive:true})
+ copyFileSync(path,'dist/'+path)
+}

@@ -2,7 +2,7 @@
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import assert from 'node:assert/strict'
-const js=['assets/js/vendor/three.min.js','assets/js/vendor/STLLoader.js','assets/js/building-data.js','assets/js/pavilion.js','assets/js/garden.js','assets/js/bill.js','assets/js/section.js','assets/js/sequence.js','assets/js/measurements.js','assets/js/drafting.js','assets/js/manual-data.js']
+const js=['assets/js/vendor/three.min.js','assets/js/building-data.js','assets/js/pavilion.js','assets/js/garden.js','assets/js/bill.js','assets/js/section.js','assets/js/sequence.js','assets/js/measurements.js','assets/js/drafting.js','assets/js/manual-data.js']
 const {T,sectionEdges,stock,labelBill,dimensions,atlasReadings,assemblySteps,sectionNormal,sectionInstances,billOfMaterials,applyFinish,materials,fitDepth,pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden}=runInNewContext(js.map(p=>readFileSync(p,'utf8')).join(';\n')+';({T,sectionEdges,stock,labelBill,dimensions,atlasReadings,assemblySteps,sectionNormal,sectionInstances,billOfMaterials,applyFinish,materials,fitDepth,pavilion,foldLine,windowPlan,treePair,createGarden,positionGarden})',{atob,console,TextDecoder,structuredClone,timberTexture:()=>new T.Texture()})
 // The STL pad and the rotated rafter in the PDF each need two continuous
 // sides. Their rim creases alone leave both sides of the drawing open.

@@ -9,7 +9,7 @@ if(!lights.includes('new T.WebGLRenderer'))throw Error('Check Studio renderer bo
 mkdirSync('out',{recursive:true})
 export const japaneseModels=['shoin','wayo','minka']
 for(const model of ['qing','nagare','hall',...japaneseModels]){
- const scripts=[...['vendor/three.min','vendor/OrbitControls','vendor/STLLoader','vendor/GLTFExporter','building-data','timber-texture','pavilion'].map(assets),
+ const scripts=[...['vendor/three.min','building-data','timber-texture','pavilion'].map(assets),
   'const $=s=>document.querySelector(s),cfg={viewMode:"ortho"}',lights,
   read('parts.js'),read('qing-joinery.js'),read((japaneseModels.includes(model)?'japan':model)+'.js'),'const model="'+model+'", japStudy='+japaneseModels.includes(model),read('view.js')]
  writeFileSync('out/'+model+'.html',`<!doctype html><meta charset="utf-8"><title>${model} · Timber study</title>

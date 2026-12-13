@@ -19,42 +19,6 @@ $$('[data-icon]').forEach(el=>{el.insertAdjacentHTML('afterbegin',icon(el.datase
 const local=location.protocol==='file:',atlas=local?'Timber-Atlas.html':'atlas.html'
 if(local&&location.pathname.endsWith('Pavilion.html'))document.querySelector('.home').href='Pavilion.html'
 $('#atlas').href=atlas
-const defaults={model:"song",sectionView:false,finish:'painted',paintRule:3,tone:'light',postJoint:'forked',landscape:false,treeSeed:0,shape:'rect',roof:'xie',walls:'plaster',windowSeed:0,opening:25,floors:2,viewMode:'perspective',porch:'ground',galleryDepth:4,stairs:true,balcony:false,setback:16,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,jumps:2,arm:'xia',infill:'plaster',eaves:3.5,lift:82,rails:true}
-const cfg={...defaults}
-const range={galleryDepth:[3,7],setback:[0,22],treeSeed:[0,4294967295],windowSeed:[0,4294967295],floors:[1,3],opening:[0,90],width:[18,44],depth:[16,36],nx:[1,6],nz:[1,5],splits:[1,3],height:[7,17],pitch:[38,90],jumps:[1,3],eaves:[2,7],lift:[0,100],grade:[1,8],tiers:[1,3]}
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)))
-function loadSettings(){
- const q=migrateQing(new URLSearchParams(location.hash.slice(1)))
- const model=q.get("model")
- if(model&&!modelEnabled(model))return
- if(modelEnabled(model))Object.assign(cfg,initialDesign(model))
- // Older shared URLs sometimes specify only a subset of the parameters.
- if(!model&&cfg.model==='song'&&[...q.keys()].some(k=>k!=='model'&&k!=='sectionView'&&k!=='landscape'&&k!=='treeSeed'&&k!=='postJoint'&&k!=='finish'&&k!=='paintRule'&&k!=='tone'))Object.assign(cfg,{walls:'lattice',floors:1,porch:'none'})
- if(q.has('shape')&&!q.has('roof'))Object.assign(cfg,{roof:'hip',walls:'open'})
- readParameters(q,cfg)
-}
-function readParameters(q,target){
- const model=q.get('model')
- if(modelEnabled(model))Object.assign(target,studySettings(model,q))
- for(const [k,v] of q){
-  if(Object.hasOwn(range,k)&&Number.isFinite(+v))target[k]=clamp(+v,...range[k])
-  if(k==='eaves'&&Number.isFinite(+v))target.eaves=clamp(+v*2,4,14)/2
-  if(k==='finish'&&['painted','plain','technical'].includes(v))target.finish=v
-  if(k==='paintRule'&&[0,1,3,...(model==='qing'||model==='hall'?[]:[2])].includes(+v))target.paintRule=+v
-  if(k==='tone'&&['light','dark'].includes(v))target.tone=v
-  if(k==='postJoint'&&['forked','wrapped'].includes(v))target.postJoint=v
-  if(k==='arm'&&['hua','xia','pizhu'].includes(v))target.arm=v
-  if(k==='infill'&&['open','plaster','wood'].includes(v))target.infill=v
-  if(k==='roof'&&['hip','xie'].includes(v))target.roof=v
-  if(k==='walls'&&['open','lattice','plaster'].includes(v))target.walls=v
-  if(k==='profile'&&['fold','smooth'].includes(v))target.profile=v
-  if(k==='shape'&&['rect','6','8'].includes(v))target.shape=v
-  if(k==='layout'&&['inner','rim'].includes(v))target.layout=v
-  if(k==='viewMode'&&['ortho','perspective'].includes(v))target.viewMode=v
-  if(k==='porch'&&['none','ground','all'].includes(v))target.porch=v
-  if(k==='sectionView'||k==='landscape'||k==='rails'||k==='balcony'||k==='stairs')target[k]=v==='true'
- }
-}
 loadSettings()
 const canvas=$('#canvas'),scene=new T.Scene()
 const ortho=new T.OrthographicCamera()
@@ -63,9 +27,9 @@ $('#projection').value=cfg.viewMode
 let camera=cfg.viewMode==='ortho'?ortho:perspective,fitDistance=260
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true,stencil:true})
 renderer.setPixelRatio(Math.min(2,window.devicePixelRatio))
-renderer.outputEncoding=T.sRGBEncoding
+renderer.outputColorSpace=T.SRGBColorSpace
 renderer.shadowMap.enabled=true
-renderer.shadowMap.type=T.PCFSoftShadowMap
+renderer.shadowMap.type=T.PCFShadowMap
 renderer.shadowMap.autoUpdate=false
 canvas.append(renderer.domElement)
 const orbit=new T.OrbitControls(camera,renderer.domElement)
@@ -74,18 +38,18 @@ orbit.enablePan=false
 orbit.minZoom=.35;orbit.maxZoom=15
 orbit.autoRotateSpeed=.9
 orbit.maxPolarAngle=Math.PI*.76
-const sun=new T.DirectionalLight(0xfff4de,.86)
+const sun=new T.DirectionalLight(0xfff4de,Math.PI*.86)
 sun.position.set(38,78,47)
 sun.castShadow=true
 sun.shadow.mapSize.set(2048,2048)
 Object.assign(sun.shadow.camera,{left:-55,right:55,top:55,bottom:-55,near:1,far:210})
 sun.shadow.normalBias=.047
 sun.shadow.bias=-.00016
-scene.add(sun,sun.target,new T.HemisphereLight(0xfffcf4,0xe4d4bd,.53))
-const rim=new T.DirectionalLight(0xe9f2ff,.23)
+scene.add(sun,sun.target,new T.HemisphereLight(0xfffcf4,0xe4d4bd,Math.PI*.53))
+const rim=new T.DirectionalLight(0xe9f2ff,Math.PI*.23)
 rim.position.set(-45,46,-57);scene.add(rim)
 // Light reflected from the ground reveals the underside of unpainted arms.
-const bounce=new T.DirectionalLight(0xfff1df,.48)
+const bounce=new T.DirectionalLight(0xfff1df,Math.PI*.48)
 bounce.position.set(-40,-26,19)
 scene.add(bounce)
 const floor=new T.Mesh(new T.PlaneGeometry(170,170),new T.ShadowMaterial({opacity:.21,color:0x432918}))
@@ -224,8 +188,8 @@ function previewPlan(){
 function layerColor(key){
  const {color,map}=materials[key]
  const sample=color.clone()
- if(map)sample.multiply(new T.Color(0xc38953).convertSRGBToLinear())
- return sample.convertLinearToSRGB().getHexString()
+ if(map)sample.multiply(new T.Color(0xc38953))
+ return sample.getHexString()
 }
 function labels(){
  if(building.parts)modelTitle()
@@ -869,12 +833,22 @@ $('#save').onclick=()=>{
  </form>
  <small>${storageHint()}</small><div id="saveStatus" role="status"></div>
  <h3>匯出檔案 · Export files</h3>
+ ${local?'':'<button id="openRender">渲染圖片 · Render image ↗</button>'}
  <button id="config">下載參數 · Download parameters · JSON</button>
  <button id="pdfExport">搭建手冊 · Building manual · PDF</button>
  <button id="glb">下載模型 · Download 3D model · GLB</button>
  <small>GLB 保留可見圖層與拆解位置 · GLB uses visible layers at their current separation. 1 尺 ≈ 0.30 m.</small>
  <div id="result" role="status"></div>`)
  prepareSave()
+ if(!local)$('#openRender').onclick=()=>{
+  const params=new URLSearchParams(cfg)
+  // Send a static view. The render tab never holds a reference to Studio.
+  const {target,offset,height}=pose()
+  params.set('camera',[...target.toArray(),...offset.toArray(),height,canvas.clientWidth/canvas.clientHeight,
+   camera.view?.offsetX/canvas.clientWidth||0,camera.view?.offsetY/canvas.clientHeight||0].join(','))
+  window.open('render.html#'+params,'_blank','noopener,noreferrer')
+  $('dialog').close()
+ }
  $('#pdfExport').onclick=exportManual
  $('#config').onclick=()=>download(new Blob([JSON.stringify(cfg,null,2)],{type:'application/json'}),'pavilion.json')
  $('#glb').onclick=async()=>{

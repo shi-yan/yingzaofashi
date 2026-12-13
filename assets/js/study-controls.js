@@ -1,3 +1,39 @@
+const defaults={model:"song",sectionView:false,finish:'painted',paintRule:3,tone:'light',postJoint:'forked',landscape:false,treeSeed:0,shape:'rect',roof:'xie',walls:'plaster',windowSeed:0,opening:25,floors:2,viewMode:'perspective',porch:'ground',galleryDepth:4,stairs:true,balcony:false,setback:16,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,jumps:2,arm:'xia',infill:'plaster',eaves:3.5,lift:82,rails:true}
+const cfg={...defaults}
+const range={galleryDepth:[3,7],setback:[0,22],treeSeed:[0,4294967295],windowSeed:[0,4294967295],floors:[1,3],opening:[0,90],width:[18,44],depth:[16,36],nx:[1,6],nz:[1,5],splits:[1,3],height:[7,17],pitch:[38,90],jumps:[1,3],eaves:[2,7],lift:[0,100],grade:[1,8],tiers:[1,3]}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)))
+function loadSettings(){
+ const q=migrateQing(new URLSearchParams(location.hash.slice(1)))
+ const model=q.get("model")
+ if(model&&!modelEnabled(model))return
+ if(modelEnabled(model))Object.assign(cfg,initialDesign(model))
+ // Older shared URLs sometimes specify only a subset of the parameters.
+ if(!model&&cfg.model==='song'&&[...q.keys()].some(k=>k!=='model'&&k!=='sectionView'&&k!=='landscape'&&k!=='treeSeed'&&k!=='postJoint'&&k!=='finish'&&k!=='paintRule'&&k!=='tone'))Object.assign(cfg,{walls:'lattice',floors:1,porch:'none'})
+ if(q.has('shape')&&!q.has('roof'))Object.assign(cfg,{roof:'hip',walls:'open'})
+ readParameters(q,cfg)
+}
+function readParameters(q,target){
+ const model=q.get('model')
+ if(modelEnabled(model))Object.assign(target,studySettings(model,q))
+ for(const [k,v] of q){
+  if(Object.hasOwn(range,k)&&Number.isFinite(+v))target[k]=clamp(+v,...range[k])
+  if(k==='eaves'&&Number.isFinite(+v))target.eaves=clamp(+v*2,4,14)/2
+  if(k==='finish'&&['painted','plain','technical'].includes(v))target.finish=v
+  if(k==='paintRule'&&[0,1,3,...(model==='qing'||model==='hall'?[]:[2])].includes(+v))target.paintRule=+v
+  if(k==='tone'&&['light','dark'].includes(v))target.tone=v
+  if(k==='postJoint'&&['forked','wrapped'].includes(v))target.postJoint=v
+  if(k==='arm'&&['hua','xia','pizhu'].includes(v))target.arm=v
+  if(k==='infill'&&['open','plaster','wood'].includes(v))target.infill=v
+  if(k==='roof'&&['hip','xie'].includes(v))target.roof=v
+  if(k==='walls'&&['open','lattice','plaster'].includes(v))target.walls=v
+  if(k==='profile'&&['fold','smooth'].includes(v))target.profile=v
+  if(k==='shape'&&['rect','6','8'].includes(v))target.shape=v
+  if(k==='layout'&&['inner','rim'].includes(v))target.layout=v
+  if(k==='viewMode'&&['ortho','perspective'].includes(v))target.viewMode=v
+  if(k==='porch'&&['none','ground','all'].includes(v))target.porch=v
+  if(k==='sectionView'||k==='landscape'||k==='rails'||k==='balcony'||k==='stairs')target[k]=v==='true'
+ }
+}
 const drafts=new Map()
 function initialDesign(model){
  const next={...defaults,...studySettings(model)}

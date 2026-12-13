@@ -1,10 +1,16 @@
 {
   "name": "yingzaofashi",
   "private": true,
+  "workspaces": [
+    "experiments/render"
+  ],
   "scripts": {
-    "build": "node assets/scripts/build.mjs && node assets/scripts/bundle.mjs && node assets/scripts/studio-bundle.mjs && python3 assets/scripts/verify.py && node assets/scripts/check-pavilion.mjs && node assets/scripts/stage-pages.mjs"
+    "build": "npm run build:three && node assets/scripts/build.mjs && node assets/scripts/bundle.mjs && node assets/scripts/studio-bundle.mjs && python3 assets/scripts/verify.py && node assets/scripts/check-pavilion.mjs && npm run build --workspace experiments/render && node assets/scripts/stage-pages.mjs",
+    "build:three": "esbuild assets/scripts/three-entry.js --bundle --minify --format=iife --supported:template-literal=false --global-name=THREE --outfile=assets/js/vendor/three.min.js"
   },
   "devDependencies": {
-    "openscad-wasm": "0.0.4"
+    "openscad-wasm": "0.0.4",
+    "three": "0.187.0",
+    "esbuild": "0.25.12"
   }
 }

@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 const read=file=>readFileSync(file,'utf8')
 const source=name=>read('assets/js/'+name+'.js')
-const song=runInNewContext([source('vendor/three.min'),source('vendor/STLLoader'),source('building-data'),source('pavilion'),source('paint-rules'),'({fenInCun,songBorder})'].join(';\n'),{atob,TextDecoder})
+const song=runInNewContext([source('vendor/three.min'),source('building-data'),source('pavilion'),source('paint-rules'),'({fenInCun,songBorder})'].join(';\n'),{atob,TextDecoder})
 const catalog=runInNewContext(source('catalog')+';catalog')
 const passages=JSON.parse(read('assets/data/passages.json'))
 const q=runInNewContext([source('vendor/three.min'),'const T=THREE',source('study-atlas'),

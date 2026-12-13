@@ -67,7 +67,7 @@ stock['platform-hua']=stock.hua.clone()
 }
 const materials={}
 for(const [key,color] of Object.entries(palette)){
- materials[key]=new T.MeshStandardMaterial({color:new T.Color(color).convertSRGBToLinear(),roughness:.83,metalness:key==='finial'?.38:0,side:T.DoubleSide})
+ materials[key]=new T.MeshStandardMaterial({color:new T.Color(color),roughness:.83,metalness:key==='finial'?.38:0,side:T.DoubleSide})
 }
 // Each paint used on timber shares one grain map in the plain finish.
 // Small differences in board value keep adjoining pieces legible in shade.
@@ -77,7 +77,7 @@ function applyFinish(root,cfg){
  const plain=cfg.finish==='plain',dark=cfg.tone==='dark'
  if(plain&&!grain){
   grain=timberTexture()
-  grain.encoding=T.sRGBEncoding
+  grain.colorSpace=T.SRGBColorSpace
  }
  for(const [key,mat] of Object.entries(materials)){
   const timber=plain&&Object.hasOwn(timberValue,key)
@@ -85,7 +85,7 @@ function applyFinish(root,cfg){
   if(timber)color=dark?0x976f63:0xffffff
   if(plain&&(key==='cream'||key==='gable'))color=0xf7f1e3
   if(plain&&key==='finial')color=0x655347
-  mat.color.setHex(color).convertSRGBToLinear()
+  mat.color.setHex(color)
   if(timber)mat.color.multiplyScalar(Math.min(timberValue[key],dark?1.18:1))
   mat.roughness=timber&&dark ? .55 : .83
   const map=timber?grain:null

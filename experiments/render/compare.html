@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Song pavilion · Render comparison</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f8f6ef;color:#302d25;margin:0;font:16px/1.5 system-ui}
+main{max-width:1360px;margin:auto;padding:4vw}
+h1{font:normal clamp(26px,4vw,48px) Georgia,serif;margin:0}
+p{margin:10px 0 24px;color:#6b6354}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;color:inherit;border:1px solid #d3cdbc;background:transparent;padding:6px 16px;border-radius:6px;cursor:pointer}
+button[aria-pressed=true]{background:#903923;color:white;border-color:#903923}
+section{display:grid;gap:14px;grid-template-columns:repeat(3,1fr)}
+figure{margin:18px 0 8px;min-width:0}
+figcaption{font-weight:600;margin:0 0 8px}
+.detail{display:block;overflow:hidden;position:relative;aspect-ratio:1;background:#e6e0d4;border-radius:5px}
+.detail img{position:absolute;width:1920px;max-width:none;left:50%;top:50%;transform:translate(var(--x),var(--y))}
+#locator{display:block;width:min(100%,580px);cursor:crosshair;border-radius:6px}
+@media(max-width:710px){section{grid-template-columns:1fr}main{max-width:480px}figure{margin-bottom:0}}
+</style>
+<main>
+<h1>Song pavilion with garden</h1>
+<p>16 samples per pixel · Three bounces · Choose a detail to compare at the same scale.</p>
+<nav aria-label="Detail">
+<button data-focus="54,34">Roof and brackets</button>
+<button data-focus="47,42">Lattice</button>
+<button data-focus="76,72">Foliage</button>
+<button data-focus="61,80">Railings and shadows</button>
+</nav>
+<section>
+<figure><figcaption>480 px · Denoised, enlarged 4×</figcaption>
+<a class="detail" href="song-garden.png"><img src="song-garden.png" alt="Low resolution render"></a></figure>
+<figure><figcaption>1920 px · Denoised</figcaption>
+<a class="detail" href="song-garden-1920.png"><img src="song-garden-1920.png" alt="High resolution render"></a></figure>
+<figure><figcaption>1920 px · Raw</figcaption>
+<a class="detail" href="song-garden-1920-raw.png"><img src="song-garden-1920-raw.png" alt="Same samples without denoising"></a></figure>
+</section>
+<p>Click a detail above to open the original PNG. Click anywhere below to center all three views there.</p>
+<img id="locator" src="song-garden-1920.png" alt="Select an area of the pavilion to inspect">
+</main>
+<script>
+const buttons=document.querySelectorAll('button'),locator=document.querySelector('#locator')
+function focusAt(x,y,button){
+ for(const b of buttons)b.setAttribute('aria-pressed',b===button)
+ document.documentElement.style.setProperty('--x',-x+'%')
+ document.documentElement.style.setProperty('--y',-y+'%')
+}
+for(const b of buttons)b.onclick=()=>focusAt(...b.dataset.focus.split(','),b)
+locator.onclick=e=>focusAt(100*e.offsetX/locator.width,100*e.offsetY/locator.height)
+buttons[0].click()
+</script>
+</html>

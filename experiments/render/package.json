@@ -1,0 +1,13 @@
+{
+  "name": "pavilion-render",
+  "private": true,
+  "dependencies": {
+    "esbuild": "0.25.12",
+    "three": "0.187.0",
+    "three-gpu-pathtracer": "0.0.23",
+    "three-mesh-bvh": "0.9.8"
+  },
+  "scripts": {
+    "build": "esbuild worker.js --bundle --minify --outfile=trace.bundle.js"
+  }
+}
