@@ -355,7 +355,9 @@ dialog h2{white-space:pre-line}
 #paintRule button:last-child:nth-child(odd){grid-column:1/-1}
 #paintDetail{margin-top:8px}
 #paintDetail,#evidenceLegend small{display:block;font-size:12px;line-height:1.5;color:#675c50}
-#paintDetail a{color:var(--red)}
+#paintSource:not([hidden]){display:inline-flex;vertical-align:middle;width:24px;height:24px;margin:-5px 0;padding:0;font:14px/1 Arial;letter-spacing:0}
+#paintSource[hidden]{display:none}
+#paintSource:not(:hover):not(:focus-visible){color:var(--muted)}
 #evidenceLegend{font-size:12px;line-height:1.8;padding:9px 0}
 #evidenceLegend span{display:block}
 #evidenceLegend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px}

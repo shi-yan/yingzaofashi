@@ -434,7 +434,9 @@ dialog h2{white-space:pre-line}
 #paintRule button:last-child:nth-child(odd){grid-column:1/-1}
 #paintDetail{margin-top:8px}
 #paintDetail,#evidenceLegend small{display:block;font-size:12px;line-height:1.5;color:#675c50}
-#paintDetail a{color:var(--red)}
+#paintSource:not([hidden]){display:inline-flex;vertical-align:middle;width:24px;height:24px;margin:-5px 0;padding:0;font:14px/1 Arial;letter-spacing:0}
+#paintSource[hidden]{display:none}
+#paintSource:not(:hover):not(:focus-visible){color:var(--muted)}
 #evidenceLegend{font-size:12px;line-height:1.8;padding:9px 0}
 #evidenceLegend span{display:block}
 #evidenceLegend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px}
@@ -473,7 +475,7 @@ dialog h2{white-space:pre-line}
 <button data-choice="technical">製圖 <span>Technical drawing</span></button>
 </div>
 <div id="paintPanel">
-<h3 id="paintHeading">彩畫 <span>Paint scheme</span></h3>
+<h3 id="paintHeading">彩畫 <span>Paint scheme</span><a id="paintSource" hidden target="_blank" rel="noopener" aria-label="彩畫出處 · Paint source (opens in new tab)" title="彩畫出處 · Paint source">↗</a></h3>
 <div class="options" id="paintRule" role="group" aria-labelledby="paintHeading"></div>
 <small id="paintDetail"></small>
 </div>
@@ -7856,7 +7858,10 @@ function paintControls(model,c){
   '五彩遍裝 · Borders in chi<br>Beams '+(2*n)+' · Brackets '+n+' · Clear band ⅔ of each border.':
   (c.paintRule===0?'Blue and green with gold accents.':'Blue and green with ink outlines.')+
   (oil!==null?' 單昂 · '+oil+' qian of gilding oil per set at '+c.doukou+' cun.':'')
- detail.innerHTML=description+(c.paintRule===3?'':'<br>Motifs and screen colours are interpretations. <a target="_blank" rel="noopener" href="'+(song?'https://zh.wikisource.org/zh-hant/營造法式/第十四卷':qingSource(c.brackets&&!c.frameRule?'paint':'courtPaint').url)+'">Source ↗</a>')
+ detail.innerHTML=description+(c.paintRule===3?'':'<br>Motifs and screen colours are interpretations.')
+ const source=$('#paintSource')
+ source.hidden=c.paintRule===3
+ source.href=song?'https://zh.wikisource.org/zh-hant/營造法式/第十四卷':qingSource(c.brackets&&!c.frameRule?'paint':'courtPaint').url
  showEvidence(model,c)
 }
 </script>

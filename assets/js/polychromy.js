@@ -231,6 +231,9 @@ function paintControls(model,c){
   '五彩遍裝 · Borders in chi<br>Beams '+(2*n)+' · Brackets '+n+' · Clear band ⅔ of each border.':
   (c.paintRule===0?'Blue and green with gold accents.':'Blue and green with ink outlines.')+
   (oil!==null?' 單昂 · '+oil+' qian of gilding oil per set at '+c.doukou+' cun.':'')
- detail.innerHTML=description+(c.paintRule===3?'':'<br>Motifs and screen colours are interpretations. <a target="_blank" rel="noopener" href="'+(song?'https://zh.wikisource.org/zh-hant/營造法式/第十四卷':qingSource(c.brackets&&!c.frameRule?'paint':'courtPaint').url)+'">Source ↗</a>')
+ detail.innerHTML=description+(c.paintRule===3?'':'<br>Motifs and screen colours are interpretations.')
+ const source=$('#paintSource')
+ source.hidden=c.paintRule===3
+ source.href=song?'https://zh.wikisource.org/zh-hant/營造法式/第十四卷':qingSource(c.brackets&&!c.frameRule?'paint':'courtPaint').url
  showEvidence(model,c)
 }
