@@ -673,9 +673,14 @@ function animate(now){
 }
 new ResizeObserver(()=>{endFlight();resize();if(sequenceOpen)frameStep()}).observe(canvas)
 setupModels();fields()
+viewerStartup('build','組裝構件 · Assembling model')
 if(cfg.model==='song'&&new URLSearchParams(location.search).get('study')==='dougong')toggleStudy(true)
 else{rebuild();fit()}
+viewerStartup('render','繪製模型 · Rendering model')
 animate()
+performance.mark('studio:submitted')
+// Give the browser a paint opportunity before removing the loading bar.
+requestAnimationFrame(()=>requestAnimationFrame(()=>viewerStartup('ready')))
 function show(title,content){$('dialog h2').textContent=title;$('#body').innerHTML=content;$('dialog').showModal();$('dialog').scrollTop=0}
 $('#close').onclick=()=>$('dialog').close()
 function unitGuide(grade){

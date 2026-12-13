@@ -79,7 +79,11 @@
 <div id="billRows"></div>
 </aside>
 <section>
-<div id="canvas"></div>
+<div id="canvas" aria-busy="true"></div>
+<div id="viewerLoading" role="status">
+ <span>載入模型 · Loading model</span>
+ <div aria-hidden="true"></div>
+</div>
 <nav id="stepNav" aria-label="步驟 · Steps" hidden>
 <button id="stepPrev" title="上一步 · Previous step" aria-label="上一步 · Previous step">←</button>
 <div id="stepNumbers"></div>
@@ -109,7 +113,33 @@
 </section>
 </main>
 <dialog><div class="row"><h2></h2><button id="close" data-icon="close" aria-label="關閉 · Close"></button></div><div id="body"></div></dialog>
+<script>
+const viewerStartup=(()=>{
+ const panel=document.getElementById('viewerLoading'),label=panel.querySelector('span')
+ function fail(event){
+  if(event.target!==window&&event.target.tagName!=='SCRIPT')return
+  label.textContent='模型載入失敗 · Reload to retry'
+  panel.classList.add('failed')
+  stop()
+ }
+ function stop(){
+  window.removeEventListener('error',fail,true)
+  document.getElementById('canvas').removeAttribute('aria-busy')
+ }
+ window.addEventListener('error',fail,true)
+ return (stage,text)=>{
+  performance.mark('studio:'+stage)
+  if(stage==='ready'){
+   stop()
+   panel.remove()
+  }else if(!panel.classList.contains('failed')){
+   label.textContent=text
+  }
+ }
+})()
+</script>
 <script src="assets/js/vendor/three.min.js"></script>
+<script>viewerStartup('engine','載入構件 · Loading parts')</script>
 <script src="assets/js/vendor/OrbitControls.js"></script>
 <script src="assets/js/vendor/STLLoader.js"></script>
 <script src="assets/js/vendor/GLTFExporter.js"></script>
@@ -140,5 +170,6 @@
 <script src="assets/js/measurements.js"></script>
 <script src="assets/js/drafting.js"></script>
 <script src="assets/js/saves.js"></script>
+<script>viewerStartup('assets','準備視圖 · Preparing viewer')</script>
 <script src="assets/js/studio.js"></script>
 </html>
