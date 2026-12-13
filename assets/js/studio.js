@@ -807,6 +807,19 @@ function applyDesign(next){
   $('#projection').value=cfg.viewMode
   switchProjection();fields();rebuild();fit()
 }
+function openRenderView(){
+  const params=new URLSearchParams(cfg)
+  // Send a static view. The render tab never holds a reference to Studio.
+  const {target,offset,height}=pose()
+  params.set('camera',[...target.toArray(),...offset.toArray(),height,canvas.clientWidth/canvas.clientHeight,
+   camera.view?.offsetX/canvas.clientWidth||0,camera.view?.offsetY/canvas.clientHeight||0].join(','))
+  window.open('render.html#'+params,'_blank','noopener,noreferrer')
+  if($('dialog').open)$('dialog').close()
+}
+if(!local){
+ $('#renderView').hidden=false
+ $('#renderView').onclick=openRenderView
+}
 $('#save').onclick=()=>{
  show('儲存樓閣 · Save design',`
  <form id="saveDesign">
@@ -824,15 +837,7 @@ $('#save').onclick=()=>{
  <small>GLB 保留可見圖層與拆解位置 · GLB uses visible layers at their current separation. 1 尺 ≈ 0.30 m.</small>
  <div id="result" role="status"></div>`)
  prepareSave()
- if(!local)$('#openRender').onclick=()=>{
-  const params=new URLSearchParams(cfg)
-  // Send a static view. The render tab never holds a reference to Studio.
-  const {target,offset,height}=pose()
-  params.set('camera',[...target.toArray(),...offset.toArray(),height,canvas.clientWidth/canvas.clientHeight,
-   camera.view?.offsetX/canvas.clientWidth||0,camera.view?.offsetY/canvas.clientHeight||0].join(','))
-  window.open('render.html#'+params,'_blank','noopener,noreferrer')
-  $('dialog').close()
- }
+ if(!local)$('#openRender').onclick=openRenderView
  $('#pdfExport').onclick=exportManual
  $('#config').onclick=()=>download(new Blob([JSON.stringify(cfg,null,2)],{type:'application/json'}),'pavilion.json')
  $('#glb').onclick=async()=>{

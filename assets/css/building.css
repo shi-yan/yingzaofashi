@@ -165,8 +165,10 @@ h1{font-size:16px;letter-spacing:0}
 #shuffleTrees[hidden]{display:none}
 #shuffleTrees{width:100%;border:1px solid var(--line);color:var(--red);margin-bottom:6px}
 #gardenStatus:not(:empty){display:block;margin:0 0 14px;text-align:center}
-#fit{position:absolute;bottom:25px;right:calc(3% + 55px);width:48px;height:50px;background:#fffefaed;border:1px solid var(--line);box-shadow:0 3px 12px #3929100c}
-#fit:hover{background:#fff2e9}
+#fit,#renderView{position:absolute;bottom:25px;right:calc(3% + 55px);width:48px;height:50px;background:#fffefaed;border:1px solid var(--line);box-shadow:0 3px 12px #3929100c}
+#renderView{right:calc(3% + 110px)}
+#renderView[hidden],.billing #renderView,.instructing #renderView{display:none}
+#fit:hover,#renderView:hover{background:#fff2e9}
 #study{white-space:nowrap;color:var(--red)}
 #study.on{color:white;background:var(--red)}
 #cornerView:disabled{display:none}
@@ -180,8 +182,10 @@ h1{font-size:16px;letter-spacing:0}
  .tools{top:12px}
 }
 @media(max-width:830px){
- #fit{height:40px;width:40px;right:56px;bottom:10px}
+ #fit,#renderView{height:40px;width:40px;right:56px;bottom:10px}
+ #renderView{right:102px}
  .bar{width:calc(100% - 112px)}
+ section:has(#renderView:not([hidden])) .bar{width:calc(100% - 158px)}
  .title{top:48px}
  .tools{left:10px;right:10px;justify-content:flex-end}
  .tools select{min-width:0}
@@ -196,8 +200,13 @@ h1{font-size:16px;letter-spacing:0}
  .bar label{font-size:10px}
  .bar output{min-width:29px}
 }
+@media(max-width:370px), (max-width:630px) and (max-height:530px) and (orientation:landscape){
+ .bar label{font-size:0;gap:0}
+ .bar label .symbol{display:inline-block}
+}
 @media(min-width:831px) and (max-width:1320px){
  .bar{left:calc(50% - 55px);max-width:calc(94% - 118px)}
+ section:has(#renderView:not([hidden])) .bar{left:calc(50% - 83px);max-width:calc(94% - 172px)}
  .bar #gap{min-width:45px}
  h1 span{display:none}
  #layers{font-size:0;gap:0}

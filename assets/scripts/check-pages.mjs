@@ -26,6 +26,8 @@ for(const lang of locales){
   assert(page.includes('>language</span>'))
   if(file!=='render.html')assert.match(page,/<a class="github"[^>]*><img src="\.\.\/assets\/img\/github\.svg" alt=""/)
   if(file==='render.html')assert(page.includes("'Building BVH':'建立加速結構 · "+t('Building BVH')+"'"))
+  if(file==='index.html')assert(page.includes('>photo_camera</span>'))
+  if(file==='render.html')assert(page.includes('aria-describedby="renderTime"')&&page.includes('1920 × 1543')&&page.indexOf('1920 × 1543')<page.indexOf('id="render"'))
   for(const [,url] of page.matchAll(/(?:src|href)="([^"#]+)"/g)){
    if(url.startsWith('https:'))continue
    const path=join(dir,url)

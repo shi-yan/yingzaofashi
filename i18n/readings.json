@@ -3094,5 +3094,14 @@
     "fr": "Profils ornementaux, mortises et espacement exact aux extrémités de la baie",
     "de": "Zierprofile, Krätze und der genaue Abstand an den Enden der Bucht",
     "vi": "Các hồ sơ thiên văn, xác chết và khoảng cách chính xác ở cuối vịnh"
+  },
+  "render.durationExample": {
+    "en": "Rendering can take several minutes. Our software rendering test took 8 min 45 sec at 1920 × 1543 and 16 samples per pixel. Times vary by device and scene.",
+    "ko": "렌더링에는 몇 분이 걸릴 수 있습니다. 소프트웨어 렌더링 테스트에서 8분 45초가 걸렸습니다(1920 × 1543, 픽셀당 16개 샘플). 기기와 장면에 따라 달라집니다.",
+    "ja": "レンダリングには数分かかることがあります。ソフトウェアでの測定例は8分45秒（1920 × 1543、画素あたり16サンプル）です。端末やシーンによって異なります。",
+    "es": "El renderizado puede tardar varios minutos. En nuestra prueba por software tardó 8 min 45 s a 1920 × 1543 con 16 muestras por píxel. El tiempo depende del dispositivo y la escena.",
+    "fr": "Le rendu peut prendre plusieurs minutes. Notre test de rendu logiciel a pris 8 min 45 s en 1920 × 1543 avec 16 échantillons par pixel. La durée dépend de l’appareil et de la scène.",
+    "de": "Das Rendern kann mehrere Minuten dauern. Unser Test mit Software-Rendering dauerte 8 Min. 45 Sek. bei 1920 × 1543 und 16 Samples pro Pixel. Die Dauer hängt von Gerät und Szene ab.",
+    "vi": "Kết xuất có thể mất vài phút. Thử nghiệm bằng phần mềm mất 8 phút 45 giây ở độ phân giải 1920 × 1543 với 16 mẫu mỗi điểm ảnh. Thời gian tùy thuộc vào thiết bị và cảnh."
   }
 }

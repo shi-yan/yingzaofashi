@@ -1,6 +1,6 @@
 # Studio still render experiment
 
-In [Studio](http://127.0.0.1:8849/), choose **Save → Render image ↗**. Studio opens `render.html` with a URL fragment containing the model settings, camera pose and aspect ratio. The new tab rebuilds the model and has no opener. You can close either tab independently. The path tracer loads only when you press **Render**. All rendering happens in the browser.
+In [Studio](http://127.0.0.1:8849/), select the camera beside Fit to view or choose **Save → Render image**. Studio opens `render.html` with a URL fragment containing the model settings, camera pose and aspect ratio. The new tab rebuilds the model and has no opener. You can close either tab independently. The path tracer loads only when you press **Render**. All rendering happens in the browser.
 
 ## Try it
 
