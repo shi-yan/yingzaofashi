@@ -10,7 +10,7 @@ function initialDesign(model){
  return next
 }
 function buildDesign(settings,corner=false,instructions=false){
- return settings.model&&settings.model!=='song'?studyBuilding(settings):pavilion(settings,corner,instructions)
+ return settings.model&&settings.model!=='song'?studyBuilding(settings,instructions):pavilion(settings,corner,instructions)
 }
 function finishDesign(model,settings){
  for(const [mesh,original] of model.evidence||[])mesh.material=original

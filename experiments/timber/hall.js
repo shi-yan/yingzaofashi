@@ -189,6 +189,7 @@ function hall(shop,p,study){
   if(storeys===2&&!masonry)wall(s,ground,options.lowerWall||1,z,line)
  }
  function wall(s,floor,mode,z,line){
+  const start=shop.inventory.length
   layer('screens')
   const back=veranda===1?D:B
   const sideH=floor===base&&W<A?panelH:height
@@ -198,6 +199,7 @@ function hall(shop,p,study){
    const l=line[i-1],w=line[i]-l
    qingPanel(shop,(x,y,d)=>V(l+w/2+x,floor+y,z+s*d),0,w,frontH,mode,i===line.length/2)
   }
+  if(floor!==base)shop.tagSince(start,'lowerWall',true)
  }
  // The end field stops at the gable plane on a hip-and-gable roof.
  const hipEnd=roofForm===1?step:D,ridge=gable?A+(roofForm===4?eave:0):A-hipEnd
@@ -215,6 +217,7 @@ function hall(shop,p,study){
  const stations=pyramid?[]:[-supportEnd,...xs.filter(x=>Math.abs(x)<supportEnd-7*u),supportEnd]
  for(let i=0;i<=runs;i++){
   if(pyramid&&i===runs)break
+  const start=shop.inventory.length
   const z=D-i*step,x=Math.max(ridge,A-i*step),y=H(i*step)
   if(pyramid&&i)for(const s of signs)for(const t of signs){
    const v=(n)=>V(s*(A-n*step),H(n*step),t*(D-n*step))
@@ -224,14 +227,14 @@ function hall(shop,p,study){
    beam(i===runs?'脊桁':'桁', 'ox',V(-x,y,s*z),V(x,y,s*z),4*u,4*u,true)
    if(!gable&&i<runs&&i*step<=hipEnd)beam('山面桁','ox',V(s*x,y,-z),V(s*x,y,z),4*u,4*u,true)
   }
-  if(!i)continue
-  for(const a of stations){
+  if(i)for(const a of stations){
    if(i<runs)box(['','三架梁','五架梁','七架梁','九架梁'][runs-i],'red',a,y-5*u,0,7*u,7*u,2*z+5*u)
    if(i>=2)for(const s of i===runs?[1]:signs){
     const low=H((i-1)*step)-2*u
     post('瓜柱','wood',a,low,s*z,4.5*u,y-low-2*u,'cube')
    }
   }
+  shop.tagSince(start,'run',i)
  }
  if(gable){
   const profile=[[-D,top-base],[D,top-base]]

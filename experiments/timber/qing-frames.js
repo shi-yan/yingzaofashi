@@ -57,21 +57,25 @@ function minorBuilding(shop,c){
    const t=d+.4
    let low=base
    for(let i=0;i<3;i++){
+    const start=shop.inventory.length
     const [z,y]=inner[i],height=1.3*t-.2*i
     const bottom=base+y-height
     box(['六架梁','四架梁','月梁'][i],'ox',x,bottom+height/2,0,t-.2*i,height,2*(diameter-z))
     if(i)for(const s of signs)post('瓜柱','wood',x,low,s*z,d*.8,bottom-low,'cube')
+    shop.tagSince(start,'run',i)
     low=base+y
    }
    continue
   }
   const thickness=d+.2,bh=thickness+.2,bearing=base+front[1]
   box(rounded?'四架梁':'五架梁','ox',x,bearing-bh/2,(rear[0]+front[0])/2,thickness,bh,front[0]-rear[0]+2*diameter)
+  const start=shop.inventory.length
   const middle=base+inner[1][1],capH=Math.min(bh-.2,(middle-bearing)*.85)
   for(const i of [1,inner.length-2]){
    post('瓜柱','red',x,bearing,inner[i][0],d*.8,middle-capH-bearing,'cube')
   }
   box(rounded?'月梁':'三架梁','ox',x,middle-capH/2,(rear[0]+front[0])/2,d,capH,inner.at(-2)[0]-inner[1][0]+2*diameter)
+  shop.tagSince(start,'run',1)
   if(!rounded)post('脊瓜柱','red',x,middle,inner[2][0],d*.8,base+inner[2][1]-middle,'cube')
  }
  for(const [z,y] of section){
@@ -198,6 +202,7 @@ function flowerGate(shop,c){
 // Return galleries are separate lower frames. The two runs meet at a
 // diagonal valley, not overlapping rectangular roof planes.
 function qingGallery(shop,c,bounds){
+ const firstMember=shop.inventory.length
  const {layer,post,box,beam,sheet,sweep,outline}=shop
  const u=c.frameRule?c.bayWidth/10:c.doukou/2.5
  const base=c.frameRule?.74:2.5*u,top=base+(c.frameRule?6.15:6.7)*u
@@ -347,4 +352,5 @@ function qingGallery(shop,c,bounds){
    for(const s of signs)sweep('博風板','ox',samples(12,f=>skin(s*radius*f,1,-.08*u)),.16*u)
   }
  }
+ shop.tagSince(firstMember,'gallery',true)
 }

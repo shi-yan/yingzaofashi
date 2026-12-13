@@ -94,3 +94,9 @@ These original procedural forms explore appearance and dependencies. They have n
 Under Painted, select a ground for Song or a gilded or ink treatment for Qing. Original palette disables the procedural ornament. Each model packs matching face patterns into one shared canvas texture. Border sizes follow the selected Song grade. The Qing single-ang oil figure is a per-set material allowance, separate from the drawing. The vectors and display colours are interpretations.
 
 The evidence overlay classifies claims about dimensions or form. It does not grade paint or verify joints. See [the audit](AUDIT.md) for primary texts, numerical checks and the chapter review queue. Edit the review map in `assets/data/chapter-audit.json` and rerun the generator named in the report. With Chrome and playwright-core available, run `node experiments/timber/check-paint.mjs` after rebuilding Pavilion.html. Set `CHROME` to change the browser executable.
+
+## Qing building sequence
+
+Open **Building sequence** in Studio. The viewer and PDF share the same interpretive order. Bracket assemblies follow a single corner where possible and advance together at the columns and between posts. Part cards count all locations, including those outside the close-up. A roof tier is independent of the storey count.
+
+Run `node experiments/timber/check-assembly.mjs` to check preset and projection variants. The test compares each sequence against the normal model by member name, size and quantity, checks that every mesh appears once and exercises backwards navigation. This verifies internal consistency. Historical construction order and temporary supports remain unverified.

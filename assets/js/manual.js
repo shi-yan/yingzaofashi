@@ -143,7 +143,8 @@ async function buildManual(settings,report){
  const scope=new T.Box3(),scene=new T.Scene()
  scene.add(model.root)
  for(const step of steps){
-  for(const l of step.layers){
+  if(step.extent)scope.union(step.extent)
+  else for(const l of step.layers){
    if(!l.extent){
     l.extent=new T.Box3()
     const m=new T.Matrix4()
@@ -168,7 +169,7 @@ async function buildManual(settings,report){
  const total=count+steps.length
  const tick=label=>report(label,Math.round(3+92*completed++/total))
  function picture(step,y,h){
-  const aspect=area/h,close=step&&(step.corner||step.name==='平坐鋪作'||step.fitting||step.name==='胡梯')
+  const aspect=area/h,close=step&&(step.focus||step.corner||step.name==='平坐鋪作'||step.fitting||step.name==='胡梯')
   const pose=stepPose(step||{name:'',bounds:scope},model,aspect)
   const camera=printCamera(pose.target,pose.offset,pose.height*(close?1:.92),aspect)
   const r=draftingRenderer(area,h)
@@ -264,6 +265,7 @@ async function buildManual(settings,report){
    setStepVisibility(model,steps,step,i)
    picture(step,208,887)
    y=paragraph('深色線為本步構件 · Dark lines identify this stage.',1144,22)
+   for(const line of stepNote(step))y=paragraph(line,y+12,22)
    y=paragraph(step.parts.map(p=>byId.get(p.id).code+' '+p.id+' × '+p.samples.length).join('     /     '),y+24,21)
    await finish()
   }

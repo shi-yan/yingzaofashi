@@ -207,7 +207,7 @@ function buildStudy(c){
 }
 // Keep repeated timber instances together. Each variant is measured in its
 // unrotated local axes, as in the Studio bill, even for angled rafters.
-function studyBuilding(c){
+function studyBuilding(c,instructions=false){
  const s=buildStudy(c),levels=[],parts=new Set(),root=new T.Group()
  const owned=new Set(),shared=new Set(Object.values(stock))
  for(const [id,title] of Object.entries(studyLayers)){
@@ -216,7 +216,10 @@ function studyBuilding(c){
   const layer=new T.Group(),batches=new Map()
   layer.name=title
   for(const m of group.children){
-   const key=m.name+'|'+m.material.id+'|'+m.geometry.id+(m.geometry===stock.cube?'|'+m.scale.toArray().join(','):'')
+   // Instruction batches must never span two stages of assembly.
+   const {course,tier,run,lowerWall,gallery}=m.userData
+   const stage=instructions?[course,tier,run,lowerWall,gallery].join('/'):''
+   const key=stage+'|'+m.name+'|'+m.material.id+'|'+m.geometry.id+(m.geometry===stock.cube?'|'+m.scale.toArray().join(','):'')
    if(!batches.has(key))batches.set(key,[])
    batches.get(key).push(m)
    if(!shared.has(m.geometry))owned.add(m.geometry)
@@ -225,6 +228,7 @@ function studyBuilding(c){
    const {name,geometry,material}=batch[0]
    const mesh=new T.InstancedMesh(geometry,material,batch.length)
    mesh.name=name
+   if(instructions)Object.assign(mesh.userData,batch[0].userData)
    mesh.castShadow=mesh.receiveShadow=true
    mesh.frustumCulled=false
    layer.add(mesh)

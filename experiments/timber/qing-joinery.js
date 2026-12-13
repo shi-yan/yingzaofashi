@@ -84,7 +84,11 @@ function qingBrackets(shop,u,seat,jumps=3){
    mark(i+1)
   }
   const reach=stride*jumps,y=1.2+jumps*2.6
-  for(let i=1;i<jumps;i++)for(const s of signs)arm('單才萬拱',y+.6-(jumps-i-1)*2.6,s*stride*i,9.2,1.4)
+  for(let i=1;i<jumps;i++){
+   for(const s of signs)arm('單才萬拱',y+.6-(jumps-i-1)*2.6,s*stride*i,9.2,1.4)
+   // Each long cross arm sits one course above its short counterpart.
+   mark(i+2)
+  }
   arm('廂拱',y+.6,reach,7.2,1.4)
   const length=[0,12.54,15.6,21.6,27.6][jumps]
   box(column?'桃尖梁':'螞蚱頭','deep',...at(0,y+1,column?-5:0).toArray(),(column?3:1)*u,2*u,(column?2*reach+16:length*diagonal)*u,angle)

@@ -63,7 +63,10 @@ function workshop(){
   const g=new T.ExtrudeGeometry(shape,{depth:width,bevelEnabled:false}).translate(0,0,-width/2)
   const m=put(name,c,V(x,y,z),g);m.rotation.y=angle;return m
  }
- return {root,groups,inventory,layer,put,box,post,beam,sweep,sheet,outline}
+ function tagSince(start,key,value){
+  for(let i=start;i<inventory.length;i++)inventory[i].userData[key]=value
+ }
+ return {root,groups,inventory,tagSince,layer,put,box,post,beam,sweep,sheet,outline}
 }
 const signs=[-1,1]
 const samples=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n))
@@ -74,7 +77,7 @@ function qingEaves(shop,w,d,y,over,tiers=1,sides=4,round=false,tiles='glaze'){
  const {box,beam,sheet,sweep,layer}=shop
  const h=over*1.08,turn=Math.PI*2/sides
  for(let k=tiers-1;k>0;k--){
-  const base=y+(tiers-1-k)*h
+  const start=shop.inventory.length,base=y+(tiers-1-k)*h
   layer('roof')
   for(let i=0;i<sides;i++){
    const angle=i*turn,half=i%2?d:w,offset=i%2?w:d
@@ -116,6 +119,7 @@ function qingEaves(shop,w,d,y,over,tiers=1,sides=4,round=false,tiles='glaze'){
     }
    }
   }
+  shop.tagSince(start,'tier',tiers-k)
  }
  return y+(tiers-1)*h
 }
