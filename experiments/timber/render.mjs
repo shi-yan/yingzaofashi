@@ -1,0 +1,53 @@
+import './build.mjs'
+import {chromium} from 'playwright-core'
+import {pathToFileURL} from 'node:url'
+import {resolve} from 'node:path'
+import {writeFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--enable-unsafe-swiftshader']})
+try{
+ const page=await browser.newPage({viewport:{width:1120,height:900}})
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ for(const model of ['qing','nagare']){
+  const q=model==='qing'
+  for(const [name,params] of [['',''],['-frame','frame&plain&az=38&elevation=9'],['-wood','plain&az=42&elevation=10'],['-profile',q?'az=0&elevation=3&plain&span=13&lift=1.2':'az=90&elevation=3&span=7&porch=.75']]){
+   await page.goto(pathToFileURL(resolve('out/'+model+'.html'))+'?'+params)
+   assert.deepEqual(errors,[])
+   const data=await page.evaluate(()=>window.study)
+   assert(data?.inventory.length>100)
+   const {parts:p,inventory}=data
+   assert.equal(p.span,name==='-profile'?(q?13:7):(q?10:6))
+   assert.equal(inventory.filter(m=>m.name===(q?'檐柱':'身舎柱')).length,4)
+   for(const m of inventory)assert([...m.size,...m.origin,...m.rotation].every(Number.isFinite))
+   const close=(x,y)=>assert(Math.abs(x-y)<1e-5)
+   if(q){
+    close(inventory.find(m=>m.name==='檐桁').size[1],p.span*1.21)
+    close(p.eave,p.span*.24)
+   }else{
+    close(p.opening,.6*p.span)
+    close(inventory.find(m=>m.name==='向拝柱').origin[2],p.depth/2+p.porch)
+   }
+   const file='out/'+model+name
+   if(!name)writeFileSync(file+'.json',JSON.stringify(data,null,2))
+   if(!name){
+    const base64=await page.evaluate(async()=>{
+     const copy=shop.root.clone()
+     copy.scale.setScalar(.30) // Same illustrative display conversion as Studio.
+     const bytes=await new Promise((ok,fail)=>new T.GLTFExporter().parse(copy,ok,fail,{binary:true}))
+     const reader=new FileReader()
+     return new Promise(resolve=>{
+      reader.onload=()=>resolve(reader.result.split(',')[1])
+      reader.readAsDataURL(new Blob([bytes]))
+     })
+    })
+    const glb=Buffer.from(base64,'base64')
+    const json=JSON.parse(glb.toString('utf8',20,20+glb.readUInt32LE(12)))
+    assert.equal(json.nodes.filter(n=>n.mesh!=null).length,inventory.length)
+    writeFileSync(file+'.glb',glb)
+   }
+   await page.screenshot({path:file+'.png'})
+   console.log(file,inventory.length)
+  }
+ }
+}finally{await browser.close()}
