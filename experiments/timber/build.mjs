@@ -7,7 +7,7 @@ const studio=assets('studio')
 const lights=studio.slice(studio.indexOf('const canvas='),studio.indexOf('const groundBox='))
 if(!lights.includes('new T.WebGLRenderer'))throw Error('Check Studio renderer boundary')
 mkdirSync('out',{recursive:true})
-for(const model of ['qing','nagare']){
+for(const model of ['qing','nagare','hall']){
  const scripts=[...['vendor/three.min','vendor/OrbitControls','vendor/STLLoader','vendor/GLTFExporter','building-data','timber-texture','pavilion'].map(assets),
   'const $=s=>document.querySelector(s),cfg={viewMode:"ortho"}',lights,
   read('parts.js'),read(model+'.js'),'const model="'+model+'"',read('view.js')]

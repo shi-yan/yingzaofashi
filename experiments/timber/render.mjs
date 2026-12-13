@@ -9,19 +9,38 @@ try{
  const page=await browser.newPage({viewport:{width:1120,height:900}})
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
- for(const model of ['qing','nagare']){
-  const q=model==='qing'
-  for(const [name,params] of [['',''],['-frame','frame&plain&az=38&elevation=9'],['-wood','plain&az=42&elevation=10'],['-profile',q?'az=0&elevation=3&plain&span=13&lift=1.2':'az=90&elevation=3&span=7&porch=.75']]){
+ for(const model of ['hall','qing','nagare']){
+  const q=model==='qing',hall=model==='hall'
+  if(process.argv[2]&&process.argv[2]!==model)continue
+  await page.setViewportSize({width:hall?1500:1120,height:900})
+  for(const [name,params] of hall?[['',''],['-high','elevation=18'],['-bay','bay&az=14&elevation=7'],['-set','set&az=37&elevation=12'],['-frame','frame&plain&az=32&elevation=18'],['-profile','az=0&elevation=4&cun=3&center=6']]:[['',''],['-frame','frame&plain&az=38&elevation=9'],['-wood','plain&az=42&elevation=10'],['-profile',q?'az=0&elevation=3&plain&span=13&lift=1.2':'az=90&elevation=3&span=7&porch=.75']]){
    await page.goto(pathToFileURL(resolve('out/'+model+'.html'))+'?'+params)
    assert.deepEqual(errors,[])
+   assert(await page.evaluate(()=>Number.isFinite(camera.left)&&renderer.info.render.triangles>0))
    const data=await page.evaluate(()=>window.study)
-   assert(data?.inventory.length>100)
+   assert(data?.inventory.length>30)
    const {parts:p,inventory}=data
+   if(!hall){
    assert.equal(p.span,name==='-profile'?(q?13:7):(q?10:6))
    assert.equal(inventory.filter(m=>m.name===(q?'檐柱':'身舎柱')).length,4)
+   }
    for(const m of inventory)assert([...m.size,...m.origin,...m.rotation].every(Number.isFinite))
    const close=(x,y)=>assert(Math.abs(x-y)<1e-5)
-   if(q){
+   if(hall){
+    const sets=inventory.filter(m=>m.name==='大斗')
+    if(!name){
+     close(p.pitch,2.75)
+     close(p.xs[3]-p.xs[2],19.25)
+     close(p.depth,44)
+    }
+    if(name==='-profile')close(p.xs[3]-p.xs[2],19.8)
+    if(name==='-set')assert.equal(sets.length,1)
+    else if(name==='-bay')assert.equal(sets.filter(m=>m.layer==='平身科').length,6)
+    else{
+     assert.equal(inventory.filter(m=>m.name==='檐柱').length,20)
+     assert.equal(sets.length,2*(p.bays.reduce((a,b)=>a+b)+16)+8)
+    }
+   }else if(q){
     close(inventory.find(m=>m.name==='檐桁').size[1],p.span*1.21)
     close(p.eave,p.span*.24)
    }else{

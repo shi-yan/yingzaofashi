@@ -1,0 +1,193 @@
+// 工程做法 I, XXVIII–XXIX. Nominal dimensions in chi. Front faces +Z.
+function hallParts(cun,center){
+ const u=cun/10, pitch=11*u, step=2*pitch
+ const bays=[center-1,center-1,center,center-1,center-1]
+ const half=bays.reduce((a,b)=>a+b)*pitch/2
+ const xs=[-half]
+ for(const n of bays)xs.push(xs.at(-1)+pitch*n)
+ return {u,pitch,step,bays,xs,half,depth:8*step,height:70*u,eave:30*u}
+}
+
+function hall(shop,p,study){
+ const {u,pitch,step,bays,xs,half:A,depth,height,eave}=p
+ const {box,put,post,outline,sweep,beam,sheet,layer}=shop
+ const D=depth/2,base=10*u,top=base+height,seat=top-13*u
+ const zs=[-D,-3*step,-step,step,3*step,D]
+ const cache=new Map()
+ // Local horizontal coordinates along the eaves and out from the wall.
+ function bracket(x,z,angle,kind){
+  layer(kind)
+  const at=(a,y,b)=>V(a*u,y*u,b*u).applyAxisAngle(V(0,1,0),angle).add(V(x,seat,z))
+  function block(name,a,y,b,w,h,d){
+   const m=box(name,'jade',...at(a,y,b).toArray(),w*u,h*u,d*u,angle)
+   const key='block'+w
+   if(!cache.has(key))cache.set(key,new T.CylinderGeometry(.707,.47,1,4,1,false,Math.PI/4))
+   put(name+'底','deep',at(a,y-h*.53,b),cache.get(key),[w*u,h*.48*u,d*u]).rotation.y=angle
+   return m
+  }
+  function profile(name,c,pts,w,y,b,turn=0){
+   const key=name+turn
+   const pos=at(0,y,b)
+   if(!cache.has(key)){
+    const m=outline(name,c,pts.map(([a,h])=>[a*u,h*u]),w*u,...pos.toArray(),angle+turn)
+    cache.set(key,m.geometry)
+   }else put(name,c,pos,cache.get(key)).rotation.y=angle+turn
+  }
+  function arm(name,y,b,len,h){
+   const l=len/2
+   profile(name,'blue',[[-l,h],[l,h],[l,.56*h],[l-.38,.29*h],[l-1,0],[1-l,0],[.38-l,.29*h],[-l,.56*h]],b?1:1.24,y,b)
+   for(const s of signs)block(b?'三才升':'槽升',s*(l-.65),y+h+.26,b,1.3,.78,b?1.48:1.72)
+   box('彩畫','gold',...at(0,y+.66*h,b+.52).toArray(),(len-1)*u,.12*u,.25*u,angle)
+  }
+  block('大斗',0,1.32,0,4,1.8,3)
+  // Three outward steps. Seat heights and nose contours are approximate.
+  for(let i=1;i<=3;i++){
+   const y=2+(i-1)*2.3,k=i*3
+   profile(['','單翹','頭昂','二昂'][i],'jade',[[-k-1,2],[k+.85,2],[k+1.65,i===1?.5:-.72],[k+.7,0],[-k,0]],1,y,0,-Math.PI/2)
+   block('十八斗',0,y+2.27,k,1.48,.8,1.8)
+   if(i<3)block('十八斗',0,y+2.27,-k,1.48,.8,1.8)
+   if(i<3)arm(i===1?'正心瓜拱':'正心萬拱',y,0,i===1?6.2:9.2,2)
+   if(i>1)for(const s of signs)arm('單才瓜拱',y+.44,s*(k-3),6.2,1.4)
+  }
+  for(const s of signs){
+   arm('單才萬拱',7.04,s*3,9.2,1.4)
+   arm('單才萬拱',9.34,s*6,9.2,1.4)
+  }
+  arm('廂拱',9.34,9,7.2,1.4)
+  const column=kind==='柱頭科'
+  box(column?'桃尖梁':'螞蚱頭','deep',...at(0,9.8,column?-5:0).toArray(),(column?3:1)*u,2*u,(column?34:21.6)*u,angle)
+  box('撐頭木','jade',...at(0,11.6,0).toArray(),u,1.6*u,21.54*u,angle)
+ }
+ function facade(coords,offset,angle){
+  const at=(a,y,b=0)=>V(a,y,offset+b).applyAxisAngle(V(0,1,0),angle)
+  const width=coords.at(-1)-coords[0]
+  layer('frame')
+  for(const [y,dep,w,h,c,n] of [[-4,0,4,4,'blue','大額枋'],[-1,0,3,2,'jade','平板枋'],[-6,0,3,.48,'gold','彩畫'],[11,0,2,5,'red','正心枋'],[12,9,2,2,'red','挑檐枋'],[13,9,2.4,.45,'gold','彩畫']]){
+   box(n,c,...at(0,seat+y*u,dep*u).toArray(),width+2*Math.max(0,dep)*u,h*u,w*u,angle)
+  }
+  for(let i=0;i<coords.length;i++){
+   layer('frame')
+   const a=coords[i],edge=!i||i===coords.length-1
+   if(i<coords.length-1){
+    const mid=(a+coords[i+1])/2, span=coords[i+1]-a
+    for(const f of [-.26,0,.26]){
+     const center=at(mid+f*span,seat-4*u,2.02*u)
+     box('彩畫','deep',...center.toArray(),span*.24,2.7*u,.2*u,angle)
+     box('彩畫','gold',...at(mid+f*span,seat-4*u,2.17*u).toArray(),1.4*u,1.4*u,.18*u,angle).rotateZ(Math.PI/4)
+    }
+   }
+   if(!edge||!angle||angle===Math.PI){
+    const {x,z}=at(a,0)
+    layer('frame')
+    post('柱礎','shade',x,base,z,9*u,2*u)
+    post('檐柱','red',x,base+2*u,z,6*u,seat-base-4*u)
+    post('柱箍','ox',x,base+2*u,z,6.16*u,u)
+   }
+   const count=i===coords.length-1?1:Math.round((coords[i+1]-a)/pitch)
+   for(let j=0;j<count;j++){
+    const {x,z}=at(a+j*pitch,0)
+    bracket(x,z,angle,j?'平身科':edge&&!study?'角科':'柱頭科')
+   }
+  }
+ }
+ if(study){
+  if(study==='set')bracket(0,0,0,'平身科')
+  else facade(xs.slice(2,4),0,0)
+  return
+ }
+ layer('stone')
+ const X=A+eave,Z=D+eave
+ for(const [h,y,b,c] of [[2,1,3,'shade'],[6,5,1,'stone'],[2,9,3,'light']])
+  box('台明',c,0,y*u,0,2*(X+b*u),h*u,2*(Z+b*u))
+ for(const x of [0,-xs[4],xs[4]])for(let j=0;j<5;j++)
+  box('踏步','light',x,(j+1)*u,Z+(12-2*j)*u,(x?44:70)*u,(j+1)*2*u,2.6*u)
+ for(let i=0;i<4;i++)facade(i%2?zs:xs,i%2?A:D,i*Math.PI/2)
+ for(const s of signs)for(const t of signs)
+  bracket(s*A,t*D,Math.atan2(s,t),'角科')
+ // Recessed hall enclosure and pierced transoms behind the gallery.
+ const W=A-step,B=D-step
+ for(const s of signs){
+  layer('frame')
+  for(const x of [-W,...xs.slice(1,-1),W])post('金柱','red',x,base,s*B,6.8*u,top+step*.5-base)
+  layer('screens')
+  box('山牆','gable',s*W,base+height/2,0,3*u,height,2*B)
+  const line=[-W,...xs.slice(1,-1),W]
+  for(let i=1;i<line.length;i++){
+   const l=line[i-1],w=line[i]-l,n=i===3?6:4
+   for(let j=0;j<n;j++){
+    const x=l+w*(j+.5)/n,k=w/n
+    box('隔扇','ox',x,base+height/2,s*B,k-.12*u,height,1.1*u)
+    box('裙板','red',x,base+12*u,s*(B+.6*u),k-1.1*u,18*u,.4*u)
+    box('窗紙','cream',x,base+36*u,s*(B+.6*u),k-1.5*u,24*u,.3*u)
+    for(const dx of [-.25,0,.25])box('欞','red',x+dx*k,base+36*u,s*(B+.85*u),.38*u,24*u,.4*u)
+    for(const y of [26,31,36,41,46])box('欞','red',x,base+y*u,s*(B+.85*u),k,.42*u,.4*u)
+   }
+  }
+ }
+ // Nine longitudinal purlins, four runs from eaves to ridge.
+ const ridge=A-D
+ function rise(t){
+  const runs=t/step
+  return step*[.5,.7,.8,.9].reduce((v,s,i)=>v+s*Math.min(1,Math.max(0,runs-i)),0)
+ }
+ const H=t=>top+3*u+rise(t)
+ layer('frame')
+ for(let i=0;i<=4;i++){
+  const z=D-i*step,x=ridge+z,y=H(i*step)
+  for(const s of i===4?[1]:signs){
+   beam(i===4?'脊桁':'桁', 'ox',V(-x,y,s*z),V(x,y,s*z),4*u,4*u,true)
+   if(i<4)beam('山面桁','ox',V(s*x,y,-z),V(s*x,y,z),4*u,4*u,true)
+  }
+  if(!i)continue
+  for(const a of [-ridge,xs[2],xs[3],ridge]){
+   if(i<4)box(['','七架梁','五架梁','三架梁'][i],'red',a,y-5*u,0,7*u,7*u,2*z+5*u)
+   if(i>=2)for(const s of i===4?[1]:signs){
+    const low=H((i-1)*step)-2*u
+    post('瓜柱','wood',a,low,s*z,4.5*u,y-low-2*u,'cube')
+   }
+  }
+ }
+ layer('rafters')
+ // All four fields share a hip curve and matching corner lift.
+ for(let side=0;side<4;side++){
+  const end=side%2,flat=end?0:ridge,angle=side*Math.PI/2
+  function point(x,t,dy=0){
+   const y=t<eave?H(0)+.22*(t-eave):H(t-eave)
+   const curl=Math.max(0,(Math.abs(x)-flat-D+step)/(step+eave))
+   return V(x,y+3.5*u+dy+10*u*curl**3,(end?ridge:0)+Z-t).applyAxisAngle(V(0,1,0),angle)
+  }
+  layer('rafters')
+  const n=Math.floor((flat+Z)/(3*u))
+  for(let j=1-n;j<n;j++){
+   const x=j*(flat+Z)/n,len=Math.min(Z,flat+Z-Math.abs(x))
+   sweep('椽','deep',samples(9,t=>point(x,len*t,-u)),.7*u)
+   beam('椽頭','rafterEnd',point(x,0,-u),point(x,.5*u,-u),1.45*u)
+  }
+  // Adjacent fields must meet at the same ridge end and along the hip.
+  const hip=(t,h)=>point(flat+Z*(1-t),Z*t,h)
+  if(Math.abs(Math.abs(hip(1,0).x)-ridge)>1e-6||Math.abs(hip(1,0).z)>1e-6)throw Error('Ridge endpoint')
+  sweep('角梁','red',samples(26,t=>hip(t,-1.5*u)),1.75*u)
+  layer('roof')
+  sheet('瓦面','ochre',(a,t)=>point((2*a-1)*(flat+Z*(1-t)),Z*t),64,32)
+  for(const [dy,r,c] of [[-1,1,'red'],[0,.6,'gold']])
+   sweep('連檐',c,samples(70,t=>point((2*t-1)*(flat+Z),0,dy*u)),r*u)
+  const rolls=Math.round((flat+Z)/(2.45*u))
+  for(let i=1-rolls;i<rolls;i++){
+   const x=i*(flat+Z)/rolls,len=Math.min(Z,flat+Z-Math.abs(x))
+   sweep('筒瓦','glaze',samples(18,t=>point(x,len*t,.12*u)),.69*u)
+   beam('瓦當','glaze',point(x,-.5*u),point(x,.4*u),1.85*u,1.85*u,true)
+  }
+  for(const [h,r,c] of [[.9,1.7,'ochre'],[2.65,.83,'glaze']])
+   sweep('垂脊',c,samples(30,t=>hip(t,u*(h+3*(1-t)**22))),r*u)
+  for(let i=1;i<=5;i++){
+   const t=.025+i*.032
+   put('脊飾','glaze',hip(t,4.25*u),stock.ball,[2*u,3.2*u,2*u])
+  }
+ }
+ const y=H(D)+3.5*u
+ box('正脊','ochre',0,y+2*u,0,2*ridge,4*u,3.8*u)
+ for(const h of [1,4])beam('脊筒','glaze',V(-ridge,y+h*u,0),V(ridge,y+h*u,0),2*u,2*u,true)
+ for(const s of signs){
+  outline('正吻','glaze',[[-5,0],[3,0],[5,6],[4,9],[1,12],[-3,13],[0,10],[-2,6],[-5,4]].map(([x,z])=>[s*x*u,z*u]),5*u,s*ridge,y,0)
+ }
+}

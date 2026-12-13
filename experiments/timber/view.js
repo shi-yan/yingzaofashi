@@ -3,18 +3,28 @@ function param(name,fallback,min,max){
  const value=Number(query.get(name) || fallback)
  return Number.isFinite(value)?Math.max(min,Math.min(max,value)):fallback
 }
-const shop=workshop(),isQing=model==='qing'
-const parts=isQing?qingParts(param('span',10,9,14)):nagareParts(param('span',6,5,8),param('porch',.55,.45,.8))
-if(isQing)qing(shop,parts,param('lift',.94,.4,1.4))
+const shop=workshop(),isHall=model==='hall',isQing=model!=='nagare'
+const detail=['bay','set'].find(v=>query.has(v))
+const parts=isHall?hallParts(Math.round(param('cun',2.5,2,3)*2)/2,Math.round(param('center',7,6,8))):isQing?qingParts(param('span',10,9,14)):nagareParts(param('span',6,5,8),param('porch',.55,.45,.8))
+if(isHall){
+ for(const [name,color] of Object.entries({ochre:0xb66b20,glaze:0xf5ab32})){
+  palette[name]=color
+  materials[name]=materials.gold.clone()
+ }
+ hall(shop,parts,detail)
+ if(!detail)shop.root.scale.setScalar(.55*.25/parts.u)
+ else floor.visible=false
+}else if(isQing)qing(shop,parts,param('lift',.94,.4,1.4))
 else nagare(shop,parts)
 const frame=query.has('frame')
-if(frame)shop.groups.roof.visible=false
+if(frame&&shop.groups.roof)shop.groups.roof.visible=false
+if(frame&&isHall&&!detail){shop.groups.rafters.visible=false;shop.groups.screens.visible=false}
 applyFinish(shop.root,{finish:query.has('plain')||!isQing?'plain':'painted',tone:'light'})
 scene.add(shop.root)
 grid.visible=false
 const bounds=new T.Box3().setFromObject(shop.root)
-const target=bounds.getCenter(V()),az=param('az',isQing?32:51,-180,180)*Math.PI/180
-const side=param('elevation',isQing?15:12,0,80)*Math.PI/180
+const target=bounds.getCenter(V()),az=param('az',isHall?26:isQing?32:51,-180,180)*Math.PI/180
+const side=param('elevation',isHall?4:isQing?15:12,0,80)*Math.PI/180
 camera.position.copy(target).addScaledVector(V(Math.sin(az)*Math.cos(side),Math.sin(side),Math.cos(az)*Math.cos(side)),70)
 orbit.target.copy(target);orbit.update()
 function resize(){
