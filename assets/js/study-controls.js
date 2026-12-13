@@ -3,6 +3,7 @@ function initialDesign(model){
  const next={...defaults,...studySettings(model)}
  if(model!=='song'){
   next.viewMode='ortho'
+  next.paintRule=0
   if(['nagare','shoin','minka'].includes(model))next.finish='plain'
   if(model==='minka')next.tone='dark'
  }
