@@ -66,7 +66,14 @@ for(const circlePosts of [4,6,8])for(const bayWidth of [9,10,14]){
 }
 for(const returnWing of [1,2]){
  const {counts,data}=build('qing',{...qingPresets.wing[1],returnWing})
- assert.equal(counts.廊柱,2*(3*returnWing+1))
+ assert.equal(counts.廊柱,returnWing===2?16:8)
+ assert.ok(!counts.坐凳板&&!counts.倒掛楣子)
+ const posts=data.inventory.filter(m=>m.name==='廊柱')
+ assert.equal(new Set(posts.map(m=>[m.position.x,m.position.z].join())).size,posts.length)
+ if(returnWing===2)for(const x of [-1,1])for(const z of [-1,1]){
+  const corner=data.d+data.projection+24
+  assert.ok(posts.some(m=>Math.abs(m.position.x+.68*data.w-2.35*x)<1e-6&&Math.abs(m.position.z-corner-2.35*z)<1e-6))
+ }
  assert.equal(counts.廊枋,2*returnWing)
  assert.ok(counts.廊椽&&counts.雀替)
  if(returnWing===2){
@@ -164,6 +171,18 @@ for(const [id,[,params]] of Object.entries(qingPresets)){
  if(id==='gateTower')assert.ok(counts.拱券&&!counts.下檐柱&&!counts.樓梯)
  if(id==='lookout')assert.ok(counts.窗間牆&&!counts.拱券)
  if(id==='gate')assert.equal(counts.門扇,2)
+ if(id==='gardenWalk'){
+  assert.equal(counts.坐凳板,14)
+  assert.ok(counts.坐凳欄杆&&counts.倒掛楣子)
+  for(const m of data.inventory){
+   if(m.name==='廊柱')assert.equal(m.geometry.type,'BoxGeometry')
+   if(m.name==='坐凳板'){
+    assert.equal(m.scale.x,.65)
+    assert.equal(m.scale.z,.2)
+    assert.ok(Math.abs(m.position.y+.1-.74-1.55)<1e-6)
+   }
+  }
+ }
  if(id==='wing')assert.ok(counts.廊柱&&counts.廊梁)
  if(id==='storehouse')assert.ok(counts.九架梁)
  if(id==='eight'){

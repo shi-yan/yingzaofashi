@@ -39,17 +39,18 @@ function visibleQingFields(cfg){
  if(!small&&!cfg.enclosure&&cfg.storeys===1)omit.add('veranda')
  if(small&&cfg.planShape===3)omit.add('cornerLift')
  return Object.entries(traditions.qing.controls).filter(([key])=>{
+  if(['galleryBays','galleryPost','gallerySeat','galleryLattice','galleryPaint'].includes(key))
+   return !!cfg.returnWing&&!small&&cfg.frameRule!==2
   if(cfg.frameRule){
    const keys=cfg.frameRule===2?['frameRule','bayWidth','minorRun','gateOpen','tileFinish','gateDoors']:
-    cfg.frameRule===3?['frameRule','bodyDepth','porchRun','minorGable','slopeScale','frontBays','bayWidth','enclosure','tileFinish','returnWing','galleryBays']:
-    ['frameRule','minorRun','minorPurlins','minorGable','slopeScale','frontBays','bayWidth','enclosure','tileFinish','returnWing','galleryBays']
+    cfg.frameRule===3?['frameRule','bodyDepth','porchRun','minorGable','slopeScale','frontBays','bayWidth','enclosure','tileFinish','returnWing']:
+    ['frameRule','minorRun','minorPurlins','minorGable','slopeScale','frontBays','bayWidth','enclosure','tileFinish','returnWing']
    if(!keys.includes(key)||key==='gateOpen'&&!cfg.gateDoors)return false
   }else{
    if(omit.has(key)||['bodyDepth','porchRun','minorPurlins','minorGable','minorRun','slopeScale','gateOpen','gateDoors'].includes(key))return false
    if(key==='circlePosts'&&(!small||cfg.planShape!==3))return false
    if(key==='returnWing'&&small)return false
   }
-  if(key==='galleryBays'&&(!cfg.returnWing||small))return false
   return true
  })
 }

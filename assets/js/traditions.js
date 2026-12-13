@@ -45,7 +45,11 @@ const traditions={
    eaveRatio:['出檐 / 柱高 · Eaves / height',30,20,36,1,'%'],
    cornerLift:['起翹 · Corner lift',.94,.4,1.4,.02],
    returnWing:['廊道 · Link',0,0,2,1,'',['無|None','直廊|Straight','曲廊|L-shaped']],
-   galleryBays:['廊間 · Gallery bays',3,2,5,1,'']}},
+   galleryBays:['廊間 · Gallery bays',3,2,5,1,''],
+   galleryPost:['廊柱 · Post section',0,0,1,1,'',['圓|Round','方|Square']],
+   gallerySeat:['坐凳欄杆 · Bench rails',0,0,2,1,'',['無|None','外側|Outer','兩側|Both']],
+   galleryLattice:['倒掛楣子 · Hanging lattice',0,0,1,1,'',['無|None','有|Lattice']],
+   galleryPaint:['廊柱色 · Post colour',0,0,1,1,'',['紅|Red','綠|Green']]}},
  nagare:{name:'一間社流造 · Nagare shrine',source:'新編雛形 · Note 11',url:'https://www.jstage.jst.go.jp/article/aija/78/683/78_213/_pdf#page=9',
   note:'The principal post diameter is one tenth of the bay width. Porch depth changes the run of the front roof.',
   controls:{bayWidth:['柱間 · Bay width',6,5,8,.1],porchRatio:['向拝 · Porch / bay',55,45,80,1,'%']}},
@@ -76,6 +80,7 @@ const qingPresets={
  gate:['垂花門 · Flower gate',{frameRule:2,tileFinish:2}],
  passage:['川堂 · Passage hall',{frameRule:1,frontBays:3,enclosure:1,returnWing:1,tileFinish:2}],
  wing:['曲廊 · Return gallery',{frameRule:1,minorPurlins:6,returnWing:2,tileFinish:2}],
+ gardenWalk:['遊廊 · Garden gallery',{frameRule:1,minorPurlins:6,returnWing:2,tileFinish:2,galleryPost:1,gallerySeat:2,galleryLattice:1,galleryPaint:1}],
  storehouse:['倉房 · Storehouse',{roofForm:4,purlins:11,brackets:0,veranda:0,enclosure:3,tileFinish:2}],
  round:['圓亭 · Round pavilion',{roofForm:2,planShape:3,frontBays:1,brackets:0,enclosure:0,tileFinish:1}],
  gateTower:['閘樓 · Gate tower',{roofForm:3,purlins:5,storeys:2,substructure:1,gallery:0,frontBays:3,enclosure:3,tileFinish:2}],
@@ -146,7 +151,7 @@ const studyLayers={
  screens:'隔扇與牆 · Enclosure',attic:'閣樓 · Attic',rafters:'椽架 · Rafters',roof:'屋面 · Roof'
 }
 const memberNames={
- 天花枋:'Ceiling tie',天花墊板:'Ceiling packing board',老檐枋:'Inner eave tie',老檐墊板:'Inner eave packing board',閘檔板:'Rafter blocking',拱券:'Arch vault',墩台:'Masonry pier',窗間牆:'Window pier',壓頂:'Coping',六架梁:'Six-purlin beam',邊梃:'Stile',抹頭:'Panel rail',檐廊短柱:'Drum post',腰檐桁:'Lower eave purlin',腰檐角梁:'Lower hip timber',溝瓦:'Valley tile',雀替:'Spandrel bracket',廊枋:'Gallery tie',廊椽:'Gallery rafter',廊梁:'Gallery beam',廊柱:'Gallery post',九架梁:'Nine-purlin beam',四架梁:'Four-purlin beam',月梁:'Crown beam',抱頭梁:'Porch beam',脊瓜柱:'Ridge strut',中柱:'Centre post',穿插枋:'Through beam',垂蓮柱:'Hanging lotus post',蓮瓣:'Lotus carving',脊額枋:'Ridge lintel',門軸:'Door pivot',門扇:'Door leaf',扒梁:'Support beam',井口扒梁:'Well frame',桁碗:'Purlin saddle',重翹:'Second projecting arm',墊拱板:'Bracket infill',挑檐桁:'Projecting purlin',檻牆:'Brick sill wall',腰檐:'Lower eave',檐廊:'Eave drum',圓桁:'Ring purlin',圓枋:'Curved tie',太平梁:'Apex support beam',山尖:'Gable masonry',
+ 天花枋:'Ceiling tie',天花墊板:'Ceiling packing board',老檐枋:'Inner eave tie',老檐墊板:'Inner eave packing board',閘檔板:'Rafter blocking',拱券:'Arch vault',墩台:'Masonry pier',窗間牆:'Window pier',壓頂:'Coping',六架梁:'Six-purlin beam',邊梃:'Stile',抹頭:'Panel rail',檐廊短柱:'Drum post',腰檐桁:'Lower eave purlin',腰檐角梁:'Lower hip timber',坐凳板:'Bench seat',坐凳欄杆:'Bench railing',倒掛楣子:'Hanging lattice',溝瓦:'Valley tile',雀替:'Spandrel bracket',廊枋:'Gallery tie',廊椽:'Gallery rafter',廊梁:'Gallery beam',廊柱:'Gallery post',九架梁:'Nine-purlin beam',四架梁:'Four-purlin beam',月梁:'Crown beam',抱頭梁:'Porch beam',脊瓜柱:'Ridge strut',中柱:'Centre post',穿插枋:'Through beam',垂蓮柱:'Hanging lotus post',蓮瓣:'Lotus carving',脊額枋:'Ridge lintel',門軸:'Door pivot',門扇:'Door leaf',扒梁:'Support beam',井口扒梁:'Well frame',桁碗:'Purlin saddle',重翹:'Second projecting arm',墊拱板:'Bracket infill',挑檐桁:'Projecting purlin',檻牆:'Brick sill wall',腰檐:'Lower eave',檐廊:'Eave drum',圓桁:'Ring purlin',圓枋:'Curved tie',太平梁:'Apex support beam',山尖:'Gable masonry',
  由戧:'Upper hip support',腦椽:'Upper rafter',交金墩:'Purlin support',老角梁:'Lower hip beam',仔角梁:'Upper hip beam',欄杆:'Railing',望柱:'Rail post',
  下檐柱:'Lower post',承重梁:'Floor beam',樓板:'Floorboard',樓梯:'Stair tread',梯梁:'Stair stringer',山花:'Gable panel',博風板:'Bargeboard',戧脊:'Corner ridge',
  台明:'Platform',踏步:'Steps',柱礎:'Column base',檐柱:'Eave column',柱箍:'Collar',檐枋:'Eave tie',墊板:'Packing board',彩畫:'Painted trim',花梁頭:'Beam head',檐桁:'Eave purlin',金桁:'Inner purlin',抹角梁:'Diagonal beam',金枋:'Inner tie',檐椽:'Eave rafter',飛檐椽:'Flying rafter',椽頭:'Rafter tip',角梁:'Hip beam',望板:'Roof board',連檐:'Fascia',筒瓦:'Tile roll',瓦當:'Tile end',瓦釘:'Tile pin',垂脊:'Hip ridge',雷公柱:'King post',承梁:'Support beam',寶頂:'Finial',

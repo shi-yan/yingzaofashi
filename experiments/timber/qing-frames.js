@@ -225,22 +225,59 @@ function qingGallery(shop,c,bounds){
    }
   }
   layer('frame')
-  for(let i=leg?1:0;i<=bays;i++){
-   const station=x=>i===bays?to(x):i*run
-   for(const s of signs){
-    const x=s*half,t=station(x)
-    post('柱礎','shade',...at(x,base,t).toArray(),.86*u,.26*u)
-    post('廊柱','red',...at(x,base+.26*u,t).toArray(),.62*u,top-base-.26*u)
-    for(const y of [base+.27*u,top-1.14*u])post('柱箍','ox',...at(x,y,t).toArray(),.65*u,.11*u)
-    // Short shaped knees beneath the longitudinal ties.
-    for(const sign of signs){
-     if(!i&&sign<0||i===bays&&sign>0)continue
-     const profile=[[0,0],[1.55,0],[1.43,-.16],[.92,-.24],[.59,-.48],[.45,-.76],[0,-.76]]
-     outline('雀替','jade',profile.map(([a,h])=>[a*sign*u,h*u]),.29*u,...at(x,top-.8*u,t).toArray(),leg?0:-Math.PI/2)
+  const profile=c.galleryPost?'cube':'round',paint=c.galleryPaint?'jade':'red'
+  const seatPaint=c.galleryPaint?'jade':'ox'
+  function column(x,t){
+   post('柱礎','shade',...at(x,base,t).toArray(),.86*u,.26*u,profile)
+   post('廊柱',paint,...at(x,base+.26*u,t).toArray(),.62*u,top-base-.26*u,profile)
+   for(const y of [base+.27*u,top-1.14*u])post('柱箍','ox',...at(x,y,t).toArray(),.65*u,.11*u,profile)
+  }
+  function panel(x,a,b,outer){
+   const left=a+.31*u,right=b-.31*u,width=right-left
+   const bar=(name,col,y,h,d)=>beam(name,col,at(x,y,left),at(x,y,right),d,h)
+   for(const sign of signs){
+    const pts=[[0,0],[1.55,0],[1.43,-.16],[.92,-.24],[.59,-.48],[.45,-.76],[0,-.76]]
+    outline('雀替','jade',pts.map(([t,h])=>[t*sign*u,h*u]),.29*u,...at(x,top-.8*u,sign>0?a:b).toArray(),leg?0:-Math.PI/2)
+   }
+   // The bands follow the clear opening. Only their end posts reach
+   // the floor, leaving the route through the corner unobstructed.
+   function fret(name,y,h,low){
+    const n=Math.max(2,Math.round(width/(1.5*u))),step=width/n
+    const rail=.095*u
+    for(const f of [0,.5,1])bar(name,'rail',y+h*f,rail,.13*u)
+    for(let j=0;j<n;j++){
+     const t=left+(j+.5)*step
+     for(const sign of signs)post(name,'rail',...at(x,y+(sign>0?h/2:0),t+sign*step*.21).toArray(),rail,h/2,'cube')
+     if(j)post(name,'red',...at(x,low?base:y,left+j*step).toArray(),.125*u,low?1.35:h,'cube')
     }
    }
+   if(c.gallerySeat===2||outer&&c.gallerySeat===1){
+    bar('坐凳板',seatPaint,base+1.45,.2,.65)
+    fret('坐凳欄杆',base+.31,1.04-.05*u,true)
+   }
+   if(c.galleryLattice)fret('倒掛楣子',top-1.62*u,.76*u,false)
+  }
+  // The two outer sides each have one extra post at the turn. The
+  // outgoing run reuses the two shared posts on the diagonal.
+  for(const s of signs){
+   const x=s*half,stations=[from(x)]
+   if(leg&&s>0)stations.push(half)
+   for(let j=1;j<bays;j++)stations.push(j*run)
+   if(turn&&s>0)stations.push(length-half)
+   stations.push(to(x))
+   for(const [i,t] of stations.entries()){
+    if(i||!leg)column(x,t)
+    if(i)panel(x,stations[i-1],t,s>0)
+   }
+  }
+  for(let i=leg?1:0;i<=bays;i++){
+   const station=x=>i===bays?to(x):i*run
    beam('廊梁','blue',at(-half,top-.24*u,station(-half)),at(half,top-.24*u,station(half)),.45*u,.48*u)
    post('瓜柱','red',...at(0,top,i*run).toArray(),.36*u,1.55*u,'cube')
+  }
+  if(bend){
+   const t=leg?half:length-half
+   beam('廊梁','blue',at(-half,top-.24*u,t),at(half,top-.24*u,t),.45*u,.48*u)
   }
   for(const s of signs){
    along('廊枋','deep',s*half,top-.4*u,.4*u,.8*u)

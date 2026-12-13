@@ -42,6 +42,12 @@ The bundled pages share the generators in this directory. Select Qing, then a pr
 | Minor works | Volumes [24](https://www.shidianguji.com/zh/book/JZ001/chapter/1l6pccy850un6), [25](https://www.shidianguji.com/zh/book/JZ001/chapter/1l6pcczq3olys), [26](https://www.shidianguji.com/zh/book/JZ001/chapter/1l6pcd0eb1kbn) and [27](https://www.shidianguji.com/zh/book/JZ001/chapter/1l6pcd1ivj6sj) guide the seven-, six-, five- and four-purlin sections. | Bay spacing is regular. Joinery, porch details, windows, wall envelopes and finishes remain approximate. |
 | Other examples | The [contents](https://www.shidianguji.com/book/JZ001/chapter/1l6pcbymea5gj) identify passage, storage and tower families. | These presets combine shared frames. Gallery returns, arches and pierced bases are illustrative. Full corner buildings, tower access and specialized framing remain unresolved. |
 
+### Gallery options
+
+The Garden gallery preset combines square green posts, bench railings on both sides and hanging lattice. Straight and L-shaped links also support round posts, outer seats only and a plain open treatment. The return uses a four-post bay with a diagonal beam. That layout and the colours are design interpretations.
+
+The related [內庭工程做法](https://www.shidianguji.com/zh/book/JZ002/chapter/1l6pcahuy0tmo) lists square post work and labour for gallery bench railings. The [Palace Museum description of 聳秀亭](https://www.dpm.org.cn/explore/building/236457.html) describes paired hanging lattice and bench railings and gives seat dimensions. We use 1.55 chi to the seat top, a 0.65-chi width and a 0.2-chi board. The fretwork adapts to the clear bay. These references supplement the main manual.
+
 ### Where the hall wall meets the roof
 
 [Volume 1](https://www.shidianguji.com/book/JZ001/chapter/1l6pcc0ho8sv7) describes the inner post, projecting beam and ceiling packing board separately. At the example's 2.5-cun module the veranda is 5.5 chi deep and the projection is 2.25 chi. With the half-rise rule the text gives 3.87 chi of rise and 2.12 chi of projecting beam height. The inner eave tie takes 1 chi, leaving 0.75 chi for 天花墊板. The inner eave packing board 老檐墊板 is a different piece, four modules high and one module thick. The generator reproduces the two truncated rises at the reference dimensions. It adapts the opening, corner and tier layouts, omits concealed tenons and uses a simplified beam head. On shallow variants it omits a packing board if there is no clearance.

@@ -1,6 +1,8 @@
 // Each record describes evidence for one dimension or relationship, not an
 // assertion that the entire object is an exact historical reconstruction.
 const qingSources={
+ court:['內庭工程做法','https://www.shidianguji.com/zh/book/JZ002/chapter/1l6pcahuy0tmo'],
+ museum:['故宮博物院 · 聳秀亭','https://www.dpm.org.cn/explore/building/236457.html'],
  index:['目錄 · Contents','cbymea5gj'],
  hall:['1 · 九檁廡殿','cc0ho8sv7'],
  eight:['8 · 八檁卷棚','https://www.shidianguji.com/book/7483498839458971659/chapter/1kvwjd6a4rodl'],
@@ -19,7 +21,7 @@ const qingSources={
 function qingSource(id){
  const [name,slug]=qingSources[id]
  const language=['round','four','five','six','seven','wall'].includes(id)?'zh/':''
- return {name,url:slug.startsWith('https')?slug:'https://www.shidianguji.com/'+language+'book/JZ001/chapter/1l6p'+slug}
+ return {name:['court','museum'].includes(id)?name:'工程做法 · '+name,url:slug.startsWith('https')?slug:'https://www.shidianguji.com/'+language+'book/JZ001/chapter/1l6p'+slug}
 }
 function qingEvidence(c,id,group){
  const D=c.doukou/10,L=c.bayWidth,round=n=>+n.toFixed(5)
@@ -70,6 +72,10 @@ function qingEvidence(c,id,group){
  if(c.frameRule===2&&id==='垂蓮柱')return derived('gate','One third of the central post height. Diameter 0.6 times its width. Carving is illustrative.')
  if(pavilion&&id==='檐柱')return derived(ref,'Diameter 0.07 × span. The height ratio is adjustable. The square example uses 80%.')
  if(ref==='hall'&&id==='檐柱')return derived('hall','Diameter 6 × '+D+' = '+round(6*D)+' chi. Clear height follows the selected seat, base and bracket courses.')
- if(['瓦釘','彩畫','脊飾','正吻','蓮瓣','寶頂','金具','腰檐','檐廊','腰檐桁','腰檐角梁','檐廊短柱','廊柱','廊梁','廊枋','廊椽','雀替','溝瓦'].includes(id))return info('Illustrative','index','Shape and placement are visual approximations. There is no verified cutting rule for this mesh.')
+ if(id==='廊柱')return inferred('court','The court manual lists round and square post work. Section, spacing, four-post turn and paint are design choices.')
+ if(id==='坐凳板')return derived('museum','Palace Museum range: seat height 1.5–1.6 chi, width 0.6–0.7 chi, thickness about 0.2 chi. The model uses 1.55 × 0.65 × 0.2 chi for height, width and thickness.')
+ if(id==='坐凳欄杆')return inferred('court','The court manual lists gallery bench railings by panel for labour and materials. The geometric pattern is reconstructed.')
+ if(id==='倒掛楣子')return inferred('museum','The museum describes hanging lattice paired with bench railings. The motif and spacing here are an interpretation.')
+ if(['瓦釘','彩畫','脊飾','正吻','蓮瓣','寶頂','金具','腰檐','檐廊','腰檐桁','腰檐角梁','檐廊短柱','廊梁','廊枋','廊椽','雀替','溝瓦'].includes(id))return info('Illustrative','index','Shape and placement are visual approximations. There is no verified cutting rule for this mesh.')
  return inferred(ref,'Model geometry from the selected frame and adjacent members. This reference identifies the related construction family. Exact cuts are unverified.')
 }

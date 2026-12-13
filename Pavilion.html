@@ -6036,22 +6036,59 @@ function qingGallery(shop,c,bounds){
    }
   }
   layer('frame')
-  for(let i=leg?1:0;i<=bays;i++){
-   const station=x=>i===bays?to(x):i*run
-   for(const s of signs){
-    const x=s*half,t=station(x)
-    post('柱礎','shade',...at(x,base,t).toArray(),.86*u,.26*u)
-    post('廊柱','red',...at(x,base+.26*u,t).toArray(),.62*u,top-base-.26*u)
-    for(const y of [base+.27*u,top-1.14*u])post('柱箍','ox',...at(x,y,t).toArray(),.65*u,.11*u)
-    // Short shaped knees beneath the longitudinal ties.
-    for(const sign of signs){
-     if(!i&&sign<0||i===bays&&sign>0)continue
-     const profile=[[0,0],[1.55,0],[1.43,-.16],[.92,-.24],[.59,-.48],[.45,-.76],[0,-.76]]
-     outline('雀替','jade',profile.map(([a,h])=>[a*sign*u,h*u]),.29*u,...at(x,top-.8*u,t).toArray(),leg?0:-Math.PI/2)
+  const profile=c.galleryPost?'cube':'round',paint=c.galleryPaint?'jade':'red'
+  const seatPaint=c.galleryPaint?'jade':'ox'
+  function column(x,t){
+   post('柱礎','shade',...at(x,base,t).toArray(),.86*u,.26*u,profile)
+   post('廊柱',paint,...at(x,base+.26*u,t).toArray(),.62*u,top-base-.26*u,profile)
+   for(const y of [base+.27*u,top-1.14*u])post('柱箍','ox',...at(x,y,t).toArray(),.65*u,.11*u,profile)
+  }
+  function panel(x,a,b,outer){
+   const left=a+.31*u,right=b-.31*u,width=right-left
+   const bar=(name,col,y,h,d)=>beam(name,col,at(x,y,left),at(x,y,right),d,h)
+   for(const sign of signs){
+    const pts=[[0,0],[1.55,0],[1.43,-.16],[.92,-.24],[.59,-.48],[.45,-.76],[0,-.76]]
+    outline('雀替','jade',pts.map(([t,h])=>[t*sign*u,h*u]),.29*u,...at(x,top-.8*u,sign>0?a:b).toArray(),leg?0:-Math.PI/2)
+   }
+   // The bands follow the clear opening. Only their end posts reach
+   // the floor, leaving the route through the corner unobstructed.
+   function fret(name,y,h,low){
+    const n=Math.max(2,Math.round(width/(1.5*u))),step=width/n
+    const rail=.095*u
+    for(const f of [0,.5,1])bar(name,'rail',y+h*f,rail,.13*u)
+    for(let j=0;j<n;j++){
+     const t=left+(j+.5)*step
+     for(const sign of signs)post(name,'rail',...at(x,y+(sign>0?h/2:0),t+sign*step*.21).toArray(),rail,h/2,'cube')
+     if(j)post(name,'red',...at(x,low?base:y,left+j*step).toArray(),.125*u,low?1.35:h,'cube')
     }
    }
+   if(c.gallerySeat===2||outer&&c.gallerySeat===1){
+    bar('坐凳板',seatPaint,base+1.45,.2,.65)
+    fret('坐凳欄杆',base+.31,1.04-.05*u,true)
+   }
+   if(c.galleryLattice)fret('倒掛楣子',top-1.62*u,.76*u,false)
+  }
+  // The two outer sides each have one extra post at the turn. The
+  // outgoing run reuses the two shared posts on the diagonal.
+  for(const s of signs){
+   const x=s*half,stations=[from(x)]
+   if(leg&&s>0)stations.push(half)
+   for(let j=1;j<bays;j++)stations.push(j*run)
+   if(turn&&s>0)stations.push(length-half)
+   stations.push(to(x))
+   for(const [i,t] of stations.entries()){
+    if(i||!leg)column(x,t)
+    if(i)panel(x,stations[i-1],t,s>0)
+   }
+  }
+  for(let i=leg?1:0;i<=bays;i++){
+   const station=x=>i===bays?to(x):i*run
    beam('廊梁','blue',at(-half,top-.24*u,station(-half)),at(half,top-.24*u,station(half)),.45*u,.48*u)
    post('瓜柱','red',...at(0,top,i*run).toArray(),.36*u,1.55*u,'cube')
+  }
+  if(bend){
+   const t=leg?half:length-half
+   beam('廊梁','blue',at(-half,top-.24*u,t),at(half,top-.24*u,t),.45*u,.48*u)
   }
   for(const s of signs){
    along('廊枋','deep',s*half,top-.4*u,.4*u,.8*u)
@@ -7180,7 +7217,11 @@ const traditions={
    eaveRatio:['出檐 / 柱高 · Eaves / height',30,20,36,1,'%'],
    cornerLift:['起翹 · Corner lift',.94,.4,1.4,.02],
    returnWing:['廊道 · Link',0,0,2,1,'',['無|None','直廊|Straight','曲廊|L-shaped']],
-   galleryBays:['廊間 · Gallery bays',3,2,5,1,'']}},
+   galleryBays:['廊間 · Gallery bays',3,2,5,1,''],
+   galleryPost:['廊柱 · Post section',0,0,1,1,'',['圓|Round','方|Square']],
+   gallerySeat:['坐凳欄杆 · Bench rails',0,0,2,1,'',['無|None','外側|Outer','兩側|Both']],
+   galleryLattice:['倒掛楣子 · Hanging lattice',0,0,1,1,'',['無|None','有|Lattice']],
+   galleryPaint:['廊柱色 · Post colour',0,0,1,1,'',['紅|Red','綠|Green']]}},
  nagare:{name:'一間社流造 · Nagare shrine',source:'新編雛形 · Note 11',url:'https://www.jstage.jst.go.jp/article/aija/78/683/78_213/_pdf#page=9',
   note:'The principal post diameter is one tenth of the bay width. Porch depth changes the run of the front roof.',
   controls:{bayWidth:['柱間 · Bay width',6,5,8,.1],porchRatio:['向拝 · Porch / bay',55,45,80,1,'%']}},
@@ -7211,6 +7252,7 @@ const qingPresets={
  gate:['垂花門 · Flower gate',{frameRule:2,tileFinish:2}],
  passage:['川堂 · Passage hall',{frameRule:1,frontBays:3,enclosure:1,returnWing:1,tileFinish:2}],
  wing:['曲廊 · Return gallery',{frameRule:1,minorPurlins:6,returnWing:2,tileFinish:2}],
+ gardenWalk:['遊廊 · Garden gallery',{frameRule:1,minorPurlins:6,returnWing:2,tileFinish:2,galleryPost:1,gallerySeat:2,galleryLattice:1,galleryPaint:1}],
  storehouse:['倉房 · Storehouse',{roofForm:4,purlins:11,brackets:0,veranda:0,enclosure:3,tileFinish:2}],
  round:['圓亭 · Round pavilion',{roofForm:2,planShape:3,frontBays:1,brackets:0,enclosure:0,tileFinish:1}],
  gateTower:['閘樓 · Gate tower',{roofForm:3,purlins:5,storeys:2,substructure:1,gallery:0,frontBays:3,enclosure:3,tileFinish:2}],
@@ -7281,7 +7323,7 @@ const studyLayers={
  screens:'隔扇與牆 · Enclosure',attic:'閣樓 · Attic',rafters:'椽架 · Rafters',roof:'屋面 · Roof'
 }
 const memberNames={
- 天花枋:'Ceiling tie',天花墊板:'Ceiling packing board',老檐枋:'Inner eave tie',老檐墊板:'Inner eave packing board',閘檔板:'Rafter blocking',拱券:'Arch vault',墩台:'Masonry pier',窗間牆:'Window pier',壓頂:'Coping',六架梁:'Six-purlin beam',邊梃:'Stile',抹頭:'Panel rail',檐廊短柱:'Drum post',腰檐桁:'Lower eave purlin',腰檐角梁:'Lower hip timber',溝瓦:'Valley tile',雀替:'Spandrel bracket',廊枋:'Gallery tie',廊椽:'Gallery rafter',廊梁:'Gallery beam',廊柱:'Gallery post',九架梁:'Nine-purlin beam',四架梁:'Four-purlin beam',月梁:'Crown beam',抱頭梁:'Porch beam',脊瓜柱:'Ridge strut',中柱:'Centre post',穿插枋:'Through beam',垂蓮柱:'Hanging lotus post',蓮瓣:'Lotus carving',脊額枋:'Ridge lintel',門軸:'Door pivot',門扇:'Door leaf',扒梁:'Support beam',井口扒梁:'Well frame',桁碗:'Purlin saddle',重翹:'Second projecting arm',墊拱板:'Bracket infill',挑檐桁:'Projecting purlin',檻牆:'Brick sill wall',腰檐:'Lower eave',檐廊:'Eave drum',圓桁:'Ring purlin',圓枋:'Curved tie',太平梁:'Apex support beam',山尖:'Gable masonry',
+ 天花枋:'Ceiling tie',天花墊板:'Ceiling packing board',老檐枋:'Inner eave tie',老檐墊板:'Inner eave packing board',閘檔板:'Rafter blocking',拱券:'Arch vault',墩台:'Masonry pier',窗間牆:'Window pier',壓頂:'Coping',六架梁:'Six-purlin beam',邊梃:'Stile',抹頭:'Panel rail',檐廊短柱:'Drum post',腰檐桁:'Lower eave purlin',腰檐角梁:'Lower hip timber',坐凳板:'Bench seat',坐凳欄杆:'Bench railing',倒掛楣子:'Hanging lattice',溝瓦:'Valley tile',雀替:'Spandrel bracket',廊枋:'Gallery tie',廊椽:'Gallery rafter',廊梁:'Gallery beam',廊柱:'Gallery post',九架梁:'Nine-purlin beam',四架梁:'Four-purlin beam',月梁:'Crown beam',抱頭梁:'Porch beam',脊瓜柱:'Ridge strut',中柱:'Centre post',穿插枋:'Through beam',垂蓮柱:'Hanging lotus post',蓮瓣:'Lotus carving',脊額枋:'Ridge lintel',門軸:'Door pivot',門扇:'Door leaf',扒梁:'Support beam',井口扒梁:'Well frame',桁碗:'Purlin saddle',重翹:'Second projecting arm',墊拱板:'Bracket infill',挑檐桁:'Projecting purlin',檻牆:'Brick sill wall',腰檐:'Lower eave',檐廊:'Eave drum',圓桁:'Ring purlin',圓枋:'Curved tie',太平梁:'Apex support beam',山尖:'Gable masonry',
  由戧:'Upper hip support',腦椽:'Upper rafter',交金墩:'Purlin support',老角梁:'Lower hip beam',仔角梁:'Upper hip beam',欄杆:'Railing',望柱:'Rail post',
  下檐柱:'Lower post',承重梁:'Floor beam',樓板:'Floorboard',樓梯:'Stair tread',梯梁:'Stair stringer',山花:'Gable panel',博風板:'Bargeboard',戧脊:'Corner ridge',
  台明:'Platform',踏步:'Steps',柱礎:'Column base',檐柱:'Eave column',柱箍:'Collar',檐枋:'Eave tie',墊板:'Packing board',彩畫:'Painted trim',花梁頭:'Beam head',檐桁:'Eave purlin',金桁:'Inner purlin',抹角梁:'Diagonal beam',金枋:'Inner tie',檐椽:'Eave rafter',飛檐椽:'Flying rafter',椽頭:'Rafter tip',角梁:'Hip beam',望板:'Roof board',連檐:'Fascia',筒瓦:'Tile roll',瓦當:'Tile end',瓦釘:'Tile pin',垂脊:'Hip ridge',雷公柱:'King post',承梁:'Support beam',寶頂:'Finial',
@@ -7378,6 +7420,8 @@ function studyHash(settings,part='',size=''){
 <script>// Each record describes evidence for one dimension or relationship, not an
 // assertion that the entire object is an exact historical reconstruction.
 const qingSources={
+ court:['內庭工程做法','https://www.shidianguji.com/zh/book/JZ002/chapter/1l6pcahuy0tmo'],
+ museum:['故宮博物院 · 聳秀亭','https://www.dpm.org.cn/explore/building/236457.html'],
  index:['目錄 · Contents','cbymea5gj'],
  hall:['1 · 九檁廡殿','cc0ho8sv7'],
  eight:['8 · 八檁卷棚','https://www.shidianguji.com/book/7483498839458971659/chapter/1kvwjd6a4rodl'],
@@ -7396,7 +7440,7 @@ const qingSources={
 function qingSource(id){
  const [name,slug]=qingSources[id]
  const language=['round','four','five','six','seven','wall'].includes(id)?'zh/':''
- return {name,url:slug.startsWith('https')?slug:'https://www.shidianguji.com/'+language+'book/JZ001/chapter/1l6p'+slug}
+ return {name:['court','museum'].includes(id)?name:'工程做法 · '+name,url:slug.startsWith('https')?slug:'https://www.shidianguji.com/'+language+'book/JZ001/chapter/1l6p'+slug}
 }
 function qingEvidence(c,id,group){
  const D=c.doukou/10,L=c.bayWidth,round=n=>+n.toFixed(5)
@@ -7447,7 +7491,11 @@ function qingEvidence(c,id,group){
  if(c.frameRule===2&&id==='垂蓮柱')return derived('gate','One third of the central post height. Diameter 0.6 times its width. Carving is illustrative.')
  if(pavilion&&id==='檐柱')return derived(ref,'Diameter 0.07 × span. The height ratio is adjustable. The square example uses 80%.')
  if(ref==='hall'&&id==='檐柱')return derived('hall','Diameter 6 × '+D+' = '+round(6*D)+' chi. Clear height follows the selected seat, base and bracket courses.')
- if(['瓦釘','彩畫','脊飾','正吻','蓮瓣','寶頂','金具','腰檐','檐廊','腰檐桁','腰檐角梁','檐廊短柱','廊柱','廊梁','廊枋','廊椽','雀替','溝瓦'].includes(id))return info('Illustrative','index','Shape and placement are visual approximations. There is no verified cutting rule for this mesh.')
+ if(id==='廊柱')return inferred('court','The court manual lists round and square post work. Section, spacing, four-post turn and paint are design choices.')
+ if(id==='坐凳板')return derived('museum','Palace Museum range: seat height 1.5–1.6 chi, width 0.6–0.7 chi, thickness about 0.2 chi. The model uses 1.55 × 0.65 × 0.2 chi for height, width and thickness.')
+ if(id==='坐凳欄杆')return inferred('court','The court manual lists gallery bench railings by panel for labour and materials. The geometric pattern is reconstructed.')
+ if(id==='倒掛楣子')return inferred('museum','The museum describes hanging lattice paired with bench railings. The motif and spacing here are an interpretation.')
+ if(['瓦釘','彩畫','脊飾','正吻','蓮瓣','寶頂','金具','腰檐','檐廊','腰檐桁','腰檐角梁','檐廊短柱','廊梁','廊枋','廊椽','雀替','溝瓦'].includes(id))return info('Illustrative','index','Shape and placement are visual approximations. There is no verified cutting rule for this mesh.')
  return inferred(ref,'Model geometry from the selected frame and adjacent members. This reference identifies the related construction family. Exact cuts are unverified.')
 }
 </script>
@@ -7492,17 +7540,18 @@ function visibleQingFields(cfg){
  if(!small&&!cfg.enclosure&&cfg.storeys===1)omit.add('veranda')
  if(small&&cfg.planShape===3)omit.add('cornerLift')
  return Object.entries(traditions.qing.controls).filter(([key])=>{
+  if(['galleryBays','galleryPost','gallerySeat','galleryLattice','galleryPaint'].includes(key))
+   return !!cfg.returnWing&&!small&&cfg.frameRule!==2
   if(cfg.frameRule){
    const keys=cfg.frameRule===2?['frameRule','bayWidth','minorRun','gateOpen','tileFinish','gateDoors']:
-    cfg.frameRule===3?['frameRule','bodyDepth','porchRun','minorGable','slopeScale','frontBays','bayWidth','enclosure','tileFinish','returnWing','galleryBays']:
-    ['frameRule','minorRun','minorPurlins','minorGable','slopeScale','frontBays','bayWidth','enclosure','tileFinish','returnWing','galleryBays']
+    cfg.frameRule===3?['frameRule','bodyDepth','porchRun','minorGable','slopeScale','frontBays','bayWidth','enclosure','tileFinish','returnWing']:
+    ['frameRule','minorRun','minorPurlins','minorGable','slopeScale','frontBays','bayWidth','enclosure','tileFinish','returnWing']
    if(!keys.includes(key)||key==='gateOpen'&&!cfg.gateDoors)return false
   }else{
    if(omit.has(key)||['bodyDepth','porchRun','minorPurlins','minorGable','minorRun','slopeScale','gateOpen','gateDoors'].includes(key))return false
    if(key==='circlePosts'&&(!small||cfg.planShape!==3))return false
    if(key==='returnWing'&&small)return false
   }
-  if(key==='galleryBays'&&(!cfg.returnWing||small))return false
   return true
  })
 }
@@ -9486,7 +9535,7 @@ async function buildManual(settings,report){
     c.drawImage(partPlate(v),margin,y,346,222)
     text(v.code+'    '+row.title,446,y+42,24,true)
     text(dimensionsText(v)+' 尺',446,y+82,21)
-    link(e.level+'   /   工程做法 · '+e.name,e.url,446,y+121,690)
+    link(e.level+'   /   '+e.name,e.url,446,y+121,690)
     paragraph(e.rule,y+161,19,690,446)
     y+=280;line(margin,y-10,right,y-10)
    }

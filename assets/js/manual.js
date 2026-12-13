@@ -252,7 +252,7 @@ async function buildManual(settings,report){
     c.drawImage(partPlate(v),margin,y,346,222)
     text(v.code+'    '+row.title,446,y+42,24,true)
     text(dimensionsText(v)+' 尺',446,y+82,21)
-    link(e.level+'   /   工程做法 · '+e.name,e.url,446,y+121,690)
+    link(e.level+'   /   '+e.name,e.url,446,y+121,690)
     paragraph(e.rule,y+161,19,690,446)
     y+=280;line(margin,y-10,right,y-10)
    }

@@ -104,7 +104,7 @@ function studyDetails(){
  all('#tabs button')[2].textContent='來源 · Sources'
  d.scrollTop=0
  const evidence=qingEvidence(studyBack.has('joint')?{model:'qing'}:studyConfig,current.id,current.variant.group)
- const ref='<p><b>'+evidence.level+'</b> · <a target="_blank" rel="noopener" href="'+evidence.url+'">工程做法 '+evidence.name+' ↗</a><br>'+evidence.rule+'</p>'
+ const ref='<p><b>'+evidence.level+'</b> · <a target="_blank" rel="noopener" href="'+evidence.url+'">'+evidence.name+' ↗</a><br>'+evidence.rule+'</p>'
  if(tab===2){d.innerHTML=ref+studyNotes(m);return}
  if(tab===1){
   const pre=document.createElement('pre')
