@@ -1,5 +1,7 @@
 import {pages,scripts,html,javascript,read,descriptions,imageAlt} from './messages.mjs'
 import {languages,locales,translator,menu,atlasLabels,manualData} from './i18n.mjs'
+import {transformSync} from 'esbuild'
+import {join} from 'node:path'
 import {cpSync,mkdirSync,copyFileSync,writeFileSync} from 'node:fs'
 
 const base='https://shi-yan.github.io/yingzaofashi/'
@@ -46,6 +48,21 @@ function write(path,data){
  mkdirSync('dist/'+path.slice(0,path.lastIndexOf('/')+1),{recursive:true})
  writeFileSync('dist/'+path,data)
 }
+// Keep Three and the timber data cacheable across languages. Combine the
+// remaining classic scripts in document order, preserving their global names
+// for the on-demand manual and the loading marks around model assembly.
+function bundleStudio(page,lang){
+ const sources=[]
+ const shell=page.replace(/<script src="([^"]+)"><\/script>|<script>(viewerStartup\('assets',.*?)<\/script>/g,(tag,url,mark)=>{
+  if(url?.endsWith('/three.min.js')||url?.endsWith('/building-data.js'))return tag
+  sources.push(mark||read(join('dist',lang,url)))
+  return ''
+ })
+ const {code}=transformSync(sources.join('\n;\n'),{minify:true,charset:'utf8',supported:{'template-literal':false}})
+ const path='assets/js/studio.bundle.js'
+ write(lang+'/'+path,code)
+ return shell.replace('</html>',`<script src="${path}"></script>\n</html>`)
+}
 // Keep the large libraries, geometry and sounds at one cacheable URL.
 const shared=['assets/css','assets/fonts','assets/sounds','assets/js/vendor','assets/js/catalog.js',
  'assets/js/building-data.js','assets/js/symbols.js','assets/js/language.js',
@@ -85,6 +102,7 @@ for(const lang of locales){
     (src==='assets/js/catalog.js'?'<script src="assets/js/atlas-labels.js"></script>':''))
    .replace("new Worker('experiments/","new Worker('../experiments/")
    .replace('</html>','<script src="../assets/js/language.js"></script>\n</html>')
+  if(file==='index.html')page=bundleStudio(page,lang)
   page=published(page,file,lang,t)
   if(process.env.GITHUB_ACTIONS==='true')page=page.replace('</title>',()=>'</title>\n'+analytics)
   write(lang+'/'+file,page)

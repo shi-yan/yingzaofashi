@@ -26,7 +26,14 @@ for(const lang of locales){
   assert(page.includes('>language</span>'))
   if(file!=='render.html')assert.match(page,/<a class="github"[^>]*><img src="\.\.\/assets\/img\/github\.svg" alt=""/)
   if(file==='render.html')assert(page.includes("'Building BVH':'建立加速結構 · "+t('Building BVH')+"'"))
-  if(file==='index.html')assert(page.includes('>photo_camera</span>'))
+  if(file==='index.html'){
+   assert(page.includes('>photo_camera</span>'))
+   assert.deepEqual(Array.from(page.matchAll(/<script src="([^"]+)"/g),m=>m[1]),[
+    '../assets/js/vendor/three.min.js','../assets/js/building-data.js','assets/js/studio.bundle.js'
+   ])
+   const bundle=read(dir+'/assets/js/studio.bundle.js')
+   assert(bundle.includes('studio:submitted')&&bundle.includes('viewerStartup("assets"'))
+  }
   if(file==='render.html'){
    assert(page.includes('成圖材質 · '+t('Final image materials')))
    assert(page.includes('value="realistic" selected>寫實 · '+t('Realistic')))
