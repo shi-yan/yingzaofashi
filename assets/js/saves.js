@@ -66,7 +66,7 @@ function prepareSave(){
  const settings={...cfg}
  name.value=$('h1').textContent+' · '+settings.floors+'F'
  if(inventoryOpen||study)name.value='樓閣 · Pavilion '+settings.floors+'F'
- if(building.parts)name.value=traditions[cfg.model].name
+ if(building.parts)name.value=designName(cfg)
  if(!navigator.storage?.getDirectory){form.hidden=true;return}
  try{
   const thumbnail=previewDesign(settings)

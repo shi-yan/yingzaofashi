@@ -67,3 +67,62 @@ function workshop(){
 }
 const signs=[-1,1]
 const samples=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n))
+
+// Each additional eave rises around a clerestory, independently of floor count.
+// w and d locate the upper bearings, not the outer edges of the tiles.
+function qingEaves(shop,w,d,y,over,tiers=1,sides=4,round=false,tiles='glaze'){
+ const {box,beam,sheet,sweep,layer}=shop
+ const h=over*1.08,turn=Math.PI*2/sides
+ for(let k=tiers-1;k>0;k--){
+  const base=y+(tiers-1-k)*h
+  layer('roof')
+  for(let i=0;i<sides;i++){
+   const angle=i*turn,half=i%2?d:w,offset=i%2?w:d
+   const extent=over*(1+.28*k)
+   const at=(t,rise,out)=>{
+    const r=offset+out
+    if(round)return V(0,base+rise,r).applyAxisAngle(V(0,1,0),angle+t*turn/2)
+    return V(t*(sides===4?half+out:r*Math.tan(turn/2)),base+rise,r).applyAxisAngle(V(0,1,0),angle)
+   }
+   const edge=(t,f)=>at(t,h*(.48*(1-f)**1.5+(round?0:.16*t**4*f*f)),extent*f)
+   sheet('腰檐',tiles,(a,f)=>edge(2*a-1,f),48,10)
+   sheet('檐廊','red',(a,f)=>at(2*a-1,h*f,0),16,1)
+   for(const v of [.48,.86,1])sweep('檐廊','deep',samples(12,a=>at(2*a-1,h*v,0)),h*.055)
+   sweep('連檐','ox',samples(32,a=>edge(2*a-1,1)),h*.045)
+   if(!round)sweep('垂脊','gold',samples(12,f=>edge(1,f)),h*.055)
+   const count=Math.max(8,Math.round(edge(-1,1).distanceTo(edge(1,1))/(h*.084)))
+   for(let j=0;j<count;j++){
+    const t=j*2/count-1
+    sweep('筒瓦',tiles,samples(8,f=>edge(t,f)),h*.032)
+    if(j%3===0){
+     const v=V(0,-h*.058,0)
+     sweep('檐椽','red',samples(8,f=>edge(t,f).add(v)),h*.033)
+    }
+   }
+  }
+ }
+ return y+(tiers-1)*h
+}
+
+// Panel lengths and window heights follow the clear opening on any facade.
+function qingPanel(shop,point,angle,width,height,mode,door){
+ if(!mode||mode===1&&door)return
+ const {box,layer}=shop
+ layer('screens')
+ const rect=(name,color,x,y,z,w,h,d)=>box(name,color,...point(x,y,z).toArray(),w,h,d,angle)
+ const unit=height/70,brick=mode===3&&!door
+ const sill=brick?height*.32:0
+ if(brick){
+  rect('檻牆','shade',0,sill/2,0,width,sill,4*unit)
+  rect('檻牆','light',0,sill,0,width,unit,4.4*unit)
+ }
+ const n=door?6:4,k=width/n
+ for(let j=0;j<n;j++){
+  const x=k*(j+.5)-width/2
+  rect('隔扇','ox',x,(sill+height)/2,0,k*.98,height-sill,1.1*unit)
+  if(!brick)rect('裙板','red',x,height*.17,.62*unit,k*.88,height*.26,.4*unit)
+  rect('窗紙','cream',x,height*.58,.66*unit,k*.84,height*.42,.3*unit)
+  for(const dx of [-.25,0,.25])rect('欞','red',x+dx*k,height*.58,.9*unit,.34*unit,height*.42,.4*unit)
+  for(let v=0;v<6;v++)rect('欞','red',x,height*(.38+.08*v),.9*unit,k,.4*unit,.4*unit)
+ }
+}

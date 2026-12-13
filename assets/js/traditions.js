@@ -1,35 +1,37 @@
 // Shared by Studio and Atlas. Dimensions are in the generator's native units.
 const traditions={
  song:{name:'宋式樓閣 · Song pavilion'},
- qing:{name:'四角攢尖亭 · Square pavilion',source:'工程做法 · Vol. 22',url:'https://www.shidianguji.com/book/JZ001/chapter/1l6pccxcmrmdr',
-  note:'The default span ratios follow Vol. 22. Four inclined supports carry the suspended apex post. Roof pitch, railings and joinery are illustrative.',
-  groups:{bayWidth:['平面與柱架','Plan & frame'],upperSlope:['屋頂','Roof']},
+ qing:{name:'清式建築 · Qing architecture',source:'工程做法 · Vol. 1',url:'https://www.shidianguji.com/book/JZ001/chapter/1l6pcc0ho8sv7',
+  note:'Based on Volumes 1, 22, 23 and 29. Alternative grids, bracket combinations, roof tiers and enclosures are experimental reconstructions.',
+  groups:{roofForm:['形制','Form'],frontBays:['柱網','Column grid'],storeys:['樓層與圍護','Storeys & walls'],brackets:['屋架','Roof support'],roofRise:['屋面','Roof profile'],upperSlope:['屋面','Roof profile']},
   controls:{
+   roofForm:['屋頂 · Roof type',0,0,4,1,'',['廡殿|Hip','歇山|Hip & gable','攢尖|Pyramidal','硬山|Flush gable','懸山|Overhanging']],
+   planShape:['平面 · Plan',0,0,3,1,'',['方|Square','六角|Hexagon','八角|Octagon','圓|Round']],
+   eaveTiers:['檐數 · Eave tiers',1,1,3,1,'',['單檐|Single','重檐|Double','三檐|Triple']],
+   frontBays:['面闊 · Front bays',5,1,7,2,''],
    bayWidth:['面闊 · Span',10,9,14,.5],
    columnRatio:['柱高 / 面闊 · Height / span',80,65,105,5,'%'],
-   railing:['欄杆 · Railings',0,0,2,1,'',['無|None','三面|3 sides','四面|Entry gap']],
-   upperSlope:['上舉 · Upper rise / run',76,65,105,1,'%'],
-   eaveRatio:['出檐 / 柱高 · Eaves / height',30,20,36,1,'%'],
-   cornerLift:['起翹 · Corner lift',.94,.4,1.4,.02]}},
- hall:{name:'清式殿堂 · Qing hall',source:'工程做法 · Vol. 1',url:'https://www.shidianguji.com/book/JZ001/chapter/1l6pcc0ho8sv7',
-  note:'The default nine-purlin hip roof uses Vol. 1 as its starting point. Other layouts, gables, storeys, bracket corners and concealed cuts are experimental.',
-  groups:{frontBays:['平面','Footprint'],storeys:['樓層與圍護','Storeys & enclosure'],doukou:['柱架與斗科','Frame & brackets'],roofForm:['屋頂','Roof']},
-  controls:{
-   frontBays:['面闊 · Front bays',5,3,7,2,''],
    intervals:['明間 · Center intervals',7,6,8,1,''],
    bayTaper:['次間收分 · Side bays',1,0,2,1,'',['等寬|Equal','減一|−1','遞減|Taper']],
    purlins:['進深 · Purlin count',9,5,9,2,''],
-   storeys:['層數 · Storeys',1,1,2,1,'',['單層|One','雙層|Two']],
-   lowerWall:['下層 · Lower walls',1,0,2,1,'',['開敞|Open','明間開|Entry','隔扇|Screens']],
-   gallery:['外廊 · Upper gallery',1,0,1,1,'',['無|None','周圍|Wraparound']],
-   enclosure:['殿身 · Hall walls',2,0,2,1,'',['開敞|Open','明間開|Entry','隔扇|Screens']],
    doukou:['斗口 · Module',2.5,2,3,.5,'寸 cun'],
    postHeight:['檐高 · Eave height',70,60,90,2,'斗口'],
+   storeys:['層數 · Storeys',1,1,2,1,'',['單層|One','雙層|Two']],
+   lowerWall:['下層 · Lower walls',1,1,3,1,'',['明間開|Entry','隔扇|Screens','磚牆|Brick']],
+   gallery:['外廊 · Upper gallery',1,0,1,1,'',['無|None','周圍|Wraparound']],
+   enclosure:['圍護 · Enclosure',2,0,3,1,'',['開敞|Open','明間開|Entry','隔扇|Screens','磚牆|Brick']],
+   veranda:['廊 · Veranda',2,0,2,1,'',['無|None','前廊|Front','周圍|Wraparound']],
+   railing:['欄杆 · Railings',0,0,2,1,'',['無|None','三面|3 sides','四面|Entry gap']],
+   brackets:['斗栱 · Brackets',1,0,1,1,'',['無|Direct bearing','斗科|Dougong']],
+   bracketJumps:['出跳 · Projection',3,1,4,1,'',['三踩|3-step','五踩|5-step','七踩|7-step','九踩|9-step']],
    infillSets:['平身科 · Bay brackets',1,0,1,1,'',['柱上|Posts only','滿排|Full']],
-   roofForm:['屋頂 · Roof type',0,0,1,1,'',['廡殿|Hip','歇山|Hip & gable']],
    roofRise:['舉架 · Pitch scale',100,75,125,5,'%'],
    projectionUnits:['出檐 · Overhang',30,22,38,2,'斗口'],
-   cornerUnits:['起翹 · Corner lift',10,2,16,1,'斗口']}},
+   cornerUnits:['起翹 · Corner lift',10,2,16,1,'斗口'],
+   tileFinish:['瓦色 · Tiles',0,0,2,1,'',['黃|Yellow','綠|Green','灰|Grey']],
+   upperSlope:['上舉 · Upper rise / run',76,65,105,1,'%'],
+   eaveRatio:['出檐 / 柱高 · Eaves / height',30,20,36,1,'%'],
+   cornerLift:['起翹 · Corner lift',.94,.4,1.4,.02]}},
  nagare:{name:'一間社流造 · Nagare shrine',source:'新編雛形 · Note 11',url:'https://www.jstage.jst.go.jp/article/aija/78/683/78_213/_pdf#page=9',
   note:'The principal post diameter is one tenth of the bay width. Porch depth changes the run of the front roof.',
   controls:{bayWidth:['柱間 · Bay width',6,5,8,.1],porchRatio:['向拝 · Porch / bay',55,45,80,1,'%']}},
@@ -44,23 +46,54 @@ const traditions={
   controls:{frontBays:['正面 · Front bays',6,5,8,1,''],bayWidth:['柱間 · Bay width',6,6,9,.1],roofAngle:['屋根 · Roof pitch',53,45,60,1,'°']}}
 }
 // Keep deferred studies out of the picker, shared links and saved-design browser.
-const visibleCollections=[['中國 · Song',['song']],['中國 · Qing',['hall','qing']]]
-const modelEnabled=id=>visibleCollections.some(([,ids])=>ids.includes(id))
+const qingPresets={
+ imperial:['殿堂 · Imperial hall',{}],
+ pavilion:['方亭 · Garden pavilion',{roofForm:2,frontBays:1,brackets:0,enclosure:0,tileFinish:1}],
+ square:['方殿 · Square hall',{roofForm:2,frontBays:3,bayTaper:0,enclosure:3}],
+ residence:['廳房 · Residential hall',{roofForm:3,purlins:7,veranda:1,enclosure:3,brackets:0,postHeight:62,tileFinish:2}],
+ tower:['樓閣 · Tower',{roofForm:1,frontBays:3,storeys:2,eaveTiers:2,lowerWall:3}]
+}
+const compactQing=c=>c.model==='qing'&&c.roofForm===2&&(c.frontBays===1||c.planShape>0)
+function designName(c){
+ if(c.model!=='qing')return traditions[c.model].name
+ const form=traditions.qing.controls.roofForm[6][c.roofForm].split('|')
+ if(compactQing(c))return ['四角攢尖 · Square pyramid','六角攢尖 · Hexagonal roof','八角攢尖 · Octagonal roof','圓攢尖 · Round roof'][c.planShape]
+ return form[0]+(c.storeys===2?'樓':'殿')+' · '+form[1]+(c.storeys===2?' tower':' hall')
+}
+function qingPreset(id){
+ return studySettings('qing',new URLSearchParams(qingPresets[id][1]))
+}
+function presetMenu(el){
+ el.replaceChildren(new Option('自訂 · Custom',''))
+ el.options[0].disabled=true
+ for(const [id,[name]] of Object.entries(qingPresets))el.add(new Option(name,id))
+}
+function showPreset(el,c){
+ el.value=Object.keys(qingPresets).find(id=>Object.entries(qingPreset(id)).every(([k,v])=>c[k]===v))||''
+}
+const modelEnabled=id=>['song','qing','hall'].includes(id)
 function modelPicker(select){
- for(const [label,ids] of visibleCollections){
-  const group=document.createElement('optgroup')
-  group.label=label
-  for(const id of ids)group.append(new Option(traditions[id].name,id))
-  select.append(group)
+ for(const id of ['song','qing'])select.append(new Option(traditions[id].name,id))
+}
+// Old pavilion links had no roofForm. New links always include it.
+function migrateQing(params){
+ if(params.get('model')==='hall'){
+  params.set('model','qing')
+  if(params.get('lowerWall')==='0')params.set('lowerWall','1')
+ }else if(params.get('model')==='qing'&&!params.has('roofForm')){
+  for(const [k,v] of Object.entries(qingPresets.pavilion[1]))if(!params.has(k))params.set(k,v)
  }
+ return params
 }
 function studySettings(model,params=new URLSearchParams()){
+ if(model==='hall')model='qing'
  const settings={model}
  for(const [key,[,value,min,max,step]] of Object.entries(traditions[model].controls||{})){
   const raw=params.has(key)?Number(params.get(key)):value
   const x=Number.isFinite(raw)?Math.max(min,Math.min(max,raw)):value
   settings[key]=+(min+Math.round((x-min)/step)*step).toFixed(3)
  }
+ if(model==='qing'&&settings.roofForm!==2)settings.frontBays=Math.max(3,settings.frontBays)
  return settings
 }
 function studyUnit(model){
@@ -69,7 +102,7 @@ function studyUnit(model){
 function studyNotes(model){
  const m=traditions[model]
  return '<p>試作 · Experimental model</p><p>'+m.note+'</p><p>尺寸及榫卯部分為示意。<br>Profiles, joints and finishes include illustrative choices. Measurements describe model bounds. One '+studyUnit(model)+' is displayed as approximately 30 cm.</p><p><a target="_blank" rel="noopener" href="'+m.url+'">'+m.source+' ↗</a></p>'+
- (model==='hall'?'<p><a target="_blank" rel="noopener" href="https://www.shidianguji.com/book/JZ001/chapter/1l6pcd59bpn37">斗科安裝 · Vol. 29 ↗</a></p>':'')
+ (model==='qing'?'<p><a target="_blank" rel="noopener" href="https://www.shidianguji.com/book/JZ001/chapter/1l6pccxcmrmdr">方亭 · Vol. 22 ↗</a> · <a target="_blank" rel="noopener" href="https://www.shidianguji.com/zh/book/JZ001/chapter/1l6pccxcnf5e7">圓亭 · Vol. 23 ↗</a></p><p><a target="_blank" rel="noopener" href="https://www.shidianguji.com/book/JZ001/chapter/1l6pcd59bpn37">斗科安裝 · Vol. 29 ↗</a></p>':'')
 }
 const studyLayers={
  stone:'基座 · Foundation',lower:'下層 · Lower frame',upperDeck:'平座 · Upper deck',base:'基座 · Foundation',floor:'地板 · Floor',deck:'外廊 · Veranda',frame:'木架 · Frame',
@@ -77,6 +110,7 @@ const studyLayers={
  screens:'隔扇與牆 · Enclosure',attic:'閣樓 · Attic',rafters:'椽架 · Rafters',roof:'屋面 · Roof'
 }
 const memberNames={
+ 三昂:'Third descending arm',墊拱板:'Bracket infill',挑檐桁:'Projecting purlin',檻牆:'Brick sill wall',腰檐:'Lower eave',檐廊:'Eave drum',圓桁:'Ring purlin',圓枋:'Curved tie',太平梁:'Apex support beam',山尖:'Gable masonry',
  由戧:'Upper hip support',腦椽:'Upper rafter',交金墩:'Purlin support',老角梁:'Lower hip beam',仔角梁:'Upper hip beam',欄杆:'Railing',望柱:'Rail post',
  下檐柱:'Lower post',承重梁:'Floor beam',樓板:'Floorboard',樓梯:'Stair tread',梯梁:'Stair stringer',山花:'Gable panel',博風板:'Bargeboard',戧脊:'Corner ridge',
  台明:'Platform',踏步:'Steps',柱礎:'Column base',檐柱:'Eave column',柱箍:'Collar',檐枋:'Eave tie',墊板:'Packing board',彩畫:'Painted trim',花梁頭:'Beam head',檐桁:'Eave purlin',金桁:'Inner purlin',抹角梁:'Diagonal beam',金枋:'Inner tie',檐椽:'Eave rafter',飛檐椽:'Flying rafter',椽頭:'Rafter tip',角梁:'Hip beam',望板:'Roof board',連檐:'Fascia',筒瓦:'Tile roll',瓦當:'Tile end',瓦釘:'Tile pin',垂脊:'Hip ridge',雷公柱:'King post',承梁:'Support beam',寶頂:'Finial',
@@ -88,17 +122,19 @@ const memberNames={
 function buildStudy(c){
  const s=workshop()
  let w,d,projection
- if(c.model==='hall'){
+ if(c.model==='qing'){
   for(const [key,value] of Object.entries({ochre:0xb66b20,glaze:0xf5ab32})){
    palette[key]=value
    materials[key]??=materials.gold.clone()
   }
+ }
+ if(c.model==='qing'&&!compactQing(c)){
   const p=hallParts(c.doukou,c.intervals,c)
   hall(s,p)
   w=p.half;d=p.depth/2;projection=p.eave
  }else if(c.model==='qing'){
   const p=qingParts(c.bayWidth,c)
-  qing(s,p,c.cornerLift)
+  qing(s,p,c.cornerLift,c)
   w=d=p.span/2;projection=p.eave
  }else if(c.model==='nagare'){
   const p=nagareParts(c.bayWidth,c.porchRatio/100)
@@ -109,6 +145,13 @@ function buildStudy(c){
   const p=japaneseParts(c.model,k=>args[k])
   japanese(s,p)
   w=p.a;d=p.b;projection=c.model==='shoin'?4.6:c.model==='wayo'?7.6:2.25
+ }
+ if(c.model==='qing'){
+  const [body,roll]=[['ochre','glaze'],['deep','jade'],['roof','cap']][c.tileFinish]
+  for(const m of s.groups.roof.children){
+   if(['瓦面','望板','腰檐','正脊'].includes(m.name))m.material=materials[body]||materials.wood
+   if(['筒瓦','瓦當','脊筒','正吻','脊飾','垂脊','戧脊'].includes(m.name))m.material=materials[roll]||materials.wood
+  }
  }
  return {...s,w,d,projection}
 }

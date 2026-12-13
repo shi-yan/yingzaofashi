@@ -390,7 +390,7 @@ function choose(item){
  if(item.study){
   gradeMenu.hidden=true
   history.replaceState(null,"",studyHash(studyBack,item.id,item.key))
-  $("#crumb").textContent=traditions[studyConfig.model].name+" / "+studyLayers[item.group]
+  $("#crumb").textContent=designName(studyConfig)+" / "+studyLayers[item.group]
  }else{
  const scale=atlasScale(item)
  gradeMenu.hidden=scale.ordinary||scale.mixed
@@ -449,7 +449,7 @@ function audit(g){
  if(typeof g==='number')$('#g'+g).scrollIntoView()
 }
 $('#audit').onclick=()=>audit()
-$('#refs').onclick=()=>current.study?modal(traditions[studyConfig.model].name,studyNotes(studyConfig.model)):modal('文獻 · References',
+$('#refs').onclick=()=>current.study?modal(designName(studyConfig),studyNotes(studyConfig.model)):modal('文獻 · References',
  '<p>原創建築模型、圖樣與說明 · Original architectural models, drawings and documentation © shi-yan and contributors · <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a></p>'+
  '<p>Open Sources on a part for its text, parallel reading and available illustrations. Scan numbers count the cover. NTUT viewers are for comparison. No external geometry was copied.</p>'+
  link('https://commons.wikimedia.org/wiki/File:CADAL06051724_營造法式·卷三十~卷三十二.djvu','圖樣 · CADAL 06051724 · Illustrated volumes 30–32')+
@@ -472,7 +472,7 @@ document.onkeydown=e=>{
 const initialId=location.hash.slice(1)
 modelPicker($('#model'))
 $('#model').onchange=e=>openCollection(e.target.value)
-const startParams=new URLSearchParams(initialId)
+const startParams=migrateQing(new URLSearchParams(initialId))
 if(modelEnabled(startParams.get('model'))&&startParams.get('model')!=='song')openCollection(startParams.get('model'),startParams)
 else choose(items.find(i=>i.id===initialId)||items.find(i=>i.id===(initialId===record.slug?'enclosure':'hua')))
 if(initialId===record.slug)showRecord()

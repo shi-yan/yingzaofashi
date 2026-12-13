@@ -11,6 +11,7 @@ function openCollection(model,params=new URLSearchParams()){
  const extra=model!=='song'
  $('#model').value=model
  $('#modelBadge').hidden=!extra
+ $('#atlasPreset').hidden=!extra
  for(const el of [$('#libraries'),$('#joint'),$('#audit'),$('#scad'),$('#stl'),all('#tabs button')[1]])el.hidden=extra
  $('#search').value=''
  tab=0
@@ -23,10 +24,14 @@ function openCollection(model,params=new URLSearchParams()){
  $('#studio').href=home
  if(!extra)return choose(items.find(i=>i.id==='hua'))
  studyConfig=studySettings(model,params)
+ const menu=$('#atlasPreset')
+ presetMenu(menu)
+ showPreset(menu,studyConfig)
+ menu.onchange=()=>openCollection('qing',new URLSearchParams(qingPreset(menu.value)))
  const data=buildStudy(studyConfig)
  data.thatch?.dispose()
  studyBack=new URLSearchParams(params)
- studyBack.set('model',model)
+ for(const [k,v] of Object.entries(studyConfig))studyBack.set(k,v)
  studyBack.delete('part');studyBack.delete('size')
  $('#studio').href=home+'#'+studyBack
  const seen=new Set()
@@ -44,7 +49,7 @@ function openCollection(model,params=new URLSearchParams()){
   if(!item.variants.has(key))item.variants.set(key,{dims,geo:m.geometry,scale:m.scale,count:0})
   item.variants.get(key).count++
  }
- const featured={hall:'單翹',qing:'角梁',nagare:'虹梁',shoin:'障子',wayo:'肘木',minka:'扠首'}
+ const featured={hall:'單翹',qing:compactQing(studyConfig)?'由戧':'單翹',nagare:'虹梁',shoin:'障子',wayo:'肘木',minka:'扠首'}
  const item=lookup.get(params.get('part'))||lookup.get(featured[model])||studyItems[0]
  chooseStudy(item,params.get('size'))
 }
@@ -96,7 +101,7 @@ function studyDetails(){
  d.innerHTML='<div class="metrics">'+dims.map((n,i)=>'<div><div class="label">Local · '+'XYZ'[i]+'</div><span>'+n+'</span> <small>'+studyUnit(m)+'</small><div>'+dimensions(n)[1]+'</div></div>').join('')+
  '<div><div class="label">數量 · Count</div><span>× '+count+'</span></div></div>'+
  '<label>尺寸 · Size <select id="studySize"></select></label>'+
- '<p>試作 · '+traditions[m].name+' · Model bounds, including separate surface and trim pieces. 1 '+studyUnit(m)+' ≈ 30 cm.</p>'
+ '<p>試作 · '+designName(studyConfig)+' · Model bounds, including separate surface and trim pieces. 1 '+studyUnit(m)+' ≈ 30 cm.</p>'
  const selector=$('#studySize')
  for(const [key,v] of current.variants)selector.add(new Option(key+'  × '+v.count,key))
  selector.value=current.key

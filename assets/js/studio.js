@@ -23,7 +23,7 @@ const cfg={...defaults}
 const range={galleryDepth:[3,7],setback:[0,22],treeSeed:[0,4294967295],windowSeed:[0,4294967295],floors:[1,3],opening:[0,90],width:[18,44],depth:[16,36],nx:[1,6],nz:[1,5],splits:[1,3],height:[7,17],pitch:[38,90],jumps:[1,3],eaves:[2,7],lift:[0,100],grade:[1,8],tiers:[1,3]}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)))
 function loadSettings(){
- const q=new URLSearchParams(location.hash.slice(1))
+ const q=migrateQing(new URLSearchParams(location.hash.slice(1)))
  const model=q.get("model")
  if(model&&!modelEnabled(model))return
  if(modelEnabled(model))Object.assign(cfg,initialDesign(model))
@@ -191,6 +191,7 @@ function fields(){
 }
 $('#parameters').oninput=e=>{
  const el=e.target
+ if(el.id==='qingPreset')return
  cfg[el.id]=el.type==='checkbox'?el.checked:+el.value
  if(el.type==='range'){
   progress(el)
@@ -327,7 +328,7 @@ function rebuild(keepPrevious=false){
   else disposeModel(building)
  }
  building=buildDesign(cfg,study,sequenceOpen)
- sun.shadow.camera.left=sun.shadow.camera.bottom=-(cfg.model==="hall"?98:55)
+ sun.shadow.camera.left=sun.shadow.camera.bottom=-(cfg.model==='qing'&&!compactQing(cfg)?140:55)
  sun.shadow.camera.right=sun.shadow.camera.top=-sun.shadow.camera.left
  sun.shadow.camera.updateProjectionMatrix()
  refreshFinish()
@@ -561,7 +562,7 @@ function fit(){
   $('#gap').value=0;separate();return
  }
  const view={hall:[.49,.09,1],shoin:[.6,.26,1],minka:[1.32,.29,1],wayo:[.58,.12,1],nagare:[1.24,.32,1]}
- const dir=[view[cfg.model]|| (study?[.63,-.24,1]:[.76,.32,1]),[0,0,1],[1,0,0],[0,1,.000001],[.67,-.52,1]][$('#camera').selectedIndex]
+ const dir=[(cfg.model==='qing'&&!compactQing(cfg)?view.hall:view[cfg.model])|| (study?[.63,-.24,1]:[.76,.32,1]),[0,0,1],[1,0,0],[0,1,.000001],[.67,-.52,1]][$('#camera').selectedIndex]
  orbit.target.copy(center)
  if(corner){
   const layer=building.levels.findLast(l=>l.name.includes('轉角鋪作'))
@@ -690,7 +691,7 @@ ${row('Modular fen','材分',fen/10)}
 <p lang="en">For timber, <a href="https://zh.wikisource.org/wiki/營造法式/第四卷" target="_blank">Volume 4</a> uses a different fen. A standard timber section measures 15 modular fen by 10. At your selected grade (${grade}), one modular fen equals ${fen} cun. Changing the grade changes the timber sizes.</p>
 <p lang="zh-Hant">《營造法式》卷四以材分定構件尺寸。每材廣十五分，厚十分。按目前所選的第${'一二三四五六七八'[grade-1]}等材，一材分合 ${fen} 寸。更改材等，構件尺寸也會隨之改變。</p>`
 }
-$('#info').onclick=()=>building.parts?show(traditions[cfg.model].name,studyNotes(cfg.model)):show('Model notes\n模型說明',`
+$('#info').onclick=()=>building.parts?show(designName(cfg),studyNotes(cfg.model)):show('Model notes\n模型說明',`
 <div class="model-notes">
 <p lang="en">Traditional Chinese timber buildings can look intricate, yet many of their parts fit together like LEGO bricks. In the <em>Yingzao Fashi</em> (營造法式, <em>Treatise on Architectural Methods</em>), published in 1103 during the Song dynasty, Li Jie (李誡) described how to size, shape, and assemble these standardized timber parts. This project brings those rules into 3D. Timber Atlas is a digital library of individual components. Pavilion Studio is a parametric building model you can adjust and pull apart to see how the pieces fit together.</p>
 <p lang="zh-Hant">中國傳統木構建築看似繁複，許多構件卻像樂高積木一樣，依照統一的規格彼此組合。北宋李誡所著的《營造法式》於 1103 年刊行，記載了木構件的尺寸、形制與組裝方法。本計畫將這些規則轉化為三維模型。您可以在「構件圖錄」中逐件查看數位化的木構件，也可以在「樓閣工坊」中調整建築參數，逐層拆解模型，觀察各構件如何相互配合。</p>
@@ -766,7 +767,9 @@ $('#designFile').onchange=async e=>{
 function validateDesign(data){
   if(!data||Array.isArray(data)||typeof data!=='object'||!Object.keys(data).length)throw Error()
   const next={}
-  readParameters(new URLSearchParams(data),next)
+  const params=migrateQing(new URLSearchParams(data))
+  if(data.model==='hall')data={...data,model:'qing',...(data.lowerWall===0?{lowerWall:1}:{})}
+  readParameters(params,next)
   const allowed=initialDesign(next.model||'song')
   const invalid=Object.keys(data).filter(k=>!Object.hasOwn(allowed,k)||data[k]!==next[k])
   if(invalid.length)throw Error()

@@ -1,55 +1,90 @@
-function qing(shop,p,lift){
+function qing(shop,p,lift,options={}){
  const {span:L,d,h,eave,rafter:r,tie,board,purlin,inner,corner,king}=p
  const {layer,box,beam,post,sweep,sheet,put}=shop
- const a=L/2,R=a+eave,b=.94,top=b+h,seat=top+board[1]+d/2
- const around=(i,x,y,z)=>V(x,y,z).applyAxisAngle(V(0,1,0),i*Math.PI/2)
+ const {planShape=0,eaveTiers=1,brackets=0,bracketJumps=3,infillSets=1,enclosure=0}=options
+ const sides=[4,6,8,6][planShape],round=planShape===3,turn=2*Math.PI/sides
+ const a=L/2,R=a+eave,b=.94,top=b+h
+ const factor=round?Math.sin(turn/2):Math.tan(turn/2)
+ const half=a*factor,offset=round?a*Math.cos(turn/2):a
+ const u=Math.min(d/7,half/20)
+ const bracket=brackets?qingBrackets(shop,u,top+board[1],bracketJumps):null
+ const spring=top+board[1]+(brackets?(13.5+(bracketJumps-3)*2.3)*u:0)
+ const seat=qingEaves(shop,a,a,spring,eave,eaveTiers,sides,round,'jade')+d/2
  layer('stone')
- for(const [y,w,t,c] of [[.14,1.7,.28,'shade'],[.46,1.62,.36,'stone'],[.7,1.68,.12,'light']])
-  box('台明',c,0,y,0,L*w,t,L*w)
- for(let i=0;i<3;i++)box('踏步','light',0,.12*(i+1),L*.84+.45*(2.5-i),L*.52,.24*(i+1),.46)
- for(let i=0;i<4;i++){
-  const P=(...v)=>around(i,...v),angle=i*Math.PI/2
+ for(const [y,w,t,c] of [[.14,1.7,.28,'shade'],[.46,1.62,.36,'stone'],[.7,1.68,.12,'light']]){
+  if(sides===4)box('台明',c,0,y,0,L*w,t,L*w)
+  else{
+   const count=round?64:sides,rad=a*w/Math.cos(Math.PI/count)
+   put('台明',c,V(0,y,0),new T.CylinderGeometry(rad,rad,t,count,1,false,Math.PI/count))
+  }
+ }
+ for(let i=0;i<3;i++)box('踏步','light',0,.12*(i+1),L*.84+.45*(2.5-i),half*1.04,.24*(i+1),.46)
+ for(let i=0;i<sides;i++){
+  const angle=i*turn,P=(x,y,z)=>V(x,y,z).applyAxisAngle(V(0,1,0),angle)
+  const field=(x,y,z)=>round?V(0,y,z).applyAxisAngle(V(0,1,0),angle+(z?x/z:0)*turn/2):P(x*factor,y,z)
   layer('frame')
-  const {x,z}=P(a,0,a)
+  const {x,z}=P(half,0,offset)
   post('柱礎','shade',x,.76,z,d*1.7,.18)
   post('檐柱','red',x,b,z,d,h)
   for(const y of [b,top-d*1.5])post('柱箍','ox',x,y,z,d*1.04,.1)
-  const bar=(n,c,y,w,t,depth,offset=a)=>box(n,c,...P(0,y,offset).toArray(),w,t,depth,angle)
-  bar('檐枋','blue',top-d/2,...tie)
-  bar('墊板','jade',top+board[1]/2,...board)
-  for(const y of [top-.94*d,top-.06*d,top+.65*d])bar('彩畫','gold',y,L,.045,d-.15)
+  const bar=(n,c,y,w,t,depth,o=offset)=>box(n,c,...P(0,y,o).toArray(),w,t,depth,angle)
+  bar('檐枋','blue',top-d/2,2*half+d,tie[1],tie[2])
+  if(round)sweep('圓枋','jade',samples(14,t=>field(a*(2*t-1),top+board[1]/2,a)),board[1]/2)
+  else bar('墊板','jade',top+board[1]/2,2*half-d*.8,board[1],board[2])
+  for(const y of [top-.94*d,top-.06*d])bar('彩畫','gold',y,2*half,.045,d-.15)
   for(const s of signs){
-   const u=P(s*a*.52,top-d/2,a+d*.37)
-   box('彩畫','deep',...u.toArray(),L*.23,d*.66,.06,angle)
-   const tile=box('彩畫','gold',...P(s*a*.52,top-d/2,a+d*.39).toArray(),.25,.25,.07,angle)
-   tile.rotateZ(Math.PI/4)
+   const pos=P(s*half*.52,top-d/2,offset+d*.37)
+   box('彩畫','deep',...pos.toArray(),half*.46,d*.66,.06,angle)
+   box('彩畫','gold',...P(s*half*.52,top-d/2,offset+d*.39).toArray(),.25,.25,.07,angle).rotateZ(Math.PI/4)
   }
-  box('花梁頭','blue',x,top+board[1]/2,z,...corner,angle-Math.PI/4)
-  for(const [radius,y,len] of [[a,seat,purlin],[a/2,seat+L/8,inner]]){
-   const m=beam(radius===a?'檐桁':'金桁','red',P(-len/2,y,radius),P(len/2,y,radius),d,d,true)
+  box('花梁頭','blue',x,top+board[1]/2,z,...corner,angle+turn/2)
+  if(bracket){
+   const opening=spring-top-board[1]-5*u
+   bar('墊拱板','ox',top+board[1]+opening/2,2*half,opening,u)
+   bar('正心枋','red',spring-2.5*u,2*half,5*u,2*u)
+   bar('挑檐枋','red',spring-1.5*u,2*half,2*u,2*u,offset+3*bracketJumps*u)
+   bracket(x,z,angle+turn/2,'角科')
+   if(infillSets){
+    const n=Math.round(2*half/(11*u))
+    for(let j=1;j<n;j++){
+     const v=P(half*(2*j/n-1),0,offset)
+     bracket(v.x,v.z,angle,'平身科')
+    }
+   }
+   layer('frame')
+  }
+  qingPanel(shop,(x,y,z)=>P(x,b+y,offset+z),angle,2*half-d,h-d,enclosure,!i)
+  layer('frame')
+  if(round){
+   for(const rad of [a,a/2])sweep('圓桁','red',samples(16,t=>field(rad*(2*t-1),seat+(a-rad)/2,rad)),d/2)
+   if(!i)beam('太平梁','ox',P(0,seat+L/8, -a/2),P(0,seat+L/8,a/2),d,d)
+  }else for(const [radius,y,len] of [[a,seat,purlin],[a/2,seat+L/8,inner]]){
+   const m=beam(radius===a?'檐桁':'金桁','red',P(-len*factor/2,y,radius),P(len*factor/2,y,radius),d,d,true)
    // Bevel the projecting ends beneath the adjacent roof field (local -Z is up).
    const g=m.geometry=m.geometry.clone(),v=g.attributes.position
    for(let j=0;j<v.count;j++){
-    const trim=1.45*d*(.5-v.getZ(j))
+    const trim=1.45*factor*d*(.5-v.getZ(j))
     v.setY(j,v.getY(j)*(1-2*trim/len))
    }
    g.computeVertexNormals()
    g.computeBoundingBox()
   }
-  beam('抹角梁','ox',P(a,seat,0),P(0,seat,a),d+.2,(d+.2)*1.2)
-  bar('金枋','jade',seat+L/8-d*.77,L/2,d-.2,d-.4,a/2)
+  const other=field(0,seat,a),support=other.clone().applyAxisAngle(V(0,1,0),turn)
+  beam('抹角梁','ox',support,other,d+.2,(d+.2)*1.2)
+  if(sides!==4)beam('承梁','ox',support.clone().lerp(other,.5),field(a/2,seat,a/2),d,d)
+  bar('金枋','jade',seat+L/8-d*.77,half,d-.2,d-.4,offset/2)
   // The diagonal tie carries a short bearing under each inner purlin crossing.
   const bearing=seat+L/8-d/2,foot=seat+(d+.2)*.6
-  post('交金墩','wood',...P(a/2,foot,a/2).toArray(),d,bearing-foot,'cube')
-  if(p.railing&&(i||p.railing===2)){
-   const runs=i?[[-a,a]]:[[-a,-a*.48],[a*.48,a]]
+  post('交金墩','wood',...field(a/2,foot,a/2).toArray(),d,bearing-foot,'cube')
+  if(!enclosure&&p.railing&&(i||p.railing===2)){
+   const runs=i?[[-half,half]]:[[-half,-half*.48],[half*.48,half]]
    for(const [left,right] of runs){
     const n=Math.ceil((right-left)/1.5)
     for(let j=0;j<=n;j++){
      const x=left+(right-left)*j/n
-     if(Math.abs(x)<a-.01)post('望柱','red',...P(x,b-.18,a).toArray(),.16,2.35,'cube')
+     if(Math.abs(x)<half-.01)post('望柱','red',...P(x,b-.18,offset).toArray(),.16,2.35,'cube')
     }
-    for(const h of [.35,1.95])beam('欄杆','rail',P(left,b+h,a),P(right,b+h,a),.18)
+    for(const h of [.35,1.95])beam('欄杆','rail',P(left,b+h,offset),P(right,b+h,offset),.18)
    }
   }
   // Anchor the sheathing to both purlin rings. Turn up only beyond the eave ring.
@@ -57,14 +92,14 @@ function qing(shop,p,lift){
   function point(x,z,dy=0){
    const rise=z<ring?L/8+(ring-z)*p.upperSlope:(a-z)*.5
    const out=Math.max(0,z-a)/eave
-   return P(x,skin+rise+.21*eave*out*out+lift*(Math.abs(x)/R)**4*out*out+dy,z)
+   return field(x,skin+rise+.21*eave*out*out+(round?0:lift)*(Math.abs(x)/R)**4*out*out+dy,z)
   }
   const joint=king/Math.sqrt(8)
   beam('由戧','ox',point(joint,joint,-1.8*r),point(ring,ring,-1.8*r),2*r,2.6*r)
   beam('老角梁','ox',point(ring,ring,-1.8*r),point(R-.34*eave,R-.34*eave,-1.8*r),2*r,2.6*r)
   sweep('仔角梁','rail',samples(16,t=>{const z=ring+(R-ring)*t;return point(z,z,-.6*r)}),.86*r)
   layer('rafters')
-  const count=2*Math.round(R/(2*r))
+  const count=2*Math.round(R*factor/(2*r))
   for(let j=0;j<count;j++){
    const x=R*((j+.5)*2/count-1)
    const start=Math.max(ring,Math.abs(x)),end=Math.max(start,R-.33*eave)
@@ -85,7 +120,7 @@ function qing(shop,p,lift){
   sheet('連檐','red',(u,t)=>point((2*u-1)*R,R,-t*.15),48,1)
   sweep('連檐','gold',samples(36,t=>point((2*t-1)*R,R,-.025)),.035)
   // Parallel rolls terminate at the hip instead of converging on the finial.
-  const n=Math.round(R/.33)
+  const n=Math.round(R*factor/.33)
   for(let j=-n+1;j<n;j++){
    const x=R*j/n
    const end=point(x,R,.035)
@@ -93,12 +128,14 @@ function qing(shop,p,lift){
    beam('瓦當','jade',end,end.clone().add(P(0,0,.12)),.26,.26,true)
    put('瓦釘','gold',end.clone().add(P(0,0,.12)),stock.ball,[.105,.105,.105])
   }
-  for(const [dy,radius,c] of [[.12,.21,'deep'],[.34,.115,'jade']])
+  if(!round)for(const [dy,radius,c] of [[.12,.21,'deep'],[.34,.115,'jade']])
    sweep('垂脊',c,samples(24,t=>point(R*t,R*t,dy+.48*t**20)),radius)
   if(!i){
    const peak=point(0,0).y
    layer('frame')
-   post('雷公柱','red',0,peak-king*6.6,0,king,king*7)
+   // Visible shaft ends within the roof space. Concealed tenons are omitted.
+   const foot=round?seat+L/8:seat+d/2
+   post('雷公柱','red',0,foot,0,king,peak-foot+king*.4)
    layer('roof')
    for(const [y,w,t,type,c] of [[.16,1.9,.45,'cone','deep'],[.49,1.24,.24,'round','gold'],[.69,1,.35,'cone','jade'],[1.16,.98,.98,'ball','finial'],[1.72,.39,.52,'ball','finial']])
     put('寶頂',c,V(0,peak+y,0),stock[type],[w,t,w])
