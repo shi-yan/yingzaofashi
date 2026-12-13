@@ -149,10 +149,20 @@ function qing(shop,p,lift,options={}){
   }
   // Anchor the sheathing to both purlin rings. Turn up only beyond the eave ring.
   const ring=a/2,skin=seat+d/2+r
+  // Vol. 22. Each face has two tapered pillows on the eave purlin.
+  // The example drops fractions of a fen. The continuation of the lift
+  // through the eave field is reconstructed, shared by timber and covering.
+  const fen=n=>Math.floor(n*100+1e-7)/100
+  const pillowH=fen(2.5*r),pillowL=ring-r
+  const wing=x=>square?pillowH*Math.min(1,Math.max(0,(Math.abs(x)-ring)/pillowL)):0
+  if(square)for(const sign of signs){
+   shop.outline('枕頭木','wood',[[0,0],[pillowL,0],[pillowL,pillowH]],
+    r,...P(sign*ring,seat+d/2,a).toArray(),angle+(sign<0?Math.PI:0))
+  }
   function point(x,z,dy=0){
    const rise=z<ring?L/8+(ring-z)*p.upperSlope:(a-z)*.5
    const out=Math.max(0,z-a)/eave
-   return field(x,skin+rise+.21*eave*out*out+(round?0:lift)*(Math.abs(x)/R)**4*out*out+dy,z)
+   return field(x,skin+rise+wing(x)+.21*eave*out*out+(round?0:lift)*(Math.abs(x)/R)**4*out*out+dy,z)
   }
   const joint=king/Math.sqrt(8)
   const hipDepth=(1.8+.7*p.upperSlope)*r
@@ -161,7 +171,7 @@ function qing(shop,p,lift,options={}){
    // Keep the straight hip on the main pitch. Only the curved member
    // above it follows the upturn beyond the eave purlin.
    const end=a+.66*eave
-   beam('老角梁','ox',point(ring,ring,-hipDepth),field(end,skin+(a-end)*.5-hipDepth,end),2*r,2.6*r)
+   beam('老角梁','ox',point(ring,ring,-hipDepth),field(end,skin+(a-end)*.5+wing(end)-hipDepth,end),2*r,2.6*r)
    sweep('仔角梁','rail',samples(16,t=>{
     const z=ring+(R-ring)*t,out=Math.max(0,z-a)/eave
     const crossSlope=4*lift*(z/R)**3*out*out/(R*factor)
@@ -184,7 +194,7 @@ function qing(shop,p,lift,options={}){
    const start=Math.max(ring,Math.abs(x)),end=Math.max(start,R-.33*eave)
    // A round rafter needs vertical clearance equal to its radius
    // projected through the pitch, including the transverse corner lift.
-   const line=z=>point(x,z,-r*(.54*Math.hypot(1,p.upperSlope)+
+   const line=z=>point(x,z,-r*(.54*Math.hypot(1,p.upperSlope,square&&Math.abs(x)>ring?pillowH/pillowL:0)+
     2*lift*(Math.abs(x)/R)**3*(Math.max(0,z-a)/eave)**2/(R*factor)))
    if(Math.abs(x)<ring){
     const tip=Math.max(Math.abs(x),joint)
@@ -207,6 +217,17 @@ function qing(shop,p,lift,options={}){
    sheet('望板','deep',(u,t)=>{const z=lo+(hi-lo)*t;return point((2*u-1)*z,z)},36,12)
   sheet('連檐','red',(u,t)=>point((2*u-1)*R,R,-t*.15),48,1)
   sweep('連檐','gold',samples(36,t=>point((2*t-1)*R,R,-.025)),.035)
+  if(square){
+   // A single curved strip follows the fascia, just below the tile ends.
+   // Its bounding height includes the sweep, unlike its stock section.
+   const h=fen(r/2),thickness=h/2
+   const edge=samples(48,t=>{
+    const x=(2*t-1)*R
+    return [x,point(x,R).y-skin]
+   })
+   shop.outline('瓦口','ox',[...edge,...edge.slice().reverse().map(([x,y])=>[x,y-h])],
+    thickness,...P(0,skin,R+thickness/2).toArray(),angle)
+  }
   // Parallel rolls terminate at the hip instead of converging on the finial.
   const n=Math.round(R*(round?turn/2:factor)/.33)
   if(round)for(let j=-n;j<n;j++){
@@ -230,9 +251,14 @@ function qing(shop,p,lift,options={}){
    layer('frame')
    // Visible shaft ends within the roof space. Concealed tenons are omitted.
    const foot=round?seat-d/2-d/3+1.2*(d+.2)+d:tieTop
-   post('雷公柱','red',0,foot,0,king,peak-foot+king*.4)
+   // End the full-width shaft below the steepest point of contact.
+   // The inferred finial skirt seats here and closes the roof opening.
+   const shoulder=peak-.52*king*p.upperSlope
+   post('雷公柱','red',0,foot,0,king,shoulder-foot)
    layer('roof')
-   for(const [y,w,t,type,c] of [[.16,1.9,.45,'cone','deep'],[.49,1.24,.24,'round','gold'],[.69,1,.35,'cone','jade'],[1.16,.98,.98,'ball','finial'],[1.72,.39,.52,'ball','finial']])
+   const cap=peak+.385
+   put('寶頂','deep',V(0,(cap+shoulder)/2,0),stock.cone,[1.9,cap-shoulder,1.9])
+   for(const [y,w,t,type,c] of [[.49,1.24,.24,'round','gold'],[.69,1,.35,'cone','jade'],[1.16,.98,.98,'ball','finial'],[1.72,.39,.52,'ball','finial']])
     put('寶頂',c,V(0,peak+y,0),stock[type],[w,t,w])
   }
  }

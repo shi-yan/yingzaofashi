@@ -6,10 +6,29 @@ Reviewed the local development branch at `62f15fa` against selected passages of 
 
 - The enclosed pavilion check now expects a sill wall. The Atlas joint viewer uses the active module and bracket position. The default hexagon opens at 1 cun. Both traditions start in perspective unless a saved view overrides it.
 - The bill and part viewer separate different cuts at equal dimensions. The imperial 正心瓜拱 example now has 78 bay arms and 16 column arms with separate export names. This comparison uses local mesh geometry. Equivalent pieces with different triangulation may remain separate.
-- Short lower eaves extend when needed to clear the projecting purlin and saddle. Tests sample the lower roof mesh for the reported high lift and short projection. Other combinations and galleries still need broader intersection checks.
+- The original short-eave collision and additional cases found in the expanded roof checks have been addressed. See the coverage and limitations below.
 - Specific evidence takes precedence over the polygon fallback. The preset and manual identify extrapolations. See the [current audit](AUDIT.md) for selected numerical checks.
 - The imperial reference now has a 14.2 chi eave shaft and 21.37 chi inner shaft. The four facade members below use individual bay lengths and the reference sections. These are modeled lengths without a complete schedule of tenon allowances.
 - The square example uses the 7.29 chi diagonal and 2.1 × 0.4 × 0.7 support. The rear 十八斗 and 廂拱 are present in the three-projection bay set. Specialized column and corner recipes still need review.
+
+### Volume 22 additions
+
+For a 10 chi square garden pavilion, the [Volume 22 example](https://www.shidianguji.com/book/JZ001/chapter/1l6pccxcmrmdr) gives the following sizes. Both parts have their own Atlas entries and assembly steps.
+
+| Part | Model | Evidence and limits |
+|---|---|---|
+| 枕頭木 | Eight wedges, each 2.29 long, 0.52 high and 0.21 wide | One step minus half the hip width. The high end faces the hip. The [Shanghai garden architecture article](https://lhsr.sh.gov.cn/jnylwh/20220607/a92d4787a3ab4740a75224dc218eb9de.html) describes a wedge on each of the two purlins at a corner. The interpolation through the wing is reconstructed. |
+| 瓦口 | Four curved strips following the fascia, 0.10 high and 0.05 thick in section | The strip spans the full fascia including the wings. Its bounding height includes the upturn. Individual tile notches and fastening details remain schematic. |
+
+The two additions are specific to the square pavilion. They do not establish the same dimensions for round or polygonal roofs. The visible king post now ends under the finial skirt. Its shoulder, seating and the hidden tenon are interpretive.
+
+### Roof clearance checks
+
+Run `node experiments/timber/check-qing.mjs`. The [mesh probe](roof-clearance.mjs) checks projected vertices and samples selected spans against triangles of the appropriate cover. The tests add 15 hall configurations across five roof forms, 30 pavilion configurations across four plans including three round post counts, and 12 straight or returning gallery configurations. Gallery tests check the rafters against the longitudinal limits of their own roof strips.
+
+- Single-tier pavilion overhangs extend when necessary to shelter the projected saddle and purlin. The Studio reports the effective overhang when this happens. Multiple tiers use the separate waist-roof clearance calculation.
+- Hall eaves limit the drop over the projected purlin. Hip members sit farther below the tile surface and follow the pitch changes. Rafters crossing the gable edge terminate at the hip.
+- These geometric allowances are modeling decisions. The tests sample representative cases, not every slider combination, joint or intersection. They do not validate load paths, concealed tenons, drainage or construction tolerances.
 
 ### Large blocks above the pavilion posts
 

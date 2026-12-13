@@ -2,6 +2,7 @@
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import assert from 'node:assert/strict'
+import {roofClearance} from './roof-clearance.mjs'
 const read=file=>readFileSync(new URL(file,import.meta.url),'utf8')
 const {buildStudy,studySettings,qingPresets,memberNames,qingBrackets,workshop,qingBlocks,qingBlockGeometry,qingTriangles,qingSTL,V,minorSection,qingEvidence}=runInNewContext([
  read('../../assets/js/vendor/three.min.js'),'const T=THREE',
@@ -212,6 +213,28 @@ function checkHexagon(data,c){
   }
  }
 }
+// Short and long eaves, all five hall roofs and six compact plans.
+for(const roofForm of [0,1,2,3,4])for(const [projectionUnits,cornerUnits,roofRise,bracketJumps,eaveTiers] of [[22,16,125,4,1],[30,10,100,3,1],[38,4,75,1,3]]){
+ const {data,design}=build('qing',{frontBays:3,roofForm,projectionUnits,cornerUnits,roofRise,bracketJumps,eaveTiers,infillSets:0})
+ assert.deepEqual(roofClearance(data,V,design),{},JSON.stringify(design))
+}
+for(const [planShape,circlePosts] of [[0,6],[1,6],[2,6],[3,4],[3,6],[3,8]]){
+ for(const [bayWidth,columnRatio,eaveRatio,cornerLift,upperSlope,eaveTiers,bracketJumps] of [
+  [9,65,20,1.4,105,2,4],[14,105,36,1.4,65,3,3],[9,65,20,.4,65,1,4],[14,65,20,1.4,105,3,2],[10,80,30,.94,76,1,0]
+ ]){
+  const c={roofForm:2,frontBays:1,planShape,circlePosts,bayWidth,columnRatio,eaveRatio,cornerLift,upperSlope,eaveTiers,brackets:+!!bracketJumps,bracketJumps:bracketJumps||3,infillSets:0}
+  const {data}=build('qing',c)
+  assert.deepEqual(roofClearance(data,V,c),{},JSON.stringify(c))
+ }
+}
+for(const returnWing of [1,2])for(const galleryBays of [2,5]){
+ for(const preset of ['imperial','passage','eight']){
+  const {data}=build('qing',{...qingPresets[preset][1],frontBays:3,returnWing,galleryBays,
+   bayWidth:galleryBays===2?9:14,slopeScale:galleryBays===2?80:120,projectionUnits:22,infillSets:0})
+  assert.ok(data.inventory.some(m=>m.name==='廊椽'))
+  galleryClearance(data,returnWing)
+ }
+}
 // Probe the front lower roof at the actual triangulated surface. Include
 // points along the purlin span, where the corner upturn is absent.
 for(const bracketJumps of [3,4]){
@@ -263,6 +286,15 @@ for(const [id,[,params]] of Object.entries(qingPresets)){
  for(const group of Object.values(data.groups))for(const key of new Set(group.children.map(m=>m.name))){
   const e=qingEvidence(design,key,group.name)
   assert.ok(e.url.startsWith('https://')&&!/undefined|NaN/.test(e.rule),id+' '+key)
+ }
+ if(id==='pavilion'){
+  assert.equal(counts.枕頭木,8)
+  assert.equal(counts.瓦口,4)
+  for(const name of ['枕頭木','瓦口']){
+   const m=data.inventory.find(m=>m.name===name)
+   assert.ok(qingTriangles({geo:m.geometry,scale:m.scale}).closed,name)
+   assert.equal(qingEvidence(design,name,m.parent.name).level,'Derived')
+  }
  }
  if(id==='imperial'){
   const arms=data.inventory.filter(m=>m.name==='正心瓜拱')

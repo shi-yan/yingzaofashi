@@ -230,13 +230,15 @@ function hall(shop,p,study){
  const lift=(lateral,limit)=>gable?0:cornerUnits*u*Math.max(0,(Math.abs(lateral)-limit+step)/(step+eave))**3
  layer('frame')
  const supportEnd=Math.min(A-(gable?5*u:0),ridge)
+ // Recess the square-section diagonals under the intersecting slopes.
+ const hipSeat=t=>H(t)-1.8*u
  const stations=pyramid?[]:[-supportEnd,...xs.filter(x=>Math.abs(x)<supportEnd-7*u),supportEnd]
  for(let i=0;i<=runs;i++){
   if(pyramid&&i===runs)break
   const start=shop.inventory.length
   const z=D-i*step,x=Math.max(ridge,A-i*step),y=H(i*step)
   if(pyramid&&i)for(const s of signs)for(const t of signs){
-   const v=(n)=>V(s*(A-n*step),H(n*step),t*(D-n*step))
+   const v=(n)=>V(s*(A-n*step),hipSeat(n*step),t*(D-n*step))
    beam('老角梁','red',v(i-1),v(i),4*u,5*u)
   }
   for(const s of i===runs?[1]:signs){
@@ -263,10 +265,13 @@ function hall(shop,p,study){
  if(pyramid){
   const apex=H(D)
   for(const s of signs)for(const t of signs)
-   beam('由戧','ox',V(s*step,H(D-step),t*step),V(0,apex,0),4*u,5*u)
-  post('雷公柱','red',0,apex-step,0,6*u,step+6*u)
+   beam('由戧','ox',V(s*step,hipSeat(D-step),t*step),V(0,hipSeat(D),0),4*u,5*u)
+  post('雷公柱','red',0,apex-step,0,6*u,step)
  }
  layer('rafters')
+ // Preserve the bearing datum. Limit the eave drop over projecting
+ // brackets so the tile bed clears the purlin crown (3.2 units above saddle).
+ const fall=brackets&&(gable||eaveTiers===1)?Math.min(.22,1.95/reach):.22
  // All four fields share a hip curve and matching corner lift.
  for(let side=0;side<4;side++){
   const end=side%2,angle=side*Math.PI/2
@@ -274,14 +279,17 @@ function hall(shop,p,study){
   const span=gable?ridge:end?Z:X,hipRun=hipEnd+eave
   const length=x=>!end&&Math.abs(x)<=ridge?Z:Math.min(end?hipRun:Z,span-Math.abs(x))
   function point(x,t,dy=0){
-   const y=t<eave?H(0)+.22*(t-eave):H(t-eave)
+   const y=t<eave?H(0)+fall*(t-eave):H(t-eave)
    return V(x,y+3.5*u+dy+lift(x,end?D:A),(end?A-D:0)+Z-t).applyAxisAngle(V(0,1,0),angle)
   }
   layer('rafters')
-  const inset=-1.27*u // reconstructed clearance below the tile bed
+  const cross=3*cornerUnits*u/(step+eave)
+  const inset=-u*Math.max(1.27,.74*(1+cross)) // reconstructed clearance below the tile bed
   const n=Math.floor(span/(3*u))
   for(let j=1-n;j<n;j++){
-   const x=j*span/n,len=length(x)
+   const x=j*span/n
+   // A rafter straddling the gable plane must end on the hip.
+   const len=roofForm===1&&!end&&Math.abs(x)+.7*u>ridge?span-Math.abs(x):length(x)
    // Match the actual pitch changes instead of smoothing across the
    // eave break. The former spline crossed the tiles at the first run.
    const path=new T.Curve()
@@ -303,7 +311,16 @@ function hall(shop,p,study){
   }
   // Adjacent fields must meet at the same ridge end and along the hip.
   const hip=(t,h)=>point(span-hipRun*t,hipRun*t,h)
-  if(!gable)sweep('角梁','red',samples(26,t=>hip(t,-1.5*u)),1.75*u)
+  if(!gable){
+   // The round hip section needs room on both sloping faces, including
+   // the transverse lift near the corners. Follow each pitch break.
+   const depth=1.75*u*Math.hypot(1,cross,roofRise/100)+.35*u
+   const line=new T.Curve()
+   line.getPoint=(t,v=V())=>v.copy(hip(t,-depth))
+   line.getPointAt=line.getPoint
+   line.getTangentAt=line.getTangent
+   put('角梁','red',V(),new T.TubeGeometry(line,64,1.75*u,10,false))
+  }
   const cover=(field,nu,nv)=>{
    layer('rafters')
    sheet('望板','wood',(a,t)=>field(a,t).add(V(0,-.8*u,0)),nu,nv)
@@ -347,7 +364,7 @@ function hall(shop,p,study){
  }
  const y=H(D)+3.5*u
  if(pyramid){
-  for(const [dy,w,h,type] of [[2,14,5,'cone'],[6,9,4,'round'],[12,10,10,'ball'],[18,4,6,'ball']])
+  for(const [dy,w,h,type] of [[.5,14,8,'cone'],[6,9,4,'round'],[12,10,10,'ball'],[18,4,6,'ball']])
    put('寶頂','finial',V(0,y+dy*u,0),stock[type],[w*u,h*u,w*u])
   return
  }

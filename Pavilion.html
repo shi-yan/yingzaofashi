@@ -5633,9 +5633,17 @@ function fitDepth(camera,target,levels,focused,garden,groundBox){
 }
 </script>
 <script>// Dimensions in local units (Qing chi or Japanese shaku). Y up, front +Z.
-function qingParts(span,{columnRatio=80,eaveRatio=30,upperSlope=76,railing=0}={}){
+function qingParts(span,options={}){
+ const {columnRatio=80,eaveRatio=30,upperSlope=76,railing=0}=options
  const d=.07*span, h=columnRatio/100*span
- return {span,d,h,eave:eaveRatio/100*h,upperSlope:upperSlope/100,railing,rafter:.3*d,
+ // At minimum pitch and span a four-jump saddle can pass the fascia.
+ // Allow its two-unit nose, half-width and an extra unit behind the trim.
+ let eave=eaveRatio/100*h
+ if(options.brackets&&options.eaveTiers===1){
+  const cos=options.planShape===3?Math.cos(Math.PI/options.circlePosts):1
+  eave=Math.max(eave,(3*options.bracketJumps/cos+3.5)*pavilionUnit({...options,bayWidth:span}))
+ }
+ return {span,d,h,eave,upperSlope:upperSlope/100,railing,rafter:.3*d,
   tie:[span+2*d,d,d-.2], board:[span-d-.2,d-.1,.3*d],
   purlin:span+3*d, inner:span/2+3*d, king:1.5*d,
   corner:[3*d*1.4,1.5*(d-.1),d+.2]}
@@ -6408,10 +6416,20 @@ function qingGallery(shop,c,bounds){
   }
   // Anchor the sheathing to both purlin rings. Turn up only beyond the eave ring.
   const ring=a/2,skin=seat+d/2+r
+  // Vol. 22. Each face has two tapered pillows on the eave purlin.
+  // The example drops fractions of a fen. The continuation of the lift
+  // through the eave field is reconstructed, shared by timber and covering.
+  const fen=n=>Math.floor(n*100+1e-7)/100
+  const pillowH=fen(2.5*r),pillowL=ring-r
+  const wing=x=>square?pillowH*Math.min(1,Math.max(0,(Math.abs(x)-ring)/pillowL)):0
+  if(square)for(const sign of signs){
+   shop.outline('枕頭木','wood',[[0,0],[pillowL,0],[pillowL,pillowH]],
+    r,...P(sign*ring,seat+d/2,a).toArray(),angle+(sign<0?Math.PI:0))
+  }
   function point(x,z,dy=0){
    const rise=z<ring?L/8+(ring-z)*p.upperSlope:(a-z)*.5
    const out=Math.max(0,z-a)/eave
-   return field(x,skin+rise+.21*eave*out*out+(round?0:lift)*(Math.abs(x)/R)**4*out*out+dy,z)
+   return field(x,skin+rise+wing(x)+.21*eave*out*out+(round?0:lift)*(Math.abs(x)/R)**4*out*out+dy,z)
   }
   const joint=king/Math.sqrt(8)
   const hipDepth=(1.8+.7*p.upperSlope)*r
@@ -6420,7 +6438,7 @@ function qingGallery(shop,c,bounds){
    // Keep the straight hip on the main pitch. Only the curved member
    // above it follows the upturn beyond the eave purlin.
    const end=a+.66*eave
-   beam('老角梁','ox',point(ring,ring,-hipDepth),field(end,skin+(a-end)*.5-hipDepth,end),2*r,2.6*r)
+   beam('老角梁','ox',point(ring,ring,-hipDepth),field(end,skin+(a-end)*.5+wing(end)-hipDepth,end),2*r,2.6*r)
    sweep('仔角梁','rail',samples(16,t=>{
     const z=ring+(R-ring)*t,out=Math.max(0,z-a)/eave
     const crossSlope=4*lift*(z/R)**3*out*out/(R*factor)
@@ -6443,7 +6461,7 @@ function qingGallery(shop,c,bounds){
    const start=Math.max(ring,Math.abs(x)),end=Math.max(start,R-.33*eave)
    // A round rafter needs vertical clearance equal to its radius
    // projected through the pitch, including the transverse corner lift.
-   const line=z=>point(x,z,-r*(.54*Math.hypot(1,p.upperSlope)+
+   const line=z=>point(x,z,-r*(.54*Math.hypot(1,p.upperSlope,square&&Math.abs(x)>ring?pillowH/pillowL:0)+
     2*lift*(Math.abs(x)/R)**3*(Math.max(0,z-a)/eave)**2/(R*factor)))
    if(Math.abs(x)<ring){
     const tip=Math.max(Math.abs(x),joint)
@@ -6466,6 +6484,17 @@ function qingGallery(shop,c,bounds){
    sheet('望板','deep',(u,t)=>{const z=lo+(hi-lo)*t;return point((2*u-1)*z,z)},36,12)
   sheet('連檐','red',(u,t)=>point((2*u-1)*R,R,-t*.15),48,1)
   sweep('連檐','gold',samples(36,t=>point((2*t-1)*R,R,-.025)),.035)
+  if(square){
+   // A single curved strip follows the fascia, just below the tile ends.
+   // Its bounding height includes the sweep, unlike its stock section.
+   const h=fen(r/2),thickness=h/2
+   const edge=samples(48,t=>{
+    const x=(2*t-1)*R
+    return [x,point(x,R).y-skin]
+   })
+   shop.outline('瓦口','ox',[...edge,...edge.slice().reverse().map(([x,y])=>[x,y-h])],
+    thickness,...P(0,skin,R+thickness/2).toArray(),angle)
+  }
   // Parallel rolls terminate at the hip instead of converging on the finial.
   const n=Math.round(R*(round?turn/2:factor)/.33)
   if(round)for(let j=-n;j<n;j++){
@@ -6489,9 +6518,14 @@ function qingGallery(shop,c,bounds){
    layer('frame')
    // Visible shaft ends within the roof space. Concealed tenons are omitted.
    const foot=round?seat-d/2-d/3+1.2*(d+.2)+d:tieTop
-   post('雷公柱','red',0,foot,0,king,peak-foot+king*.4)
+   // End the full-width shaft below the steepest point of contact.
+   // The inferred finial skirt seats here and closes the roof opening.
+   const shoulder=peak-.52*king*p.upperSlope
+   post('雷公柱','red',0,foot,0,king,shoulder-foot)
    layer('roof')
-   for(const [y,w,t,type,c] of [[.16,1.9,.45,'cone','deep'],[.49,1.24,.24,'round','gold'],[.69,1,.35,'cone','jade'],[1.16,.98,.98,'ball','finial'],[1.72,.39,.52,'ball','finial']])
+   const cap=peak+.385
+   put('寶頂','deep',V(0,(cap+shoulder)/2,0),stock.cone,[1.9,cap-shoulder,1.9])
+   for(const [y,w,t,type,c] of [[.49,1.24,.24,'round','gold'],[.69,1,.35,'cone','jade'],[1.16,.98,.98,'ball','finial'],[1.72,.39,.52,'ball','finial']])
     put('寶頂',c,V(0,peak+y,0),stock[type],[w,t,w])
   }
  }
@@ -6729,13 +6763,15 @@ function hall(shop,p,study){
  const lift=(lateral,limit)=>gable?0:cornerUnits*u*Math.max(0,(Math.abs(lateral)-limit+step)/(step+eave))**3
  layer('frame')
  const supportEnd=Math.min(A-(gable?5*u:0),ridge)
+ // Recess the square-section diagonals under the intersecting slopes.
+ const hipSeat=t=>H(t)-1.8*u
  const stations=pyramid?[]:[-supportEnd,...xs.filter(x=>Math.abs(x)<supportEnd-7*u),supportEnd]
  for(let i=0;i<=runs;i++){
   if(pyramid&&i===runs)break
   const start=shop.inventory.length
   const z=D-i*step,x=Math.max(ridge,A-i*step),y=H(i*step)
   if(pyramid&&i)for(const s of signs)for(const t of signs){
-   const v=(n)=>V(s*(A-n*step),H(n*step),t*(D-n*step))
+   const v=(n)=>V(s*(A-n*step),hipSeat(n*step),t*(D-n*step))
    beam('老角梁','red',v(i-1),v(i),4*u,5*u)
   }
   for(const s of i===runs?[1]:signs){
@@ -6762,10 +6798,13 @@ function hall(shop,p,study){
  if(pyramid){
   const apex=H(D)
   for(const s of signs)for(const t of signs)
-   beam('由戧','ox',V(s*step,H(D-step),t*step),V(0,apex,0),4*u,5*u)
-  post('雷公柱','red',0,apex-step,0,6*u,step+6*u)
+   beam('由戧','ox',V(s*step,hipSeat(D-step),t*step),V(0,hipSeat(D),0),4*u,5*u)
+  post('雷公柱','red',0,apex-step,0,6*u,step)
  }
  layer('rafters')
+ // Preserve the bearing datum. Limit the eave drop over projecting
+ // brackets so the tile bed clears the purlin crown (3.2 units above saddle).
+ const fall=brackets&&(gable||eaveTiers===1)?Math.min(.22,1.95/reach):.22
  // All four fields share a hip curve and matching corner lift.
  for(let side=0;side<4;side++){
   const end=side%2,angle=side*Math.PI/2
@@ -6773,14 +6812,17 @@ function hall(shop,p,study){
   const span=gable?ridge:end?Z:X,hipRun=hipEnd+eave
   const length=x=>!end&&Math.abs(x)<=ridge?Z:Math.min(end?hipRun:Z,span-Math.abs(x))
   function point(x,t,dy=0){
-   const y=t<eave?H(0)+.22*(t-eave):H(t-eave)
+   const y=t<eave?H(0)+fall*(t-eave):H(t-eave)
    return V(x,y+3.5*u+dy+lift(x,end?D:A),(end?A-D:0)+Z-t).applyAxisAngle(V(0,1,0),angle)
   }
   layer('rafters')
-  const inset=-1.27*u // reconstructed clearance below the tile bed
+  const cross=3*cornerUnits*u/(step+eave)
+  const inset=-u*Math.max(1.27,.74*(1+cross)) // reconstructed clearance below the tile bed
   const n=Math.floor(span/(3*u))
   for(let j=1-n;j<n;j++){
-   const x=j*span/n,len=length(x)
+   const x=j*span/n
+   // A rafter straddling the gable plane must end on the hip.
+   const len=roofForm===1&&!end&&Math.abs(x)+.7*u>ridge?span-Math.abs(x):length(x)
    // Match the actual pitch changes instead of smoothing across the
    // eave break. The former spline crossed the tiles at the first run.
    const path=new T.Curve()
@@ -6802,7 +6844,16 @@ function hall(shop,p,study){
   }
   // Adjacent fields must meet at the same ridge end and along the hip.
   const hip=(t,h)=>point(span-hipRun*t,hipRun*t,h)
-  if(!gable)sweep('角梁','red',samples(26,t=>hip(t,-1.5*u)),1.75*u)
+  if(!gable){
+   // The round hip section needs room on both sloping faces, including
+   // the transverse lift near the corners. Follow each pitch break.
+   const depth=1.75*u*Math.hypot(1,cross,roofRise/100)+.35*u
+   const line=new T.Curve()
+   line.getPoint=(t,v=V())=>v.copy(hip(t,-depth))
+   line.getPointAt=line.getPoint
+   line.getTangentAt=line.getTangent
+   put('角梁','red',V(),new T.TubeGeometry(line,64,1.75*u,10,false))
+  }
   const cover=(field,nu,nv)=>{
    layer('rafters')
    sheet('望板','wood',(a,t)=>field(a,t).add(V(0,-.8*u,0)),nu,nv)
@@ -6846,7 +6897,7 @@ function hall(shop,p,study){
  }
  const y=H(D)+3.5*u
  if(pyramid){
-  for(const [dy,w,h,type] of [[2,14,5,'cone'],[6,9,4,'round'],[12,10,10,'ball'],[18,4,6,'ball']])
+  for(const [dy,w,h,type] of [[.5,14,8,'cone'],[6,9,4,'round'],[12,10,10,'ball'],[18,4,6,'ball']])
    put('寶頂','finial',V(0,y+dy*u,0),stock[type],[w*u,h*u,w*u])
   return
  }
@@ -7462,6 +7513,10 @@ const qingPresets={
 }
 const compactQing=c=>c.model==='qing'&&!c.frameRule&&c.roofForm===2&&(c.frontBays===1||c.planShape>0)
 function qingBasis(c){
+ if(compactQing(c)&&c.brackets&&c.eaveTiers===1){
+  const {eave,h}=qingParts(c.bayWidth,c)
+  if(eave>h*c.eaveRatio/100+1e-6)return '推定 · Reconstructed roof. Eaves extended to '+(+eave.toFixed(3))+' chi for bracket clearance.'
+ }
  if(compactQing(c)&&[1,2].includes(c.planShape))return '推定 · Polygon adapted from the square pavilion. Bracket seating and eave tiers are reconstructed.'
  if(c.eaveTiers>1&&!c.frameRule&&c.roofForm<3)return '推定 · Roof tier spacing and support are reconstructed.'
  if(c.storeys===2&&!c.frameRule&&!compactQing(c))return '推定 · Upper floor and access are reconstructed.'
@@ -7533,7 +7588,7 @@ const studyLayers={
 }
 const memberNames={
  天花枋:'Ceiling tie',天花墊板:'Ceiling packing board',老檐枋:'Inner eave tie',老檐墊板:'Inner eave packing board',閘檔板:'Rafter blocking',拱券:'Arch vault',墩台:'Masonry pier',窗間牆:'Window pier',壓頂:'Coping',六架梁:'Six-purlin beam',邊梃:'Stile',抹頭:'Panel rail',檐廊短柱:'Drum post',腰檐桁:'Lower eave purlin',腰檐角梁:'Lower hip timber',坐凳板:'Bench seat',坐凳欄杆:'Bench railing',倒掛楣子:'Hanging lattice',溝瓦:'Valley tile',雀替:'Spandrel bracket',廊枋:'Gallery tie',廊椽:'Gallery rafter',廊梁:'Gallery beam',廊柱:'Gallery post',九架梁:'Nine-purlin beam',四架梁:'Four-purlin beam',月梁:'Crown beam',抱頭梁:'Porch beam',脊瓜柱:'Ridge strut',中柱:'Centre post',穿插枋:'Through beam',垂蓮柱:'Hanging lotus post',蓮瓣:'Lotus carving',脊額枋:'Ridge lintel',門軸:'Door pivot',門扇:'Door leaf',扒梁:'Support beam',井口扒梁:'Well frame',桁碗:'Purlin saddle',重翹:'Second projecting arm',墊拱板:'Bracket infill',挑檐桁:'Projecting purlin',檻牆:'Brick sill wall',腰檐:'Lower eave',檐廊:'Eave drum',圓桁:'Ring purlin',圓枋:'Curved tie',太平梁:'Apex support beam',山尖:'Gable masonry',
- 由戧:'Upper hip support',腦椽:'Upper rafter',交金墩:'Purlin support',老角梁:'Lower hip beam',仔角梁:'Upper hip beam',欄杆:'Railing',望柱:'Rail post',
+ 枕頭木:'Corner rafter wedge',瓦口:'Tile bedding strip',由戧:'Upper hip support',腦椽:'Upper rafter',交金墩:'Purlin support',老角梁:'Lower hip beam',仔角梁:'Upper hip beam',欄杆:'Railing',望柱:'Rail post',
  下檐柱:'Lower post',承重梁:'Floor beam',樓板:'Floorboard',樓梯:'Stair tread',梯梁:'Stair stringer',山花:'Gable panel',博風板:'Bargeboard',戧脊:'Corner ridge',
  台明:'Platform',踏步:'Steps',柱礎:'Column base',檐柱:'Eave column',柱箍:'Collar',檐枋:'Eave tie',墊板:'Packing board',彩畫:'Painted trim',花梁頭:'Beam head',檐桁:'Eave purlin',金桁:'Inner purlin',抹角梁:'Diagonal beam',金枋:'Inner tie',檐椽:'Eave rafter',飛檐椽:'Flying rafter',椽頭:'Rafter tip',角梁:'Hip beam',望板:'Roof board',連檐:'Fascia',筒瓦:'Tile roll',瓦當:'Tile end',瓦釘:'Tile pin',垂脊:'Hip ridge',雷公柱:'King post',承梁:'Support beam',寶頂:'Finial',
  小額枋:'Lower architrave',由額墊板:'Architrave packing board',大額枋:'Upper architrave',平板枋:'Bearing plate',正心枋:'Central tie',挑檐枋:'Projecting tie',大斗:'Main block',大斗底:'Block foot',單翹:'Projecting arm',十八斗:'Outer block',十八斗底:'Outer block foot',正心瓜拱:'Short central arm',槽升:'Slotted block',槽升底:'Slotted block foot',頭昂:'First descending arm',正心萬拱:'Long central arm',單才瓜拱:'Short cross arm',三才升:'Small block',三才升底:'Small block foot',二昂:'Second descending arm',單才萬拱:'Long cross arm',廂拱:'Outer arm',螞蚱頭:'Projecting head',撐頭木:'Head support',桃尖梁:'Projecting beam',金柱:'Inner post',山牆:'End wall',隔扇:'Panel',裙板:'Lower panel',窗紙:'Window paper',欞:'Lattice',桁:'Purlin',山面桁:'End purlin',七架梁:'Seven-purlin beam',五架梁:'Five-purlin beam',瓜柱:'Strut',三架梁:'Three-purlin beam',脊桁:'Ridge purlin',椽:'Rafter',瓦面:'Roof surface',脊飾:'Ridge ornament',正脊:'Main ridge',脊筒:'Ridge roll',正吻:'Ridge end',
@@ -7722,6 +7777,8 @@ function qingEvidence(c,id,group){
  }
  if(['拱券','墩台','窗間牆','壓頂'].includes(id))return info('Illustrative','index','Tower family from the contents. This masonry base and its openings are a design study. Access and inner construction are unspecified.')
  if(['山牆','檻牆','山尖'].includes(id))return inferred('wall','Width follows the opening. The model uses wall envelopes, without individual bricks or mortar joints.')
+ if(pavilion&&id==='枕頭木')return derived('square','Run minus half the hip width, 0.3 purlin diameters wide and 2.5 rafter diameters high. The wedge lifts the corner rafters. The roof transition is inferred.')
+ if(pavilion&&id==='瓦口')return derived('square','Follows the fascia. Section height is half a rafter diameter, rounded down to whole fen, thickness half that height. Bounds include the upturn. Tile seats are schematic.')
  if(pavilion&&id==='雷公柱'){
   const text='Reference stock 7 × 1.5 × 0.07 × span = '+round(.735*L)+' chi. Model dimensions cover only the visible shaft. The hidden length and joints are unresolved.'
   return inferred(c.planShape===3?'round':'square',text)
@@ -9536,10 +9593,12 @@ function qingSteps(levels){
  named('脊桁','脊桁 · Ridge purlin','沿脊線連接屋架。','Link the frames along the ridge.')
  named('雷公柱','雷公柱 · King post','立起攢尖頂的中心短柱。','Set the central post beneath the apex.')
  named('由戧 仔角梁 角梁','角架 · Hip framing','沿屋角接合斜向構件。','Connect the diagonal timbers along the hips.')
+ named('枕頭木','枕頭木 · Corner rafter wedges','在檐桁上向角梁墊高。','Set the wedges on the eave purlins with their high ends toward the hips.')
  named('腦椽','腦椽 · Upper rafters','從內圈向頂部排椽。','Run the upper rafters from the inner ring toward the apex.')
  named('檐椽 椽','椽 · Rafters','在桁上依次排椽。','Space the rafters across the purlins.')
  named('飛檐椽 椽頭 閘檔板','檐口 · Rafter ends','完成出檐及椽頭。','Complete the projecting ends along the eaves.')
  named('望板 連檐 博風板 山花','望板 · Roof boards','在椽上鋪設望板，收齊檐邊。','Cover the rafters and finish the roof edges.')
+ named('瓦口','瓦口 · Tile bedding strips','沿連檐安裝瓦口。','Fit the strips along the fascia beneath the tile ends.')
  named('瓦面 筒瓦 瓦當 瓦釘','瓦作 · Roof tiles','沿屋坡鋪瓦，檐口安瓦當。','Lay the tile courses and finish their eave ends.')
  named('正脊 脊筒 正吻 垂脊 戧脊 脊飾 寶頂','脊飾 · Ridges and finials','完成屋頂收頭。','Finish the ridges or crown the apex.')
  enclosure(main)

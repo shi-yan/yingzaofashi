@@ -1,7 +1,15 @@
 // Dimensions in local units (Qing chi or Japanese shaku). Y up, front +Z.
-function qingParts(span,{columnRatio=80,eaveRatio=30,upperSlope=76,railing=0}={}){
+function qingParts(span,options={}){
+ const {columnRatio=80,eaveRatio=30,upperSlope=76,railing=0}=options
  const d=.07*span, h=columnRatio/100*span
- return {span,d,h,eave:eaveRatio/100*h,upperSlope:upperSlope/100,railing,rafter:.3*d,
+ // At minimum pitch and span a four-jump saddle can pass the fascia.
+ // Allow its two-unit nose, half-width and an extra unit behind the trim.
+ let eave=eaveRatio/100*h
+ if(options.brackets&&options.eaveTiers===1){
+  const cos=options.planShape===3?Math.cos(Math.PI/options.circlePosts):1
+  eave=Math.max(eave,(3*options.bracketJumps/cos+3.5)*pavilionUnit({...options,bayWidth:span}))
+ }
+ return {span,d,h,eave,upperSlope:upperSlope/100,railing,rafter:.3*d,
   tie:[span+2*d,d,d-.2], board:[span-d-.2,d-.1,.3*d],
   purlin:span+3*d, inner:span/2+3*d, king:1.5*d,
   corner:[3*d*1.4,1.5*(d-.1),d+.2]}

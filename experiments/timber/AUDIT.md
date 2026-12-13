@@ -39,11 +39,13 @@ Regenerate from the project root with `node assets/scripts/audit-traditions.mjs 
 | Pass | [Qing 22](https://www.shidianguji.com/book/JZ001/chapter/1l6pccxcmrmdr) 抹角梁 length × height × thickness in chi | Expected 7.29 × 1.08 × 0.9, measured 7.29 × 1.08 × 0.9 |
 | Pass | [Qing 22](https://www.shidianguji.com/book/JZ001/chapter/1l6pccxcmrmdr) 交金墩 length × height × thickness in chi | Expected 2.1 × 0.4 × 0.7, measured 2.1 × 0.4 × 0.7 |
 | Pass | [Qing 22](https://www.shidianguji.com/book/JZ001/chapter/1l6pccxcmrmdr) 花梁頭 length × height × thickness in chi | Expected 2.94 × 0.9 × 0.9, measured 2.94 × 0.9 × 0.9 |
+| Pass | [Qing 22](https://www.shidianguji.com/book/JZ001/chapter/1l6pccxcmrmdr) 枕頭木 length × height × thickness in chi | Expected 2.29 × 0.52 × 0.21, measured 2.29 × 0.52 × 0.21 |
+| Pass | [Qing 22](https://www.shidianguji.com/book/JZ001/chapter/1l6pccxcmrmdr) 瓦口 projected span × section height × thickness in chi | Expected 14.8 × 0.1 × 0.05, measured 14.8 × 0.1 × 0.05 |
 | Pass | [Qing 22](https://www.shidianguji.com/book/JZ001/chapter/1l6pccxcmrmdr) eave post height × diameter in chi | Expected 8 × 0.7, measured 8 × 0.7 |
 | Pass | [Qing 8](https://www.shidianguji.com/book/7483498839458971659/chapter/1kvwjd6a4rodl) eave post height × diameter in chi | Expected 9.6 × 0.84, measured 9.6 × 0.84 |
 | Pass | [Qing 23](https://www.shidianguji.com/zh/book/JZ001/chapter/1l6pccxcnf5e7) long and short beam lengths in chi | Expected 8.71 × 5, measured 8.71 × 5 |
 
-34 checks, 0 failures. Grade 7 follows the stated section dimensions. The Atlas notes a conflicting gloss.
+36 checks, 0 failures. Grade 7 follows the stated section dimensions. The Atlas notes a conflicting gloss.
 
 ## Known gaps outside those checks
 
@@ -111,7 +113,7 @@ Each row counts distinct part names per layer. Labels describe individual claims
 | hexagon | 0 | 6 | 55 | 8 |
 | octagon | 0 | 6 | 54 | 3 |
 | mainTower | 8 | 21 | 72 | 8 |
-| pavilion | 0 | 3 | 23 | 3 |
+| pavilion | 0 | 5 | 23 | 3 |
 | square | 8 | 21 | 57 | 3 |
 | residence | 0 | 6 | 32 | 2 |
 | minor | 0 | 2 | 27 | 0 |

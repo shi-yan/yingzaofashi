@@ -87,8 +87,15 @@ for(const id of Object.keys(q.qingPresets)){
  }
  if(id==='eight')measure(link('eight','Qing 8')+' eave post height × diameter in chi',[size('檐柱',1),size('檐柱',0)],[9.6,.84])
  if(id==='pavilion'){
-  for(const [name,dims] of [['抹角梁',[7.29,1.08,.9]],['交金墩',[2.1,.4,.7]],['花梁頭',[2.94,.9,.9]]])
+  for(const [name,dims] of [['抹角梁',[7.29,1.08,.9]],['交金墩',[2.1,.4,.7]],['花梁頭',[2.94,.9,.9]],['枕頭木',[2.29,.52,.21]]])
    measure(link('square','Qing 22')+' '+name+' length × height × thickness in chi',find(name)?.userData.dimensions||[],dims)
+ }
+ if(id==='pavilion'){
+  const strip=find('瓦口'),v=strip.geometry.attributes.position
+  const ends=[]
+  for(let i=0;i<v.count;i++)if(Math.abs(v.getX(i)-7.4)<1e-5)ends.push(v.getY(i))
+  measure(link('square','Qing 22')+' 瓦口 projected span × section height × thickness in chi',
+   [size('瓦口',0),Math.max(...ends)-Math.min(...ends),size('瓦口',2)],[14.8,.1,.05])
  }
  if(id==='pavilion')measure(link('square','Qing 22')+' eave post height × diameter in chi',[size('檐柱',1),size('檐柱',0)],[8,.7])
  if(id==='round')measure(link('round','Qing 23')+' long and short beam lengths in chi',[size('扒梁',0),size('井口扒梁',1)],[8.71,5])

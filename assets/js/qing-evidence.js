@@ -61,6 +61,8 @@ function qingEvidence(c,id,group){
  }
  if(['拱券','墩台','窗間牆','壓頂'].includes(id))return info('Illustrative','index','Tower family from the contents. This masonry base and its openings are a design study. Access and inner construction are unspecified.')
  if(['山牆','檻牆','山尖'].includes(id))return inferred('wall','Width follows the opening. The model uses wall envelopes, without individual bricks or mortar joints.')
+ if(pavilion&&id==='枕頭木')return derived('square','Run minus half the hip width, 0.3 purlin diameters wide and 2.5 rafter diameters high. The wedge lifts the corner rafters. The roof transition is inferred.')
+ if(pavilion&&id==='瓦口')return derived('square','Follows the fascia. Section height is half a rafter diameter, rounded down to whole fen, thickness half that height. Bounds include the upturn. Tile seats are schematic.')
  if(pavilion&&id==='雷公柱'){
   const text='Reference stock 7 × 1.5 × 0.07 × span = '+round(.735*L)+' chi. Model dimensions cover only the visible shaft. The hidden length and joints are unresolved.'
   return inferred(c.planShape===3?'round':'square',text)
