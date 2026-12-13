@@ -28,3 +28,23 @@ Open `out/hall.html` or append `?set` for one intermediate bracket, `?bay` for t
 - [Volume 1](https://www.shidianguji.com/book/JZ001/chapter/1l6pcc0ho8sv7) gives the baseline module of 2.5 cun, 11-module spacing, 7 pitches in the center and 6 in the adjacent bay. This example repeats 6 at each end. The plan is 85.25 by 44 chi, with a 5.5 chi gallery and 7.5 chi projected eaves. The second test uses a 3 cun module and 6 center pitches, giving a 19.8 chi central bay and five intermediate sets. That variant exercises the generator only.
 - [Volume 28](https://www.shidianguji.com/book/JZ001/chapter/1l6pcd335gumn) supplies nominal member dimensions. [Volume 29](https://www.shidianguji.com/book/JZ001/chapter/1l6pcd59bpn37) describes the courses of 單翹重昂平身科. The study represents the three projecting steps with simplified profiles and seated blocks. It omits concealed cuts and some tie and seat details. The column variant substitutes a beam and corners overlay rotated sets rather than reconstructing specialized corner joints.
 - The golden tile finish, ridge ornaments, platform, screens, roof interpolation, beam seats and interior supports are illustrative. The frame view also hides rafters and screens. This is a silhouette and assembly study, not a verified historical or structural model.
+
+## Three Japanese experiments
+
+Build with `node experiments/timber/build.mjs`. Run `node experiments/timber/render.mjs japan` for these three studies, or omit the final argument to check all six experiments. Each file in `out/` is an independent local WebGL viewer. Use the default view to orbit or append a query after the filename. The browser tests capture both column layouts for each type and verify expected member counts and the default GLB mesh count. The files in `out/` are generated locally and excluded from Git.
+
+| Viewer | Alternate layout | Isolate a feature |
+| --- | --- | --- |
+| shoin.html | ?rooms=2&open=0 | ?roomsView&az=15&elevation=58 |
+| wayo.html | ?pairs=3&az=4&elevation=6 | ?frame&az=32&elevation=22 |
+| minka.html | ?bays=5&pitch=46 | ?roomsView&az=15&elevation=58 |
+
+All three accept `?frame` for an exposed structure, `?span=7` for a nominal seven-shaku bay and `?plain` for unpainted timber. Room views hide posts and overhead members to reveal the plan. The viewer retains the application’s orbit controls, timber texture, lights and renderer. No Studio controls or production catalog entries are added.
+
+### Evidence and interpretation
+
+- **Shoin-inspired reception wing**. [JAANUS, shoin-zukuri](https://aisf.or.jp/~jaanus/deta/sOri2/shoinzukuri.htm) describes square posts, tatami, sliding partitions, alcove and staggered shelves. This study uses a row of two to four rooms, a perimeter veranda and a hip-and-gable roof. The nominal 6.3-shaku grid yields 37.8 shaku across six bays or 25.2 across four. The floor grid changes from 24 to 16 mats. The alcove is shown over the grid. No mat cutting schedule or historical room plan is implied. The open fraction moves one leaf over its neighbor.
+- **Wayō-inspired hall**. The [demitsudo description](https://www.aisf.or.jp/~jaanus/deta/d/demitsudo.htm) informs the crossed arms and shared center block. A three-bay depth and paired bays flanking the central doors give 16 perimeter bracket positions at five bays and 20 at seven. The hipped roof, vermilion finish, screens, ridge and post spacing are illustrative. Interior framing is simplified and the hidden roof and corner joints are unresolved.
+- **Gasshō farmhouse**. [JAANUS, gasshō-zukuri](https://www.aisf.or.jp/~jaanus/deta/g/gasshouzukuri.htm) describes the paired sasu, reed roof, 45–60 degree pitches and ridge battens. [Japan's Cultural Heritage Online](https://bunka.nii.ac.jp/docs/special_content/detailed_explanation/4_shirakawago_gokayamanogasshozukurishuraku.pdf) situates the type in Shirakawa-go and Gokayama. The six-bay farm has seven pairs of sasu, the five-bay version has six. Roof rise above the wall plate equals half the frame depth times the tangent of pitch. The first two bays stay earthen as the timber floor grows. The joinery, lashings, hearth, attic openings and thatch are schematic.
+
+These original procedural forms explore appearance and dependencies. They have no imported site scans or source illustrations. Their proportions, room layouts and secondary supports remain design choices except where specified above. Browser checks do not establish historical accuracy, concealed joinery, load paths or complete parts suitable for the Atlas.

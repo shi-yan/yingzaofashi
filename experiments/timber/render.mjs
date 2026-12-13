@@ -1,4 +1,4 @@
-import './build.mjs'
+import {japaneseModels} from './build.mjs'
 import {chromium} from 'playwright-core'
 import {pathToFileURL} from 'node:url'
 import {resolve} from 'node:path'
@@ -9,24 +9,36 @@ try{
  const page=await browser.newPage({viewport:{width:1120,height:900}})
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
- for(const model of ['hall','qing','nagare']){
+ for(const model of [...japaneseModels,'hall','qing','nagare']){
   const q=model==='qing',hall=model==='hall'
-  if(process.argv[2]&&process.argv[2]!==model)continue
-  await page.setViewportSize({width:hall?1500:1120,height:900})
-  for(const [name,params] of hall?[['',''],['-high','elevation=18'],['-bay','bay&az=14&elevation=7'],['-set','set&az=37&elevation=12'],['-frame','frame&plain&az=32&elevation=18'],['-profile','az=0&elevation=4&cun=3&center=6']]:[['',''],['-frame','frame&plain&az=38&elevation=9'],['-wood','plain&az=42&elevation=10'],['-profile',q?'az=0&elevation=3&plain&span=13&lift=1.2':'az=90&elevation=3&span=7&porch=.75']]){
+  const jp=japaneseModels.includes(model)
+  if(process.argv[2]&&process.argv[2]!==model&&!(jp&&process.argv[2]==='japan'))continue
+  const variant={shoin:'rooms=2&open=0',wayo:'pairs=3',minka:'bays=5&pitch=46'}[model]
+  const views=[['',''],['-frame','frame&az=32&elevation=22'],['-profile',variant+'&az=4&elevation=6']]
+  if(model!=='wayo')views.push(['-plan','roomsView&az=15&elevation=58'])
+  await page.setViewportSize({width:hall||jp?1500:1120,height:900})
+  for(const [name,params] of jp?views:hall?[['',''],['-high','elevation=18'],['-bay','bay&az=14&elevation=7'],['-set','set&az=37&elevation=12'],['-frame','frame&plain&az=32&elevation=18'],['-profile','az=0&elevation=4&cun=3&center=6']]:[['',''],['-frame','frame&plain&az=38&elevation=9'],['-wood','plain&az=42&elevation=10'],['-profile',q?'az=0&elevation=3&plain&span=13&lift=1.2':'az=90&elevation=3&span=7&porch=.75']]){
    await page.goto(pathToFileURL(resolve('out/'+model+'.html'))+'?'+params)
    assert.deepEqual(errors,[])
    assert(await page.evaluate(()=>Number.isFinite(camera.left)&&renderer.info.render.triangles>0))
    const data=await page.evaluate(()=>window.study)
    assert(data?.inventory.length>30)
    const {parts:p,inventory}=data
-   if(!hall){
+   if(!hall&&!jp){
    assert.equal(p.span,name==='-profile'?(q?13:7):(q?10:6))
    assert.equal(inventory.filter(m=>m.name===(q?'檐柱':'身舎柱')).length,4)
    }
    for(const m of inventory)assert([...m.size,...m.origin,...m.rotation].every(Number.isFinite))
    const close=(x,y)=>assert(Math.abs(x-y)<1e-5)
-   if(hall){
+   if(jp){
+    const count=n=>inventory.filter(m=>m.name===n).length
+    const alt=name==='-profile'
+    assert.equal(p.nx,({shoin:alt?4:6,minka:alt?5:6,wayo:alt?7:5})[model])
+    close(p.a,p.span*p.nx/2)
+    if(model==='shoin')assert.equal(count('畳'),4*p.nx)
+    if(model==='wayo')assert.equal(count('大斗'),2*(p.nx+p.nz))
+    if(model==='minka')assert.equal(count('扠首'),2*(p.nx+1))
+   }else if(hall){
     const sets=inventory.filter(m=>m.name==='大斗')
     if(!name){
      close(p.pitch,2.75)

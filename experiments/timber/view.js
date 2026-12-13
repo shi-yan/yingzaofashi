@@ -3,10 +3,13 @@ function param(name,fallback,min,max){
  const value=Number(query.get(name) || fallback)
  return Number.isFinite(value)?Math.max(min,Math.min(max,value)):fallback
 }
-const shop=workshop(),isHall=model==='hall',isQing=model!=='nagare'
+const shop=workshop(),isHall=model==='hall',isQing=isHall||model==='qing'
 const detail=['bay','set'].find(v=>query.has(v))
-const parts=isHall?hallParts(Math.round(param('cun',2.5,2,3)*2)/2,Math.round(param('center',7,6,8))):isQing?qingParts(param('span',10,9,14)):nagareParts(param('span',6,5,8),param('porch',.55,.45,.8))
-if(isHall){
+const parts=japStudy?japaneseParts(model,param):isHall?hallParts(Math.round(param('cun',2.5,2,3)*2)/2,Math.round(param('center',7,6,8))):isQing?qingParts(param('span',10,9,14)):nagareParts(param('span',6,5,8),param('porch',.55,.45,.8))
+if(japStudy){
+ japanese(shop,parts)
+ shop.root.scale.setScalar(.77)
+}else if(isHall){
  for(const [name,color] of Object.entries({ochre:0xb66b20,glaze:0xf5ab32})){
   palette[name]=color
   materials[name]=materials.gold.clone()
@@ -19,12 +22,21 @@ else nagare(shop,parts)
 const frame=query.has('frame')
 if(frame&&shop.groups.roof)shop.groups.roof.visible=false
 if(frame&&isHall&&!detail){shop.groups.rafters.visible=false;shop.groups.screens.visible=false}
-applyFinish(shop.root,{finish:query.has('plain')||!isQing?'plain':'painted',tone:'light'})
+if(japStudy){
+ if(frame){
+  for(const key of ['rafters','attic','screens'])if(shop.groups[key])shop.groups[key].visible=false
+ }
+ if(query.has('roomsView')){
+  for(const key of ['roof','rafters','attic','frame'])if(shop.groups[key])shop.groups[key].visible=false
+ }
+}
+applyFinish(shop.root,{finish:query.has('plain')||(!isQing&&model!=='wayo')?'plain':'painted',tone:model==='minka'?'dark':'light'})
+if(shop.thatch)materials.reed.map=shop.thatch
 scene.add(shop.root)
 grid.visible=false
 const bounds=new T.Box3().setFromObject(shop.root)
-const target=bounds.getCenter(V()),az=param('az',isHall?26:isQing?32:51,-180,180)*Math.PI/180
-const side=param('elevation',isHall?4:isQing?15:12,0,80)*Math.PI/180
+const target=bounds.getCenter(V()),az=param('az',japStudy?(model==='minka'?53:31):isHall?26:isQing?32:51,-180,180)*Math.PI/180
+const side=param('elevation',japStudy?(model==='shoin'?14:model==='wayo'?5:10):isHall?4:isQing?15:12,0,80)*Math.PI/180
 camera.position.copy(target).addScaledVector(V(Math.sin(az)*Math.cos(side),Math.sin(side),Math.cos(az)*Math.cos(side)),70)
 orbit.target.copy(target);orbit.update()
 function resize(){
