@@ -11,6 +11,7 @@ try{
    const assert=(ok,msg)=>{if(!ok)throw Error(msg)}
    const bill=()=>JSON.stringify(billOfMaterials(building.levels).map(row=>[row.id,[...row.sizes]]))
    const original=bill()
+   assert($('#settings').lastElementChild.contains($('#evidenceView'))&&$('#debug').contains($('#evidenceLegend')),'Debug placement')
    assert(cfg.paintRule===1,'URL scheme')
    const buttons=[...document.querySelectorAll('#paintRule button')]
    assert(buttons.length===(cfg.model==='song'?4:3),'Scheme count')
