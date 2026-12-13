@@ -225,6 +225,8 @@ header strong{display:none}
 .model-picker{margin:14px 16px 4px}
 #audit[hidden],#materialGrade[hidden]{display:none}
 #studySize{padding:6px;border:1px solid var(--line);border-radius:5px;max-width:72%;font-size:13px}
+#qingBench:not([hidden]){display:flex;margin:8px 14px;gap:4px}
+#qingBench select{flex:1;min-width:0;font-size:12px;padding:6px 1px;border:1px solid var(--line);border-radius:5px;background:#fffefa}
 </style>
 <header>
 <button id="menu" aria-label="構件清單 · Open component list" data-i="menu"></button>
@@ -237,6 +239,7 @@ header strong{display:none}
 <div class="model-picker"><label for="model">建築模型 · Model</label><small id="modelBadge" hidden>試作 · Preview</small><select id="model"></select><select id="atlasPreset" aria-label="清式範例 · Qing preset" hidden></select></div>
 <div id="libraries"><button>大木作<small>Structure</small></button><button>小木作<small>Joinery</small></button></div>
 <button id="joint" data-i="cube">斗栱 · Explore the joint</button>
+<div id="qingBench" hidden></div>
 <div class="search" data-i="search"><input id="search" type="search" placeholder="搜尋構件 · Search…" aria-label="搜尋構件 · Search components"><kbd>/</kbd></div>
 <nav></nav>
 </aside>
@@ -2092,6 +2095,16 @@ function qingEaves(shop,w,d,y,over,tiers=1,sides=4,round=false,tiles='glaze'){
     return V(t*(sides===4?half+out:r*Math.tan(turn/2)),base+rise,r).applyAxisAngle(V(0,1,0),angle)
    }
    const edge=(t,f)=>at(t,h*(.48*(1-f)**1.5+(round?0:.16*t**4*f*f)),extent*f)
+   // Each additional eave has its own supporting frame inside the drum.
+   layer('frame')
+   const foot=at(1,0,0)
+   shop.post('檐廊短柱','red',...foot.toArray(),h*.16,h)
+   for(const v of [.4,.94]){
+    if(round)sweep('腰檐桁','ox',samples(16,a=>at(2*a-1,h*v,0)),h*.065)
+    else beam('腰檐桁','ox',at(-1,h*v,0),at(1,h*v,0),h*.13,h*.13,true)
+   }
+   if(!round)beam('腰檐角梁','red',at(1,.4*h,0),at(1,.08*h,extent),h*.11,h*.15)
+   layer('roof')
    sheet('腰檐',tiles,(a,f)=>edge(2*a-1,f),48,10)
    sheet('檐廊','red',(a,f)=>at(2*a-1,h*f,0),16,1)
    for(const v of [.48,.86,1])sweep('檐廊','deep',samples(12,a=>at(2*a-1,h*v,0)),h*.055)
@@ -2126,6 +2139,10 @@ function qingPanel(shop,point,angle,width,height,mode,door){
  const n=door?6:4,k=width/n
  for(let j=0;j<n;j++){
   const x=k*(j+.5)-width/2
+  for(const s of [-1,1]){
+   rect('邊梃','ox',x+s*k*.46,(sill+height)/2,0,k*.08,height-sill,1.65*unit)
+   rect('抹頭','red',x,height*(.58+s*.22),.71*unit,k*.9,1.4*unit,.5*unit)
+  }
   rect('隔扇','ox',x,(sill+height)/2,0,k*.98,height-sill,1.1*unit)
   if(!brick)rect('裙板','red',x,height*.17,.62*unit,k*.88,height*.26,.4*unit)
   rect('窗紙','cream',x,height*.58,.66*unit,k*.84,height*.42,.3*unit)
@@ -2134,21 +2151,336 @@ function qingPanel(shop,point,angle,width,height,mode,door){
  }
 }
 </script>
+<script>// 工程做法 28, dimensions in doukou. Y up, +Z projects towards the eaves.
+// W, D, H, base W, base D, taper height, mouth depth, two seat widths.
+// The auxiliary cuts and corner treatment are reconstructions.
+const qingBlocks={
+ 平身科:[3,3,2,2.2,2.2,.8,.8,1,1.25],
+ 柱頭科:[4,3,2,3.2,2.2,.8,.8,2,1.25],
+ 角科:[4,4,2,3.2,3.2,.8,.8,1,1.25],
+ 十八斗:[1.8,1.48,1,1.4,1.1,.4,.4,1,1],
+ 三才升:[1.3,1.48,1,.9,1.1,.4,.4,0,1],
+ 槽升:[1.3,1.72,1,.9,1.32,.4,.4,0,1.24]
+}
+function qingBlockGeometry(type){
+ const [w,d,h,bw,bd,t,depth,mx,mz]=qingBlocks[type]
+ const xs=mx?[-w/2,-mx/2,mx/2,w/2]:[-w/2,w/2],zs=[-d/2,-mz/2,mz/2,d/2]
+ const ys=[0,t,h-depth,h],v=[]
+ // Tessellate on the same grid above and below the shoulders. Emit only
+ // exterior faces so the tapered foot and saddle form one closed timber.
+ const filled=(i,j,k)=>i>=0&&i<xs.length-1&&j>=0&&j<3&&k>=0&&k<3&&(j<2||k!==1&&(!mx||i!==1))
+ const vertex=([i,j,k])=>[xs[i]*(j?1:bw/w),ys[j],zs[k]*(j?1:bd/d)]
+ for(let i=0;i<xs.length-1;i++)for(let j=0;j<3;j++)for(let k=0;k<3;k++){
+  if(!filled(i,j,k))continue
+  for(let axis=0;axis<3;axis++)for(const sign of [-1,1]){
+   const n=[i,j,k];n[axis]+=sign
+   if(filled(...n))continue
+   const origin=[i,j,k];if(sign>0)origin[axis]++
+   for(const bits of sign>0?[0,1,3,0,3,2]:[0,3,1,0,2,3]){
+    const p=origin.slice()
+    p[(axis+1)%3]+=bits&1;p[(axis+2)%3]+=bits>>1
+    v.push(...vertex(p))
+   }
+  }
+ }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.computeVertexNormals()
+ return g
+}
+function qingBrackets(shop,u,seat,jumps=3){
+ const {layer,put,box,outline}=shop,cache=new Map()
+ return function bracket(x,z,angle,kind,halfTurn=Math.PI/4){
+  // The diagonal must reach the intersection of two offset eave lines.
+  // Keep the saddle opening and central half-lap at their original widths.
+  const diagonal=kind==='角科'?1/Math.cos(halfTurn):1
+  const stride=3*diagonal
+  layer(kind)
+  const at=(a,y,b)=>V(a*u,y*u,b*u).applyAxisAngle(V(0,1,0),angle).add(V(x,seat,z))
+  const start=shop.inventory.length,column=kind==='柱頭科'
+  const mark=course=>{
+   for(let i=start;i<shop.inventory.length;i++)shop.inventory[i].userData.course??=course
+  }
+  function block(type,a,y,b){
+   if(!cache.has(type))cache.set(type,qingBlockGeometry(type))
+   put(qingBlocks[type][2]===2?'大斗':type,'jade',at(a,y,b),cache.get(type),[u,u,u]).rotation.y=angle
+  }
+  function profile(name,c,pts,w,y,b,turn=0){
+   const key=name+'|'+w+'|'+turn+'|'+pts.flat().join(',')
+   const pos=at(0,y,b)
+   if(!cache.has(key)){
+    const m=outline(name,c,pts.map(([a,h])=>[a*u,h*u]),w*u,...pos.toArray(),angle+turn)
+    cache.set(key,m.geometry)
+   }else put(name,c,pos,cache.get(key)).rotation.y=angle+turn
+  }
+  function arm(name,y,b,len,h,lap=0){
+   const l=len/2
+   const bottom=[[-l,.55*h],[-l+.42,.25*h],[1-l,0]]
+   if(lap)bottom.push([-lap/2,0],[-lap/2,h/2],[lap/2,h/2],[lap/2,0])
+   profile(name,'blue',[[-l,h],...bottom,[l-1,0],[l-.42,.25*h],[l,.55*h],[l,h]],b?1:1.24,y,b)
+   for(const s of signs)block(b?'三才升':'槽升',s*(l-.65),y+h-.4,b)
+  }
+  // The main block seats a pair of crossed members. Complementary half
+  // laps are inferred. Their shoulders and the seat floor share a datum.
+  block(kind,0,0,0)
+  mark(0)
+  const courses=[null,['頭昂'],['單翹','頭昂'],['單翹','頭昂','二昂'],['單翹','重翹','頭昂','二昂']][jumps]
+  const lengths=[null,[9.85],[7.1,15.3],[7.1,15.85,21.3],[7.1,13.1,21.85,27.3]][jumps]
+  for(let i=0;i<jumps;i++){
+   const y=1.2+i*2.6,k=(i+1)*stride,name=courses[i],ang=name.endsWith('昂')
+   const width=column&&i===0?2:1,end=k+(ang?2:.55),back=end-lengths[i]-2*(i+1)*(stride-3)
+   const notch=i===0?[[.625,2],[.625,1],[-.625,1],[-.625,2]]:[]
+   profile(name,'jade',[[back,0],[end-1,0],[end,ang?-1:.55],[end,2],...notch,[back,2]],width,y,0,-Math.PI/2)
+   block('十八斗',0,y+1.6,k)
+   if(i+1<jumps)block('十八斗',0,y+1.6,-k)
+   if(i<2)arm(i?'正心萬拱':'正心瓜拱',y,0,i?9.2:6.2,2,i?0:width+.01)
+   if(i)for(const s of signs)arm('單才瓜拱',y+.6,s*(k-stride),6.2,1.4)
+   mark(i+1)
+  }
+  const reach=stride*jumps,y=1.2+jumps*2.6
+  for(let i=1;i<jumps;i++)for(const s of signs)arm('單才萬拱',y+.6-(jumps-i-1)*2.6,s*stride*i,9.2,1.4)
+  arm('廂拱',y+.6,reach,7.2,1.4)
+  const length=[0,12.54,15.6,21.6,27.6][jumps]
+  box(column?'桃尖梁':'螞蚱頭','deep',...at(0,y+1,column?-5:0).toArray(),(column?3:1)*u,2*u,(column?2*reach+16:length*diagonal)*u,angle)
+  mark(jumps+1)
+  box('撐頭木','jade',...at(0,y+3,0).toArray(),u,2*u,[0,6,15.54,21.54,27.54][jumps]*diagonal*u,angle)
+  // Curved bearing under the outer purlin. Local profile along the projection.
+  const r=1.6
+  const arc=samples(16,t=>[reach+r*Math.cos(Math.PI*t),y+4+r-r*Math.sin(Math.PI*t)])
+  profile('桁碗','wood',[[-reach,0],[reach+2,0],[reach+2,r],...arc.map(([a,b])=>[a,b-y-4]),[-reach,r]],1,y+4,0,-Math.PI/2)
+  mark(jumps+2)
+ }
+}
+</script>
+<script>// Section coordinate pairs are [depth, elevation at purlin centre] in chi.
+// Preserve the asymmetry of a front veranda instead of mirroring the ridge.
+function minorSection(c){
+ const L=c.bayWidth,n=c.minorPurlins,k=L/10
+ // Vol. 8, two equal crown purlins separated by three diameters.
+ if(c.frameRule===3){
+  const h=.8*L,d=.07*L,r=c.bodyDepth/2,gap=1.5*d,run=(r-gap)/2
+  const outer=r+c.porchRun,scale=c.slopeScale/100
+  const y=h+.5*c.porchRun*scale
+  const left=[[-r,y],[-r+run,y+.6*run*scale],[-gap,y+1.3*run*scale]]
+  const inner=[...left,...left.slice().reverse().map(([z,y])=>[-z,y])]
+  return {h,d,diameter:d,inner,section:[[-outer,h],...inner,[outer,h]],rounded:true,run}
+ }
+ const [h,d]=({4:[.7,.05],5:[.7,.05],6:[.75,.06],7:[.8,.07]})[n].map(r=>r*L)
+ const run=c.minorRun
+ const rise=run*c.slopeScale/100
+ const rounded=n===4,porch=n>=6,back=n===7
+ const main=rounded?[-2,-.4,.4,2]:[-2,-1,0,1,2]
+ const slopes=porch?[.7,.9]:[.5,.7]
+ const shift=porch&&!back?-.5:0
+ const section=main.map(i=>{
+  const up=rounded?(2-Math.abs(i))*.5:Math.min(1,2-Math.abs(i))*slopes[0]+Math.max(0,1-Math.abs(i))*slopes[1]
+  return [(i+shift)*run,h+(up+(porch?.5:0))*rise]
+ })
+ const inner=section.slice()
+ if(porch)section.push([(3+shift)*run,h])
+ if(back)section.unshift([-3*run,h])
+ const diameter=n===7?.73*k:.6*k
+ return {section,inner,h,d,diameter,rounded,porch,back,run}
+}
+
+function minorBuilding(shop,c){
+ const {layer,post,box,beam,sheet,sweep,outline}=shop
+ const L=c.bayWidth,n=c.frontBays,k=L/10
+ const {section,inner,h,d,diameter,rounded,porch,back}=minorSection(c)
+ const eight=c.frameRule===3
+ const w=L*n/2,depth=section.at(-1)[0],eave=h*.3
+ const base=.74,flush=c.minorGable===0,end=w+(flush?0:eave)
+ const grid=Array.from({length:n+1},(_,i)=>-w+i*L)
+ layer('stone')
+ box('台明','stone',0,base/2,0,2*(w+eave),base,2*(depth+eave))
+ for(let i=0;i<3;i++)box('踏步','light',0,base*(i+1)/6,depth+eave+(2.5-i)*.5,L*.72,base*(i+1)/3,.5)
+ layer('frame')
+ const [rear,front]=[inner[0],inner.at(-1)]
+ for(const x of grid){
+  for(const [z,y] of section){
+   const outer=Math.abs(z)===depth
+   if(!outer&&z!==rear[0]&&z!==front[0])continue
+   post('柱礎','stone',x,base-.08,z,1.7*d,.22)
+   post(outer?'檐柱':'金柱','red',x,base,z,outer?d:d+(eight?.2:.1),y)
+  }
+  for(const [z,y] of [rear,front]){
+   if(Math.abs(z)===depth)continue
+   beam('抱頭梁','rail',V(x,base+h-.3,z),V(x,base+h-.3,Math.sign(z)*depth),d,d+.2)
+  }
+  if(eight){
+   const t=d+.4
+   let low=base
+   for(let i=0;i<3;i++){
+    const [z,y]=inner[i],height=1.3*t-.2*i
+    const bottom=base+y-height
+    box(['六架梁','四架梁','月梁'][i],'ox',x,bottom+height/2,0,t-.2*i,height,2*(diameter-z))
+    if(i)for(const s of signs)post('瓜柱','wood',x,low,s*z,d*.8,bottom-low,'cube')
+    low=base+y
+   }
+   continue
+  }
+  const thickness=d+.2,bh=thickness+.2,bearing=base+front[1]
+  box(rounded?'四架梁':'五架梁','ox',x,bearing-bh/2,(rear[0]+front[0])/2,thickness,bh,front[0]-rear[0]+2*diameter)
+  const middle=base+inner[1][1],capH=Math.min(bh-.2,(middle-bearing)*.85)
+  for(const i of [1,inner.length-2]){
+   post('瓜柱','red',x,bearing,inner[i][0],d*.8,middle-capH-bearing,'cube')
+  }
+  box(rounded?'月梁':'三架梁','ox',x,middle-capH/2,(rear[0]+front[0])/2,d,capH,inner.at(-2)[0]-inner[1][0]+2*diameter)
+  if(!rounded)post('脊瓜柱','red',x,middle,inner[2][0],d*.8,base+inner[2][1]-middle,'cube')
+ }
+ for(const [z,y] of section){
+  const name=Math.abs(z)===depth?'檐桁':!rounded&&z===inner[2][0]?'脊桁':'金桁'
+  beam(name,'ox',V(-end,base+y+diameter/2,z),V(end,base+y+diameter/2,z),diameter,diameter,true)
+ }
+ for(const [z,y] of [rear,front]){
+  box('檐枋','red',0,base+y-d/2,z,w*2,d,d-.12)
+  box('墊板','jade',0,base+y-.08,z,w*2,.12,d)
+ }
+ if(c.enclosure){
+  layer('screens')
+  for(const s of signs){
+   const z=s<0?rear[0]:front[0],y=s<0?rear[1]:front[1]
+   for(let i=0;i<n;i++){
+    qingPanel(shop,(u,v,b)=>V(grid[i]+L/2+u,base+v,z+s*b),0,L-d,y-d,c.enclosure,i===Math.floor(n/2))
+   }
+   const t=eight?d+.42:d+.33
+   box('山牆',c.enclosure===3?'shade':'gable',s*w,base+h/2,0,t,h,depth*2)
+   const profile=[[-depth,h],[depth,h],...section.slice().reverse().map(([z,y])=>[z,y+diameter])]
+   outline('山尖','shade',profile,t,s*w,base,0,-Math.PI/2)
+  }
+ }
+ const raf=.3*diameter
+ const points=section.map(([z,y])=>[z,base+y+diameter+raf])
+ const curve=[]
+ for(let i=0;i<points.length;i++){
+  const [z,y]=points[i]
+  if(i===0||i===points.length-1){
+   const sign=i?1:-1
+   if(!i)curve.push([z-eave,y-eave*.35])
+   curve.push([z,y])
+   if(i)curve.push([z+sign*eave,y-eave*.35])
+  }else{
+   curve.push([z,y])
+   if(rounded&&i===points.length/2-1)for(let j=1;j<12;j++){
+    const t=j/12
+    curve.push([z+(points[i+1][0]-z)*t,y+Math.sin(Math.PI*t)*.35*k])
+   }
+  }
+ }
+ gableCover(shop,curve,end,raf,rounded)
+ return {w,d:depth,projection:eave}
+}
+
+function gableCover(shop,curve,end,r,rounded){
+ const {layer,beam,sweep,sheet}=shop
+ const along=(x,h)=>curve.map(([z,y])=>V(x,y+h,z))
+ const n=Math.ceil(end/(2*r))
+ layer('rafters')
+ for(let i=-n;i<=n;i++)sweep('椽','wood',along(i*end/n,-r/2),r/2)
+ layer('roof')
+ sheet('瓦面','ochre',(u,t)=>{
+  const [z,y]=curve[Math.round(t*(curve.length-1))]
+  return V((u*2-1)*end,y,z)
+ },4,curve.length-1)
+ for(const s of signs)sweep('博風板','ox',along(s*end,0),r)
+ for(const [z,y] of [curve[0],curve.at(-1)])beam('連檐','red',V(-end,y,z),V(end,y,z),r,r)
+ const tiles=Math.ceil(end/.46)
+ for(let i=-tiles;i<=tiles;i++){
+  const path=along(i*end/tiles,.035)
+  sweep('筒瓦','glaze',path,.095)
+  for(const p of [path[0],path.at(-1)])beam('瓦當','glaze',p,p.clone().add(V(0,0,Math.sign(p.z)*.12)),.24,.24,true)
+ }
+ if(!rounded){
+  const [z,y]=curve.reduce((best,p)=>p[1]>best[1]?p:best)
+  beam('正脊','ochre',V(-end,y+.18,z),V(end,y+.18,z),.48,.44)
+ }
+}
+
+// Vol. 21, central posts and suspended lotus posts. The carved ends,
+// gate leaves, roof profiles and colours are geometric interpretations.
+function flowerGate(shop,c){
+ const {layer,box,post,beam,put}=shop
+ const L=c.bayWidth,h=1.4*L,d=L/10,run=c.minorRun,w=L/2,base=.6
+ layer('stone')
+ box('台明','stone',0,base/2,0,L+4,base,run*2+4)
+ layer('frame')
+ const y=h+base,z=run
+ for(const s of signs){
+  const x=w*s
+  post('柱礎','shade',x,base,0,1.5*d,.4,'cube')
+  post('中柱','red',x,base,0,d,h,'cube')
+  const shoulder=y-run*.5
+  box('穿插枋','jade',x,shoulder-.42,0,d*.7,.84,2*run+1.2)
+  for(const a of signs){
+   const foot=shoulder-h/3
+   post('垂蓮柱','red',x,foot,a*z,d*.6,h/3)
+   put('蓮瓣','gold',V(x,foot,a*z),stock.ball,[d*.8,d*.94,d*.8])
+   for(let j=0;j<8;j++)put('蓮瓣','rail',V(x+.33*d*Math.cos(j*Math.PI/4),foot-.14*d,a*z+.33*d*Math.sin(j*Math.PI/4)),stock.ball,[.25*d,.62*d,.25*d])
+  }
+ }
+ for(const a of signs)box('檐枋','blue',0,y-run*.5-.4,a*z,L,.8,.5)
+ box('脊額枋','red',0,y-(d-.2)/2,0,L,d-.2,d-.4)
+ for(const a of [-1,0,1])beam(a?'檐桁':'脊桁','ox',V(-w-1,y+.3-Math.abs(a)*run*.5,a*z),V(w+1,y+.3-Math.abs(a)*run*.5,a*z),.6,.6,true)
+ if(c.gateDoors){
+  layer('screens')
+  const width=(L-d)/2,angle=c.gateOpen*Math.PI/180
+  for(const s of signs){
+   const x=s*width
+   box('門扇','ox',x-s*width/2*Math.cos(angle),base+4*d,-width/2*Math.sin(angle),width,8*d,.18,s*-angle)
+   post('門軸','red',x,base,0,.25,8*d)
+  }
+ }
+ gableCover(shop,[-1.5,-1,0,1,1.5].map(t=>[run*t,y+.78-Math.abs(t)*run*.5]),w+1,.18,false)
+ return {w,d:run,projection:run*.5}
+}
+
+// Return galleries are separate lower frames. The two runs meet at a
+// diagonal valley, not overlapping rectangular roof planes.
+function qingGallery(shop,c,bounds){
+ const {layer,post,box,beam,sheet,sweep}=shop
+ const unit=c.frameRule?c.bayWidth/10:c.doukou/2.5
+ const radius=2.7*unit,run=8*unit,half=radius*.72,top=8*unit
+ const start=-(bounds.w*.68),wall=bounds.d+bounds.projection
+ const bays=c.galleryBays,corner=wall+bays*run
+ const path=(leg,x,h,t)=>leg?V(start+t,h,corner+x):V(start-x,h,wall+t)
+ for(let leg=0;leg<c.returnWing;leg++){
+  const length=bays*run
+  layer('stone')
+  const pos=path(leg,0,.28,leg?(length+radius)/2:length/2)
+  box('台明','stone',...pos.toArray(),2*radius,.56,leg?length-radius:length+radius*2,leg*Math.PI/2)
+  layer('frame')
+  for(let i=0;i<=bays;i++)for(const s of signs){
+   if(leg&&i===0)continue
+   const {x,z}=path(leg,s*half,0,i*run)
+   post('廊柱','red',x,.56,z,.49*unit,top-.56)
+   if(s===1){
+    beam('廊梁','blue',path(leg,-half,top,i*run),path(leg,half,top,i*run),.46*unit)
+    post('瓜柱','wood',...path(leg,0,top,i*run).toArray(),.4*unit,unit,'cube')
+   }
+  }
+  for(const s of [-1,0,1])beam(s?'檐桁':'脊桁','ox',path(leg,s*half,top+(s?0:unit),0),path(leg,s*half,top+(s?0:unit),length),.46*unit,.46*unit,true)
+  layer('roof')
+  const point=(x,t)=>path(leg,x*radius,top+unit*(1.5-1.25*Math.abs(x)),leg?-x*radius*(1-t)+(length+radius)*t:
+   (length+(c.returnWing===2?x*radius:radius))*t)
+  sheet('瓦面','roof',(u,t)=>point(u*2-1,t),20,2)
+  for(let i=-14;i<=14;i++)sweep(i?'筒瓦':'正脊','cap',samples(3,t=>point(i/14,t)),unit*(i?.075:.2))
+ }
+}
+</script>
 <script>function qing(shop,p,lift,options={}){
  const {span:L,d,h,eave,rafter:r,tie,board,purlin,inner,corner,king}=p
  const {layer,box,beam,post,sweep,sheet,put}=shop
  const {planShape=0,eaveTiers=1,brackets=0,bracketJumps=3,infillSets=1,enclosure=0}=options
- const sides=[4,6,8,6][planShape],round=planShape===3,turn=2*Math.PI/sides
+ const sides=[4,6,8,options.circlePosts||6][planShape],round=planShape===3,turn=2*Math.PI/sides
  const a=L/2,R=a+eave,b=.94,top=b+h
  const factor=round?Math.sin(turn/2):Math.tan(turn/2)
  const half=a*factor,offset=round?a*Math.cos(turn/2):a
  const u=Math.min(d/7,half/20)
  const bracket=brackets?qingBrackets(shop,u,top+board[1],bracketJumps):null
- const spring=top+board[1]+(brackets?(13.5+(bracketJumps-3)*2.3)*u:0)
+ const spring=top+board[1]+(brackets?(13.5+(bracketJumps-3)*2.6)*u:0)
  const seat=qingEaves(shop,a,a,spring,eave,eaveTiers,sides,round,'jade')+d/2
  layer('stone')
  for(const [y,w,t,c] of [[.14,1.7,.28,'shade'],[.46,1.62,.36,'stone'],[.7,1.68,.12,'light']]){
-  if(sides===4)box('台明',c,0,y,0,L*w,t,L*w)
+  if(sides===4&&!round)box('台明',c,0,y,0,L*w,t,L*w)
   else{
    const count=round?64:sides,rad=a*w/Math.cos(Math.PI/count)
    put('台明',c,V(0,y,0),new T.CylinderGeometry(rad,rad,t,count,1,false,Math.PI/count))
@@ -2178,8 +2510,10 @@ function qingPanel(shop,point,angle,width,height,mode,door){
    const opening=spring-top-board[1]-5*u
    bar('墊拱板','ox',top+board[1]+opening/2,2*half,opening,u)
    bar('正心枋','red',spring-2.5*u,2*half,5*u,2*u)
-   bar('挑檐枋','red',spring-1.5*u,2*half,2*u,2*u,offset+3*bracketJumps*u)
-   bracket(x,z,angle+turn/2,'角科')
+   const reach=3*bracketJumps*u,radius=offset+reach,run=radius*Math.tan(turn/2)
+   bar('挑檐枋','red',spring-1.5*u,2*run,2*u,2*u,radius)
+   beam('挑檐桁','red',P(-run,spring+1.1*u,radius),P(run,spring+1.1*u,radius),3.2*u,3.2*u,true)
+   bracket(x,z,angle+turn/2,'角科',turn/2)
    if(infillSets){
     const n=Math.round(2*half/(11*u))
     for(let j=1;j<n;j++){
@@ -2193,6 +2527,13 @@ function qingPanel(shop,point,angle,width,height,mode,door){
   layer('frame')
   if(round){
    for(const rad of [a,a/2])sweep('圓桁','red',samples(16,t=>field(rad*(2*t-1),seat+(a-rad)/2,rad)),d/2)
+   if(!i)for(const axis of [0,Math.PI/2]){
+    const P=(x,y,z)=>V(x,y,z).applyAxisAngle(V(0,1,0),axis)
+    const len=L*.85+.3*d
+    beam('扒梁','ox',P(-len/2,seat,a/2),P(len/2,seat,a/2),d+.2,1.2*(d+.2))
+    beam('扒梁','ox',P(-len/2,seat,-a/2),P(len/2,seat,-a/2),d+.2,1.2*(d+.2))
+    for(const sign of signs)beam('井口扒梁','red',P(-a/2-d,seat+L/8,sign*a/2),P(a/2+d,seat+L/8,sign*a/2),d+.2,1.2*(d+.2))
+   }
    if(!i)beam('太平梁','ox',P(0,seat+L/8, -a/2),P(0,seat+L/8,a/2),d,d)
   }else for(const [radius,y,len] of [[a,seat,purlin],[a/2,seat+L/8,inner]]){
    const m=beam(radius===a?'檐桁':'金桁','red',P(-len*factor/2,y,radius),P(len*factor/2,y,radius),d,d,true)
@@ -2206,8 +2547,8 @@ function qingPanel(shop,point,angle,width,height,mode,door){
    g.computeBoundingBox()
   }
   const other=field(0,seat,a),support=other.clone().applyAxisAngle(V(0,1,0),turn)
-  beam('抹角梁','ox',support,other,d+.2,(d+.2)*1.2)
-  if(sides!==4)beam('承梁','ox',support.clone().lerp(other,.5),field(a/2,seat,a/2),d,d)
+  if(!round)beam('抹角梁','ox',support,other,d+.2,(d+.2)*1.2)
+  if(!round&&sides!==4)beam('承梁','ox',support.clone().lerp(other,.5),field(a/2,seat,a/2),d,d)
   bar('金枋','jade',seat+L/8-d*.77,half,d-.2,d-.4,offset/2)
   // The diagonal tie carries a short bearing under each inner purlin crossing.
   const bearing=seat+L/8-d/2,foot=seat+(d+.2)*.6
@@ -2297,62 +2638,13 @@ function hallParts(cun,center,options={}){
   height:postHeight*u,eave:projectionUnits*u,options}
 }
 
-function qingBrackets(shop,u,seat,jumps=3){
- const {layer,put,box,outline}=shop
- const cache=new Map()
- // Local horizontal coordinates along the eaves and out from the wall.
- function bracket(x,z,angle,kind){
-  layer(kind)
-  const at=(a,y,b)=>V(a*u,y*u,b*u).applyAxisAngle(V(0,1,0),angle).add(V(x,seat,z))
-  function block(name,a,y,b,w,h,d){
-   const m=box(name,'jade',...at(a,y,b).toArray(),w*u,h*u,d*u,angle)
-   const key='block'+w
-   if(!cache.has(key))cache.set(key,new T.CylinderGeometry(.707,.47,1,4,1,false,Math.PI/4))
-   put(name+'底','deep',at(a,y-h*.53,b),cache.get(key),[w*u,h*.48*u,d*u]).rotation.y=angle
-   return m
-  }
-  function profile(name,c,pts,w,y,b,turn=0){
-   const key=name+turn
-   const pos=at(0,y,b)
-   if(!cache.has(key)){
-    const m=outline(name,c,pts.map(([a,h])=>[a*u,h*u]),w*u,...pos.toArray(),angle+turn)
-    cache.set(key,m.geometry)
-   }else put(name,c,pos,cache.get(key)).rotation.y=angle+turn
-  }
-  function arm(name,y,b,len,h){
-   const l=len/2
-   profile(name,'blue',[[-l,h],[l,h],[l,.56*h],[l-.38,.29*h],[l-1,0],[1-l,0],[.38-l,.29*h],[-l,.56*h]],b?1:1.24,y,b)
-   for(const s of signs)block(b?'三才升':'槽升',s*(l-.65),y+h+.26,b,1.3,.78,b?1.48:1.72)
-   box('彩畫','gold',...at(0,y+.66*h,b+.52).toArray(),(len-1)*u,.12*u,.25*u,angle)
-  }
-  block('大斗',0,1.32,0,4,1.8,3)
-  // Each projection adds one transverse arm course. Profiles are schematic.
-  const delta=(jumps-3)*2.3,reach=3*jumps
-  for(let i=1;i<=jumps;i++){
-   const y=2+(i-1)*2.3,k=i*3
-   profile(['','單翹','頭昂','二昂','三昂'][i],'jade',[[-k-1,2],[k+.85,2],[k+1.65,i===1?.5:-.72],[k+.7,0],[-k,0]],1,y,0,-Math.PI/2)
-   block('十八斗',0,y+2.27,k,1.48,.8,1.8)
-   if(i<jumps)block('十八斗',0,y+2.27,-k,1.48,.8,1.8)
-   if(i<jumps)arm(i===1?'正心瓜拱':'正心萬拱',y,0,i===1?6.2:9.2,2)
-   if(i>1)for(const s of signs)arm('單才瓜拱',y+.44,s*(k-3),6.2,1.4)
-  }
-  for(let i=1;i<jumps;i++)for(const s of signs)
-   arm('單才萬拱',4.74+2.3*i,s*i*3,9.2,1.4)
-  arm('廂拱',9.34+delta,reach,7.2,1.4)
-  const column=kind==='柱頭科'
-  box(column?'桃尖梁':'螞蚱頭','deep',...at(0,9.8+delta,column?-5:0).toArray(),(column?3:1)*u,2*u,(2*reach+(column?16:3.6))*u,angle)
-  box('撐頭木','jade',...at(0,11.6+delta,0).toArray(),u,1.6*u,(2*reach+3.54)*u,angle)
- }
- return bracket
-}
-
 function hall(shop,p,study){
  const {u,pitch,step,bays,xs,half:A,depth,height,eave}=p
  const {box,put,post,outline,sweep,beam,sheet,layer}=shop
  const {zs,runs,options}=p
  const {storeys=1,gallery=1,enclosure=2,infillSets=1,roofForm=0,roofRise=100,cornerUnits=10}=options
  const {brackets=1,veranda=2,eaveTiers=1,bracketJumps=3}=options
- const reach=3*bracketJumps,delta=brackets?(bracketJumps-3)*2.3:0
+ const reach=3*bracketJumps,delta=brackets?(bracketJumps-3)*2.6:0
  const D=depth/2,ground=10*u,base=ground+(storeys-1)*height,top=base+height,seat=top-(13+delta)*u
  const center=Math.floor(bays.length/2)
  const pyramid=roofForm===2,gable=roofForm>=3
@@ -2391,7 +2683,8 @@ function hall(shop,p,study){
    const count=i===coords.length-1?1:Math.round((coords[i+1]-a)/pitch)
    for(let j=0;j<(infillSets?count:1);j++){
     const {x,z}=at(a+j*pitch,0)
-    bracket(x,z,angle,j?'平身科':edge&&!study?'角科':'柱頭科')
+    if(!j&&edge&&!study&&!gable)continue // One diagonal set at each hip corner.
+    bracket(x,z,angle,j?'平身科':'柱頭科')
    }
   }
  }
@@ -2408,7 +2701,31 @@ function hall(shop,p,study){
  for(const x of center>1?[0,-sideStair,sideStair]:[0])for(let j=0;j<5;j++)
   box('踏步','light',x,(j+1)*u,Z+(12-2*j)*u,Math.min(x?44:70,bays[x?0:center]*10)*u,(j+1)*2*u,2.6*u)
  const W=veranda===2&&!gable?A-step:A,B=veranda?D-step:D
- if(storeys===2){
+ // Interpretive bases for the tower studies. No interior stair is
+ // assumed inside either the passage or the outer masonry panels.
+ const masonry=storeys===2&&options.substructure
+ if(masonry){
+  layer('lower')
+  const w=A+6*u,d=D+6*u,h=height-3*u
+  if(masonry===1){
+   const r=options.portalWidth*u/2,spring=h*.75-r
+   for(const sign of signs)box('墩台','shade',sign*(w+r)/2,ground+h/2,0,w-r,h,2*d)
+   const arch=samples(32,t=>[-r*Math.cos(Math.PI*t),spring+r*Math.sin(Math.PI*t)])
+   outline('拱券','stone',[...arch,[r,h],[-r,h]],2*d,0,ground,0)
+  }else{
+   for(const s of signs){
+    box('墩台','shade',s*(w-3*u),ground+h/2,0,6*u,h,2*d)
+    const n=bays.length*2,gap=7*u,step=2*A/n
+    for(const [y,t] of [[.2,.4],[.86,.28]])box('墩台','shade',0,ground+y*h,s*(d-3*u),2*A,h*t,6*u)
+    for(let i=0;i<=n;i++){
+     const width=(step-gap)*(i&&i<n?1:.5)
+     box('窗間牆','shade',-A+i*step+(!i?width/2:i===n?-width/2:0),ground+.56*h,s*(d-3*u),width,.32*h,6*u)
+    }
+   }
+  }
+  layer('upperDeck')
+  box('壓頂','stone',0,base-1.5*u,0,2*w+4*u,3*u,2*d+4*u)
+ }else if(storeys===2){
   layer('lower')
   for(const x of xs){
    for(const z of zs){
@@ -2454,7 +2771,7 @@ function hall(shop,p,study){
   const line=[-W,...xs.filter(x=>Math.abs(x)<W-4*u),W]
   if(Math.abs(z)<D)for(const x of line)post('金柱','red',x,base,z,6.8*u,top+step*.5*roofRise/100-base)
   if(enclosure)wall(s,base,enclosure,z,line)
-  if(storeys===2)wall(s,ground,options.lowerWall||1,z,line)
+  if(storeys===2&&!masonry)wall(s,ground,options.lowerWall||1,z,line)
  }
  function wall(s,floor,mode,z,line){
   layer('screens')
@@ -2467,7 +2784,7 @@ function hall(shop,p,study){
  }
  // The end field stops at the gable plane on a hip-and-gable roof.
  const hipEnd=roofForm===1?step:D,ridge=gable?A+(roofForm===4?eave:0):A-hipEnd
- const slopes=[.5,.7,.8,.9].slice(0,runs)
+ const slopes=[.5,.7,.8,.9,1].slice(0,runs)
  function rise(t){
   return step*roofRise/100*slopes.reduce((v,s,i)=>v+s*Math.min(1,Math.max(0,t/step-i)),0)
  }
@@ -2489,7 +2806,7 @@ function hall(shop,p,study){
   }
   if(!i)continue
   for(const a of stations){
-   if(i<runs)box(['','三架梁','五架梁','七架梁'][runs-i],'red',a,y-5*u,0,7*u,7*u,2*z+5*u)
+   if(i<runs)box(['','三架梁','五架梁','七架梁','九架梁'][runs-i],'red',a,y-5*u,0,7*u,7*u,2*z+5*u)
    if(i>=2)for(const s of i===runs?[1]:signs){
     const low=H((i-1)*step)-2*u
     post('瓜柱','wood',a,low,s*z,4.5*u,y-low-2*u,'cube')
@@ -3097,10 +3414,20 @@ function farmRoof(shop,p){
 const traditions={
  song:{name:'宋式樓閣 · Song pavilion'},
  qing:{name:'清式建築 · Qing architecture',source:'工程做法 · Vol. 1',url:'https://www.shidianguji.com/book/JZ001/chapter/1l6pcc0ho8sv7',
-  note:'Based on Volumes 1, 22, 23 and 29. Alternative grids, bracket combinations, roof tiers and enclosures are experimental reconstructions.',
-  groups:{roofForm:['形制','Form'],frontBays:['柱網','Column grid'],storeys:['樓層與圍護','Storeys & walls'],brackets:['屋架','Roof support'],roofRise:['屋面','Roof profile'],upperSlope:['屋面','Roof profile']},
+  note:'Based on Volumes 1, 8 and 21–29. Alternative grids, bracket combinations, roof tiers and enclosures are experimental reconstructions.',
+  groups:{frameRule:['構架','Framing'],minorPurlins:['小式','Minor works'],returnWing:['接廊','Galleries'],roofForm:['形制','Form'],frontBays:['柱網','Column grid'],storeys:['樓層與圍護','Storeys & walls'],brackets:['屋架','Roof support'],roofRise:['屋面','Roof profile'],upperSlope:['屋面','Roof profile']},
   controls:{
+   frameRule:['構架 · Framing',0,0,3,1,'',['大式與亭|Hall / pavilion','小式|Minor works','垂花門|Gate','八檁|8-purlin']],
+   minorPurlins:['檁數 · Purlins',5,4,7,1,'',['四|4 · Curved','五|5','六|6 · Front','七|7 · Both']],
+   bodyDepth:['進深 · Body depth',20,18,24,.5],
+   porchRun:['廊深 · Porch depth',4.5,3,6,.25],
+   minorGable:['山面 · Gable',0,0,1,1,'',['硬山|Flush','懸山|Overhang']],
+   minorRun:['步架 · Run',3,2.5,4,.25],
+   slopeScale:['舉架 · Rise scale',100,80,120,5,'%'],
+   gateDoors:['門扇 · Leaves',1,0,1,1,'',['無|None','雙扇|Pair']],
+   gateOpen:['門扇 · Opening',45,0,90,5,'°'],
    roofForm:['屋頂 · Roof type',0,0,4,1,'',['廡殿|Hip','歇山|Hip & gable','攢尖|Pyramidal','硬山|Flush gable','懸山|Overhanging']],
+   circlePosts:['圓亭柱數 · Round posts',6,4,8,2,'',['四|4','六|6','八|8']],
    planShape:['平面 · Plan',0,0,3,1,'',['方|Square','六角|Hexagon','八角|Octagon','圓|Round']],
    eaveTiers:['檐數 · Eave tiers',1,1,3,1,'',['單檐|Single','重檐|Double','三檐|Triple']],
    frontBays:['面闊 · Front bays',5,1,7,2,''],
@@ -3108,10 +3435,12 @@ const traditions={
    columnRatio:['柱高 / 面闊 · Height / span',80,65,105,5,'%'],
    intervals:['明間 · Center intervals',7,6,8,1,''],
    bayTaper:['次間收分 · Side bays',1,0,2,1,'',['等寬|Equal','減一|−1','遞減|Taper']],
-   purlins:['進深 · Purlin count',9,5,9,2,''],
-   doukou:['斗口 · Module',2.5,2,3,.5,'寸 cun'],
+   purlins:['進深 · Purlin count',9,5,11,2,''],
+   doukou:['斗口 · Module',2.5,1,6,.5,'寸 cun'],
    postHeight:['檐高 · Eave height',70,60,90,2,'斗口'],
    storeys:['層數 · Storeys',1,1,2,1,'',['單層|One','雙層|Two']],
+   substructure:['底層 · Base',0,0,2,1,'',['柱架|Frame','門洞|Arch','窗洞|Pierced']],
+   portalWidth:['門洞寬 · Passage',36,24,44,2,'斗口'],
    lowerWall:['下層 · Lower walls',1,1,3,1,'',['明間開|Entry','隔扇|Screens','磚牆|Brick']],
    gallery:['外廊 · Upper gallery',1,0,1,1,'',['無|None','周圍|Wraparound']],
    enclosure:['圍護 · Enclosure',2,0,3,1,'',['開敞|Open','明間開|Entry','隔扇|Screens','磚牆|Brick']],
@@ -3126,7 +3455,9 @@ const traditions={
    tileFinish:['瓦色 · Tiles',0,0,2,1,'',['黃|Yellow','綠|Green','灰|Grey']],
    upperSlope:['上舉 · Upper rise / run',76,65,105,1,'%'],
    eaveRatio:['出檐 / 柱高 · Eaves / height',30,20,36,1,'%'],
-   cornerLift:['起翹 · Corner lift',.94,.4,1.4,.02]}},
+   cornerLift:['起翹 · Corner lift',.94,.4,1.4,.02],
+   returnWing:['廊道 · Link',0,0,2,1,'',['無|None','直廊|Straight','曲廊|L-shaped']],
+   galleryBays:['廊間 · Gallery bays',3,2,5,1,'']}},
  nagare:{name:'一間社流造 · Nagare shrine',source:'新編雛形 · Note 11',url:'https://www.jstage.jst.go.jp/article/aija/78/683/78_213/_pdf#page=9',
   note:'The principal post diameter is one tenth of the bay width. Porch depth changes the run of the front roof.',
   controls:{bayWidth:['柱間 · Bay width',6,5,8,.1],porchRatio:['向拝 · Porch / bay',55,45,80,1,'%']}},
@@ -3146,11 +3477,28 @@ const qingPresets={
  pavilion:['方亭 · Garden pavilion',{roofForm:2,frontBays:1,brackets:0,enclosure:0,tileFinish:1}],
  square:['方殿 · Square hall',{roofForm:2,frontBays:3,bayTaper:0,enclosure:3}],
  residence:['廳房 · Residential hall',{roofForm:3,purlins:7,veranda:1,enclosure:3,brackets:0,postHeight:62,tileFinish:2}],
+ minor:['小式 · Five-purlin house',{frameRule:1,frontBays:3,enclosure:3,tileFinish:2}],
+ curved:['卷棚 · Rounded ridge',{frameRule:1,minorPurlins:4,frontBays:3,tileFinish:2}],
+ front:['前廊 · Six purlins',{frameRule:1,minorPurlins:6,frontBays:3,enclosure:3,tileFinish:2}],
+ doublePorch:['前後廊 · Seven purlins',{frameRule:1,minorPurlins:7,bayWidth:10.5,enclosure:3,tileFinish:2}],
+ eight:['八檁卷棚 · Eight purlins',{frameRule:3,bayWidth:12,enclosure:3,tileFinish:2}],
+ gate:['垂花門 · Flower gate',{frameRule:2,tileFinish:2}],
+ passage:['川堂 · Passage hall',{frameRule:1,frontBays:3,enclosure:1,returnWing:1,tileFinish:2}],
+ wing:['曲廊 · Return gallery',{frameRule:1,minorPurlins:6,returnWing:2,tileFinish:2}],
+ storehouse:['倉房 · Storehouse',{roofForm:4,purlins:11,brackets:0,veranda:0,enclosure:3,tileFinish:2}],
+ round:['圓亭 · Round pavilion',{roofForm:2,planShape:3,frontBays:1,brackets:0,enclosure:0,tileFinish:1}],
+ mainTower:['正樓 · Triple eaves',{roofForm:1,purlins:7,storeys:2,eaveTiers:3,enclosure:3,lowerWall:3}],
+ gateTower:['閘樓 · Gate tower',{roofForm:3,purlins:5,storeys:2,substructure:1,gallery:0,frontBays:3,enclosure:3,tileFinish:2}],
+ lookout:['箭樓 · Watchtower',{roofForm:1,purlins:7,storeys:2,substructure:2,gallery:0,enclosure:3,tileFinish:2}],
+ vault:['庫房 · Storage hall',{roofForm:3,purlins:7,enclosure:3,veranda:0,brackets:0,tileFinish:2}],
  tower:['樓閣 · Tower',{roofForm:1,frontBays:3,storeys:2,eaveTiers:2,lowerWall:3}]
 }
-const compactQing=c=>c.model==='qing'&&c.roofForm===2&&(c.frontBays===1||c.planShape>0)
+const compactQing=c=>c.model==='qing'&&!c.frameRule&&c.roofForm===2&&(c.frontBays===1||c.planShape>0)
 function designName(c){
  if(c.model!=='qing')return traditions[c.model].name
+ if(c.frameRule===3)return '八檁卷棚 · Eight-purlin curved roof'
+ if(c.frameRule===2)return '垂花門 · Flower gate'
+ if(c.frameRule===1)return c.minorPurlins===4?'卷棚 · Rounded ridge':'小式 · '+c.minorPurlins+'-purlin house'
  const form=traditions.qing.controls.roofForm[6][c.roofForm].split('|')
  if(compactQing(c))return ['四角攢尖 · Square pyramid','六角攢尖 · Hexagonal roof','八角攢尖 · Octagonal roof','圓攢尖 · Round roof'][c.planShape]
  return form[0]+(c.storeys===2?'樓':'殿')+' · '+form[1]+(c.storeys===2?' tower':' hall')
@@ -3197,7 +3545,10 @@ function studyUnit(model){
 function studyNotes(model){
  const m=traditions[model]
  return '<p>試作 · Experimental model</p><p>'+m.note+'</p><p>尺寸及榫卯部分為示意。<br>Profiles, joints and finishes include illustrative choices. Measurements describe model bounds. One '+studyUnit(model)+' is displayed as approximately 30 cm.</p><p><a target="_blank" rel="noopener" href="'+m.url+'">'+m.source+' ↗</a></p>'+
- (model==='qing'?'<p><a target="_blank" rel="noopener" href="https://www.shidianguji.com/book/JZ001/chapter/1l6pccxcmrmdr">方亭 · Vol. 22 ↗</a> · <a target="_blank" rel="noopener" href="https://www.shidianguji.com/zh/book/JZ001/chapter/1l6pccxcnf5e7">圓亭 · Vol. 23 ↗</a></p><p><a target="_blank" rel="noopener" href="https://www.shidianguji.com/book/JZ001/chapter/1l6pcd59bpn37">斗科安裝 · Vol. 29 ↗</a></p>':'')
+ (model==='qing'?'<p>'+Object.keys(qingSources).filter(k=>k!=='hall').map(k=>{
+  const {name,url}=qingSource(k)
+  return '<a target="_blank" rel="noopener" href="'+url+'">'+name+' ↗</a>'
+ }).join(' · ')+'</p>':'')
 }
 const studyLayers={
  stone:'基座 · Foundation',lower:'下層 · Lower frame',upperDeck:'平座 · Upper deck',base:'基座 · Foundation',floor:'地板 · Floor',deck:'外廊 · Veranda',frame:'木架 · Frame',
@@ -3205,7 +3556,7 @@ const studyLayers={
  screens:'隔扇與牆 · Enclosure',attic:'閣樓 · Attic',rafters:'椽架 · Rafters',roof:'屋面 · Roof'
 }
 const memberNames={
- 三昂:'Third descending arm',墊拱板:'Bracket infill',挑檐桁:'Projecting purlin',檻牆:'Brick sill wall',腰檐:'Lower eave',檐廊:'Eave drum',圓桁:'Ring purlin',圓枋:'Curved tie',太平梁:'Apex support beam',山尖:'Gable masonry',
+ 拱券:'Arch vault',墩台:'Masonry pier',窗間牆:'Window pier',壓頂:'Coping',六架梁:'Six-purlin beam',邊梃:'Stile',抹頭:'Panel rail',檐廊短柱:'Drum post',腰檐桁:'Lower eave purlin',腰檐角梁:'Lower hip timber',廊梁:'Gallery beam',廊柱:'Gallery post',九架梁:'Nine-purlin beam',四架梁:'Four-purlin beam',月梁:'Crown beam',抱頭梁:'Porch beam',脊瓜柱:'Ridge strut',中柱:'Centre post',穿插枋:'Through beam',垂蓮柱:'Hanging lotus post',蓮瓣:'Lotus carving',脊額枋:'Ridge lintel',門軸:'Door pivot',門扇:'Door leaf',扒梁:'Support beam',井口扒梁:'Well frame',桁碗:'Purlin saddle',重翹:'Second projecting arm',墊拱板:'Bracket infill',挑檐桁:'Projecting purlin',檻牆:'Brick sill wall',腰檐:'Lower eave',檐廊:'Eave drum',圓桁:'Ring purlin',圓枋:'Curved tie',太平梁:'Apex support beam',山尖:'Gable masonry',
  由戧:'Upper hip support',腦椽:'Upper rafter',交金墩:'Purlin support',老角梁:'Lower hip beam',仔角梁:'Upper hip beam',欄杆:'Railing',望柱:'Rail post',
  下檐柱:'Lower post',承重梁:'Floor beam',樓板:'Floorboard',樓梯:'Stair tread',梯梁:'Stair stringer',山花:'Gable panel',博風板:'Bargeboard',戧脊:'Corner ridge',
  台明:'Platform',踏步:'Steps',柱礎:'Column base',檐柱:'Eave column',柱箍:'Collar',檐枋:'Eave tie',墊板:'Packing board',彩畫:'Painted trim',花梁頭:'Beam head',檐桁:'Eave purlin',金桁:'Inner purlin',抹角梁:'Diagonal beam',金枋:'Inner tie',檐椽:'Eave rafter',飛檐椽:'Flying rafter',椽頭:'Rafter tip',角梁:'Hip beam',望板:'Roof board',連檐:'Fascia',筒瓦:'Tile roll',瓦當:'Tile end',瓦釘:'Tile pin',垂脊:'Hip ridge',雷公柱:'King post',承梁:'Support beam',寶頂:'Finial',
@@ -3223,7 +3574,10 @@ function buildStudy(c){
    materials[key]??=materials.gold.clone()
   }
  }
- if(c.model==='qing'&&!compactQing(c)){
+ if(c.model==='qing'&&c.frameRule){
+  const bounds=c.frameRule===2?flowerGate(s,c):minorBuilding(s,c)
+  w=bounds.w;d=bounds.d;projection=bounds.projection
+ }else if(c.model==='qing'&&!compactQing(c)){
   const p=hallParts(c.doukou,c.intervals,c)
   hall(s,p)
   w=p.half;d=p.depth/2;projection=p.eave
@@ -3242,6 +3596,7 @@ function buildStudy(c){
   w=p.a;d=p.b;projection=c.model==='shoin'?4.6:c.model==='wayo'?7.6:2.25
  }
  if(c.model==='qing'){
+  if(c.returnWing&&c.frameRule!==2&&!compactQing(c))qingGallery(s,c,{w,d,projection})
   const [body,roll]=[['ochre','glaze'],['deep','jade'],['roof','cap']][c.tileFinish]
   for(const m of s.groups.roof.children){
    if(['瓦面','望板','腰檐','正脊'].includes(m.name))m.material=materials[body]||materials.wood
@@ -3294,6 +3649,127 @@ function studyHash(settings,part='',size=''){
  return '#'+params
 }
 </script>
+<script>// Each record describes evidence for one dimension or relationship, not an
+// assertion that the entire object is an exact historical reconstruction.
+const qingSources={
+ index:['目錄 · Contents','cbymea5gj'],
+ hall:['1 · 九檁廡殿','cc0ho8sv7'],
+ eight:['8 · 八檁卷棚','https://www.shidianguji.com/book/7483498839458971659/chapter/1kvwjd6a4rodl'],
+ gate:['21 · 垂花門','ccwr9tk4j'],
+ square:['22 · 方亭','ccxcmrmdr'],
+ round:['23 · 圓亭','ccxcnf5e7'],
+ seven:['24 · 七檁小式','ccy850un6'],
+ six:['25 · 六檁小式','cczq3olys'],
+ five:['26 · 五檁小式','cd0eb1kbn'],
+ four:['27 · 四檁卷棚','cd1ivj6sj'],
+ bay:['28 · 平身科','cd335gumn'],
+ post:['28 · 柱頭科','cd335hjwv'],
+ joint:['29 · 斗科安裝','cd59bpn37'],
+ wall:['牆體 · Masonry','cdtna9pnn']
+}
+function qingSource(id){
+ const [name,slug]=qingSources[id]
+ const language=['round','four','five','six','seven','wall'].includes(id)?'zh/':''
+ return {name,url:slug.startsWith('https')?slug:'https://www.shidianguji.com/'+language+'book/JZ001/chapter/1l6p'+slug}
+}
+function qingEvidence(c,id,group){
+ const D=c.doukou/10,L=c.bayWidth,round=n=>+n.toFixed(5)
+ const info=(level,key,rule)=>({level,rule,...qingSource(key)})
+ const derived=(key,rule)=>info('Derived',key,rule)
+ const inferred=(key,rule)=>info('Reconstructed',key,rule)
+ const direct=(key,rule)=>info('Documented',key,rule)
+ const pavilion=compactQing(c),minor=c.frameRule===1
+ const ref=c.frameRule===3?'eight':minor?['four','five','six','seven'][c.minorPurlins-4]:c.frameRule===2?'gate':
+  pavilion?c.planShape===3?'round':c.planShape?'index':'square':'hall'
+ if(group in qingBlocks||['大斗','桁碗','單翹','重翹','頭昂','二昂','十八斗','槽升','三才升','正心瓜拱','正心萬拱','單才瓜拱','單才萬拱','廂拱','螞蚱頭','撐頭木','桃尖梁'].includes(id)){
+  const block=qingBlocks[id==='大斗'?group:id]
+  if(block){
+   const [w,d,h,,,,depth]=block
+   return info(group==='角科'||pavilion?'Reconstructed':'Documented',group==='柱頭科'?'post':'bay',
+    w+' × '+d+' × '+h+' doukou (length × depth × height). Seat depth '+depth+' doukou. The shoulder cuts and fit are modeled.')
+  }
+  const lengths={單翹:7.1,重翹:13.1,正心瓜拱:6.2,正心萬拱:9.2,單才瓜拱:6.2,單才萬拱:9.2,廂拱:7.2}
+  if(group==='角科')return inferred('joint','Projection is increased along the corner bisector to reach both eave lines. Interlocking and end profiles are approximate.')
+  if(lengths[id])return derived('bay','Reference length '+lengths[id]+' doukou. The shaped ends and half-laps are inferred.')
+  return inferred('joint','Course and position follow the projection setting. Arm profiles, corner orientation and bearing cuts are approximate.')
+ }
+ if(['拱券','墩台','窗間牆','壓頂'].includes(id))return info('Illustrative','index','Tower family from the contents. This masonry base and its openings are a design study. Access and inner construction are unspecified.')
+ if(['山牆','檻牆','山尖'].includes(id))return inferred('wall','Width follows the opening. The model uses wall envelopes, without individual bricks or mortar joints.')
+ if(pavilion&&id==='雷公柱'){
+  const text='Reference stock 7 × 1.5 × 0.07 × span = '+round(.735*L)+' chi. Model dimensions cover only the visible shaft. The hidden length and joints are unresolved.'
+  return inferred(c.planShape===3?'round':'square',text)
+ }
+ if(pavilion&&c.planShape===3&&id==='扒梁')return derived('round','Length = 0.85 × span + 0.3 × purlin diameter. Placement is inferred.')
+ if(pavilion&&[1,2].includes(c.planShape))return inferred('index','The polygon uses a radial adaptation of pavilion framing. The circular pavilion chapter does not specify this polygon.')
+ if(ref==='eight'&&id==='月梁')return derived(ref,'Three purlin diameters between centres, plus one diameter at each end. Crown curve inferred.')
+ if((minor||ref==='eight')&&id==='檐柱'){
+  const {h,d}=minorSection(c)
+  return derived(ref,'Height '+round(h/L)+' × bay = '+round(h)+' chi. Diameter '+round(d/L)+' × bay = '+round(d)+' chi. Excludes tenons.')
+ }
+ if(minor&&['五架梁','四架梁'].includes(id))return derived(ref,'Body depth plus one purlin diameter at each end. End cuts are omitted.')
+ if(c.frameRule===2&&id==='中柱')return derived('gate','Height 1.4 × span. Square section 0.1 × span.')
+ if(c.frameRule===2&&id==='垂蓮柱')return derived('gate','One third of the central post height. Diameter 0.6 times its width. Carving is illustrative.')
+ if(pavilion&&id==='檐柱')return derived(ref,'Diameter 0.07 × span. The height ratio is adjustable. The square example uses 80%.')
+ if(ref==='hall'&&id==='檐柱')return derived('hall','Diameter 6 × '+D+' = '+round(6*D)+' chi. Clear height follows the selected seat, base and bracket courses.')
+ if(['瓦釘','彩畫','脊飾','正吻','蓮瓣','寶頂','金具','腰檐','檐廊','腰檐桁','腰檐角梁','檐廊短柱','廊柱','廊梁'].includes(id))return info('Illustrative','index','Shape and placement are visual approximations. There is no verified cutting rule for this mesh.')
+ return inferred(ref,'Model geometry from the selected frame and adjacent members. This reference identifies the related construction family. Exact cuts are unverified.')
+}
+</script>
+<script>// Preserve the selected local variant, rotate Y up into STL Z up, and use
+// the same nominal display scale as Studio (300 mm per chi).
+function qingTriangles(variant){
+ const g=variant.geo,pos=g.attributes.position,index=g.index
+ const points=[],faces=[],map=new Map(),edges=new Map()
+ const vertex=i=>{
+  const p=new T.Vector3().fromBufferAttribute(pos,index?index.getX(i):i).multiply(variant.scale).multiplyScalar(300)
+  const v=[p.x,-p.z,p.y].map(x=>+x.toFixed(5)),key=v.join(',')
+  if(!map.has(key)){map.set(key,points.length);points.push(v)}
+  return map.get(key)
+ }
+ for(let i=0;i<(index||pos).count;i+=3){
+  const a=vertex(i),b=vertex(i+1),c=vertex(i+2)
+  if(a===b||a===c||b===c)continue
+  faces.push([a,b,c])
+  for(const [u,v] of [[a,b],[b,c],[c,a]]){
+   const key=u<v?u+':'+v:v+':'+u
+   edges.set(key,(edges.get(key)||0)+1)
+  }
+ }
+ const box=new T.Box3().setFromPoints(points.map(p=>new T.Vector3(...p)))
+ const center=box.getCenter(new T.Vector3())
+ for(const p of points){p[0]-=center.x;p[1]-=center.y;p[2]-=box.min.z}
+ return {points,faces,closed:[...edges.values()].every(n=>n===2)}
+}
+function qingSTL({points,faces}){
+ const bytes=new ArrayBuffer(84+50*faces.length),v=new DataView(bytes)
+ v.setUint32(80,faces.length,true)
+ for(const [i,face] of faces.entries()){
+  const [a,b,c]=face.map(j=>new T.Vector3(...points[j]))
+  const normal=T.Triangle.getNormal(a,b,c,new T.Vector3())
+  const data=[...normal.toArray(),...a.toArray(),...b.toArray(),...c.toArray()]
+  data.forEach((n,j)=>v.setFloat32(84+50*i+4*j,n,true))
+ }
+ return bytes
+}
+function qingFiles(item){
+ const hide=!!item.assembly
+ for(const a of [$('#scad'),$('#stl')]){
+  if(a.href)URL.revokeObjectURL(a.href)
+  a.removeAttribute('href')
+  a.hidden=hide
+ }
+ all('#tabs button')[1].hidden=hide
+ if(hide){if(tab===1)tab=0;return}
+ const data=qingTriangles(item.variant)
+ item.closed=data.closed
+ item.code='// '+item.zh+' · '+item.en+' | mm | '+(data.closed?'mesh study':'open surface, not a printable solid')+'\n// 300 mm per model chi. Preserve aspect ratio by default.\nsize_factor = 1;\nscale([size_factor,size_factor,size_factor]) polyhedron(\n points='+JSON.stringify(data.points)+',\n faces='+JSON.stringify(data.faces.map(([a,b,c])=>[a,c,b]))+', convexity=16);'
+ for(const ext of ['scad','stl']){
+  const a=$('#'+ext)
+  a.download='qing-'+item.zh+'-'+item.variant.dims.join('x')+'.'+ext
+  a.href=URL.createObjectURL(new Blob([ext==='stl'?qingSTL(data):item.code],{type:ext==='stl'?'model/stl':'text/plain'}))
+ }
+}
+</script>
 <script>// Atlas uses the same generators as Studio, with a neutral material for previews.
 const V=(x,y,z)=>new THREE.Vector3(x,y,z)
 const stock={
@@ -3308,7 +3784,11 @@ function openCollection(model,params=new URLSearchParams()){
  $('#model').value=model
  $('#modelBadge').hidden=!extra
  $('#atlasPreset').hidden=!extra
- for(const el of [$('#libraries'),$('#joint'),$('#audit'),$('#scad'),$('#stl'),all('#tabs button')[1]])el.hidden=extra
+ const bench=extra&&params.has('joint')
+ $('#qingBench').hidden=!bench
+ $('#joint').textContent=extra&&bench?'返回建築 · Building parts':'斗栱 · Explore the joint'
+ $('#libraries').hidden=$('#audit').hidden=extra
+ $('#scad').hidden=$('#stl').hidden=all('#tabs button')[1].hidden=false
  $('#search').value=''
  tab=0
  for(const item of studyItems){
@@ -3324,12 +3804,15 @@ function openCollection(model,params=new URLSearchParams()){
  presetMenu(menu)
  showPreset(menu,studyConfig)
  menu.onchange=()=>openCollection('qing',new URLSearchParams(qingPreset(menu.value)))
- const data=buildStudy(studyConfig)
- data.thatch?.dispose()
+
  studyBack=new URLSearchParams(params)
  for(const [k,v] of Object.entries(studyConfig))studyBack.set(k,v)
  studyBack.delete('part');studyBack.delete('size')
- $('#studio').href=home+'#'+studyBack
+ const back=new URLSearchParams(studyBack)
+ for(const k of ['joint','gradeCun','jumpsQ'])back.delete(k)
+ $('#studio').href=home+'#'+back
+ const data=bench?bracketBench(params):buildStudy(studyConfig)
+ data.thatch?.dispose()
  const seen=new Set()
  for(const id of Object.keys(studyLayers)){
   for(const m of data.groups[id]?.children||[]){
@@ -3342,11 +3825,11 @@ function openCollection(model,params=new URLSearchParams()){
  for(const m of data.inventory){
   const item=lookup.get(m.name)
   const dims=m.userData.dimensions.map(n=>+n.toFixed(5)),key=dims.join(' × ')
-  if(!item.variants.has(key))item.variants.set(key,{dims,geo:m.geometry,scale:m.scale,count:0})
+  if(!item.variants.has(key))item.variants.set(key,{dims,geo:m.geometry,scale:m.scale,count:0,group:m.parent.name})
   item.variants.get(key).count++
  }
  const featured={hall:'單翹',qing:compactQing(studyConfig)?'由戧':'單翹',nagare:'虹梁',shoin:'障子',wayo:'肘木',minka:'扠首'}
- const item=lookup.get(params.get('part'))||lookup.get(featured[model])||studyItems[0]
+ const item=lookup.get(params.get('part'))||(bench?studyItems[0]:lookup.get(featured[model]))||studyItems[0]
  chooseStudy(item,params.get('size'))
 }
 function chooseStudy(item,key){
@@ -3392,16 +3875,78 @@ function studyDetails(){
  all('#tabs button').forEach((b,i)=>b.classList.toggle('active',tab===i))
  all('#tabs button')[2].textContent='來源 · Sources'
  d.scrollTop=0
- if(tab===2){d.innerHTML=studyNotes(m);return}
+ const evidence=qingEvidence(studyBack.has('joint')?{model:'qing'}:studyConfig,current.id,current.variant.group)
+ const ref='<p><b>'+evidence.level+'</b> · <a target="_blank" rel="noopener" href="'+evidence.url+'">工程做法 '+evidence.name+' ↗</a><br>'+evidence.rule+'</p>'
+ if(tab===2){d.innerHTML=ref+studyNotes(m);return}
+ if(tab===1){
+  const pre=document.createElement('pre')
+  pre.textContent=current.code;d.replaceChildren(pre);return
+ }
  const {dims,count}=current.variant
  d.innerHTML='<div class="metrics">'+dims.map((n,i)=>'<div><div class="label">Local · '+'XYZ'[i]+'</div><span>'+n+'</span> <small>'+studyUnit(m)+'</small><div>'+dimensions(n)[1]+'</div></div>').join('')+
  '<div><div class="label">數量 · Count</div><span>× '+count+'</span></div></div>'+
  '<label>尺寸 · Size <select id="studySize"></select></label>'+
+ ref+(current.assembly?'<p>Modelled assembly · Select a part in the sidebar for individual SCAD and STL files.</p>':current.closed?'':'<p>Open surface mesh · Visualization only.</p>')+
  '<p>試作 · '+designName(studyConfig)+' · Model bounds, including separate surface and trim pieces. 1 '+studyUnit(m)+' ≈ 30 cm.</p>'
  const selector=$('#studySize')
  for(const [key,v] of current.variants)selector.add(new Option(key+'  × '+v.count,key))
  selector.value=current.key
  selector.onchange=()=>chooseStudy(current,selector.value)
+}
+
+// Standalone course study. Preserve the active building parameters when
+// switching to the bracket bench or following the link back to Studio.
+function bracketBench(params){
+ const kind=['平身科','柱頭科','角科'].find(k=>k===params.get('joint'))||'平身科'
+ const grade=Math.min(6,Math.max(1,Math.round(2*Number(params.get('gradeCun')||studyConfig.doukou))/2||2.5))
+ const jumps=Math.max(1,Math.min(4,Math.round(Number(params.get('jumpsQ'))||studyConfig.bracketJumps)))
+ const data=workshop()
+ qingBrackets(data,grade/10,0,jumps)(0,0,kind==='角科'?Math.PI/4:0,kind)
+ const box=new T.Box3().setFromObject(data.root),center=box.getCenter(V()),size=box.getSize(V())
+ const verts=[]
+ for(const m of data.inventory){
+  const g=m.geometry,attr=g.attributes.position
+  for(let i=0;i<(g.index||attr).count;i++){
+   const v=V().fromBufferAttribute(attr,g.index?g.index.getX(i):i).applyMatrix4(m.matrixWorld).sub(center)
+   verts.push(...v.toArray())
+  }
+ }
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.computeVertexNormals()
+ const dims=size.toArray().map(x=>+x.toFixed(5))
+ studyItems.push({id:'set',zh:kind,en:'Bracket assembly',study:true,group:kind,assembly:true,layout:data.inventory,center,jumps,
+  variants:new Map([[dims.join(' × '),{geo,scale:V(1,1,1),dims,count:1,group:kind}]])})
+ const controls=$('#qingBench')
+ controls.replaceChildren()
+ for(const [key,options,value,title] of [
+  ['joint',['平身科','柱頭科','角科'],kind,'Position'],
+  ['gradeCun',Array.from({length:11},(_,i)=>1+i/2),grade,'Doukou'],
+  ['jumpsQ',[1,2,3,4],jumps,'Courses']]){
+  const el=document.createElement('select')
+  el.setAttribute('aria-label',title)
+  for(const opt of options)el.add(new Option(key==='jumpsQ'?(2*opt+1)+' 踩':key==='gradeCun'?opt+' 寸':opt,opt))
+  el.value=value
+  studyBack.set(key,value)
+  el.onchange=()=>{
+   const q=new URLSearchParams(studyBack)
+   q.set(key,el.value)
+   openCollection('qing',q)
+  }
+  controls.append(el)
+ }
+ return data
+}
+function assembleQing(item){
+ const unit=5/Math.max(...item.dims)
+ for(const src of item.layout){
+  const g=src.geometry.clone().applyMatrix4(src.matrixWorld)
+  g.translate(-item.center.x,-item.center.y,-item.center.z).scale(unit,unit,unit)
+  const m=new T.Mesh(g,mat)
+  m.add(new T.LineSegments(new T.EdgesGeometry(g,8),edges))
+  m.userData={row:src.userData.course,unit,base:0,owned:true}
+  layers.add(m)
+ }
+ separate()
 }
 </script>
 <script>const {items,groups,refs,gaps}=catalog
@@ -3576,7 +4121,13 @@ function gotoPart(id){
  choose(items.find(a=>a.id===id))
 }
 all('#libraries button').forEach((b,i)=>b.onclick=()=>gotoPart(i?'lattice-double':'hua'))
-$('#joint').onclick=()=>gotoPart('dougong')
+$('#joint').onclick=()=>{
+ if(!current.study)return gotoPart('dougong')
+ const params=new URLSearchParams(studyBack)
+ if(params.has('joint'))for(const k of ['joint','gradeCun','jumpsQ'])params.delete(k)
+ else params.set('joint','平身科')
+ openCollection('qing',params)
+}
 const wiki=g=>'https://zh.wikisource.org/wiki/營造法式/第'+vol(g)+'卷'+(g<18?'#'+groups[g][0]:'')
 const ntut=([dir,id])=>'https://tjhsieh.github.io/yingzaofashi/'+dir+'/stl_'+id+'.html'
 const link=(url,label)=>{
@@ -3757,11 +4308,12 @@ all('#tabs button').forEach((b,i)=>b.onclick=()=>{tab=i;details()})
 const layers=new T.Group()
 scene.add(layers)
 function assemble(){
- for(const m of layers.children)m.children[0].geometry.dispose()
+ for(const m of layers.children){m.children[0].geometry.dispose();if(m.userData.owned)m.geometry.dispose()}
  layers.clear()
  $('#explode').hidden=!current.layout
  $('#gap').value=0
  if(!current.layout)return
+ if(current.assembly)return assembleQing(current)
  const unit=5*.4/Math.max(...current.dims)
  for(const [id,x,y,z,rot,row] of current.layout){
   const part=items.find(a=>a.id===id)
@@ -3781,11 +4333,11 @@ function separate(){
  layers.scale.setScalar(factor)
  for(const m of layers.children){
   const {base,row,unit}=m.userData
-  m.position.y=base+(row-2)*unit*gap
+  m.position.y=current.assembly?(row/(current.jumps+2)-.5)*gap*.32:base+(row-2)*unit*gap
  }
  mesh.visible=outline.visible=!current.layout
  if(current.layout){
-  grid.position.y=-(27+gap*2)*layers.children[0].userData.unit*factor-.22
+  grid.position.y=current.assembly?-(2.5*current.dims[2]/Math.max(...current.dims)+gap*.16)*factor-.22:-(27+gap*2)*layers.children[0].userData.unit*factor-.22
   shadow.position.y=grid.position.y+.01
  }
  dirty=true
@@ -3808,7 +4360,8 @@ function choose(item){
  $('h1').textContent=item.zh
  $('#english').textContent=item.en
  $('#counter').textContent=pad(library().indexOf(item)+1)+' / '+library().length
- if(!item.study)for(const ext of ['scad','stl']){
+ if(item.study)qingFiles(item)
+ else for(const ext of ['scad','stl']){
   const a=$('#'+ext)
   if(a.href)URL.revokeObjectURL(a.href)
   a.href=URL.createObjectURL(new Blob([ext==='scad'?item.code:Uint8Array.from(atob(item.data),s=>s.charCodeAt(0))],{type:ext==='scad'?'text/plain':'model/stl'}))

@@ -26,8 +26,36 @@ Span ranges of 9–14 chi and 5–8 shaku, corner lift and porch fractions are e
 Open `out/hall.html` or append `?set` for one intermediate bracket, `?bay` for the central bay, `?frame&plain` for the structure, or `?cun=3&center=6` for another module and pitch count. Run `node experiments/timber/render.mjs hall` to regenerate the captures and mesh exports for this study alone.
 
 - [Volume 1](https://www.shidianguji.com/book/JZ001/chapter/1l6pcc0ho8sv7) gives the baseline module of 2.5 cun, 11-module spacing, 7 pitches in the center and 6 in the adjacent bay. This example repeats 6 at each end. The plan is 85.25 by 44 chi, with a 5.5 chi gallery and 7.5 chi projected eaves. The second test uses a 3 cun module and 6 center pitches, giving a 19.8 chi central bay and five intermediate sets. That variant exercises the generator only.
-- [Volume 28](https://www.shidianguji.com/book/JZ001/chapter/1l6pcd335gumn) supplies nominal member dimensions. [Volume 29](https://www.shidianguji.com/book/JZ001/chapter/1l6pcd59bpn37) describes the courses of 單翹重昂平身科. The study represents the three projecting steps with simplified profiles and seated blocks. It omits concealed cuts and some tie and seat details. The column variant substitutes a beam and corners overlay rotated sets rather than reconstructing specialized corner joints.
+- [Volume 28](https://www.shidianguji.com/book/JZ001/chapter/1l6pcd335gumn) supplies nominal member dimensions. [Volume 29](https://www.shidianguji.com/book/JZ001/chapter/1l6pcd59bpn37) describes the courses of 單翹重昂平身科. The study represents the three projecting steps with simplified profiles and seated blocks. It omits concealed cuts and some tie and seat details. The column variant substitutes a beam. A diagonal set reaches the intersection of the eave lines at each hip corner. Its specialized joints remain approximate.
 - The golden tile finish, ridge ornaments, platform, screens, roof interpolation, beam seats and interior supports are illustrative. The frame view also hides rafters and screens. This is a silhouette and assembly study, not a verified historical or structural model.
+
+## Qing in Studio and Timber Atlas
+
+The bundled pages share the generators in this directory. Select Qing, then a preset. Use the framing selector to switch between a hall or pavilion, minor works, a flower gate and an eight-purlin curved roof. To build a hexagon, choose a pyramidal roof and the hexagonal plan. Eave tiers and storeys are independent. On a circular plan the post count controls the support grid.
+
+| Family | Basis | Limits |
+| --- | --- | --- |
+| Halls | Volume 1 provides a nine-purlin hip example. The hall generator adapts it for five, seven, nine and eleven purlins. | Grids, gables, storeys, galleries, other roof forms and bracket combinations include extrapolations. |
+| Eight-purlin curved roof | [Volume 8](https://www.shidianguji.com/book/7483498839458971659/chapter/1kvwjd6a4rodl) gives a 12-chi central bay, 20-chi body, 4.5-chi verandas and two crown purlins. | Crown interpolation, member ends and adjustable proportions are modeled. |
+| Flower gate | [Volume 21](https://www.shidianguji.com/book/JZ001/chapter/1l6pccwr9tk4j) informs post proportions. | Pendants, door motion and roof profiles are visual studies. |
+| Pavilions | Volume 22 and [volume 23](https://www.shidianguji.com/zh/book/JZ001/chapter/1l6pccxcnf5e7) inform square and circular framing. | Polygonal layouts use radial extrapolation. Hidden king-post length, extra tiers, corner cuts and post-count variants need further evidence. |
+| Minor works | Volumes [24](https://www.shidianguji.com/zh/book/JZ001/chapter/1l6pccy850un6), [25](https://www.shidianguji.com/zh/book/JZ001/chapter/1l6pcczq3olys), [26](https://www.shidianguji.com/zh/book/JZ001/chapter/1l6pcd0eb1kbn) and [27](https://www.shidianguji.com/zh/book/JZ001/chapter/1l6pcd1ivj6sj) guide the seven-, six-, five- and four-purlin sections. | Bay spacing is regular. Joinery, porch details, windows, wall envelopes and finishes remain approximate. |
+| Other examples | The [contents](https://www.shidianguji.com/book/JZ001/chapter/1l6pcbymea5gj) identify passage, storage and tower families. | These presets combine shared frames. Gallery returns, arches and pierced bases are illustrative. Full corner buildings, tower access and specialized framing remain unresolved. |
+
+In Atlas, **Explore the joint** opens an independent bracket assembly. Change its position, module or projection and separate the courses. Return to building parts to restore the Studio configuration. The bench uses 1–6 cun in half-cun steps. Compact pavilions size their brackets from the geometry of the opening.
+
+The source labels apply to the dimension or relationship in the note. Documented means a stated rule or dimension. Derived means a calculation using the reference. Reconstructed means an inferred arrangement. Illustrative marks a visual choice. A citation to a family does not verify every timber. The manual gives one representative drawing per family and counts by local bounding size. Equal bounding dimensions can group different cuts.
+
+SCAD and STL download the selected local part geometry at the display conversion of 300 mm per chi. SCAD wraps the triangulated surface in a scalable polyhedron. The open-surface warning uses edge counts only. These exports and PDF steps are for study. Neither complete joinery nor fabrication tolerances have been checked.
+
+Run from the project root with Chrome installed. Set CHROME to override its executable path.
+
+```sh
+node assets/scripts/studio-bundle.mjs
+node assets/scripts/bundle.mjs
+node experiments/timber/check-qing.mjs
+node experiments/timber/check-ui.mjs
+```
 
 ## Three Japanese experiments
 

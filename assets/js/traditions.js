@@ -2,10 +2,20 @@
 const traditions={
  song:{name:'宋式樓閣 · Song pavilion'},
  qing:{name:'清式建築 · Qing architecture',source:'工程做法 · Vol. 1',url:'https://www.shidianguji.com/book/JZ001/chapter/1l6pcc0ho8sv7',
-  note:'Based on Volumes 1, 22, 23 and 29. Alternative grids, bracket combinations, roof tiers and enclosures are experimental reconstructions.',
-  groups:{roofForm:['形制','Form'],frontBays:['柱網','Column grid'],storeys:['樓層與圍護','Storeys & walls'],brackets:['屋架','Roof support'],roofRise:['屋面','Roof profile'],upperSlope:['屋面','Roof profile']},
+  note:'Based on Volumes 1, 8 and 21–29. Alternative grids, bracket combinations, roof tiers and enclosures are experimental reconstructions.',
+  groups:{frameRule:['構架','Framing'],minorPurlins:['小式','Minor works'],returnWing:['接廊','Galleries'],roofForm:['形制','Form'],frontBays:['柱網','Column grid'],storeys:['樓層與圍護','Storeys & walls'],brackets:['屋架','Roof support'],roofRise:['屋面','Roof profile'],upperSlope:['屋面','Roof profile']},
   controls:{
+   frameRule:['構架 · Framing',0,0,3,1,'',['大式與亭|Hall / pavilion','小式|Minor works','垂花門|Gate','八檁|8-purlin']],
+   minorPurlins:['檁數 · Purlins',5,4,7,1,'',['四|4 · Curved','五|5','六|6 · Front','七|7 · Both']],
+   bodyDepth:['進深 · Body depth',20,18,24,.5],
+   porchRun:['廊深 · Porch depth',4.5,3,6,.25],
+   minorGable:['山面 · Gable',0,0,1,1,'',['硬山|Flush','懸山|Overhang']],
+   minorRun:['步架 · Run',3,2.5,4,.25],
+   slopeScale:['舉架 · Rise scale',100,80,120,5,'%'],
+   gateDoors:['門扇 · Leaves',1,0,1,1,'',['無|None','雙扇|Pair']],
+   gateOpen:['門扇 · Opening',45,0,90,5,'°'],
    roofForm:['屋頂 · Roof type',0,0,4,1,'',['廡殿|Hip','歇山|Hip & gable','攢尖|Pyramidal','硬山|Flush gable','懸山|Overhanging']],
+   circlePosts:['圓亭柱數 · Round posts',6,4,8,2,'',['四|4','六|6','八|8']],
    planShape:['平面 · Plan',0,0,3,1,'',['方|Square','六角|Hexagon','八角|Octagon','圓|Round']],
    eaveTiers:['檐數 · Eave tiers',1,1,3,1,'',['單檐|Single','重檐|Double','三檐|Triple']],
    frontBays:['面闊 · Front bays',5,1,7,2,''],
@@ -13,10 +23,12 @@ const traditions={
    columnRatio:['柱高 / 面闊 · Height / span',80,65,105,5,'%'],
    intervals:['明間 · Center intervals',7,6,8,1,''],
    bayTaper:['次間收分 · Side bays',1,0,2,1,'',['等寬|Equal','減一|−1','遞減|Taper']],
-   purlins:['進深 · Purlin count',9,5,9,2,''],
-   doukou:['斗口 · Module',2.5,2,3,.5,'寸 cun'],
+   purlins:['進深 · Purlin count',9,5,11,2,''],
+   doukou:['斗口 · Module',2.5,1,6,.5,'寸 cun'],
    postHeight:['檐高 · Eave height',70,60,90,2,'斗口'],
    storeys:['層數 · Storeys',1,1,2,1,'',['單層|One','雙層|Two']],
+   substructure:['底層 · Base',0,0,2,1,'',['柱架|Frame','門洞|Arch','窗洞|Pierced']],
+   portalWidth:['門洞寬 · Passage',36,24,44,2,'斗口'],
    lowerWall:['下層 · Lower walls',1,1,3,1,'',['明間開|Entry','隔扇|Screens','磚牆|Brick']],
    gallery:['外廊 · Upper gallery',1,0,1,1,'',['無|None','周圍|Wraparound']],
    enclosure:['圍護 · Enclosure',2,0,3,1,'',['開敞|Open','明間開|Entry','隔扇|Screens','磚牆|Brick']],
@@ -31,7 +43,9 @@ const traditions={
    tileFinish:['瓦色 · Tiles',0,0,2,1,'',['黃|Yellow','綠|Green','灰|Grey']],
    upperSlope:['上舉 · Upper rise / run',76,65,105,1,'%'],
    eaveRatio:['出檐 / 柱高 · Eaves / height',30,20,36,1,'%'],
-   cornerLift:['起翹 · Corner lift',.94,.4,1.4,.02]}},
+   cornerLift:['起翹 · Corner lift',.94,.4,1.4,.02],
+   returnWing:['廊道 · Link',0,0,2,1,'',['無|None','直廊|Straight','曲廊|L-shaped']],
+   galleryBays:['廊間 · Gallery bays',3,2,5,1,'']}},
  nagare:{name:'一間社流造 · Nagare shrine',source:'新編雛形 · Note 11',url:'https://www.jstage.jst.go.jp/article/aija/78/683/78_213/_pdf#page=9',
   note:'The principal post diameter is one tenth of the bay width. Porch depth changes the run of the front roof.',
   controls:{bayWidth:['柱間 · Bay width',6,5,8,.1],porchRatio:['向拝 · Porch / bay',55,45,80,1,'%']}},
@@ -51,11 +65,28 @@ const qingPresets={
  pavilion:['方亭 · Garden pavilion',{roofForm:2,frontBays:1,brackets:0,enclosure:0,tileFinish:1}],
  square:['方殿 · Square hall',{roofForm:2,frontBays:3,bayTaper:0,enclosure:3}],
  residence:['廳房 · Residential hall',{roofForm:3,purlins:7,veranda:1,enclosure:3,brackets:0,postHeight:62,tileFinish:2}],
+ minor:['小式 · Five-purlin house',{frameRule:1,frontBays:3,enclosure:3,tileFinish:2}],
+ curved:['卷棚 · Rounded ridge',{frameRule:1,minorPurlins:4,frontBays:3,tileFinish:2}],
+ front:['前廊 · Six purlins',{frameRule:1,minorPurlins:6,frontBays:3,enclosure:3,tileFinish:2}],
+ doublePorch:['前後廊 · Seven purlins',{frameRule:1,minorPurlins:7,bayWidth:10.5,enclosure:3,tileFinish:2}],
+ eight:['八檁卷棚 · Eight purlins',{frameRule:3,bayWidth:12,enclosure:3,tileFinish:2}],
+ gate:['垂花門 · Flower gate',{frameRule:2,tileFinish:2}],
+ passage:['川堂 · Passage hall',{frameRule:1,frontBays:3,enclosure:1,returnWing:1,tileFinish:2}],
+ wing:['曲廊 · Return gallery',{frameRule:1,minorPurlins:6,returnWing:2,tileFinish:2}],
+ storehouse:['倉房 · Storehouse',{roofForm:4,purlins:11,brackets:0,veranda:0,enclosure:3,tileFinish:2}],
+ round:['圓亭 · Round pavilion',{roofForm:2,planShape:3,frontBays:1,brackets:0,enclosure:0,tileFinish:1}],
+ mainTower:['正樓 · Triple eaves',{roofForm:1,purlins:7,storeys:2,eaveTiers:3,enclosure:3,lowerWall:3}],
+ gateTower:['閘樓 · Gate tower',{roofForm:3,purlins:5,storeys:2,substructure:1,gallery:0,frontBays:3,enclosure:3,tileFinish:2}],
+ lookout:['箭樓 · Watchtower',{roofForm:1,purlins:7,storeys:2,substructure:2,gallery:0,enclosure:3,tileFinish:2}],
+ vault:['庫房 · Storage hall',{roofForm:3,purlins:7,enclosure:3,veranda:0,brackets:0,tileFinish:2}],
  tower:['樓閣 · Tower',{roofForm:1,frontBays:3,storeys:2,eaveTiers:2,lowerWall:3}]
 }
-const compactQing=c=>c.model==='qing'&&c.roofForm===2&&(c.frontBays===1||c.planShape>0)
+const compactQing=c=>c.model==='qing'&&!c.frameRule&&c.roofForm===2&&(c.frontBays===1||c.planShape>0)
 function designName(c){
  if(c.model!=='qing')return traditions[c.model].name
+ if(c.frameRule===3)return '八檁卷棚 · Eight-purlin curved roof'
+ if(c.frameRule===2)return '垂花門 · Flower gate'
+ if(c.frameRule===1)return c.minorPurlins===4?'卷棚 · Rounded ridge':'小式 · '+c.minorPurlins+'-purlin house'
  const form=traditions.qing.controls.roofForm[6][c.roofForm].split('|')
  if(compactQing(c))return ['四角攢尖 · Square pyramid','六角攢尖 · Hexagonal roof','八角攢尖 · Octagonal roof','圓攢尖 · Round roof'][c.planShape]
  return form[0]+(c.storeys===2?'樓':'殿')+' · '+form[1]+(c.storeys===2?' tower':' hall')
@@ -102,7 +133,10 @@ function studyUnit(model){
 function studyNotes(model){
  const m=traditions[model]
  return '<p>試作 · Experimental model</p><p>'+m.note+'</p><p>尺寸及榫卯部分為示意。<br>Profiles, joints and finishes include illustrative choices. Measurements describe model bounds. One '+studyUnit(model)+' is displayed as approximately 30 cm.</p><p><a target="_blank" rel="noopener" href="'+m.url+'">'+m.source+' ↗</a></p>'+
- (model==='qing'?'<p><a target="_blank" rel="noopener" href="https://www.shidianguji.com/book/JZ001/chapter/1l6pccxcmrmdr">方亭 · Vol. 22 ↗</a> · <a target="_blank" rel="noopener" href="https://www.shidianguji.com/zh/book/JZ001/chapter/1l6pccxcnf5e7">圓亭 · Vol. 23 ↗</a></p><p><a target="_blank" rel="noopener" href="https://www.shidianguji.com/book/JZ001/chapter/1l6pcd59bpn37">斗科安裝 · Vol. 29 ↗</a></p>':'')
+ (model==='qing'?'<p>'+Object.keys(qingSources).filter(k=>k!=='hall').map(k=>{
+  const {name,url}=qingSource(k)
+  return '<a target="_blank" rel="noopener" href="'+url+'">'+name+' ↗</a>'
+ }).join(' · ')+'</p>':'')
 }
 const studyLayers={
  stone:'基座 · Foundation',lower:'下層 · Lower frame',upperDeck:'平座 · Upper deck',base:'基座 · Foundation',floor:'地板 · Floor',deck:'外廊 · Veranda',frame:'木架 · Frame',
@@ -110,7 +144,7 @@ const studyLayers={
  screens:'隔扇與牆 · Enclosure',attic:'閣樓 · Attic',rafters:'椽架 · Rafters',roof:'屋面 · Roof'
 }
 const memberNames={
- 三昂:'Third descending arm',墊拱板:'Bracket infill',挑檐桁:'Projecting purlin',檻牆:'Brick sill wall',腰檐:'Lower eave',檐廊:'Eave drum',圓桁:'Ring purlin',圓枋:'Curved tie',太平梁:'Apex support beam',山尖:'Gable masonry',
+ 拱券:'Arch vault',墩台:'Masonry pier',窗間牆:'Window pier',壓頂:'Coping',六架梁:'Six-purlin beam',邊梃:'Stile',抹頭:'Panel rail',檐廊短柱:'Drum post',腰檐桁:'Lower eave purlin',腰檐角梁:'Lower hip timber',廊梁:'Gallery beam',廊柱:'Gallery post',九架梁:'Nine-purlin beam',四架梁:'Four-purlin beam',月梁:'Crown beam',抱頭梁:'Porch beam',脊瓜柱:'Ridge strut',中柱:'Centre post',穿插枋:'Through beam',垂蓮柱:'Hanging lotus post',蓮瓣:'Lotus carving',脊額枋:'Ridge lintel',門軸:'Door pivot',門扇:'Door leaf',扒梁:'Support beam',井口扒梁:'Well frame',桁碗:'Purlin saddle',重翹:'Second projecting arm',墊拱板:'Bracket infill',挑檐桁:'Projecting purlin',檻牆:'Brick sill wall',腰檐:'Lower eave',檐廊:'Eave drum',圓桁:'Ring purlin',圓枋:'Curved tie',太平梁:'Apex support beam',山尖:'Gable masonry',
  由戧:'Upper hip support',腦椽:'Upper rafter',交金墩:'Purlin support',老角梁:'Lower hip beam',仔角梁:'Upper hip beam',欄杆:'Railing',望柱:'Rail post',
  下檐柱:'Lower post',承重梁:'Floor beam',樓板:'Floorboard',樓梯:'Stair tread',梯梁:'Stair stringer',山花:'Gable panel',博風板:'Bargeboard',戧脊:'Corner ridge',
  台明:'Platform',踏步:'Steps',柱礎:'Column base',檐柱:'Eave column',柱箍:'Collar',檐枋:'Eave tie',墊板:'Packing board',彩畫:'Painted trim',花梁頭:'Beam head',檐桁:'Eave purlin',金桁:'Inner purlin',抹角梁:'Diagonal beam',金枋:'Inner tie',檐椽:'Eave rafter',飛檐椽:'Flying rafter',椽頭:'Rafter tip',角梁:'Hip beam',望板:'Roof board',連檐:'Fascia',筒瓦:'Tile roll',瓦當:'Tile end',瓦釘:'Tile pin',垂脊:'Hip ridge',雷公柱:'King post',承梁:'Support beam',寶頂:'Finial',
@@ -128,7 +162,10 @@ function buildStudy(c){
    materials[key]??=materials.gold.clone()
   }
  }
- if(c.model==='qing'&&!compactQing(c)){
+ if(c.model==='qing'&&c.frameRule){
+  const bounds=c.frameRule===2?flowerGate(s,c):minorBuilding(s,c)
+  w=bounds.w;d=bounds.d;projection=bounds.projection
+ }else if(c.model==='qing'&&!compactQing(c)){
   const p=hallParts(c.doukou,c.intervals,c)
   hall(s,p)
   w=p.half;d=p.depth/2;projection=p.eave
@@ -147,6 +184,7 @@ function buildStudy(c){
   w=p.a;d=p.b;projection=c.model==='shoin'?4.6:c.model==='wayo'?7.6:2.25
  }
  if(c.model==='qing'){
+  if(c.returnWing&&c.frameRule!==2&&!compactQing(c))qingGallery(s,c,{w,d,projection})
   const [body,roll]=[['ochre','glaze'],['deep','jade'],['roof','cap']][c.tileFinish]
   for(const m of s.groups.roof.children){
    if(['瓦面','望板','腰檐','正脊'].includes(m.name))m.material=materials[body]||materials.wood

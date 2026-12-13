@@ -80,9 +80,9 @@ async function exportManual(){
   await report('準備圖稿 · Preparing drawings',1)
   const blob=await buildManual({...cfg},report)
   abort.signal.throwIfAborted()
-  download(blob,'pavilion-manual.pdf')
+  download(blob,cfg.model==='qing'?'qing-manual.pdf':'pavilion-manual.pdf')
   $('#body').innerHTML='<p>手冊已建立 · PDF ready</p><button id="againPDF">再次下載 · Download again</button>'
-  $('#againPDF').onclick=()=>download(blob,'pavilion-manual.pdf')
+  $('#againPDF').onclick=()=>download(blob,cfg.model==='qing'?'qing-manual.pdf':'pavilion-manual.pdf')
  }catch(e){
   if(!abort.signal.aborted){
    console.error(e)

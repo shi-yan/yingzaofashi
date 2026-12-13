@@ -1,0 +1,65 @@
+// Each record describes evidence for one dimension or relationship, not an
+// assertion that the entire object is an exact historical reconstruction.
+const qingSources={
+ index:['目錄 · Contents','cbymea5gj'],
+ hall:['1 · 九檁廡殿','cc0ho8sv7'],
+ eight:['8 · 八檁卷棚','https://www.shidianguji.com/book/7483498839458971659/chapter/1kvwjd6a4rodl'],
+ gate:['21 · 垂花門','ccwr9tk4j'],
+ square:['22 · 方亭','ccxcmrmdr'],
+ round:['23 · 圓亭','ccxcnf5e7'],
+ seven:['24 · 七檁小式','ccy850un6'],
+ six:['25 · 六檁小式','cczq3olys'],
+ five:['26 · 五檁小式','cd0eb1kbn'],
+ four:['27 · 四檁卷棚','cd1ivj6sj'],
+ bay:['28 · 平身科','cd335gumn'],
+ post:['28 · 柱頭科','cd335hjwv'],
+ joint:['29 · 斗科安裝','cd59bpn37'],
+ wall:['牆體 · Masonry','cdtna9pnn']
+}
+function qingSource(id){
+ const [name,slug]=qingSources[id]
+ const language=['round','four','five','six','seven','wall'].includes(id)?'zh/':''
+ return {name,url:slug.startsWith('https')?slug:'https://www.shidianguji.com/'+language+'book/JZ001/chapter/1l6p'+slug}
+}
+function qingEvidence(c,id,group){
+ const D=c.doukou/10,L=c.bayWidth,round=n=>+n.toFixed(5)
+ const info=(level,key,rule)=>({level,rule,...qingSource(key)})
+ const derived=(key,rule)=>info('Derived',key,rule)
+ const inferred=(key,rule)=>info('Reconstructed',key,rule)
+ const direct=(key,rule)=>info('Documented',key,rule)
+ const pavilion=compactQing(c),minor=c.frameRule===1
+ const ref=c.frameRule===3?'eight':minor?['four','five','six','seven'][c.minorPurlins-4]:c.frameRule===2?'gate':
+  pavilion?c.planShape===3?'round':c.planShape?'index':'square':'hall'
+ if(group in qingBlocks||['大斗','桁碗','單翹','重翹','頭昂','二昂','十八斗','槽升','三才升','正心瓜拱','正心萬拱','單才瓜拱','單才萬拱','廂拱','螞蚱頭','撐頭木','桃尖梁'].includes(id)){
+  const block=qingBlocks[id==='大斗'?group:id]
+  if(block){
+   const [w,d,h,,,,depth]=block
+   return info(group==='角科'||pavilion?'Reconstructed':'Documented',group==='柱頭科'?'post':'bay',
+    w+' × '+d+' × '+h+' doukou (length × depth × height). Seat depth '+depth+' doukou. The shoulder cuts and fit are modeled.')
+  }
+  const lengths={單翹:7.1,重翹:13.1,正心瓜拱:6.2,正心萬拱:9.2,單才瓜拱:6.2,單才萬拱:9.2,廂拱:7.2}
+  if(group==='角科')return inferred('joint','Projection is increased along the corner bisector to reach both eave lines. Interlocking and end profiles are approximate.')
+  if(lengths[id])return derived('bay','Reference length '+lengths[id]+' doukou. The shaped ends and half-laps are inferred.')
+  return inferred('joint','Course and position follow the projection setting. Arm profiles, corner orientation and bearing cuts are approximate.')
+ }
+ if(['拱券','墩台','窗間牆','壓頂'].includes(id))return info('Illustrative','index','Tower family from the contents. This masonry base and its openings are a design study. Access and inner construction are unspecified.')
+ if(['山牆','檻牆','山尖'].includes(id))return inferred('wall','Width follows the opening. The model uses wall envelopes, without individual bricks or mortar joints.')
+ if(pavilion&&id==='雷公柱'){
+  const text='Reference stock 7 × 1.5 × 0.07 × span = '+round(.735*L)+' chi. Model dimensions cover only the visible shaft. The hidden length and joints are unresolved.'
+  return inferred(c.planShape===3?'round':'square',text)
+ }
+ if(pavilion&&c.planShape===3&&id==='扒梁')return derived('round','Length = 0.85 × span + 0.3 × purlin diameter. Placement is inferred.')
+ if(pavilion&&[1,2].includes(c.planShape))return inferred('index','The polygon uses a radial adaptation of pavilion framing. The circular pavilion chapter does not specify this polygon.')
+ if(ref==='eight'&&id==='月梁')return derived(ref,'Three purlin diameters between centres, plus one diameter at each end. Crown curve inferred.')
+ if((minor||ref==='eight')&&id==='檐柱'){
+  const {h,d}=minorSection(c)
+  return derived(ref,'Height '+round(h/L)+' × bay = '+round(h)+' chi. Diameter '+round(d/L)+' × bay = '+round(d)+' chi. Excludes tenons.')
+ }
+ if(minor&&['五架梁','四架梁'].includes(id))return derived(ref,'Body depth plus one purlin diameter at each end. End cuts are omitted.')
+ if(c.frameRule===2&&id==='中柱')return derived('gate','Height 1.4 × span. Square section 0.1 × span.')
+ if(c.frameRule===2&&id==='垂蓮柱')return derived('gate','One third of the central post height. Diameter 0.6 times its width. Carving is illustrative.')
+ if(pavilion&&id==='檐柱')return derived(ref,'Diameter 0.07 × span. The height ratio is adjustable. The square example uses 80%.')
+ if(ref==='hall'&&id==='檐柱')return derived('hall','Diameter 6 × '+D+' = '+round(6*D)+' chi. Clear height follows the selected seat, base and bracket courses.')
+ if(['瓦釘','彩畫','脊飾','正吻','蓮瓣','寶頂','金具','腰檐','檐廊','腰檐桁','腰檐角梁','檐廊短柱','廊柱','廊梁'].includes(id))return info('Illustrative','index','Shape and placement are visual approximations. There is no verified cutting rule for this mesh.')
+ return inferred(ref,'Model geometry from the selected frame and adjacent members. This reference identifies the related construction family. Exact cuts are unverified.')
+}

@@ -170,7 +170,13 @@ function gotoPart(id){
  choose(items.find(a=>a.id===id))
 }
 all('#libraries button').forEach((b,i)=>b.onclick=()=>gotoPart(i?'lattice-double':'hua'))
-$('#joint').onclick=()=>gotoPart('dougong')
+$('#joint').onclick=()=>{
+ if(!current.study)return gotoPart('dougong')
+ const params=new URLSearchParams(studyBack)
+ if(params.has('joint'))for(const k of ['joint','gradeCun','jumpsQ'])params.delete(k)
+ else params.set('joint','平身科')
+ openCollection('qing',params)
+}
 const wiki=g=>'https://zh.wikisource.org/wiki/營造法式/第'+vol(g)+'卷'+(g<18?'#'+groups[g][0]:'')
 const ntut=([dir,id])=>'https://tjhsieh.github.io/yingzaofashi/'+dir+'/stl_'+id+'.html'
 const link=(url,label)=>{
@@ -351,11 +357,12 @@ all('#tabs button').forEach((b,i)=>b.onclick=()=>{tab=i;details()})
 const layers=new T.Group()
 scene.add(layers)
 function assemble(){
- for(const m of layers.children)m.children[0].geometry.dispose()
+ for(const m of layers.children){m.children[0].geometry.dispose();if(m.userData.owned)m.geometry.dispose()}
  layers.clear()
  $('#explode').hidden=!current.layout
  $('#gap').value=0
  if(!current.layout)return
+ if(current.assembly)return assembleQing(current)
  const unit=5*.4/Math.max(...current.dims)
  for(const [id,x,y,z,rot,row] of current.layout){
   const part=items.find(a=>a.id===id)
@@ -375,11 +382,11 @@ function separate(){
  layers.scale.setScalar(factor)
  for(const m of layers.children){
   const {base,row,unit}=m.userData
-  m.position.y=base+(row-2)*unit*gap
+  m.position.y=current.assembly?(row/(current.jumps+2)-.5)*gap*.32:base+(row-2)*unit*gap
  }
  mesh.visible=outline.visible=!current.layout
  if(current.layout){
-  grid.position.y=-(27+gap*2)*layers.children[0].userData.unit*factor-.22
+  grid.position.y=current.assembly?-(2.5*current.dims[2]/Math.max(...current.dims)+gap*.16)*factor-.22:-(27+gap*2)*layers.children[0].userData.unit*factor-.22
   shadow.position.y=grid.position.y+.01
  }
  dirty=true
@@ -402,7 +409,8 @@ function choose(item){
  $('h1').textContent=item.zh
  $('#english').textContent=item.en
  $('#counter').textContent=pad(library().indexOf(item)+1)+' / '+library().length
- if(!item.study)for(const ext of ['scad','stl']){
+ if(item.study)qingFiles(item)
+ else for(const ext of ['scad','stl']){
   const a=$('#'+ext)
   if(a.href)URL.revokeObjectURL(a.href)
   a.href=URL.createObjectURL(new Blob([ext==='scad'?item.code:Uint8Array.from(atob(item.data),s=>s.charCodeAt(0))],{type:ext==='scad'?'text/plain':'model/stl'}))

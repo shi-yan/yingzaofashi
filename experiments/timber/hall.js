@@ -16,62 +16,13 @@ function hallParts(cun,center,options={}){
   height:postHeight*u,eave:projectionUnits*u,options}
 }
 
-function qingBrackets(shop,u,seat,jumps=3){
- const {layer,put,box,outline}=shop
- const cache=new Map()
- // Local horizontal coordinates along the eaves and out from the wall.
- function bracket(x,z,angle,kind){
-  layer(kind)
-  const at=(a,y,b)=>V(a*u,y*u,b*u).applyAxisAngle(V(0,1,0),angle).add(V(x,seat,z))
-  function block(name,a,y,b,w,h,d){
-   const m=box(name,'jade',...at(a,y,b).toArray(),w*u,h*u,d*u,angle)
-   const key='block'+w
-   if(!cache.has(key))cache.set(key,new T.CylinderGeometry(.707,.47,1,4,1,false,Math.PI/4))
-   put(name+'底','deep',at(a,y-h*.53,b),cache.get(key),[w*u,h*.48*u,d*u]).rotation.y=angle
-   return m
-  }
-  function profile(name,c,pts,w,y,b,turn=0){
-   const key=name+turn
-   const pos=at(0,y,b)
-   if(!cache.has(key)){
-    const m=outline(name,c,pts.map(([a,h])=>[a*u,h*u]),w*u,...pos.toArray(),angle+turn)
-    cache.set(key,m.geometry)
-   }else put(name,c,pos,cache.get(key)).rotation.y=angle+turn
-  }
-  function arm(name,y,b,len,h){
-   const l=len/2
-   profile(name,'blue',[[-l,h],[l,h],[l,.56*h],[l-.38,.29*h],[l-1,0],[1-l,0],[.38-l,.29*h],[-l,.56*h]],b?1:1.24,y,b)
-   for(const s of signs)block(b?'三才升':'槽升',s*(l-.65),y+h+.26,b,1.3,.78,b?1.48:1.72)
-   box('彩畫','gold',...at(0,y+.66*h,b+.52).toArray(),(len-1)*u,.12*u,.25*u,angle)
-  }
-  block('大斗',0,1.32,0,4,1.8,3)
-  // Each projection adds one transverse arm course. Profiles are schematic.
-  const delta=(jumps-3)*2.3,reach=3*jumps
-  for(let i=1;i<=jumps;i++){
-   const y=2+(i-1)*2.3,k=i*3
-   profile(['','單翹','頭昂','二昂','三昂'][i],'jade',[[-k-1,2],[k+.85,2],[k+1.65,i===1?.5:-.72],[k+.7,0],[-k,0]],1,y,0,-Math.PI/2)
-   block('十八斗',0,y+2.27,k,1.48,.8,1.8)
-   if(i<jumps)block('十八斗',0,y+2.27,-k,1.48,.8,1.8)
-   if(i<jumps)arm(i===1?'正心瓜拱':'正心萬拱',y,0,i===1?6.2:9.2,2)
-   if(i>1)for(const s of signs)arm('單才瓜拱',y+.44,s*(k-3),6.2,1.4)
-  }
-  for(let i=1;i<jumps;i++)for(const s of signs)
-   arm('單才萬拱',4.74+2.3*i,s*i*3,9.2,1.4)
-  arm('廂拱',9.34+delta,reach,7.2,1.4)
-  const column=kind==='柱頭科'
-  box(column?'桃尖梁':'螞蚱頭','deep',...at(0,9.8+delta,column?-5:0).toArray(),(column?3:1)*u,2*u,(2*reach+(column?16:3.6))*u,angle)
-  box('撐頭木','jade',...at(0,11.6+delta,0).toArray(),u,1.6*u,(2*reach+3.54)*u,angle)
- }
- return bracket
-}
-
 function hall(shop,p,study){
  const {u,pitch,step,bays,xs,half:A,depth,height,eave}=p
  const {box,put,post,outline,sweep,beam,sheet,layer}=shop
  const {zs,runs,options}=p
  const {storeys=1,gallery=1,enclosure=2,infillSets=1,roofForm=0,roofRise=100,cornerUnits=10}=options
  const {brackets=1,veranda=2,eaveTiers=1,bracketJumps=3}=options
- const reach=3*bracketJumps,delta=brackets?(bracketJumps-3)*2.3:0
+ const reach=3*bracketJumps,delta=brackets?(bracketJumps-3)*2.6:0
  const D=depth/2,ground=10*u,base=ground+(storeys-1)*height,top=base+height,seat=top-(13+delta)*u
  const center=Math.floor(bays.length/2)
  const pyramid=roofForm===2,gable=roofForm>=3
@@ -110,7 +61,8 @@ function hall(shop,p,study){
    const count=i===coords.length-1?1:Math.round((coords[i+1]-a)/pitch)
    for(let j=0;j<(infillSets?count:1);j++){
     const {x,z}=at(a+j*pitch,0)
-    bracket(x,z,angle,j?'平身科':edge&&!study?'角科':'柱頭科')
+    if(!j&&edge&&!study&&!gable)continue // One diagonal set at each hip corner.
+    bracket(x,z,angle,j?'平身科':'柱頭科')
    }
   }
  }
@@ -127,7 +79,31 @@ function hall(shop,p,study){
  for(const x of center>1?[0,-sideStair,sideStair]:[0])for(let j=0;j<5;j++)
   box('踏步','light',x,(j+1)*u,Z+(12-2*j)*u,Math.min(x?44:70,bays[x?0:center]*10)*u,(j+1)*2*u,2.6*u)
  const W=veranda===2&&!gable?A-step:A,B=veranda?D-step:D
- if(storeys===2){
+ // Interpretive bases for the tower studies. No interior stair is
+ // assumed inside either the passage or the outer masonry panels.
+ const masonry=storeys===2&&options.substructure
+ if(masonry){
+  layer('lower')
+  const w=A+6*u,d=D+6*u,h=height-3*u
+  if(masonry===1){
+   const r=options.portalWidth*u/2,spring=h*.75-r
+   for(const sign of signs)box('墩台','shade',sign*(w+r)/2,ground+h/2,0,w-r,h,2*d)
+   const arch=samples(32,t=>[-r*Math.cos(Math.PI*t),spring+r*Math.sin(Math.PI*t)])
+   outline('拱券','stone',[...arch,[r,h],[-r,h]],2*d,0,ground,0)
+  }else{
+   for(const s of signs){
+    box('墩台','shade',s*(w-3*u),ground+h/2,0,6*u,h,2*d)
+    const n=bays.length*2,gap=7*u,step=2*A/n
+    for(const [y,t] of [[.2,.4],[.86,.28]])box('墩台','shade',0,ground+y*h,s*(d-3*u),2*A,h*t,6*u)
+    for(let i=0;i<=n;i++){
+     const width=(step-gap)*(i&&i<n?1:.5)
+     box('窗間牆','shade',-A+i*step+(!i?width/2:i===n?-width/2:0),ground+.56*h,s*(d-3*u),width,.32*h,6*u)
+    }
+   }
+  }
+  layer('upperDeck')
+  box('壓頂','stone',0,base-1.5*u,0,2*w+4*u,3*u,2*d+4*u)
+ }else if(storeys===2){
   layer('lower')
   for(const x of xs){
    for(const z of zs){
@@ -173,7 +149,7 @@ function hall(shop,p,study){
   const line=[-W,...xs.filter(x=>Math.abs(x)<W-4*u),W]
   if(Math.abs(z)<D)for(const x of line)post('金柱','red',x,base,z,6.8*u,top+step*.5*roofRise/100-base)
   if(enclosure)wall(s,base,enclosure,z,line)
-  if(storeys===2)wall(s,ground,options.lowerWall||1,z,line)
+  if(storeys===2&&!masonry)wall(s,ground,options.lowerWall||1,z,line)
  }
  function wall(s,floor,mode,z,line){
   layer('screens')
@@ -186,7 +162,7 @@ function hall(shop,p,study){
  }
  // The end field stops at the gable plane on a hip-and-gable roof.
  const hipEnd=roofForm===1?step:D,ridge=gable?A+(roofForm===4?eave:0):A-hipEnd
- const slopes=[.5,.7,.8,.9].slice(0,runs)
+ const slopes=[.5,.7,.8,.9,1].slice(0,runs)
  function rise(t){
   return step*roofRise/100*slopes.reduce((v,s,i)=>v+s*Math.min(1,Math.max(0,t/step-i)),0)
  }
@@ -208,7 +184,7 @@ function hall(shop,p,study){
   }
   if(!i)continue
   for(const a of stations){
-   if(i<runs)box(['','三架梁','五架梁','七架梁'][runs-i],'red',a,y-5*u,0,7*u,7*u,2*z+5*u)
+   if(i<runs)box(['','三架梁','五架梁','七架梁','九架梁'][runs-i],'red',a,y-5*u,0,7*u,7*u,2*z+5*u)
    if(i>=2)for(const s of i===runs?[1]:signs){
     const low=H((i-1)*step)-2*u
     post('瓜柱','wood',a,low,s*z,4.5*u,y-low-2*u,'cube')

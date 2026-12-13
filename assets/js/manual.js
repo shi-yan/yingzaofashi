@@ -121,7 +121,7 @@ async function buildManual(settings,report){
  function start(section,title){
   page++
   c.fillStyle='white';c.fillRect(0,0,width,height)
-  text('營 造 法 式    /    YINGZAO FASHI',margin,72,21,true)
+  text(settings.model==='qing'?'工 程 做 法    /    QING':'營 造 法 式    /    YINGZAO FASHI',margin,72,21,true)
   text(section,715,72,21,true)
   line(margin,94,right,94,3)
   text(title,margin,162,43,true)
@@ -137,7 +137,7 @@ async function buildManual(settings,report){
   for(const [x,y,w,h,url] of links)pdf.link(x*scale,y*scale,w*scale,h*scale,{url})
   links.length=0
  }
- const model=pavilion(settings,false,true)
+ const model=buildDesign(settings,false,true)
  const steps=assemblySteps(model.levels),bill=labelBill(billOfMaterials(model.levels))
  const byId=new Map(bill.map(row=>[row.id,row]))
  const scope=new T.Box3(),scene=new T.Scene()
@@ -207,7 +207,71 @@ async function buildManual(settings,report){
    }
   }
  }
+ async function qingManual(){
+  const dimensionsText=v=>v.size.map(n=>+n.toFixed(5)).join(' × ')
+  pdf.setProperties({title:'Qing architecture | '+designName(settings)})
+  start('01    /    清式建築     QING ARCHITECTURE',designName(settings))
+  picture(null,210,800)
+  text(bill.length+' 類 families    /    '+count+' 規格 sizes    /    '+steps.length+' 步 steps',margin,1088,25,true)
+  let y=paragraph('《工程做法》模型研究。尺寸為模型外廓，非下料尺寸。榫卯、支承、裝飾及步驟含推定。',1160)
+  y=paragraph('An interpretive study of Gongcheng Zuofa. Local X × Y × Z in chi, with Y up. The display scale is 30 cm per chi. Counts include surface panels and decorative pieces. Not a cutting list or a verified construction sequence.',y+18)
+  paragraph('Documented = a recorded measure. Derived = calculated from a rule. Reconstructed = interpreted geometry. Illustrative = a visual proxy. Evidence applies only to the relationship stated.',y+26)
+  await finish()
+  start('01    /    參數     PARAMETERS','本案設定   /   Design settings')
+  y=240
+  const params=visibleQingFields(settings)
+  for(const [key,[label,minValue,min,max,step,unit,opts]] of params){
+   const value=settings[key]
+   text(label,margin,y,22)
+   text(opts?opts[(value-min)/step].replace('|',' · '):value+' '+(unit??'尺 chi'),725,y,22,true)
+   line(margin,y+15,right,y+15);y+=45
+  }
+  await finish()
+  const list=bill.flatMap(row=>[...row.variants.values()].map(v=>({row,v})))
+  for(let i=0;i<list.length;i+=33){
+   await report('用料 · Inventory',5+Math.floor(22*i/list.length))
+   start('02    /    用料清單     INVENTORY','構件尺寸   /   Local bounds in chi')
+   y=226
+   for(const [x,label] of [[margin,'ID'],[205,'構件 · Part'],[630,'X × Y × Z'],[1070,'數量']])text(label,x,y,21,true)
+   for(const {row,v} of list.slice(i,i+33)){
+    y+=41;line(margin,y-29,right,y-29)
+    text(v.code,margin,y,20,true,122)
+    text(row.title,205,y,20,false,406)
+    text(dimensionsText(v),630,y,20,false,418)
+    text('× '+v.count,1070,y,21)
+   }
+   await finish()
+  }
+  for(let i=0;i<bill.length;i+=5){
+   await report('構件 · Parts',28+Math.floor(32*i/bill.length))
+   start('03    /    構件圖錄     PARTS','代表構件   /   Representative sizes')
+   y=210
+   for(const row of bill.slice(i,i+5)){
+    const v=row.variants.values().next().value
+    const e=qingEvidence(settings,row.id,v.mesh.parent.userData.collection)
+    c.drawImage(partPlate(v),margin,y,346,222)
+    text(v.code+'    '+row.title,446,y+42,24,true)
+    text(dimensionsText(v)+' 尺',446,y+82,21)
+    link(e.level+'   /   工程做法 · '+e.name,e.url,446,y+121,690)
+    paragraph(e.rule,y+161,19,690,446)
+    y+=280;line(margin,y-10,right,y-10)
+   }
+   await finish()
+  }
+  for(const [i,step] of steps.entries()){
+   await report('搭建 · Assembly',60+Math.floor(38*i/steps.length))
+   start('04    /    搭建步驟     ASSEMBLY',(i+1)+'    /    '+step.title)
+   setStepVisibility(model,steps,step,i)
+   picture(step,208,887)
+   y=paragraph('深色線為本步構件 · Dark lines identify this stage.',1144,22)
+   y=paragraph(step.parts.map(p=>byId.get(p.id).code+' '+p.id+' × '+p.samples.length).join('     /     '),y+24,21)
+   await finish()
+  }
+  await report('完成 · Ready',100)
+  return pdf.output('blob')
+ }
  try{
+  if(settings.model==='qing')return await qingManual()
   await report('封面 · Cover',2)
   start('01    /    使用說明     INTRODUCTION','樓閣搭建手冊   /   Pavilion assembly manual')
   picture(null,190,790)

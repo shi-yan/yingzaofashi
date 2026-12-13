@@ -3,18 +3,21 @@ import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import assert from 'node:assert/strict'
 const read=file=>readFileSync(new URL(file,import.meta.url),'utf8')
-const {buildStudy,studySettings}=runInNewContext([
+const {buildStudy,studySettings,qingPresets,memberNames,qingBrackets,workshop,qingBlocks,qingBlockGeometry,qingTriangles,qingSTL,V,minorSection,qingEvidence}=runInNewContext([
  read('../../assets/js/vendor/three.min.js'),'const T=THREE',
- read('../../assets/js/study-atlas.js'),read('parts.js'),read('hall.js'),read('qing.js'),
- read('../../assets/js/traditions.js'),'({buildStudy,studySettings})'
+ read('../../assets/js/study-atlas.js'),read('parts.js'),read('qing-joinery.js'),read('qing-frames.js'),read('hall.js'),read('qing.js'),
+ read('../../assets/js/qing-evidence.js'),read('../../assets/js/qing-export.js'),read('../../assets/js/traditions.js'),'({buildStudy,studySettings,qingPresets,memberNames,qingBrackets,workshop,qingBlocks,qingBlockGeometry,qingTriangles,qingSTL,V,minorSection,qingEvidence})'
 ].join('\n'),{URLSearchParams})
 
+let total=0
 function build(model,params){
+ total++
  const design=studySettings(model,new URLSearchParams(params))
  const data=buildStudy(design)
  const counts={}
  for(const m of data.inventory){
   assert.ok(m.quaternion.toArray().every(Number.isFinite),m.name)
+  assert.ok(memberNames[m.name],m.name)
   counts[m.name]=(counts[m.name]||0)+1
  }
  return {counts,design,data}
@@ -54,7 +57,7 @@ for(const planShape of [0,1,2,3]){
  assert.equal(counts.檐柱,sides)
  assert.equal(counts.腰檐,2*sides)
  assert.ok(counts.大斗)
- assert.equal(!!counts.三昂,planShape===3)
+ assert.equal(!!counts.重翹,planShape===3)
 }
 for(const roofForm of [2,3,4]){
  const {counts,data}=build('qing',{roofForm,frontBays:3,veranda:1,enclosure:3,brackets:0})
@@ -64,4 +67,57 @@ for(const roofForm of [2,3,4]){
  assert.equal(data.w===data.d,roofForm===2)
  assert.ok(counts.檻牆&&!counts.大斗)
 }
-console.log('31 Qing configurations passed')
+
+for(const id of Object.keys(qingBlocks)){
+ const geo=qingBlockGeometry(id)
+ const mesh=qingTriangles({geo,scale:V(1,1,1)})
+ assert.ok(mesh.closed,id)
+ assert.equal(qingSTL(mesh).byteLength,84+50*mesh.faces.length)
+ const [w,d,h]=qingBlocks[id]
+ for(const [i,n] of [w,d,h].entries()){
+  const coords=mesh.points.map(p=>p[i])
+  assert.ok(Math.abs(Math.max(...coords)-Math.min(...coords)-n*300)<.001,id)
+ }
+}
+for(let cun=1;cun<=6;cun+=.5)for(const kind of ['柱頭科','平身科','角科'])for(let jumps=1;jumps<=4;jumps++){
+ const shop=workshop(),u=cun/10
+ qingBrackets(shop,u,0,jumps)(0,0,0,kind)
+ const [first,arm]=shop.inventory
+ assert.equal(first.name,'大斗')
+ assert.equal(first.userData.dimensions[0],qingBlocks[kind][0]*u)
+ assert.equal(arm.position.y,1.2*u)
+ assert.ok(shop.inventory.every(m=>Number.isInteger(m.userData.course)))
+ assert.equal(shop.inventory.at(-1).userData.course,jumps+2)
+}
+for(const [id,[,params]] of Object.entries(qingPresets)){
+ const {counts,data,design}=build('qing',params)
+ for(const group of Object.values(data.groups))for(const key of new Set(group.children.map(m=>m.name))){
+  const e=qingEvidence(design,key,group.name)
+  assert.ok(e.url.startsWith('https://')&&!/undefined|NaN/.test(e.rule),id+' '+key)
+ }
+ if(id==='imperial')assert.equal(data.groups.角科.children.filter(m=>m.name==='大斗').length,4)
+ if(id==='gateTower')assert.ok(counts.拱券&&!counts.下檐柱&&!counts.樓梯)
+ if(id==='lookout')assert.ok(counts.窗間牆&&!counts.拱券)
+ if(id==='gate')assert.equal(counts.門扇,2)
+ if(id==='wing')assert.ok(counts.廊柱&&counts.廊梁)
+ if(id==='storehouse')assert.ok(counts.九架梁)
+ if(id==='eight'){
+  assert.equal(counts.金桁,6)
+  assert.ok(counts.六架梁&&counts.四架梁&&counts.月梁&&!counts.正脊)
+  const {section,h,d}=minorSection(design)
+  assert.equal(+h.toFixed(2),9.6)
+  assert.equal(+d.toFixed(2),.84)
+  assert.equal(section[0][0],-14.5)
+ }
+}
+for(const circlePosts of [4,6,8]){
+ const {counts}=build('qing',{...qingPresets.round[1],circlePosts,eaveTiers:2})
+ assert.equal(counts.檐柱,circlePosts)
+ assert.equal(counts.檐廊短柱,circlePosts)
+ assert.equal(counts.扒梁,4)
+}
+for(const n of [4,5,6,7,8]){
+ const {counts}=build('qing',{frameRule:n===8?3:1,minorPurlins:n,minorRun:2.5,bodyDepth:18,slopeScale:80,bayWidth:14,frontBays:3})
+ assert.equal(counts.檐桁+counts.金桁+(counts.脊桁||0),n)
+}
+console.log(total,'Qing buildings, 132 bracket assemblies and six block meshes passed')

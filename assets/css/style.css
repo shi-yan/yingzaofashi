@@ -196,3 +196,5 @@ header strong{display:none}
 .model-picker{margin:14px 16px 4px}
 #audit[hidden],#materialGrade[hidden]{display:none}
 #studySize{padding:6px;border:1px solid var(--line);border-radius:5px;max-width:72%;font-size:13px}
+#qingBench:not([hidden]){display:flex;margin:8px 14px;gap:4px}
+#qingBench select{flex:1;min-width:0;font-size:12px;padding:6px 1px;border:1px solid var(--line);border-radius:5px;background:#fffefa}

@@ -11,7 +11,7 @@ export const japaneseModels=['shoin','wayo','minka']
 for(const model of ['qing','nagare','hall',...japaneseModels]){
  const scripts=[...['vendor/three.min','vendor/OrbitControls','vendor/STLLoader','vendor/GLTFExporter','building-data','timber-texture','pavilion'].map(assets),
   'const $=s=>document.querySelector(s),cfg={viewMode:"ortho"}',lights,
-  read('parts.js'),read((japaneseModels.includes(model)?'japan':model)+'.js'),'const model="'+model+'", japStudy='+japaneseModels.includes(model),read('view.js')]
+  read('parts.js'),read('qing-joinery.js'),read((japaneseModels.includes(model)?'japan':model)+'.js'),'const model="'+model+'", japStudy='+japaneseModels.includes(model),read('view.js')]
  writeFileSync('out/'+model+'.html',`<!doctype html><meta charset="utf-8"><title>${model} · Timber study</title>
 <style>body{margin:0;background:radial-gradient(ellipse at center,#fffdf6,#e8e3da);overflow:hidden}canvas{display:block}</style>
 <div id="canvas"></div><input hidden id="projection">

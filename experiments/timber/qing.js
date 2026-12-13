@@ -2,17 +2,17 @@ function qing(shop,p,lift,options={}){
  const {span:L,d,h,eave,rafter:r,tie,board,purlin,inner,corner,king}=p
  const {layer,box,beam,post,sweep,sheet,put}=shop
  const {planShape=0,eaveTiers=1,brackets=0,bracketJumps=3,infillSets=1,enclosure=0}=options
- const sides=[4,6,8,6][planShape],round=planShape===3,turn=2*Math.PI/sides
+ const sides=[4,6,8,options.circlePosts||6][planShape],round=planShape===3,turn=2*Math.PI/sides
  const a=L/2,R=a+eave,b=.94,top=b+h
  const factor=round?Math.sin(turn/2):Math.tan(turn/2)
  const half=a*factor,offset=round?a*Math.cos(turn/2):a
  const u=Math.min(d/7,half/20)
  const bracket=brackets?qingBrackets(shop,u,top+board[1],bracketJumps):null
- const spring=top+board[1]+(brackets?(13.5+(bracketJumps-3)*2.3)*u:0)
+ const spring=top+board[1]+(brackets?(13.5+(bracketJumps-3)*2.6)*u:0)
  const seat=qingEaves(shop,a,a,spring,eave,eaveTiers,sides,round,'jade')+d/2
  layer('stone')
  for(const [y,w,t,c] of [[.14,1.7,.28,'shade'],[.46,1.62,.36,'stone'],[.7,1.68,.12,'light']]){
-  if(sides===4)box('台明',c,0,y,0,L*w,t,L*w)
+  if(sides===4&&!round)box('台明',c,0,y,0,L*w,t,L*w)
   else{
    const count=round?64:sides,rad=a*w/Math.cos(Math.PI/count)
    put('台明',c,V(0,y,0),new T.CylinderGeometry(rad,rad,t,count,1,false,Math.PI/count))
@@ -42,8 +42,10 @@ function qing(shop,p,lift,options={}){
    const opening=spring-top-board[1]-5*u
    bar('墊拱板','ox',top+board[1]+opening/2,2*half,opening,u)
    bar('正心枋','red',spring-2.5*u,2*half,5*u,2*u)
-   bar('挑檐枋','red',spring-1.5*u,2*half,2*u,2*u,offset+3*bracketJumps*u)
-   bracket(x,z,angle+turn/2,'角科')
+   const reach=3*bracketJumps*u,radius=offset+reach,run=radius*Math.tan(turn/2)
+   bar('挑檐枋','red',spring-1.5*u,2*run,2*u,2*u,radius)
+   beam('挑檐桁','red',P(-run,spring+1.1*u,radius),P(run,spring+1.1*u,radius),3.2*u,3.2*u,true)
+   bracket(x,z,angle+turn/2,'角科',turn/2)
    if(infillSets){
     const n=Math.round(2*half/(11*u))
     for(let j=1;j<n;j++){
@@ -57,6 +59,13 @@ function qing(shop,p,lift,options={}){
   layer('frame')
   if(round){
    for(const rad of [a,a/2])sweep('圓桁','red',samples(16,t=>field(rad*(2*t-1),seat+(a-rad)/2,rad)),d/2)
+   if(!i)for(const axis of [0,Math.PI/2]){
+    const P=(x,y,z)=>V(x,y,z).applyAxisAngle(V(0,1,0),axis)
+    const len=L*.85+.3*d
+    beam('扒梁','ox',P(-len/2,seat,a/2),P(len/2,seat,a/2),d+.2,1.2*(d+.2))
+    beam('扒梁','ox',P(-len/2,seat,-a/2),P(len/2,seat,-a/2),d+.2,1.2*(d+.2))
+    for(const sign of signs)beam('井口扒梁','red',P(-a/2-d,seat+L/8,sign*a/2),P(a/2+d,seat+L/8,sign*a/2),d+.2,1.2*(d+.2))
+   }
    if(!i)beam('太平梁','ox',P(0,seat+L/8, -a/2),P(0,seat+L/8,a/2),d,d)
   }else for(const [radius,y,len] of [[a,seat,purlin],[a/2,seat+L/8,inner]]){
    const m=beam(radius===a?'檐桁':'金桁','red',P(-len*factor/2,y,radius),P(len*factor/2,y,radius),d,d,true)
@@ -70,8 +79,8 @@ function qing(shop,p,lift,options={}){
    g.computeBoundingBox()
   }
   const other=field(0,seat,a),support=other.clone().applyAxisAngle(V(0,1,0),turn)
-  beam('抹角梁','ox',support,other,d+.2,(d+.2)*1.2)
-  if(sides!==4)beam('承梁','ox',support.clone().lerp(other,.5),field(a/2,seat,a/2),d,d)
+  if(!round)beam('抹角梁','ox',support,other,d+.2,(d+.2)*1.2)
+  if(!round&&sides!==4)beam('承梁','ox',support.clone().lerp(other,.5),field(a/2,seat,a/2),d,d)
   bar('金枋','jade',seat+L/8-d*.77,half,d-.2,d-.4,offset/2)
   // The diagonal tie carries a short bearing under each inner purlin crossing.
   const bearing=seat+L/8-d/2,foot=seat+(d+.2)*.6

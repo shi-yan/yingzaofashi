@@ -85,6 +85,16 @@ function qingEaves(shop,w,d,y,over,tiers=1,sides=4,round=false,tiles='glaze'){
     return V(t*(sides===4?half+out:r*Math.tan(turn/2)),base+rise,r).applyAxisAngle(V(0,1,0),angle)
    }
    const edge=(t,f)=>at(t,h*(.48*(1-f)**1.5+(round?0:.16*t**4*f*f)),extent*f)
+   // Each additional eave has its own supporting frame inside the drum.
+   layer('frame')
+   const foot=at(1,0,0)
+   shop.post('檐廊短柱','red',...foot.toArray(),h*.16,h)
+   for(const v of [.4,.94]){
+    if(round)sweep('腰檐桁','ox',samples(16,a=>at(2*a-1,h*v,0)),h*.065)
+    else beam('腰檐桁','ox',at(-1,h*v,0),at(1,h*v,0),h*.13,h*.13,true)
+   }
+   if(!round)beam('腰檐角梁','red',at(1,.4*h,0),at(1,.08*h,extent),h*.11,h*.15)
+   layer('roof')
    sheet('腰檐',tiles,(a,f)=>edge(2*a-1,f),48,10)
    sheet('檐廊','red',(a,f)=>at(2*a-1,h*f,0),16,1)
    for(const v of [.48,.86,1])sweep('檐廊','deep',samples(12,a=>at(2*a-1,h*v,0)),h*.055)
@@ -119,6 +129,10 @@ function qingPanel(shop,point,angle,width,height,mode,door){
  const n=door?6:4,k=width/n
  for(let j=0;j<n;j++){
   const x=k*(j+.5)-width/2
+  for(const s of [-1,1]){
+   rect('邊梃','ox',x+s*k*.46,(sill+height)/2,0,k*.08,height-sill,1.65*unit)
+   rect('抹頭','red',x,height*(.58+s*.22),.71*unit,k*.9,1.4*unit,.5*unit)
+  }
   rect('隔扇','ox',x,(sill+height)/2,0,k*.98,height-sill,1.1*unit)
   if(!brick)rect('裙板','red',x,height*.17,.62*unit,k*.88,height*.26,.4*unit)
   rect('窗紙','cream',x,height*.58,.66*unit,k*.84,height*.42,.3*unit)

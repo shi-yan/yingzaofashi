@@ -356,7 +356,7 @@ function rebuild(keepPrevious=false){
  topY=bounds.max.y
  span=Math.max(bounds.max.x-bounds.min.x,bounds.max.z-bounds.min.z)
  bottomY=study?Math.max(bounds.min.y,building.cut.top-2.4):0
- center=study?bounds.getCenter(V()):V()
+ center=study||(cfg.model==='qing'&&cfg.returnWing)?bounds.getCenter(V()):V()
  if(study)span=Math.hypot(bounds.max.x-bounds.min.x,bounds.max.z-bounds.min.z)
  if(!building.parts){
  const upper=building.frames.at(-1)
@@ -807,7 +807,6 @@ $('#save').onclick=()=>{
  <small>GLB 保留可見圖層與拆解位置 · GLB uses visible layers at their current separation. 1 尺 ≈ 0.30 m.</small>
  <div id="result" role="status"></div>`)
  prepareSave()
- $('#pdfExport').hidden=!!building.parts
  $('#pdfExport').onclick=exportManual
  $('#config').onclick=()=>download(new Blob([JSON.stringify(cfg,null,2)],{type:'application/json'}),'pavilion.json')
  $('#glb').onclick=async()=>{
