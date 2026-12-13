@@ -259,11 +259,18 @@ function hall(shop,p,study){
    return V(x,y+3.5*u+dy+lift(x,end?D:A),(end?A-D:0)+Z-t).applyAxisAngle(V(0,1,0),angle)
   }
   layer('rafters')
+  const inset=-1.27*u // reconstructed clearance below the tile bed
   const n=Math.floor(span/(3*u))
   for(let j=1-n;j<n;j++){
    const x=j*span/n,len=length(x)
-   sweep('椽','deep',samples(9,t=>point(x,len*t,-u)),.7*u)
-   beam('椽頭','rafterEnd',point(x,0,-u),point(x,.5*u,-u),1.45*u)
+   // Match the actual pitch changes instead of smoothing across the
+   // eave break. The former spline crossed the tiles at the first run.
+   const path=new T.Curve()
+   path.getPoint=(t,target=V())=>target.copy(point(x,len*t,inset))
+   path.getPointAt=path.getPoint
+   path.getTangentAt=path.getTangent
+   put('椽','deep',V(),new T.TubeGeometry(path,48,.7*u,10,false))
+   beam('椽頭','rafterEnd',point(x,0,inset),point(x,.5*u,inset),1.45*u)
   }
   // Vol. 1 閘檔板. Fit between raised corner rafters. The clear
   // widths follow the generated spacing, without the groove allowance.
@@ -271,7 +278,7 @@ function hall(shop,p,study){
    const x=s*(j+.5)*span/n
    if(Math.abs(x)<span-eave)continue
    const t=Math.min(eave*.5,length(x)*.6)
-   const a=point(x-s*span/(2*n),t,-u),b=point(x+s*span/(2*n),t,-u)
+   const a=point(x-s*span/(2*n),t,inset),b=point(x+s*span/(2*n),t,inset)
    const trim=.7*u/a.distanceTo(b)
    beam('閘檔板','red',a.clone().lerp(b,trim),b.clone().lerp(a,trim),.28*u,1.4*u)
   }

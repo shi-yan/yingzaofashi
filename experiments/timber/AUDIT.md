@@ -16,6 +16,16 @@ Regenerate from the project root with `node assets/scripts/audit-traditions.mjs 
 | Pass | [Song IV](https://zh.wikisource.org/zh-hant/營造法式/第四卷) grade 6, Studio and Atlas width × thickness in cun | Expected 6 × 4 × 6 × 4, measured 6 × 4 × 6 × 4 |
 | Pass | [Song IV](https://zh.wikisource.org/zh-hant/營造法式/第四卷) grade 7, Studio and Atlas width × thickness in cun | Expected 5.25 × 3.5 × 5.25 × 3.5, measured 5.25 × 3.5 × 5.25 × 3.5 |
 | Pass | [Song IV](https://zh.wikisource.org/zh-hant/營造法式/第四卷) grade 8, Studio and Atlas width × thickness in cun | Expected 4.5 × 3 × 4.5 × 3, measured 4.5 × 3 × 4.5 × 3 |
+| Pass | [Song XIV](https://zh.wikisource.org/zh-hant/營造法式/第十四卷) grade 1 beam and arm borders and clear bands in chi | Expected 0.12 × 0.08 × 0.06 × 0.04, measured 0.12 × 0.08 × 0.06 × 0.04 |
+| Pass | [Song XIV](https://zh.wikisource.org/zh-hant/營造法式/第十四卷) grade 2 beam and arm borders and clear bands in chi | Expected 0.11000000000000001 × 0.07333333333333333 × 0.05500000000000001 × 0.03666666666666667, measured 0.11 × 0.07333 × 0.055 × 0.03667 |
+| Pass | [Song XIV](https://zh.wikisource.org/zh-hant/營造法式/第十四卷) grade 3 beam and arm borders and clear bands in chi | Expected 0.1 × 0.06666666666666667 × 0.05 × 0.03333333333333333, measured 0.1 × 0.06667 × 0.05 × 0.03333 |
+| Pass | [Song XIV](https://zh.wikisource.org/zh-hant/營造法式/第十四卷) grade 4 beam and arm borders and clear bands in chi | Expected 0.096 × 0.064 × 0.048 × 0.032, measured 0.096 × 0.064 × 0.048 × 0.032 |
+| Pass | [Song XIV](https://zh.wikisource.org/zh-hant/營造法式/第十四卷) grade 5 beam and arm borders and clear bands in chi | Expected 0.088 × 0.058666666666666666 × 0.044 × 0.029333333333333333, measured 0.088 × 0.05867 × 0.044 × 0.02933 |
+| Pass | [Song XIV](https://zh.wikisource.org/zh-hant/營造法式/第十四卷) grade 6 beam and arm borders and clear bands in chi | Expected 0.08 × 0.05333333333333334 × 0.04 × 0.02666666666666667, measured 0.08 × 0.05333 × 0.04 × 0.02667 |
+| Pass | [Song XIV](https://zh.wikisource.org/zh-hant/營造法式/第十四卷) grade 7 beam and arm borders and clear bands in chi | Expected 0.06999999999999999 × 0.04666666666666666 × 0.034999999999999996 × 0.02333333333333333, measured 0.07 × 0.04667 × 0.035 × 0.02333 |
+| Pass | [Song XIV](https://zh.wikisource.org/zh-hant/營造法式/第十四卷) grade 8 beam and arm borders and clear bands in chi | Expected 0.06 × 0.04 × 0.03 × 0.02, measured 0.06 × 0.04 × 0.03 × 0.02 |
+| Pass | [Qing 59](https://www.shidianguji.com/zh/book/JZ001/chapter/1l6pcecnq6jvs) 單昂 貼金油 in qian per set at 1, 2½, 5 and 6 cun | Expected 1.08 × 6.78 × 27.2 × 39.06, measured 1.08 × 6.78 × 27.2 × 39.06 |
+| Pass | Qing gilding schedule exclusions | No extrapolation to other assemblies, ink finishes or intermediate sizes |
 | Pass | Song Atlas paired passage keys | 214 entries, missing none |
 | Pass | [Qing 1](https://www.shidianguji.com/book/JZ001/chapter/1l6pcc0ho8sv7) inner column height and ceiling board height × thickness in chi | Expected 21.37 × 0.75 × 0.25, measured 21.37 × 0.75 × 0.25 |
 | Pass | [Qing 28](https://www.shidianguji.com/book/JZ001/chapter/1l6pcd335gumn) 平身科 block length × depth × height in doukou | Expected 3 × 3 × 2, measured 3 × 3 × 2 |
@@ -24,13 +34,62 @@ Regenerate from the project root with `node assets/scripts/audit-traditions.mjs 
 | Pass | [Qing 8](https://www.shidianguji.com/book/7483498839458971659/chapter/1kvwjd6a4rodl) eave post height × diameter in chi | Expected 9.6 × 0.84, measured 9.6 × 0.84 |
 | Pass | [Qing 23](https://www.shidianguji.com/zh/book/JZ001/chapter/1l6pccxcnf5e7) long and short beam lengths in chi | Expected 8.71 × 5, measured 8.71 × 5 |
 
-15 checks, 0 failures. Grade 7 follows the stated section dimensions. The Atlas notes a conflicting gloss.
+25 checks, 0 failures. Grade 7 follows the stated section dimensions. The Atlas notes a conflicting gloss.
 
 ## Known gaps outside those checks
 
-- [Song XIV](https://zh.wikisource.org/zh-hant/營造法式/第十四卷) gives borders and motifs for 五彩遍裝. These are missing from the painted finish.
-- [Qing 59](https://www.shidianguji.com/zh/book/JZ001/chapter/1l6pcecnq6jvs) describes decoration by bracket module. [Court manual VII](https://www.shidianguji.com/zh/book/JZ002/chapter/1l6pcau43a2w8) lists paint and gold work. The shared palette, including red #a63820 and jade #37766c, is illustrative.
+- [Song XIV](https://zh.wikisource.org/zh-hant/營造法式/第十四卷) supplies border ratios and colour combinations. The flowers, layout on cut faces and display swatches are interpretations.
+- [Qing 59](https://www.shidianguji.com/zh/book/JZ001/chapter/1l6pcecnq6jvs) supplies single-ang bracket quantities. [Court manual VII](https://www.shidianguji.com/zh/book/JZ002/chapter/1l6pcau43a2w8) also lists painted beam work. The scrolling designs, placement on other frames and RGB values remain illustrative.
 - [Qing 3](https://www.shidianguji.com/book/SDZJ0559/chapter/1kf9m79y8uq6i) describes raised corner rafters. The attached gallery cut follows modeled roof coverage. Historical bearing and water drainage remain unresolved.
+
+## Chapter review map
+
+This is a manually maintained index of review priorities by volume. Only the examples above are tested against pinned numbers. D = selected documented rule, R = reconstruction, I = illustrative, ? = unreviewed, — = outside this check. These labels do not certify a whole chapter.
+
+### [Song contents](https://zh.wikisource.org/zh-hant/營造法式)
+
+| Volumes | Scope | Parts | Dimensions | Assembly | Appearance | Next review |
+|---|---|---|---|---|---|---|
+| 1–2 | Terminology | ? | — | — | — | Resolve aliases against the Atlas |
+| 3 | Groundwork and stone | I | ? | ? | ? | Check base profiles |
+| 4–5 | Structural timber | D | D | R | I | Test joints beyond grade sections |
+| 6–11 | Joinery and fittings | R | R | R | I | Trace doors, lattice and rails to plates |
+| 12 | Carving | ? | ? | ? | ? | Inventory carved ornament |
+| 13 | Tiling and plaster | I | R | R | I | Check courses and wall build-up |
+| 14 | Polychromy | D | D | — | R | Check additional schemes and member placement |
+| 15 | Brickwork | ? | ? | ? | ? | Review bonds and gauges |
+| 16–25 | Labour | — | — | — | — | Labour accounting outside Studio |
+| 26–28 | Materials and nails | ? | ? | ? | ? | Compare material quantities separately |
+| 29 | General and stone plates | ? | ? | ? | ? | Locate measured matches |
+| 30–31 | Timber plates | ? | ? | ? | ? | Compare exploded assemblies plate by plate |
+| 32 | Fittings plates | ? | ? | ? | ? | Check opening patterns |
+| 33–34 | Paint plates | ? | ? | ? | I | Trace individual motifs to plates |
+
+### [Qing contents](https://www.shidianguji.com/book/JZ001/chapter/1l6pcbymea5gj)
+
+| Volumes | Scope | Parts | Dimensions | Assembly | Appearance | Next review |
+|---|---|---|---|---|---|---|
+| 1 | Hall | D | D | R | I | Check all supports and enclosure heights |
+| 2–3 | Gables and corners | R | R | R | I | Review corner bearings and valleys |
+| 4–6 | Upper floors and returns | ? | ? | ? | ? | Compare floor framing and turns |
+| 7 | Nine purlins | ? | ? | ? | ? | Separate from volume 1 |
+| 8 | Eight purlins | D | D | R | I | Check remaining beam sizes |
+| 9–13 | Other frames and passages | ? | ? | ? | ? | Establish reference grids |
+| 14–18 | Storeyed buildings | ? | ? | ? | ? | Verify each floor transition |
+| 19–20 | Storehouses | ? | ? | ? | ? | Identify missing members |
+| 21 | Gate | D | R | R | I | Check door joinery |
+| 22–23 | Square and round pavilions | D | D | R | I | Test roof seating and apex framing |
+| 24–27 | Minor works | D | R | R | I | Verify each purlin arrangement |
+| 28–29 | Bracket assemblies | D | D | R | I | Expand checks beyond base blocks |
+| 30–40 | Bracket size tables | ? | ? | ? | ? | Cross-check all eleven modules |
+| 41 | Fittings | ? | ? | ? | ? | Check screens against measured bays |
+| 42–47 | Stone, tile, arches and earth | ? | ? | ? | ? | Verify masonry and tile courses |
+| 48–55 | Material allowances | — | — | — | — | Compare quantities separately |
+| 56–58 | Oils and painting | ? | ? | ? | ? | Review surface preparation and beam schedules |
+| 59 | Bracket painting | D | — | — | R | Extend single-ang schedule to other sets |
+| 60 | Papering | ? | ? | ? | ? | Inventory finishes |
+| 61–74 | Labour | — | — | — | — | Labour accounting outside Studio |
+
 
 ## Qing evidence by preset
 

@@ -224,7 +224,8 @@ function pavilion(cfg,study=false,instructions=false){
   root.add(group)
  }
  function place(type,paint,p,x,y,z,rotation=0,part=''){
-  const key=group.id+'-'+type+'-'+paint+'-'+part+'-'+stage
+  const painted=part==='beam'||part==='lan'||type==='cube'&&paint==='deep'||type==='hua'
+  const key=group.id+'-'+type+'-'+paint+'-'+part+'-'+stage+(painted?'|'+[x,y,z].map(n=>n.toFixed(5)).join(','):'')
   if(!batches.has(key))batches.set(key,{group,type,paint,part,stage,matrices:[]})
   pos.position.copy(p)
   pos.scale.set(x,y,z)

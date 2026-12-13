@@ -430,6 +430,15 @@ dialog h2{white-space:pre-line}
 #footprint button:nth-child(n+4),#roofForm button:nth-child(n+4){grid-column:span 3}
 #frontBays button{align-items:center}
 #parameters .options button span{font-size:11px}
+
+#paintPanel{margin-top:12px;font-size:13px}
+#paintRule{display:block;width:100%;padding:7px 6px;margin:6px 0;background:#fffefa;border:1px solid var(--line);border-radius:6px;color:var(--ink)}
+#paintDetail,#evidenceLegend small{display:block;font-size:12px;line-height:1.5;color:#675c50}
+#paintDetail a{color:var(--red)}
+#evidenceLegend{font-size:12px;line-height:1.8;padding:9px 0}
+#evidenceLegend span{display:block}
+#evidenceLegend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px}
+#paintPanel[hidden],#evidenceLegend[hidden]{display:none}
 </style>
 <header>
 <div class="seal">營造<br>法式</div><strong>營造法式</strong><span class="brand">樓閣工坊 · Pavilion Studio</span>
@@ -463,6 +472,11 @@ dialog h2{white-space:pre-line}
 <button data-choice="plain">素面 <span>Plain</span></button>
 <button data-choice="technical">製圖 <span>Technical drawing</span></button>
 </div>
+<div id="paintPanel">
+<label for="paintRule">彩畫 · Paint scheme</label>
+<select id="paintRule"></select>
+<small id="paintDetail"></small>
+</div>
 <div id="tones" hidden>
 <h3>木色 <span>Timber tone</span></h3>
 <div class="options" id="tone">
@@ -471,6 +485,8 @@ dialog h2{white-space:pre-line}
 </div>
 </div>
 </fieldset>
+<label class="landscape"><input id="evidenceView" type="checkbox"> 依據 · Evidence overlay</label>
+<div id="evidenceLegend" hidden></div>
 <div id="parameters"></div>
 <button id="bill" type="button" aria-controls="inventory" aria-expanded="false"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M15 4v16"/></svg>用料清單 · Bill of materials <span>→</span></button>
 <button id="sequence" type="button" aria-controls="manual" aria-expanded="false" data-icon="layers">搭建步驟 · Building sequence <span>→</span></button>
@@ -4639,7 +4655,8 @@ function pavilion(cfg,study=false,instructions=false){
   root.add(group)
  }
  function place(type,paint,p,x,y,z,rotation=0,part=''){
-  const key=group.id+'-'+type+'-'+paint+'-'+part+'-'+stage
+  const painted=part==='beam'||part==='lan'||type==='cube'&&paint==='deep'||type==='hua'
+  const key=group.id+'-'+type+'-'+paint+'-'+part+'-'+stage+(painted?'|'+[x,y,z].map(n=>n.toFixed(5)).join(','):'')
   if(!batches.has(key))batches.set(key,{group,type,paint,part,stage,matrices:[]})
   pos.position.copy(p)
   pos.scale.set(x,y,z)
@@ -6599,11 +6616,18 @@ function hall(shop,p,study){
    return V(x,y+3.5*u+dy+lift(x,end?D:A),(end?A-D:0)+Z-t).applyAxisAngle(V(0,1,0),angle)
   }
   layer('rafters')
+  const inset=-1.27*u // reconstructed clearance below the tile bed
   const n=Math.floor(span/(3*u))
   for(let j=1-n;j<n;j++){
    const x=j*span/n,len=length(x)
-   sweep('椽','deep',samples(9,t=>point(x,len*t,-u)),.7*u)
-   beam('椽頭','rafterEnd',point(x,0,-u),point(x,.5*u,-u),1.45*u)
+   // Match the actual pitch changes instead of smoothing across the
+   // eave break. The former spline crossed the tiles at the first run.
+   const path=new T.Curve()
+   path.getPoint=(t,target=V())=>target.copy(point(x,len*t,inset))
+   path.getPointAt=path.getPoint
+   path.getTangentAt=path.getTangent
+   put('椽','deep',V(),new T.TubeGeometry(path,48,.7*u,10,false))
+   beam('椽頭','rafterEnd',point(x,0,inset),point(x,.5*u,inset),1.45*u)
   }
   // Vol. 1 閘檔板. Fit between raised corner rafters. The clear
   // widths follow the generated spacing, without the groove allowance.
@@ -6611,7 +6635,7 @@ function hall(shop,p,study){
    const x=s*(j+.5)*span/n
    if(Math.abs(x)<span-eave)continue
    const t=Math.min(eave*.5,length(x)*.6)
-   const a=point(x-s*span/(2*n),t,-u),b=point(x+s*span/(2*n),t,-u)
+   const a=point(x-s*span/(2*n),t,inset),b=point(x+s*span/(2*n),t,inset)
    const trim=.7*u/a.distanceTo(b)
    beam('閘檔板','red',a.clone().lerp(b,trim),b.clone().lerp(a,trim),.28*u,1.4*u)
   }
@@ -7326,7 +7350,7 @@ function studyUnit(model){
 function studyNotes(model){
  const m=traditions[model]
  return '<p>試作 · Experimental model</p><p>'+m.note+'</p><p>尺寸及榫卯部分為示意。<br>Profiles, joints and finishes include illustrative choices. Measurements describe model bounds. One '+studyUnit(model)+' is displayed as approximately 30 cm.</p><p><a target="_blank" rel="noopener" href="'+m.url+'">'+m.source+' ↗</a></p>'+
- (model==='qing'?'<p>彩繪為示意配色。 Painted uses an illustrative palette shared with Song. Volume 59 gives bracket painting materials and quantities. Pigment colours, gilding and patterns have not been reconstructed.</p><p>'+Object.keys(qingSources).filter(k=>k!=='hall').map(k=>{
+ (model==='qing'?'<p>彩畫紋樣及色值為推定。 Bracket and beam colours interpret the gilded and ink schedules. Volume 59 provides bracket materials by size. The court manual informs the beam ornament. Motif placement, exact colours and application to other building types are inferred.</p><p>'+Object.keys(qingSources).filter(k=>k!=='hall').map(k=>{
   const {name,url}=qingSource(k)
   return '<a target="_blank" rel="noopener" href="'+url+'">'+name+' ↗</a>'
  }).join(' · ')+'</p>':'')
@@ -7398,7 +7422,7 @@ function studyBuilding(c){
   const layer=new T.Group(),batches=new Map()
   layer.name=title
   for(const m of group.children){
-   const key=m.name+'|'+m.material.id+'|'+m.geometry.id
+   const key=m.name+'|'+m.material.id+'|'+m.geometry.id+(m.geometry===stock.cube?'|'+m.scale.toArray().join(','):'')
    if(!batches.has(key))batches.set(key,[])
    batches.get(key).push(m)
    if(!shared.has(m.geometry))owned.add(m.geometry)
@@ -7509,13 +7533,265 @@ function qingEvidence(c,id,group){
  if(pavilion&&id==='檐柱')return derived(ref,'Diameter 0.07 × span. The height ratio is adjustable. The square example uses 80%.')
  if(ref==='hall'&&id==='檐柱')return derived('hall','Diameter 6 × '+D+' = '+round(6*D)+' chi. Clear height follows the selected seat, base and bracket courses.')
  if(id==='廊椽'||id==='溝瓦')return inferred('corner','Volume 3 describes corner framing. The attached gallery uses a computed roof intersection. No matching historical cut, bearing detail or drainage layout has been verified.')
- if(id==='彩畫')return info('Illustrative','courtPaint','Shared display colours and simplified trim. No measured pigment colours or full decorative scheme are reproduced.')
+ if(id==='彩畫')return info('Illustrative','courtPaint','The gilded and ink finishes interpret court paint schedules. Ornament scale, placement and screen colours are reconstructed.')
  if(id==='廊柱')return inferred('court','The court manual lists round and square post work. Section, spacing, four-post turn and paint are design choices.')
  if(id==='坐凳板')return derived('museum','Palace Museum range: seat height 1.5–1.6 chi, width 0.6–0.7 chi, thickness about 0.2 chi. The model uses 1.55 × 0.65 × 0.2 chi for height, width and thickness.')
  if(id==='坐凳欄杆')return inferred('court','The court manual lists gallery bench railings by panel for labour and materials. The geometric pattern is reconstructed.')
  if(id==='倒掛楣子')return inferred('museum','The museum describes hanging lattice paired with bench railings. The motif and spacing here are an interpretation.')
  if(['瓦釘','脊飾','正吻','蓮瓣','寶頂','金具','腰檐','檐廊','腰檐桁','腰檐角梁','檐廊短柱','廊梁','廊枋','雀替'].includes(id))return info('Illustrative','index','Shape and placement are visual approximations. There is no verified cutting rule for this mesh.')
  return inferred(ref,'Model geometry from the selected frame and adjacent members. This reference identifies the related construction family. Exact cuts are unverified.')
+}
+</script>
+<script>// Song XIV, 五彩遍裝 and 間裝之法. Units in chi, grounds and edging
+// follow the text. These sRGB swatches are display interpretations.
+const songGrounds=[
+ {name:'青地 · Blue',ground:'#21537b',edge:['#8e2e22','#d04932','#ff9270'],petals:['#f5c45a','#d9462c','#65be8b'],heart:'#943428'},
+ {name:'朱地 · Vermilion',ground:'#a32e22',edge:['#183d67','#23808f','#97ded1'],petals:['#55b994','#338fc2'],heart:'#f04429'},
+ {name:'綠地 · Green',ground:'#166456',edge:['#153773','#a33126','#ecaa53'],petals:['#fabb54','#da4235','#428fcc'],heart:'#af302b'}
+]
+function songBorder(grade,kind){
+ const edge=fenInCun(grade)/10*(kind==='beam'?2:1)
+ return {border:edge,clear:edge*2/3}
+}
+// 工程做法 59 上, 斗科單昂, 金琢墨. 貼金油 per set in qian.
+// Do not extrapolate to other configurations or use quantity as a hue.
+const goldOil=[1.08,2.42,4.32,6.78,9.74,13.28,17.34,21.96,27.2,32.82,39.06]
+function qingOil(c){
+ if(c.model!=='qing'||c.frameRule||compactQing(c)||!c.brackets||c.bracketJumps!==1||c.paintRule!==0)return null
+ return goldOil[2*(c.doukou-1)]??null
+}
+const qingGrounds=[
+ {name:'金琢墨 · Gilded',ground:'#154980',edge:['#172631','#ecaa38','#ffdd74'],petals:['#299c80','#82dbc3'],heart:'#ffcd54'},
+ {name:'煙琢墨 · Ink',ground:'#186358',edge:['#0c292c','#327699','#91c8d2'],petals:['#80c2c0','#286596'],heart:'#172632'}
+]
+const songBlocks=['lu','lu-corner','jiao','san']
+const songArms=['hua','nidao','ling','xia','pizhu','platform-hua','huatou']
+const qingTies=['大額枋','平板枋','正心枋','老檐枋','天花枋','檐枋','金枋','挑檐枋','穿插枋','脊額枋','廊枋','廊梁','承重梁','抱頭梁','月梁']
+function paintKind(mesh,c){
+ const id=mesh.name.split(' · ')[0]
+ if(c.model==='qing'){
+  if(['柱頭科','平身科','角科'].includes(mesh.parent.userData.collection))
+   return ['大斗','槽升','三才升','十八斗'].includes(id)?'block':'arm'
+  if(id==='彩畫'&&mesh.material===materials.deep)return 'beam'
+  if(qingTies.includes(id)||id.endsWith('架梁'))return 'beam'
+ }else{
+  const part=(mesh.userData.part||id).replace(/^(xia|pizhu)-\d+$/,'$1')
+  if(songBlocks.includes(part))return 'block'
+  if(songArms.includes(part))return 'arm'
+  if(['beam','lan'].includes(part)||mesh.name==='cube · deep'&&/梁栿|闌額|橑檐方|柱頭方/.test(mesh.parent.name))return 'beam'
+ }
+}
+function paintScheme(c,kind){
+ if(c.model==='song')return {...songGrounds[c.paintRule],...songBorder(c.grade,kind)}
+ // The Qing schedules identify materials, not graphic proportions.
+ const ink=c.paintRule===1,style=qingGrounds[+ink]
+ return {...style,ground:kind==='beam'?style.ground:ink?'#264b76':'#166052'}
+}
+</script>
+<script>// Each material uses three panels, one per pair of opposite local faces.
+// Project before instancing so GLB export and the browser use identical UVs.
+// Pack distinct face designs once per building. Identical faces share pixels
+// even when the underlying meshes and instance transforms differ.
+function paintAtlas(model,c){
+ const faces=new Map(),song=c.model==='song'
+ for(const pattern of model.patterns.values()){
+  const {geo,scale,kind}=pattern
+  if(!geo.boundingBox)geo.computeBoundingBox()
+  const dims=geo.boundingBox.getSize(V()).multiply(scale).toArray()
+  const style=paintScheme(c,kind)
+  pattern.axes=[[2,1],[0,2],[0,1]]
+  pattern.panels=pattern.axes.map(pair=>{
+   if(dims[pair[1]]>dims[pair[0]])pair.reverse()
+   const [width,height]=pair.map(k=>dims[k])
+   const key=[style.ground,(width/height).toFixed(5),((style.border??0)/height).toFixed(5)].join('/')
+   if(!faces.has(key))faces.set(key,{width,height,style})
+   return faces.get(key)
+  })
+ }
+ if(!faces.size)return
+ const canvas=document.createElement('canvas'),pad=8
+ const limit=Math.min(matchMedia("(max-width: 760px)").matches?2048:4096,renderer.capabilities.maxTextureSize)
+ const panels=[...faces.values()].sort((a,b)=>b.width/b.height-a.width/a.height)
+ // Choose the highest density that fits one atlas. Reserve gutters for mipmaps.
+ for(let density=256;;density=Math.floor(density*.85)){
+  let x=0,y=0
+  for(const panel of panels){
+   const w=Math.min(limit-2*pad,Math.ceil(density*panel.width/panel.height))
+   if(x+w+2*pad>limit){x=0;y+=density+2*pad}
+   Object.assign(panel,{x:x+pad,y:y+pad,w,h:density})
+   x+=w+2*pad
+  }
+  if(y+density+2*pad<=limit){
+   canvas.width=limit;canvas.height=T.MathUtils.ceilPowerOfTwo(y+density+2*pad)
+   break
+  }
+  if(density<8)return
+ }
+ const ctx=canvas.getContext('2d'),ink='#112734',ivory='#ffe6a7'
+ for(const {width,height,style,x,y,w,h} of panels){
+  ctx.fillStyle=style.edge[0];ctx.fillRect(x-pad,y-pad,w+2*pad,h+2*pad)
+  ctx.save()
+  ctx.translate(x,y)
+  ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip()
+  ctx.scale(w/width,h/height)
+  const band=(color,d)=>{
+   ctx.fillStyle=color
+   ctx.fillRect(d,d,width-2*d,height-2*d)
+  }
+  const edge=style.border??height*.085
+  const shades=style.edge
+  shades.forEach((color,i)=>band(color,i*edge/3))
+  const margin=edge+(style.clear??height*.032)
+  if(margin*2>=height){ctx.restore();continue}
+  band(song?'#f6dcab':ink,edge)
+  band(style.ground,margin)
+  const inner=height-2*margin,span=width-2*margin
+  const repeats=Math.max(1,Math.round(span/inner/(song?1.65:3.4)))
+  ctx.translate(margin,height/2)
+  ctx.scale(inner,inner)
+  const step=span/inner/repeats
+  for(let i=0;i<repeats;i++){
+   ctx.save()
+   ctx.translate((i+.5)*step,0)
+   ctx.scale(Math.min(1,step/(song?1.45:3)),1)
+   ctx.lineCap='round'
+   // Mirrored leaf sprays. The texts do not specify these vector paths.
+   for(const sign of [-1,1]){
+    ctx.save();ctx.scale(sign,1)
+    ctx.strokeStyle=song?ivory:style.heart;ctx.lineWidth=.034
+    ctx.beginPath();ctx.moveTo(.25,0)
+    if(song)ctx.bezierCurveTo(.48,-.32,.72,-.24,.7,.08)
+    else{
+     ctx.bezierCurveTo(.62,-.45,1.12,-.38,1.37,0)
+     ctx.bezierCurveTo(1.12,.38,.62,.45,.25,0)
+    }
+    ctx.stroke()
+    ctx.fillStyle=style.petals[1]
+    ctx.beginPath();ctx.ellipse(song?.55:.84,.12,song?.15:.33,.085,-.44,0,Math.PI*2);ctx.fill()
+    if(!song){
+     ctx.strokeStyle=style.petals[0];ctx.lineWidth=.05
+     ctx.beginPath();ctx.arc(.94,-.04,.15,-.7,4.7);ctx.stroke()
+    }
+    ctx.restore()
+   }
+   if(song){
+    for(let j=0;j<8;j++){
+     ctx.rotate(Math.PI/4)
+     ctx.beginPath();ctx.ellipse(0,.225,.082,.184,0,0,Math.PI*2)
+     ctx.fillStyle=style.petals[(i+j)%style.petals.length];ctx.fill()
+     ctx.strokeStyle=ivory;ctx.lineWidth=.014;ctx.stroke()
+    }
+   }
+   for(const [x,y] of song?[[0,0]]:[[-.15,.09],[.15,.09],[0,-.16]]){
+    ctx.fillStyle=style.heart;ctx.strokeStyle=song?ivory:style.petals[0];ctx.lineWidth=.034
+    ctx.beginPath();ctx.arc(x,y,.125,0,2*Math.PI);ctx.fill();ctx.stroke()
+   }
+   ctx.restore()
+  }
+  ctx.restore()
+ }
+ const map=new T.CanvasTexture(canvas)
+ map.encoding=T.sRGBEncoding;map.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy())
+ model.paintMaterial=new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:.72})
+ for(const pattern of model.patterns.values()){
+  pattern.geometry=paintedSurface(pattern,canvas)
+ }
+}
+function paintedSurface({geo,axes,panels},canvas){
+ const g=geo.index?geo.toNonIndexed():geo.clone()
+ g.computeBoundingBox()
+ const size=g.boundingBox.getSize(V())
+ const pos=g.attributes.position,uv=new Float32Array(pos.count*2)
+ const p=V(),q=V(),r=V(),normal=V()
+ for(let i=0;i<pos.count;i+=3){
+  T.Triangle.getNormal(p.fromBufferAttribute(pos,i),q.fromBufferAttribute(pos,i+1),r.fromBufferAttribute(pos,i+2),normal)
+  const a=normal.toArray().map(Math.abs),lane=a.indexOf(Math.max(...a))
+  const [x,y]=axes[lane]
+  const panel=panels[lane]
+  for(let j=i;j<i+3;j++){
+   p.fromBufferAttribute(pos,j).sub(g.boundingBox.min).divide(size)
+   uv[j*2]=(panel.x+panel.w*p.getComponent(x))/canvas.width
+   uv[j*2+1]=1-(panel.y+panel.h*(1-p.getComponent(y)))/canvas.height
+  }
+ }
+ g.setAttribute('uv',new T.BufferAttribute(uv,2))
+ return g
+}
+function clearPaint(model){
+ for(const [node,original] of model.surfaces||[])Object.assign(node,original)
+ for(const {geometry} of model.patterns?.values()||[])geometry?.dispose()
+ if(model.paintMaterial){
+  model.paintMaterial.map.dispose();model.paintMaterial.dispose();model.paintMaterial=null
+ }
+ model.surfaces=new Map();model.patterns=new Map()
+}
+function paintBuilding(model,c){
+ if(c.finish!=='painted'||c.paintRule===3)return
+ const matrix=new T.Matrix4(),scale=V()
+ for(const layer of model.levels)for(const mesh of layer.children){
+  const kind=paintKind(mesh,c)
+  if(c.model==='qing'&&c.paintRule===1&&mesh.name==='彩畫'&&mesh.material===materials.gold){
+   model.surfaces.set(mesh,{material:mesh.material})
+   mesh.material=materials.deep
+  }
+  if(!kind||!mesh.isInstancedMesh)continue
+  mesh.getMatrixAt(0,matrix)
+  scale.setFromMatrixScale(matrix)
+  const key=[mesh.geometry.id,kind,...scale.toArray().map(v=>v.toFixed(5))].join('/')
+  if(!model.patterns.has(key))model.patterns.set(key,{geo:mesh.geometry,scale:scale.clone(),kind,meshes:[]})
+  model.patterns.get(key).meshes.push(mesh)
+  model.surfaces.set(mesh,{geometry:mesh.geometry,material:mesh.material})
+ }
+ paintAtlas(model,c)
+ if(model.paintMaterial)for(const {meshes,geometry} of model.patterns.values())for(const mesh of meshes){
+  mesh.geometry=geometry;mesh.material=model.paintMaterial
+ }
+}
+
+const evidenceColours={Documented:'#147765',Derived:'#276ba2',Reconstructed:'#ce7d26',Illustrative:'#974c8b',Unreviewed:'#898987'}
+const evidenceMaterials=new Map()
+function evidenceLevel(mesh,c){
+ if(c.model==='qing')return qingEvidence(c,mesh.name,mesh.parent.userData.collection).level
+ const id=mesh.userData.part
+ if(songBlocks.includes(id)||['hua','nidao','ling'].includes(id))return 'Derived'
+ if(['beam','lan','platform-hua','hall-post','rafter','purlin','seat'].includes(id)||/^(xia|pizhu)-/.test(id))return 'Reconstructed'
+ if(/屋面|山花|臺基/.test(mesh.parent.name))return 'Illustrative'
+ return 'Unreviewed'
+}
+function showEvidence(model,c){
+ for(const [mesh,original] of model.evidence||[])mesh.material=original
+ model.evidence=null
+ const legend=$('#evidenceLegend'),toggle=$('#evidenceView')
+ toggle.disabled=c.finish==='technical'
+ legend.hidden=!toggle.checked||toggle.disabled
+ model.evidence=new Map()
+ if(legend.hidden)return
+ const counts={}
+ for(const layer of model.levels)for(const mesh of layer.children){
+  const level=evidenceLevel(mesh,c)
+  counts[level]=(counts[level]||0)+(mesh.isInstancedMesh?mesh.count:1)
+  model.evidence.set(mesh,mesh.material)
+  if(!evidenceMaterials.has(level))evidenceMaterials.set(level,new T.MeshBasicMaterial({color:new T.Color(evidenceColours[level]).convertSRGBToLinear(),side:T.DoubleSide}))
+  mesh.material=evidenceMaterials.get(level)
+ }
+ legend.innerHTML=Object.entries(evidenceColours).filter(([k])=>counts[k]).map(([k,v])=>'<span><i style="background:'+v+'"></i>'+k+' · '+counts[k]+'</span>').join('')+
+ '<small>All layers · Mesh instances by evidence for dimensions or form. Joints and paint are assessed separately.</small>'
+}
+function paintControls(model,c){
+ const song=c.model==='song',menu=$('#paintRule'),detail=$('#paintDetail')
+ $('#paintPanel').hidden=c.finish!=='painted'
+ menu.replaceChildren()
+ ;(song?songGrounds:qingGrounds).forEach((s,i)=>menu.add(new Option(s.name,i)))
+ menu.add(new Option('原配色 · Original palette',3))
+ menu.value=c.paintRule
+ const oil=qingOil(c)
+ const n=+songBorder(c.grade,'arm').border.toFixed(4)
+ const description=c.paintRule===3?'Original illustrative colours.':song?
+  '五彩遍裝 · Borders in chi<br>Beams '+(2*n)+' · Brackets '+n+' · Clear band ⅔ of each border.':
+  (c.paintRule===0?'Blue and green with gold accents.':'Blue and green with ink outlines.')+
+  (oil!==null?' 單昂 · '+oil+' qian of gilding oil per set at '+c.doukou+' cun.':'')
+ detail.innerHTML=description+(c.paintRule===3?'':'<br>Motifs and screen colours are interpretations. <a target="_blank" rel="noopener" href="'+(song?'https://zh.wikisource.org/zh-hant/營造法式/第十四卷':qingSource(c.brackets&&!c.frameRule?'paint':'courtPaint').url)+'">Source ↗</a>')
+ showEvidence(model,c)
 }
 </script>
 <script>const drafts=new Map()
@@ -7532,7 +7808,11 @@ function buildDesign(settings,corner=false,instructions=false){
  return settings.model&&settings.model!=='song'?studyBuilding(settings):pavilion(settings,corner,instructions)
 }
 function finishDesign(model,settings){
+ for(const [mesh,original] of model.evidence||[])mesh.material=original
+ model.evidence=null
+ clearPaint(model)
  applyFinish(model.root,settings)
+ paintBuilding(model,settings)
  if(model.thatch)materials.reed.map=model.thatch
 }
 function setupModels(){
@@ -8127,6 +8407,7 @@ function advanceFlight(now){
 function meshesOf(model){return model.levels.flatMap(l=>l.children)}
 function disposeModel(model){
  model.drawing?.dispose()
+ clearPaint(model)
  model.thatch?.dispose()
  model.owned?.forEach(g=>g.dispose())
  scene.remove(model.root)
@@ -9966,7 +10247,7 @@ function previewDesign(settings){
   renderer.shadowMap.enabled=shadows
   renderer.setSize(original.x,original.y,false)
   disposeModel(model)
-  if(building.parts)finishDesign(building,cfg)
+  refreshFinish()
   dirty=true
  }
 }
@@ -10077,7 +10358,7 @@ const icon=k=>`<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="${['
 $$('[data-icon]').forEach(el=>{el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon));if(el.title)el.setAttribute('aria-label',el.title)})
 const local=location.protocol==='file:',atlas=local?'Timber-Atlas.html':'atlas.html'
 $('#atlas').href=atlas
-const defaults={model:"song",sectionView:false,finish:'painted',tone:'light',postJoint:'forked',landscape:false,treeSeed:0,shape:'rect',roof:'xie',walls:'plaster',windowSeed:0,opening:25,floors:2,viewMode:'perspective',porch:'ground',galleryDepth:4,stairs:true,balcony:false,setback:16,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,jumps:2,arm:'xia',infill:'plaster',eaves:3.5,lift:82,rails:true}
+const defaults={model:"song",sectionView:false,finish:'painted',paintRule:0,tone:'light',postJoint:'forked',landscape:false,treeSeed:0,shape:'rect',roof:'xie',walls:'plaster',windowSeed:0,opening:25,floors:2,viewMode:'perspective',porch:'ground',galleryDepth:4,stairs:true,balcony:false,setback:16,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,jumps:2,arm:'xia',infill:'plaster',eaves:3.5,lift:82,rails:true}
 const cfg={...defaults}
 const range={galleryDepth:[3,7],setback:[0,22],treeSeed:[0,4294967295],windowSeed:[0,4294967295],floors:[1,3],opening:[0,90],width:[18,44],depth:[16,36],nx:[1,6],nz:[1,5],splits:[1,3],height:[7,17],pitch:[38,90],jumps:[1,3],eaves:[2,7],lift:[0,100],grade:[1,8],tiers:[1,3]}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)))
@@ -10087,7 +10368,7 @@ function loadSettings(){
  if(model&&!modelEnabled(model))return
  if(modelEnabled(model))Object.assign(cfg,initialDesign(model))
  // Older shared URLs sometimes specify only a subset of the parameters.
- if(cfg.model==='song'&&[...q.keys()].some(k=>k!=='model'&&k!=='sectionView'&&k!=='landscape'&&k!=='treeSeed'&&k!=='postJoint'&&k!=='finish'&&k!=='tone'))Object.assign(cfg,{walls:'lattice',floors:1,viewMode:'ortho',porch:'none'})
+ if(cfg.model==='song'&&[...q.keys()].some(k=>k!=='model'&&k!=='sectionView'&&k!=='landscape'&&k!=='treeSeed'&&k!=='postJoint'&&k!=='finish'&&k!=='paintRule'&&k!=='tone'))Object.assign(cfg,{walls:'lattice',floors:1,viewMode:'ortho',porch:'none'})
  if(q.has('shape')&&!q.has('roof'))Object.assign(cfg,{roof:'hip',walls:'open'})
  readParameters(q,cfg)
 }
@@ -10098,6 +10379,7 @@ function readParameters(q,target){
   if(Object.hasOwn(range,k)&&Number.isFinite(+v))target[k]=clamp(+v,...range[k])
   if(k==='eaves'&&Number.isFinite(+v))target.eaves=clamp(+v*2,4,14)/2
   if(k==='finish'&&['painted','plain','technical'].includes(v))target.finish=v
+  if(k==='paintRule'&&[0,1,3,...(model==='qing'||model==='hall'?[]:[2])].includes(+v))target.paintRule=+v
   if(k==='tone'&&['light','dark'].includes(v))target.tone=v
   if(k==='postJoint'&&['forked','wrapped'].includes(v))target.postJoint=v
   if(k==='arm'&&['hua','xia','pizhu'].includes(v))target.arm=v
@@ -10365,6 +10647,7 @@ $('#sectionView').onchange=$('#landscape').onchange=e=>{
 function refreshFinish(){
  bounce.visible=cfg.finish==='plain'
  finishDesign(building,cfg)
+ paintControls(building,cfg)
  $('#tones').hidden=cfg.finish!=='plain'
  for(const b of $$('#finishes [data-choice]')){
   const active=cfg[b.parentNode.id]===b.dataset.choice
@@ -10373,7 +10656,15 @@ function refreshFinish(){
  }
  dirty=true
 }
+$('#paintRule').onchange=e=>{
+ endFlight()
+ cfg.paintRule=+e.target.value
+ refreshFinish()
+ syncAddress()
+}
+$('#evidenceView').onchange=()=>{endFlight();showEvidence(building,cfg);dirty=true}
 for(const b of $$('#finishes [data-choice]'))b.onclick=()=>{
+ endFlight()
  cfg[b.parentNode.id]=b.dataset.choice
  refreshFinish()
  labels()
@@ -10752,7 +11043,7 @@ ${row('Modular fen','材分',fen/10)}
 }
 $('#info').onclick=()=>building.parts?show(designName(cfg),studyNotes(cfg.model)):show('Model notes\n模型說明',`
 <div class="model-notes">
-<p>彩繪為示意配色。 Painted uses an illustrative palette shared with Qing. The colour borders and motifs in <a target="_blank" rel="noopener" href="https://zh.wikisource.org/zh-hant/營造法式/第十四卷">卷十四 · 彩畫作</a> have not been reconstructed.</p>
+<p>彩畫紋樣及色值為推定。 五彩遍裝 uses the beam and bracket border widths and ground-colour pairings in <a target="_blank" rel="noopener" href="https://zh.wikisource.org/zh-hant/營造法式/第十四卷">卷十四 · 彩畫作</a>. Flowers, end treatments and RGB colours are interpretations. Borders follow the projected face bounds.</p>
 <p lang="en">Traditional Chinese timber buildings can look intricate, yet many of their parts fit together like LEGO bricks. In the <em>Yingzao Fashi</em> (營造法式, <em>Treatise on Architectural Methods</em>), published in 1103 during the Song dynasty, Li Jie (李誡) described how to size, shape, and assemble these standardized timber parts. This project brings those rules into 3D. Timber Atlas is a digital library of individual components. Pavilion Studio is a parametric building model you can adjust and pull apart to see how the pieces fit together.</p>
 <p lang="zh-Hant">中國傳統木構建築看似繁複，許多構件卻像樂高積木一樣，依照統一的規格彼此組合。北宋李誡所著的《營造法式》於 1103 年刊行，記載了木構件的尺寸、形制與組裝方法。本計畫將這些規則轉化為三維模型。您可以在「構件圖錄」中逐件查看數位化的木構件，也可以在「樓閣工坊」中調整建築參數，逐層拆解模型，觀察各構件如何相互配合。</p>
 <p lang="en">This timber building is a design study. Spans, supports, joints and loads have not been validated for construction.</p>
@@ -10878,10 +11169,10 @@ $('#save').onclick=()=>{
    for(const l of building.levels.filter(l=>l.visible)){
     const part=new T.Group();part.name=l.name;part.position.copy(l.position);model.add(part)
     for(const node of l.children){
-     if(!node.isInstancedMesh){part.add(node.clone());continue}
+     if(!node.isInstancedMesh){const copy=node.clone();copy.material=building.evidence?.get(node)||node.material;part.add(copy);continue}
      const matrix=new T.Matrix4()
      for(let j=0;j<node.count;j++){
-      const m=new T.Mesh(node.geometry,node.material)
+      const m=new T.Mesh(node.geometry,building.evidence?.get(node)||node.material)
       m.name=node.name;node.getMatrixAt(j,matrix);m.applyMatrix4(matrix);part.add(m)
      }
     }

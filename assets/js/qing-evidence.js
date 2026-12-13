@@ -76,7 +76,7 @@ function qingEvidence(c,id,group){
  if(pavilion&&id==='檐柱')return derived(ref,'Diameter 0.07 × span. The height ratio is adjustable. The square example uses 80%.')
  if(ref==='hall'&&id==='檐柱')return derived('hall','Diameter 6 × '+D+' = '+round(6*D)+' chi. Clear height follows the selected seat, base and bracket courses.')
  if(id==='廊椽'||id==='溝瓦')return inferred('corner','Volume 3 describes corner framing. The attached gallery uses a computed roof intersection. No matching historical cut, bearing detail or drainage layout has been verified.')
- if(id==='彩畫')return info('Illustrative','courtPaint','Shared display colours and simplified trim. No measured pigment colours or full decorative scheme are reproduced.')
+ if(id==='彩畫')return info('Illustrative','courtPaint','The gilded and ink finishes interpret court paint schedules. Ornament scale, placement and screen colours are reconstructed.')
  if(id==='廊柱')return inferred('court','The court manual lists round and square post work. Section, spacing, four-post turn and paint are design choices.')
  if(id==='坐凳板')return derived('museum','Palace Museum range: seat height 1.5–1.6 chi, width 0.6–0.7 chi, thickness about 0.2 chi. The model uses 1.55 × 0.65 × 0.2 chi for height, width and thickness.')
  if(id==='坐凳欄杆')return inferred('court','The court manual lists gallery bench railings by panel for labour and materials. The geometric pattern is reconstructed.')

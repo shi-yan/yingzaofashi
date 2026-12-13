@@ -81,6 +81,7 @@ function advanceFlight(now){
 function meshesOf(model){return model.levels.flatMap(l=>l.children)}
 function disposeModel(model){
  model.drawing?.dispose()
+ clearPaint(model)
  model.thatch?.dispose()
  model.owned?.forEach(g=>g.dispose())
  scene.remove(model.root)

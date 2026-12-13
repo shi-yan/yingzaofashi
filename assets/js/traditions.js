@@ -140,7 +140,7 @@ function studyUnit(model){
 function studyNotes(model){
  const m=traditions[model]
  return '<p>試作 · Experimental model</p><p>'+m.note+'</p><p>尺寸及榫卯部分為示意。<br>Profiles, joints and finishes include illustrative choices. Measurements describe model bounds. One '+studyUnit(model)+' is displayed as approximately 30 cm.</p><p><a target="_blank" rel="noopener" href="'+m.url+'">'+m.source+' ↗</a></p>'+
- (model==='qing'?'<p>彩繪為示意配色。 Painted uses an illustrative palette shared with Song. Volume 59 gives bracket painting materials and quantities. Pigment colours, gilding and patterns have not been reconstructed.</p><p>'+Object.keys(qingSources).filter(k=>k!=='hall').map(k=>{
+ (model==='qing'?'<p>彩畫紋樣及色值為推定。 Bracket and beam colours interpret the gilded and ink schedules. Volume 59 provides bracket materials by size. The court manual informs the beam ornament. Motif placement, exact colours and application to other building types are inferred.</p><p>'+Object.keys(qingSources).filter(k=>k!=='hall').map(k=>{
   const {name,url}=qingSource(k)
   return '<a target="_blank" rel="noopener" href="'+url+'">'+name+' ↗</a>'
  }).join(' · ')+'</p>':'')
@@ -212,7 +212,7 @@ function studyBuilding(c){
   const layer=new T.Group(),batches=new Map()
   layer.name=title
   for(const m of group.children){
-   const key=m.name+'|'+m.material.id+'|'+m.geometry.id
+   const key=m.name+'|'+m.material.id+'|'+m.geometry.id+(m.geometry===stock.cube?'|'+m.scale.toArray().join(','):'')
    if(!batches.has(key))batches.set(key,[])
    batches.get(key).push(m)
    if(!shared.has(m.geometry))owned.add(m.geometry)

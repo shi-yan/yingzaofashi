@@ -351,3 +351,12 @@ dialog h2{white-space:pre-line}
 #footprint button:nth-child(n+4),#roofForm button:nth-child(n+4){grid-column:span 3}
 #frontBays button{align-items:center}
 #parameters .options button span{font-size:11px}
+
+#paintPanel{margin-top:12px;font-size:13px}
+#paintRule{display:block;width:100%;padding:7px 6px;margin:6px 0;background:#fffefa;border:1px solid var(--line);border-radius:6px;color:var(--ink)}
+#paintDetail,#evidenceLegend small{display:block;font-size:12px;line-height:1.5;color:#675c50}
+#paintDetail a{color:var(--red)}
+#evidenceLegend{font-size:12px;line-height:1.8;padding:9px 0}
+#evidenceLegend span{display:block}
+#evidenceLegend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px}
+#paintPanel[hidden],#evidenceLegend[hidden]{display:none}

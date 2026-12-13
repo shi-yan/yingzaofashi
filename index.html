@@ -42,6 +42,11 @@
 <button data-choice="plain">素面 <span>Plain</span></button>
 <button data-choice="technical">製圖 <span>Technical drawing</span></button>
 </div>
+<div id="paintPanel">
+<label for="paintRule">彩畫 · Paint scheme</label>
+<select id="paintRule"></select>
+<small id="paintDetail"></small>
+</div>
 <div id="tones" hidden>
 <h3>木色 <span>Timber tone</span></h3>
 <div class="options" id="tone">
@@ -50,6 +55,8 @@
 </div>
 </div>
 </fieldset>
+<label class="landscape"><input id="evidenceView" type="checkbox"> 依據 · Evidence overlay</label>
+<div id="evidenceLegend" hidden></div>
 <div id="parameters"></div>
 <button id="bill" type="button" aria-controls="inventory" aria-expanded="false"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M15 4v16"/></svg>用料清單 · Bill of materials <span>→</span></button>
 <button id="sequence" type="button" aria-controls="manual" aria-expanded="false" data-icon="layers">搭建步驟 · Building sequence <span>→</span></button>
@@ -115,6 +122,8 @@
 <script src="experiments/timber/japan.js"></script>
 <script src="assets/js/traditions.js"></script>
 <script src="assets/js/qing-evidence.js"></script>
+<script src="assets/js/paint-rules.js"></script>
+<script src="assets/js/polychromy.js"></script>
 <script src="assets/js/study-controls.js"></script>
 <!-- EZ Tree offline bundle -->
 <script src="assets/js/garden.js"></script>

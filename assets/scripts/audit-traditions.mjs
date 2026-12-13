@@ -4,13 +4,13 @@ import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 const read=file=>readFileSync(file,'utf8')
 const source=name=>read('assets/js/'+name+'.js')
-const song=runInNewContext([source('vendor/three.min'),source('vendor/STLLoader'),source('building-data'),source('pavilion'),'({fenInCun,palette})'].join(';\n'),{atob,TextDecoder})
+const song=runInNewContext([source('vendor/three.min'),source('vendor/STLLoader'),source('building-data'),source('pavilion'),source('paint-rules'),'({fenInCun,songBorder})'].join(';\n'),{atob,TextDecoder})
 const catalog=runInNewContext(source('catalog')+';catalog')
 const passages=JSON.parse(read('assets/data/passages.json'))
 const q=runInNewContext([source('vendor/three.min'),'const T=THREE',source('study-atlas'),
  ...['parts','qing-joinery','qing-frames','hall','qing'].map(id=>read('experiments/timber/'+id+'.js')),
- source('traditions'),source('qing-evidence'),
- '({qingSource,qingEvidence,qingPreset,qingPresets,buildStudy})'
+ source('traditions'),source('qing-evidence'),source('paint-rules'),
+ '({qingOil,qingSource,qingEvidence,qingPreset,qingPresets,buildStudy})'
 ].join(';\n'),{URLSearchParams})
 const log=console.log
 let failures=0,checks=0
@@ -35,6 +35,17 @@ for(const [i,width] of [9,8.25,7.5,7.2,6.6,6,5.25,4.5].entries()){
  measure('[Song IV]('+song4+') grade '+(i+1)+', Studio and Atlas width × thickness in cun',
   [15*unit,10*unit,item?.dims[2]??NaN,item?.dims[1]??NaN],[width,width*2/3,width,width*2/3])
 }
+const song14='[Song XIV](https://zh.wikisource.org/zh-hant/營造法式/第十四卷)'
+for(const [i,fen] of [.6,.55,.5,.48,.44,.4,.35,.3].entries()){
+ const beam=song.songBorder(i+1,'beam'),arm=song.songBorder(i+1,'arm')
+ measure(song14+' grade '+(i+1)+' beam and arm borders and clear bands in chi',
+  [beam.border,beam.clear,arm.border,arm.clear],[fen/5,fen/7.5,fen/10,fen/15])
+}
+const single={...q.qingPreset('imperial'),bracketJumps:1,paintRule:0}
+measure(link('paint','Qing 59')+' 單昂 貼金油 in qian per set at 1, 2½, 5 and 6 cun',
+ [1,2.5,5,6].map(doukou=>q.qingOil({...single,doukou})??NaN),[1.08,6.78,27.2,39.06])
+record([{brackets:0},{bracketJumps:2},{paintRule:1},{doukou:1.25},{frameRule:1}].every(change=>q.qingOil({...single,...change})===null),
+ 'Qing gilding schedule exclusions','No extrapolation to other assemblies, ink finishes or intermediate sizes')
 const missing=catalog.items.filter(a=>[0,1].some(i=>{
  const text=passages[a.id]?.[i]
  return !text||!a.sources?.[i]?.url.endsWith('#:~:text='+encodeURIComponent(text))
@@ -72,9 +83,24 @@ for(const id of Object.keys(q.qingPresets)){
 }
 log('\n'+checks+' checks, '+failures+' failures. Grade 7 follows the stated section dimensions. The Atlas notes a conflicting gloss.\n')
 log('## Known gaps outside those checks\n')
-log('- [Song XIV](https://zh.wikisource.org/zh-hant/營造法式/第十四卷) gives borders and motifs for 五彩遍裝. These are missing from the painted finish.')
-log('- '+link('paint','Qing 59')+' describes decoration by bracket module. '+link('courtPaint','Court manual VII')+' lists paint and gold work. The shared palette, including red #'+song.palette.red.toString(16)+' and jade #'+song.palette.jade.toString(16)+', is illustrative.')
+log('- '+song14+' supplies border ratios and colour combinations. The flowers, layout on cut faces and display swatches are interpretations.')
+log('- '+link('paint','Qing 59')+' supplies single-ang bracket quantities. '+link('courtPaint','Court manual VII')+' also lists painted beam work. The scrolling designs, placement on other frames and RGB values remain illustrative.')
 log('- '+link('corner','Qing 3')+' describes raised corner rafters. The attached gallery cut follows modeled roof coverage. Historical bearing and water drainage remain unresolved.')
+log('\n## Chapter review map\n')
+log('This is a manually maintained index of review priorities by volume. Only the examples above are tested against pinned numbers. D = selected documented rule, R = reconstruction, I = illustrative, ? = unreviewed, — = outside this check. These labels do not certify a whole chapter.\n')
+for(const [book,total,url] of [['Song',34,'https://zh.wikisource.org/zh-hant/營造法式'],['Qing',74,'https://www.shidianguji.com/book/JZ001/chapter/1l6pcbymea5gj']]){
+ const sections=JSON.parse(read('assets/data/chapter-audit.json'))[book]
+ log('### ['+book+' contents]('+url+')\n')
+ log('| Volumes | Scope | Parts | Dimensions | Assembly | Appearance | Next review |\n|---|---|---|---|---|---|---|')
+ let next=1
+ for(const [start,end,scope,status,review] of sections){
+  if(start!==next||end<start||!/^[DRI?—]{4}$/.test(status))throw Error(book+' invalid entry at '+next)
+  log('| '+[start===end?start:start+'–'+end,scope,...status,review].join(' | ')+' |')
+  next=end+1
+ }
+ if(next!==total+1)throw Error(book+' incomplete chapter index')
+ log('')
+}
 log('\n## Qing evidence by preset\n\nEach row counts distinct part names per layer. Labels describe individual claims, not complete members.\n')
 log('| Preset | Documented | Derived | Reconstructed | Illustrative |\n|---|---:|---:|---:|---:|')
 log(rows.join('\n'))

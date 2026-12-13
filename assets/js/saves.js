@@ -56,7 +56,7 @@ function previewDesign(settings){
   renderer.shadowMap.enabled=shadows
   renderer.setSize(original.x,original.y,false)
   disposeModel(model)
-  if(building.parts)finishDesign(building,cfg)
+  refreshFinish()
   dirty=true
  }
 }

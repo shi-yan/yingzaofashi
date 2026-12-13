@@ -12,7 +12,11 @@ function buildDesign(settings,corner=false,instructions=false){
  return settings.model&&settings.model!=='song'?studyBuilding(settings):pavilion(settings,corner,instructions)
 }
 function finishDesign(model,settings){
+ for(const [mesh,original] of model.evidence||[])mesh.material=original
+ model.evidence=null
+ clearPaint(model)
  applyFinish(model.root,settings)
+ paintBuilding(model,settings)
  if(model.thatch)materials.reed.map=model.thatch
 }
 function setupModels(){

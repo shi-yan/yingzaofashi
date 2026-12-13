@@ -18,7 +18,7 @@ const icon=k=>`<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="${['
 $$('[data-icon]').forEach(el=>{el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon));if(el.title)el.setAttribute('aria-label',el.title)})
 const local=location.protocol==='file:',atlas=local?'Timber-Atlas.html':'atlas.html'
 $('#atlas').href=atlas
-const defaults={model:"song",sectionView:false,finish:'painted',tone:'light',postJoint:'forked',landscape:false,treeSeed:0,shape:'rect',roof:'xie',walls:'plaster',windowSeed:0,opening:25,floors:2,viewMode:'perspective',porch:'ground',galleryDepth:4,stairs:true,balcony:false,setback:16,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,jumps:2,arm:'xia',infill:'plaster',eaves:3.5,lift:82,rails:true}
+const defaults={model:"song",sectionView:false,finish:'painted',paintRule:0,tone:'light',postJoint:'forked',landscape:false,treeSeed:0,shape:'rect',roof:'xie',walls:'plaster',windowSeed:0,opening:25,floors:2,viewMode:'perspective',porch:'ground',galleryDepth:4,stairs:true,balcony:false,setback:16,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,jumps:2,arm:'xia',infill:'plaster',eaves:3.5,lift:82,rails:true}
 const cfg={...defaults}
 const range={galleryDepth:[3,7],setback:[0,22],treeSeed:[0,4294967295],windowSeed:[0,4294967295],floors:[1,3],opening:[0,90],width:[18,44],depth:[16,36],nx:[1,6],nz:[1,5],splits:[1,3],height:[7,17],pitch:[38,90],jumps:[1,3],eaves:[2,7],lift:[0,100],grade:[1,8],tiers:[1,3]}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)))
@@ -28,7 +28,7 @@ function loadSettings(){
  if(model&&!modelEnabled(model))return
  if(modelEnabled(model))Object.assign(cfg,initialDesign(model))
  // Older shared URLs sometimes specify only a subset of the parameters.
- if(cfg.model==='song'&&[...q.keys()].some(k=>k!=='model'&&k!=='sectionView'&&k!=='landscape'&&k!=='treeSeed'&&k!=='postJoint'&&k!=='finish'&&k!=='tone'))Object.assign(cfg,{walls:'lattice',floors:1,viewMode:'ortho',porch:'none'})
+ if(cfg.model==='song'&&[...q.keys()].some(k=>k!=='model'&&k!=='sectionView'&&k!=='landscape'&&k!=='treeSeed'&&k!=='postJoint'&&k!=='finish'&&k!=='paintRule'&&k!=='tone'))Object.assign(cfg,{walls:'lattice',floors:1,viewMode:'ortho',porch:'none'})
  if(q.has('shape')&&!q.has('roof'))Object.assign(cfg,{roof:'hip',walls:'open'})
  readParameters(q,cfg)
 }
@@ -39,6 +39,7 @@ function readParameters(q,target){
   if(Object.hasOwn(range,k)&&Number.isFinite(+v))target[k]=clamp(+v,...range[k])
   if(k==='eaves'&&Number.isFinite(+v))target.eaves=clamp(+v*2,4,14)/2
   if(k==='finish'&&['painted','plain','technical'].includes(v))target.finish=v
+  if(k==='paintRule'&&[0,1,3,...(model==='qing'||model==='hall'?[]:[2])].includes(+v))target.paintRule=+v
   if(k==='tone'&&['light','dark'].includes(v))target.tone=v
   if(k==='postJoint'&&['forked','wrapped'].includes(v))target.postJoint=v
   if(k==='arm'&&['hua','xia','pizhu'].includes(v))target.arm=v
@@ -306,6 +307,7 @@ $('#sectionView').onchange=$('#landscape').onchange=e=>{
 function refreshFinish(){
  bounce.visible=cfg.finish==='plain'
  finishDesign(building,cfg)
+ paintControls(building,cfg)
  $('#tones').hidden=cfg.finish!=='plain'
  for(const b of $$('#finishes [data-choice]')){
   const active=cfg[b.parentNode.id]===b.dataset.choice
@@ -314,7 +316,15 @@ function refreshFinish(){
  }
  dirty=true
 }
+$('#paintRule').onchange=e=>{
+ endFlight()
+ cfg.paintRule=+e.target.value
+ refreshFinish()
+ syncAddress()
+}
+$('#evidenceView').onchange=()=>{endFlight();showEvidence(building,cfg);dirty=true}
 for(const b of $$('#finishes [data-choice]'))b.onclick=()=>{
+ endFlight()
  cfg[b.parentNode.id]=b.dataset.choice
  refreshFinish()
  labels()
@@ -693,7 +703,7 @@ ${row('Modular fen','材分',fen/10)}
 }
 $('#info').onclick=()=>building.parts?show(designName(cfg),studyNotes(cfg.model)):show('Model notes\n模型說明',`
 <div class="model-notes">
-<p>彩繪為示意配色。 Painted uses an illustrative palette shared with Qing. The colour borders and motifs in <a target="_blank" rel="noopener" href="https://zh.wikisource.org/zh-hant/營造法式/第十四卷">卷十四 · 彩畫作</a> have not been reconstructed.</p>
+<p>彩畫紋樣及色值為推定。 五彩遍裝 uses the beam and bracket border widths and ground-colour pairings in <a target="_blank" rel="noopener" href="https://zh.wikisource.org/zh-hant/營造法式/第十四卷">卷十四 · 彩畫作</a>. Flowers, end treatments and RGB colours are interpretations. Borders follow the projected face bounds.</p>
 <p lang="en">Traditional Chinese timber buildings can look intricate, yet many of their parts fit together like LEGO bricks. In the <em>Yingzao Fashi</em> (營造法式, <em>Treatise on Architectural Methods</em>), published in 1103 during the Song dynasty, Li Jie (李誡) described how to size, shape, and assemble these standardized timber parts. This project brings those rules into 3D. Timber Atlas is a digital library of individual components. Pavilion Studio is a parametric building model you can adjust and pull apart to see how the pieces fit together.</p>
 <p lang="zh-Hant">中國傳統木構建築看似繁複，許多構件卻像樂高積木一樣，依照統一的規格彼此組合。北宋李誡所著的《營造法式》於 1103 年刊行，記載了木構件的尺寸、形制與組裝方法。本計畫將這些規則轉化為三維模型。您可以在「構件圖錄」中逐件查看數位化的木構件，也可以在「樓閣工坊」中調整建築參數，逐層拆解模型，觀察各構件如何相互配合。</p>
 <p lang="en">This timber building is a design study. Spans, supports, joints and loads have not been validated for construction.</p>
@@ -819,10 +829,10 @@ $('#save').onclick=()=>{
    for(const l of building.levels.filter(l=>l.visible)){
     const part=new T.Group();part.name=l.name;part.position.copy(l.position);model.add(part)
     for(const node of l.children){
-     if(!node.isInstancedMesh){part.add(node.clone());continue}
+     if(!node.isInstancedMesh){const copy=node.clone();copy.material=building.evidence?.get(node)||node.material;part.add(copy);continue}
      const matrix=new T.Matrix4()
      for(let j=0;j<node.count;j++){
-      const m=new T.Mesh(node.geometry,node.material)
+      const m=new T.Mesh(node.geometry,building.evidence?.get(node)||node.material)
       m.name=node.name;node.getMatrixAt(j,matrix);m.applyMatrix4(matrix);part.add(m)
      }
     }

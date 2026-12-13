@@ -1,0 +1,40 @@
+{
+ "Song":[
+  [1,2,"Terminology","?———","Resolve aliases against the Atlas"],
+  [3,3,"Groundwork and stone","I???","Check base profiles"],
+  [4,5,"Structural timber","DDRI","Test joints beyond grade sections"],
+  [6,11,"Joinery and fittings","RRRI","Trace doors, lattice and rails to plates"],
+  [12,12,"Carving","????","Inventory carved ornament"],
+  [13,13,"Tiling and plaster","IRRI","Check courses and wall build-up"],
+  [14,14,"Polychromy","DD—R","Check additional schemes and member placement"],
+  [15,15,"Brickwork","????","Review bonds and gauges"],
+  [16,25,"Labour","————","Labour accounting outside Studio"],
+  [26,28,"Materials and nails","????","Compare material quantities separately"],
+  [29,29,"General and stone plates","????","Locate measured matches"],
+  [30,31,"Timber plates","????","Compare exploded assemblies plate by plate"],
+  [32,32,"Fittings plates","????","Check opening patterns"],
+  [33,34,"Paint plates","???I","Trace individual motifs to plates"]
+ ],
+ "Qing":[
+  [1,1,"Hall","DDRI","Check all supports and enclosure heights"],
+  [2,3,"Gables and corners","RRRI","Review corner bearings and valleys"],
+  [4,6,"Upper floors and returns","????","Compare floor framing and turns"],
+  [7,7,"Nine purlins","????","Separate from volume 1"],
+  [8,8,"Eight purlins","DDRI","Check remaining beam sizes"],
+  [9,13,"Other frames and passages","????","Establish reference grids"],
+  [14,18,"Storeyed buildings","????","Verify each floor transition"],
+  [19,20,"Storehouses","????","Identify missing members"],
+  [21,21,"Gate","DRRI","Check door joinery"],
+  [22,23,"Square and round pavilions","DDRI","Test roof seating and apex framing"],
+  [24,27,"Minor works","DRRI","Verify each purlin arrangement"],
+  [28,29,"Bracket assemblies","DDRI","Expand checks beyond base blocks"],
+  [30,40,"Bracket size tables","????","Cross-check all eleven modules"],
+  [41,41,"Fittings","????","Check screens against measured bays"],
+  [42,47,"Stone, tile, arches and earth","????","Verify masonry and tile courses"],
+  [48,55,"Material allowances","————","Compare quantities separately"],
+  [56,58,"Oils and painting","????","Review surface preparation and beam schedules"],
+  [59,59,"Bracket painting","D——R","Extend single-ang schedule to other sets"],
+  [60,60,"Papering","????","Inventory finishes"],
+  [61,74,"Labour","————","Labour accounting outside Studio"]
+ ]
+}
