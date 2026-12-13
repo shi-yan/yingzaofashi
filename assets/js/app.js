@@ -490,4 +490,7 @@ if(initialId===record.slug)showRecord()
 dialog.onclose=()=>{if(location.hash==='#'+record.slug)history.replaceState(null,'','#'+current.id)}
 window.addEventListener('hashchange',()=>{if(location.hash==='#'+record.slug)showRecord()})
 animate()
-if(!current.study && location.protocol==='file:' && location.pathname.endsWith('Timber-Atlas.html'))document.querySelector('#studio').href='Pavilion.html'
+if(location.protocol==='file:' && location.pathname.endsWith('Timber-Atlas.html')){
+ document.querySelector('.home').href='Pavilion.html'
+ if(!current.study)document.querySelector('#studio').href='Pavilion.html'
+}

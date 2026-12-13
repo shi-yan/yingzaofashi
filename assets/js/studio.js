@@ -17,6 +17,7 @@ const icons={
 const icon=k=>`<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="${['6','8','rect'].includes(k)?1.1:1.7}" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[k]}"/></svg>`
 $$('[data-icon]').forEach(el=>{el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon));if(el.title)el.setAttribute('aria-label',el.title)})
 const local=location.protocol==='file:',atlas=local?'Timber-Atlas.html':'atlas.html'
+if(local&&location.pathname.endsWith('Pavilion.html'))document.querySelector('.home').href='Pavilion.html'
 $('#atlas').href=atlas
 const defaults={model:"song",sectionView:false,finish:'painted',paintRule:3,tone:'light',postJoint:'forked',landscape:false,treeSeed:0,shape:'rect',roof:'xie',walls:'plaster',windowSeed:0,opening:25,floors:2,viewMode:'perspective',porch:'ground',galleryDepth:4,stairs:true,balcony:false,setback:16,profile:'smooth',width:34,depth:22,nx:3,nz:2,splits:1,layout:'rim',height:11,grade:6,tiers:1,pitch:64,jumps:2,arm:'xia',infill:'plaster',eaves:3.5,lift:82,rails:true}
 const cfg={...defaults}
