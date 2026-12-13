@@ -78,8 +78,10 @@ function fields(){
   const [min,max]=range[key]
   return `<div class="control"><div class="row"><label for="${key}">${label}</label><output for="${key}">${cfg[key]} <small>${unit}</small></output></div><input type="range" id="${key}" step="${key==='eaves'?.5:1}" min="${min}" max="${max}" value="${cfg[key]}"></div>`
  }
+ const footprints={rect:'M2 5H22V19H2z',6:'M7 3h10l5 9-5 9H7l-5-9z',8:'M8 2h8l6 6v8l-6 6H8l-6-6V8z'}
+ const footprint=v=>`<svg class="footprint" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.1" fill="none" stroke-linejoin="round"><path d="${footprints[v]}"/></svg>`
  function options(key,opts){
-  return `<div class="options" id="${key}">${opts.map(([v,title])=>`<button data-choice="${v}" aria-pressed="${v===cfg[key]}" class="${v===cfg[key]?'on':''}">${title.split(' · ').map((s,i)=>i?'<span>'+s+'</span>':s).join('')}</button>`).join('')}</div>`
+  return `<div class="options" id="${key}">${opts.map(([v,title])=>`<button data-choice="${v}" aria-pressed="${v===cfg[key]}" class="${v===cfg[key]?'on':''}">${key==='shape'?footprint(v):''}${title.split(' · ').map((s,i)=>i?'<span>'+s+'</span>':s).join('')}</button>`).join('')}</div>`
  }
  const section=(title,z,body)=>`<fieldset><h3>${z} <span>${title}</span></h3>${body}</fieldset>`
  $('#parameters').innerHTML=section('Footprint','平面',
@@ -747,11 +749,12 @@ function songModelNotes(){
 }
 $('#info').onclick=()=>show('About · 關於',`
 <div class="model-notes">
+<p lang="en">Traditional Chinese timber buildings can look intricate, yet many of their parts fit together like LEGO bricks. This site brings Li Jie’s Yingzao Fashi (Treatise on Architectural Methods), published in 1103 during the Northern Song dynasty, to life in 3D. The manual sets out how to size, shape and assemble the parts. Choose a larger timber grade and the pieces grow together, keeping their proportions.</p>
+<p lang="zh-Hant">中國傳統木構建築看似繁複，許多構件卻像樂高積木一樣，依照統一的規格彼此組合。本網站以三維模型呈現北宋李誡所著、於 1103 年刊行的《營造法式》。書中記載了木構件的尺寸、形制與組裝方法。選用較大的材等，各構件便會依原有比例一同放大。</p>
+<p lang="en">In 1734, the Qing Ministry of Works published Gongcheng Zuofa. It teaches through examples of halls, gates and pavilions. In a Qing bracket set, a single measurement called the doukou determines the sizes of the blocks and arms that support the roof.</p>
+<p lang="zh-Hant">清代工部於 1734 年刊行《工程做法》，以殿堂、門樓和亭子等實例講解營造方法。以清式斗科為例，只要定下斗口的大小，就能推算出承托屋頂的斗與栱的尺寸。</p>
 <p lang="en">Pavilion Studio lets you build and take apart traditional Chinese timber buildings. Change the span or roof, then step through the assembly to see how the pieces meet. Open <a href="${atlas}" target="_blank" rel="noopener">Timber Atlas</a> to inspect and measure individual parts.</p>
 <p lang="zh-Hant">在「樓閣工坊」裡，您可以搭建與拆解中國傳統木構建築。改變面闊或屋頂，再逐步組裝，看看構件如何銜接。開啟「構件圖錄」可逐件查看與量測。</p>
-<h3>Why this project · 緣起</h3>
-<p lang="en">How does a change in one bracket affect the roof above it? This project began as a way to learn traditional architecture by turning the measurements in historical manuals into working 3D models.</p>
-<p lang="zh-Hant">改變一組斗栱的尺寸，會如何影響上方的屋頂？這個計畫源於對傳統建築的興趣，透過把古籍記載的尺寸轉化為可調整的三維模型，探索構件之間的關係。</p>
 ${unitGuide(cfg)}
 ${aboutSources()}
 <h3>Model notes · 模型說明</h3>

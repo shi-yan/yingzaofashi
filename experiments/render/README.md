@@ -16,6 +16,12 @@ Open [Song](http://127.0.0.1:8849/render.html#model=song), [Qing](http://127.0.0
 
 The render tab starts with the Studio camera and lets you orbit, zoom or right-drag to pan. It shows the assembled building with its chosen finish and landscape. Temporary layer hiding, exploded positions, inspection modes and section cuts are excluded. Technical drawings use the painted finish. The standalone offline Pavilion.html omits the launch button. Try 480 pixels and 16 samples first. **Cancel** or Escape returns to the preview. After completion, toggle **Denoise** to compare the same samples before and after filtering. **Save PNG** downloads the displayed result and **Adjust view** lets you reframe it.
 
+## Final image materials
+
+The preview keeps Studio’s lightweight shading. **Realistic** (default) generates tileable colour, roughness and normal maps in the render worker. The Studio finish selects satin lacquer, light natural wood or darker polished wood. Stone, plaster, unglazed tiles, Qing glazed tiles and metal fittings have separate surface properties. Painted patterns retain their original texture coordinates. A mask adds metallic highlights to gold strokes in the Qing gilded scheme. These finishes are visual interpretations.
+
+**Illustrative** uses the original Studio colours, textures and roughness. Choose **Adjust view** after rendering to change modes and render again. Set `MATERIALS=illustrative` in the benchmark harness to reproduce the material settings used for the timings below.
+
 ## What the experiment measures
 
 The timer runs from clicking Render through drawing the denoised image. Setup includes snapshotting, module startup, geometry conversion and building the acceleration structure. Time to first image includes shader compilation. Studio and preview startup and PNG encoding are excluded. The console logs cumulative times, triangle counts and the browser's renderer string. The tracer uses three bounces, multiple importance sampling, a gradient environment, a warm directional light, a diffuse ground plane and a bilateral denoising pass. It omits the editor grid, labels, section cuts and technical drawing effects.

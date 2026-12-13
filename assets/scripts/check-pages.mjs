@@ -27,6 +27,22 @@ for(const lang of locales){
   if(file!=='render.html')assert.match(page,/<a class="github"[^>]*><img src="\.\.\/assets\/img\/github\.svg" alt=""/)
   if(file==='render.html')assert(page.includes("'Building BVH':'建立加速結構 · "+t('Building BVH')+"'"))
   if(file==='index.html')assert(page.includes('>photo_camera</span>'))
+  if(file==='render.html'){
+   assert(page.includes('成圖材質 · '+t('Final image materials')))
+   assert(page.includes('value="realistic" selected>寫實 · '+t('Realistic')))
+   assert(page.includes('value="illustrative">示意 · '+t('Illustrative')))
+   const controls=page.indexOf('<script type="module">')
+   assert(controls!==-1)
+   const beforeControls=page.slice(0,controls)
+   assert(beforeControls.includes('id="viewerLoading" role="status"'))
+   assert(beforeControls.includes('aria-busy="true"'))
+   for(const stage of ['Loading model…','Loading parts','Assembling model','Loading trees…','Rendering model']){
+    assert(beforeControls.includes(' · '+t(stage)),lang+' missing '+stage)
+   }
+   assert.match(beforeControls,/async function initPreview\(/)
+   assert.match(beforeControls,/async function renderSnapshot\(/)
+   assert.doesNotMatch(page,/src="[^"]*render\/(preview|snapshot)\.js"/)
+  }
   if(file==='render.html')assert(page.includes('aria-describedby="renderTime"')&&page.includes('1920 × 1543')&&page.indexOf('1920 × 1543')<page.indexOf('id="render"'))
   for(const [,url] of page.matchAll(/(?:src|href)="([^"#]+)"/g)){
    if(url.startsWith('https:'))continue

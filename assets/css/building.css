@@ -29,6 +29,7 @@ h3 span{color:#887f72;font-weight:400;margin-left:6px}
 .options button,#parts,.tools>*,.bar,#expand{background:#fffefaed;border:1px solid var(--line);border-radius:7px}
 .options button{flex:1;padding:8px 3px;font-size:13px}
 #shape button{flex-direction:column}
+#shape svg{width:40px;height:34px}
 button.on,.options button.on{background:#faeee5;border-color:#bb644e;color:var(--red)}
 .control{margin-top:14px}
 .control .row{min-height:24px}
@@ -87,6 +88,7 @@ aside{flex:1;padding:0 18px 20px;border:none}
 .bar #gap{width:100%;min-width:35px}.bar label .symbol,.bar i{display:none}.bar button{padding:6px;gap:4px}#expand{right:10px;width:40px}
 h2{font-size:21px;margin:11px 0}
 #shape button{padding:6px;gap:4px}
+#shape svg{height:26px}
 }
 @media(max-height:530px) and (orientation:landscape){main{display:grid;grid-template-columns:260px 1fr}section{height:100%}.title{top:7px}#stats{display:none}.bar{bottom:5px}}
 .warning{padding:8px 10px;color:#8d341f;background:#fff2df;line-height:1.5;border-radius:5px}

@@ -10,6 +10,8 @@
 #studio{margin-left:auto}
 #settings .row{margin-bottom:12px}
 #settings select{min-width:88px}
+#settings .surface{align-items:stretch;flex-direction:column;gap:6px;margin-bottom:12px}
+#realism{width:100%}
 #settings button{width:100%;margin-bottom:10px}
 #settings button:not(.primary),#cancel{border:1px solid var(--line)}
 #settings .primary:hover{background:#892e1c;color:white}
@@ -40,13 +42,19 @@ progress{display:block;width:100%;accent-color:var(--red);margin:0 0 8px;height:
 <h2>渲染 · Render</h2>
 <fieldset>
 <h3>輸出設定 <span>Output</span></h3>
-<label class="row">寬度 · Width (px)<select id="size"><option>480</option><option>800</option><option>1280</option><option>1920</option></select></label>
+<label class="row">寬度 · Width (px)<select id="size" disabled><option>480</option><option>800</option><option>1280</option><option>1920</option></select></label>
 <label class="row">每像素採樣 · Samples/pixel<select id="spp"><option>4</option><option selected>16</option><option>32</option><option>64</option><option>128</option></select></label>
+<label class="surface">成圖材質 · Final image materials
+<select id="realism">
+<option value="realistic" selected>寫實 · Realistic</option>
+<option value="illustrative">示意 · Illustrative</option>
+</select>
+</label>
 <small id="renderTime"><span lang="zh-Hant">渲染可能需要數分鐘。軟體渲染測試耗時 8 分 45 秒（1920 × 1543，每像素 16 個樣本）。實際時間因裝置與場景而異。</span>Rendering can take several minutes. Our software rendering test took 8 min 45 sec at 1920 × 1543 and 16 samples per pixel. Times vary by device and scene.</small>
 <button class="primary" id="render" aria-describedby="renderTime" disabled>渲染 · Render</button>
 <button class="primary" id="cancel" hidden>取消 · Cancel</button>
 <progress hidden aria-label="渲染進度 · Render progress"></progress>
-<output>載入模型 · Loading model…</output>
+<output></output>
 </fieldset>
 <fieldset id="exportImage" hidden>
 <h3>匯出圖片 <span>Export</span></h3>
@@ -59,11 +67,16 @@ progress{display:block;width:100%;accent-color:var(--red);margin:0 0 8px;height:
 </fieldset>
 </aside>
 <section aria-label="預覽 · Preview">
-<div id="preview"><canvas id="view"></canvas></div>
+<div id="viewerLoading" role="status">
+ <span>載入模型 · Loading model…</span>
+ <div aria-hidden="true"></div>
+</div>
+<div id="preview" aria-busy="true"><canvas id="view"></canvas></div>
 <div id="result" hidden><canvas></canvas></div>
 </section>
 </main>
 <script src="assets/js/vendor/three.min.js"></script>
+<script>document.querySelector('#viewerLoading span').textContent='載入構件 · Loading parts'</script>
 <script src="assets/js/building-data.js"></script>
 <script src="assets/js/timber-texture.js"></script>
 <script src="assets/js/pavilion.js"></script>
@@ -85,7 +98,7 @@ progress{display:block;width:100%;accent-color:var(--red);margin:0 0 8px;height:
 <script type="module">
 const $=s=>document.querySelector(s), frame=$('#preview'), out=$('output'), canvas=$('#result canvas'), panel=$('#result')
 const start=$('#render'), stop=$('#cancel'), save=$('#save')
-const meter=$('progress'), controls=$('#navigation'), imageOptions=$('#exportImage')
+const realism=$('#realism'),meter=$('progress'), controls=$('#navigation'), imageOptions=$('#exportImage')
 const params=new URLSearchParams(location.hash.slice(1))
 params.delete('camera')
 $('#studio').hash=params.toString()
@@ -93,10 +106,33 @@ let active, model, raw, filtered
 function dimensions(){
  out.textContent=$('#size').value+' × '+Math.round(+$('#size').value/previewAspect)+' px'
 }
-$('#size').onchange=dimensions
 const filter=$('#filter')
 filter.onchange=()=>canvas.getContext('2d').drawImage(filter.checked?filtered:raw,0,0)
-initPreview().then(()=>{start.disabled=false;dimensions()}).catch(e=>{out.textContent=e.message;console.error(e)})
+async function preparePreview(){
+ const loading=$('#viewerLoading'),label=loading.querySelector('span')
+ const nextFrame=()=>new Promise(resolve=>requestAnimationFrame(resolve))
+ async function stage(text){
+  label.textContent=text
+  // Let the status paint before synchronous geometry and WebGL work.
+  await nextFrame()
+  await nextFrame()
+ }
+ try{
+  await initPreview(stage)
+  await nextFrame()
+  loading.remove()
+  dimensions()
+  $('#size').onchange=dimensions
+  start.disabled=$('#size').disabled=false
+ }catch(e){
+  loading.classList.add('failed')
+  label.textContent='預覽載入失敗，請重新整理頁面。 · Preview failed to load. Reload the page.'
+  console.error(e)
+ }finally{
+  frame.removeAttribute('aria-busy')
+ }
+}
+preparePreview()
 function release(){
  frame.inert=!panel.hidden
  controls.hidden=!panel.hidden
@@ -106,7 +142,7 @@ function release(){
  start.hidden=false
  meter.hidden=stop.hidden=true
  start.disabled=false
- $('#spp').disabled=$('#size').disabled=!panel.hidden
+ realism.disabled=$('#spp').disabled=$('#size').disabled=!panel.hidden
  start.classList.toggle('primary',panel.hidden)
  start.textContent=panel.hidden?'渲染 · Render':'調整視角 · Adjust view'
 }
@@ -120,7 +156,7 @@ function reset(){
  release()
 }
 stop.onclick=()=>{reset();start.focus();out.textContent='已取消 · Cancelled'}
-window.addEventListener('pagehide',reset)
+window.addEventListener('pagehide',()=>{if(active||!panel.hidden)reset()})
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&(active||!panel.hidden))(active?stop:start).click()})
 save.onclick=()=>canvas.toBlob(blob=>{
  const a=document.createElement('a')
@@ -134,7 +170,7 @@ start.onclick=async()=>{
  const job=active={time:performance.now()}
  const elapsed=()=>((performance.now()-job.time)/1000).toFixed(2)
  const fail=e=>{if(job===active){console.error(e);reset();out.textContent=String(e).split('\n')[0]}}
- start.disabled=$('#spp').disabled=$('#size').disabled=true
+ start.disabled=realism.disabled=$('#spp').disabled=$('#size').disabled=true
  $('#renderTime').hidden=start.hidden=controls.hidden=true
  meter.removeAttribute('value')
  meter.hidden=stop.hidden=false
@@ -144,7 +180,7 @@ start.onclick=async()=>{
  try{
   const width=+$('#size').value
   if(width/previewAspect>2400)throw Error('Use a smaller image width.')
-  const {data,buffers}=await renderSnapshot(width)
+  const {data,buffers}=await renderSnapshot(width,realism.value==='realistic')
   if(job!==active){data.maps.forEach(m=>m.bitmap.close());return}
   const samples=data.samples=+$('#spp').value
   meter.max=samples

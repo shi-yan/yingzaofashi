@@ -667,21 +667,12 @@
   },
   "studio.pavilion.studio.lets.you.build.and": {
     "en": "Pavilion Studio lets you build and take apart traditional Chinese timber buildings. Change the span or roof, then step through the assembly to see how the pieces meet. Open",
-    "ko": "Pavilion Studio는 전통적인 중국 목재 건물을 건설하고 가져갈 수 있습니다. 스팬이나 지붕을 변경하면 조립을 통해 조각이 어떻게 만나는지 알아보십시오. 오픈",
-    "ja": "パビリオン スタジオでは、伝統的な中国製木材の建物を建設し、取り除くことができます。スパンまたは屋根を変更し、その作品がどのように会うかを確認するためにアセンブリをステップします。開く",
-    "es": "Pavilion Studio le permite construir y desmontar edificios tradicionales de madera china. Cambia el lazo o el techo, luego pasa por la asamblea para ver cómo se encuentran las piezas.",
-    "fr": "Pavilion Studio vous permet de construire et de démonter des bâtiments en bois chinois traditionnels. Changez la portée ou le toit, puis passez par l'assemblage pour voir comment les pièces se rencontrent.",
-    "de": "Mit dem Pavilion Studio können Sie traditionelle chinesische Holzgebäude bauen und auseinander nehmen. Ändern Sie die Spannweite oder das Dach und gehen Sie dann durch die Baugruppe, um zu sehen, wie sich die Teile treffen.",
-    "vi": "Phòng thu Paviion cho phép bạn xây dựng và tháo dỡ các tòa nhà gỗ truyền thống Trung Quốc thay đổi khoảng cách hoặc mái nhà, sau đó bước qua hội nghị để xem các mảnh ghép gặp nhau như thế nào."
-  },
-  "studio.how.does.a.change.in.one": {
-    "en": "How does a change in one bracket affect the roof above it? This project began as a way to learn traditional architecture by turning the measurements in historical manuals into working 3D models.",
-    "ko": "한 부류의 변화는 지붕 위에 영향을 미칩니까? 이 프로젝트는 3D 모델을 작업하는 역사적인 매뉴얼에서 측정을 돌리기로 전통적인 아키텍처를 배우는 방법로 시작되었습니다.",
-    "ja": "How does a change in one bracket affect the roof above it? This project began as a way to learn traditional architecture by turning the measurements in historical manuals into working 3Dモデル。",
-    "es": "¿Cómo afecta un cambio en un soporte el techo encima de él? Este proyecto comenzó como una manera de aprender arquitectura tradicional al convertir las mediciones en manuales históricos en modelos 3D de trabajo.",
-    "fr": "Comment un changement d'un support affecte-t-il le toit au-dessus? Ce projet a commencé comme une façon d'apprendre l'architecture traditionnelle en transformant les mesures dans les manuels historiques en modèles 3D en travail.",
-    "de": "Wie wirkt sich ein Wechsel in einer Halterung auf das Dach darüber aus? Dieses Projekt begann als eine Möglichkeit, traditionelle Architektur zu lernen, indem die Messungen in historischen Handbüchern in funktionierende 3D-Modelle umgewandelt wurden.",
-    "vi": "Làm thế nào một sự thay đổi trong một khung ảnh ảnh ảnh hưởng đến mái nhà phía trên? dự án này bắt đầu như một cách để học kiến trúc truyền thống bằng cách biến những phép đo bằng sách hướng dẫn sử thành những mô hình 3D."
+    "ko": "Pavilion Studio에서 중국 전통 목조 건축물을 조립하고 분해해 보세요. 경간이나 지붕을 바꾸고 조립 과정을 한 단계씩 살펴보면 부재가 어떻게 맞물리는지 알 수 있습니다.",
+    "ja": "パビリオンスタジオでは、中国の伝統的な木造建築を組み立てたり分解したりできます。柱間の広さや屋根を変えて、部材がどう組み合わさるかを一段ずつ確かめてみましょう。",
+    "es": "En Pavilion Studio puedes montar y desmontar edificios tradicionales chinos de madera. Cambia la distancia entre columnas o el tejado y avanza paso a paso para ver cómo encajan las piezas. Abre",
+    "fr": "Dans Pavilion Studio, vous pouvez monter et démonter des édifices traditionnels chinois en bois. Modifiez la portée ou le toit, puis suivez le montage étape par étape pour voir comment les pièces s’emboîtent. Ouvrez",
+    "de": "In Pavilion Studio kannst du traditionelle chinesische Holzbauten aufbauen und zerlegen. Ändere die Spannweite oder das Dach und verfolge Schritt für Schritt, wie die Bauteile ineinandergreifen. Im",
+    "vi": "Trong Pavilion Studio, bạn có thể lắp ráp và tháo rời các công trình gỗ truyền thống Trung Hoa. Hãy thay đổi khoảng cách giữa các cột hoặc kiểu mái rồi xem từng bước lắp ráp để hiểu cách các cấu kiện khớp với nhau. Mở"
   },
   "studio.these.models.are.for.study.spans": {
     "en": "These models are for study. Spans, supports, joints and loads have not been validated for construction. If you spot a historical or modeling error, please share it on",
@@ -3103,5 +3094,23 @@
     "fr": "Le rendu peut prendre plusieurs minutes. Notre test de rendu logiciel a pris 8 min 45 s en 1920 × 1543 avec 16 échantillons par pixel. La durée dépend de l’appareil et de la scène.",
     "de": "Das Rendern kann mehrere Minuten dauern. Unser Test mit Software-Rendering dauerte 8 Min. 45 Sek. bei 1920 × 1543 und 16 Samples pro Pixel. Die Dauer hängt von Gerät und Szene ab.",
     "vi": "Kết xuất có thể mất vài phút. Thử nghiệm bằng phần mềm mất 8 phút 45 giây ở độ phân giải 1920 × 1543 với 16 mẫu mỗi điểm ảnh. Thời gian tùy thuộc vào thiết bị và cảnh."
+  },
+  "studio.about.song": {
+    "en": "Traditional Chinese timber buildings can look intricate, yet many of their parts fit together like LEGO bricks. This site brings Li Jie’s Yingzao Fashi (Treatise on Architectural Methods), published in 1103 during the Northern Song dynasty, to life in 3D. The manual sets out how to size, shape and assemble the parts. Choose a larger timber grade and the pieces grow together, keeping their proportions.",
+    "ko": "중국 전통 목조 건축은 복잡해 보이지만 많은 부재가 레고 블록처럼 맞물립니다. 이 사이트는 북송 때인 1103년에 간행된 이계의 《영조법식》을 3D로 구현했습니다. 이 책은 부재의 치수와 모양을 정하고 조립하는 방법을 설명합니다. 더 큰 규격의 목재를 선택하면 부재들이 비율을 유지한 채 함께 커집니다.",
+    "ja": "中国の伝統的な木造建築は複雑に見えますが、多くの部材はレゴブロックのように組み合わさります。このサイトでは、北宋の1103年に刊行された李誡の『営造法式』を3Dで再現しています。部材の寸法や形の決め方から組み立て方までを説いた書物です。より大きな材の等級を選ぶと、各部材は比率を保ったまま大きくなります。",
+    "es": "La arquitectura tradicional china de madera parece compleja, pero muchas piezas encajan como bloques de LEGO. Este sitio recrea las reglas del Yingzao Fashi (Tratado de métodos de construcción) de Li Jie, publicado en 1103 durante la dinastía Song del Norte. Los modelos en 3D muestran cómo se aplican esas reglas. El manual explica cómo determinar las dimensiones y la forma de las piezas y cómo ensamblarlas. Si eliges una sección de madera mayor, las piezas crecen sin perder sus proporciones.",
+    "fr": "Les édifices traditionnels chinois en bois semblent complexes, mais beaucoup de leurs pièces s’emboîtent comme des briques LEGO. Ce site donne vie au Yingzao Fashi (Traité des méthodes de construction) de Li Jie, publié en 1103 sous les Song du Nord, grâce à des modèles en 3D. Le manuel explique comment dimensionner, façonner et assembler les pièces. Choisissez une section de bois plus grande et les pièces grandissent en gardant leurs proportions.",
+    "de": "Traditionelle chinesische Holzbauten wirken komplex, doch viele Bauteile passen wie LEGO-Steine zusammen. Diese Website macht Li Jies Yingzao Fashi (Abhandlung über Baumethoden) aus dem Jahr 1103 in 3D erlebbar. Das Handbuch aus der Nördlichen Song-Dynastie erklärt, wie man die Bauteile bemisst, formt und zusammenfügt. Bei einem größeren Holzquerschnitt wachsen die Bauteile im gleichen Verhältnis mit.",
+    "vi": "Kiến trúc gỗ truyền thống Trung Hoa trông phức tạp, nhưng nhiều cấu kiện khớp với nhau như những viên gạch LEGO. Trang web này tái hiện các quy tắc trong Doanh tạo pháp thức của Lý Giới, xuất bản năm 1103 thời Bắc Tống. Các mô hình 3D minh họa cách áp dụng những quy tắc này. Sách hướng dẫn cách xác định kích thước, tạo hình và lắp ghép các cấu kiện. Khi bạn chọn cỡ gỗ lớn hơn, các cấu kiện cùng tăng kích thước mà vẫn giữ nguyên tỷ lệ."
+  },
+  "studio.about.qing": {
+    "en": "In 1734, the Qing Ministry of Works published Gongcheng Zuofa. It teaches through examples of halls, gates and pavilions. In a Qing bracket set, a single measurement called the doukou determines the sizes of the blocks and arms that support the roof.",
+    "ko": "1734년 청나라 공부는 《공정주법》을 간행했습니다. 전각과 문, 정자를 예로 들어 짓는 방법을 설명합니다. 청대 공포에서는 두구라는 하나의 치수를 기준으로 지붕을 받치는 소로와 첨차의 크기를 정합니다.",
+    "ja": "1734年、清の工部は『工程做法』を刊行しました。殿堂や門、あずまやを例に建て方を解説しています。清の組物では、斗口という一つの寸法を基準に、屋根を支える斗や肘木の大きさを決めます。",
+    "es": "En 1734, el Ministerio de Obras de la dinastía Qing publicó el Gongcheng Zuofa. El manual enseña a construir mediante ejemplos de salones, puertas y pabellones. En una ménsula compuesta de época Qing, una sola medida llamada doukou determina el tamaño de los bloques y brazos que sostienen la cubierta.",
+    "fr": "En 1734, le ministère des Travaux des Qing publie le Gongcheng Zuofa. Le manuel prend pour exemples des salles, des portes et des pavillons. Dans un assemblage de consoles Qing, une seule mesure, le doukou, détermine les dimensions des dés et des bras qui soutiennent la toiture.",
+    "de": "1734 veröffentlichte das Bauministerium der Qing-Dynastie das Gongcheng Zuofa. Es erläutert die Bauweise anhand von Hallen, Toren und Pavillons. Bei einem Qing-Konsolensystem bestimmt ein einziges Maß, das Doukou, die Größe der Blöcke und Arme, die das Dach tragen.",
+    "vi": "Năm 1734, Bộ Công triều Thanh ban hành cuốn Công trình tố pháp. Sách hướng dẫn cách xây dựng qua các ví dụ về điện, cổng và đình. Trong một cụm đấu củng thời Thanh, chỉ một số đo gọi là đấu khẩu quyết định kích thước của các đấu và tay củng đỡ mái."
   }
 }

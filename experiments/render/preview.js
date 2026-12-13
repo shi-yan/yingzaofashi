@@ -1,6 +1,7 @@
 // Reconstruct the assembled building from the same validated settings as Studio.
 let renderer,building,garden,camera,previewAspect
-async function initPreview(){
+async function initPreview(stage=()=>{}){
+ await stage('組裝構件 · Assembling model')
  loadSettings()
  if(cfg.finish==='technical')cfg.finish='painted'
  const canvas=document.querySelector('#view'),panel=canvas.parentElement
@@ -15,6 +16,7 @@ async function initPreview(){
  sun.position.set(-44,65,48)
  scene.add(sun)
  if(cfg.landscape){
+  await stage('載入樹木中… · Loading trees…')
   garden=await loadGarden(cfg.treeSeed)
   positionGarden(garden,building)
   scene.add(garden)
@@ -57,18 +59,22 @@ async function initPreview(){
  const orbit=new T.OrbitControls(camera,canvas)
  orbit.target.copy(target)
  orbit.update()
+ function renderFrame(){
+  const w=Math.floor(Math.min(panel.clientWidth,panel.clientHeight*previewAspect))
+  renderer.setSize(w,Math.round(w/previewAspect))
+  renderer.render(scene,camera)
+ }
+ await stage('繪製模型 · Rendering model')
+ renderFrame()
  let scheduled=false
  function draw(){
   if(scheduled)return
   scheduled=true
   requestAnimationFrame(()=>{
    scheduled=false
-   const w=Math.floor(Math.min(panel.clientWidth,panel.clientHeight*previewAspect))
-   renderer.setSize(w,Math.round(w/previewAspect))
-   renderer.render(scene,camera)
+   renderFrame()
   })
  }
  orbit.addEventListener('change',draw)
  new ResizeObserver(draw).observe(panel)
- draw()
 }

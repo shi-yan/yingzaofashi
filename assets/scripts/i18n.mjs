@@ -21,7 +21,7 @@ const expected=inventory()
 for(const [key,file] of expected)if(!bySource.has(key))errors.push(file+' missing translation: '+key)
 for(const key of bySource.keys())if(!expected.has(key))errors.push('Stale translation: '+key)
 for(const file of [...pages,...scripts,'assets/js/symbols.js','assets/js/language.js','assets/css/style.css','assets/css/building.css','assets/css/symbols.css']){
- const source=read(file).replace(/<a class="github" href="https:\/\/github\.com\/shi-yan\/yingzaofashi"[^>]*><img src="assets\/img\/github\.svg"[^>]*><\/a>/g,'')
+ const source=read(file).replace('<svg class="footprint" aria-hidden="true"','').replace(/<a class="github" href="https:\/\/github\.com\/shi-yan\/yingzaofashi"[^>]*><img src="assets\/img\/github\.svg"[^>]*><\/a>/g,'')
  if(/<svg(?! id="(?:mini|lines|measures|stepMarks)")|<img[^>]+\.svg|[←→↗↓▶◀✕]/.test(source))errors.push(file+' use Material Symbols for controls')
 }
 if(errors.length)throw Error(errors.join('\n'))

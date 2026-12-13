@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {materialLibrary,projection} from './materials.js'
 import {FullScreenQuad} from 'three/addons/postprocessing/Pass.js'
 import {WebGLPathTracer, GradientEquirectTexture, DenoiseMaterial} from 'three-gpu-pathtracer'
 
@@ -18,15 +19,15 @@ function build({meshes,maps,view}){
   t.needsUpdate=true
   return t
  })
- const batches=new Map()
+ const batches=new Map(),makeMaterial=materialLibrary()
  for(const m of meshes){
   if(!batches.has(m.paint))batches.set(m.paint,[])
   batches.get(m.paint).push(m)
  }
  let triangles=0
  for(const [paint,parts] of batches){
-  const {color,map,...props}=paint
-  const material=new T.MeshStandardMaterial({...props,color:new T.Color().fromArray(color),map:textures[map]||null,side:T.DoubleSide})
+  const {color,map,finish,...props}=paint
+  const material=makeMaterial(finish,{...props,color:new T.Color().fromArray(color),map:textures[map]||null,side:T.DoubleSide})
   const g=new T.BufferGeometry()
   let vertices=0,indices=0
   for(const {geometry:{attrs,index},instances} of parts){
@@ -36,14 +37,15 @@ function build({meshes,maps,view}){
   }
   triangles+=indices/3
   const keys={position:3,normal:3}
-  if(material.map)keys.uv=2
+  if(material.map||material.normalMap)keys.uv=2
   // Match the RGBA attributes generated for uncolored batches by the tracer.
   if(material.vertexColors)keys.color=4
   for(const [name,size] of Object.entries(keys))g.setAttribute(name,new T.BufferAttribute(new Float32Array(size*vertices),size))
   const ids=new Uint32Array(indices)
   let offset=0,cursor=0
   const matrix=new T.Matrix4(),normal=new T.Matrix3(),p=new T.Vector3()
-  for(const {geometry:{attrs,index},instances,world} of parts){
+  for(const {geometry,instances,world} of parts){
+   const {attrs,index}=geometry
    const base=new T.Matrix4().fromArray(world)
    const count=attrs.position[0].length/3
    const src=Object.fromEntries(Object.entries(attrs).map(([key,args])=>[key,new T.BufferAttribute(...args)]))
@@ -52,11 +54,15 @@ function build({meshes,maps,view}){
     else matrix.copy(base)
     normal.getNormalMatrix(matrix)
     const flip=matrix.determinant()<0
+    const project=projection(finish,geometry,matrix),localNormal=new T.Vector3()
     for(let j=0;j<count;j++){
      const k=offset+j
      p.fromBufferAttribute(src.position,j).applyMatrix4(matrix).toArray(g.attributes.position.array,k*3)
      if(src.normal)p.fromBufferAttribute(src.normal,j).applyNormalMatrix(normal).toArray(g.attributes.normal.array,k*3)
-     if(keys.uv&&src.uv)g.attributes.uv.copyAt(k,src.uv,j)
+     if(project){
+      if(src.normal)localNormal.fromBufferAttribute(src.normal,j)
+      project(g.attributes.uv,k,p.fromBufferAttribute(src.position,j),localNormal)
+     }else if(keys.uv&&src.uv)g.attributes.uv.copyAt(k,src.uv,j)
      if(keys.color){
       const c=src.color
       g.attributes.color.setXYZW(k,c?.getX(j)??1,c?.getY(j)??1,c?.getZ(j)??1,c?.itemSize===4?c.getW(j):1)

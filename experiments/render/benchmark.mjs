@@ -49,6 +49,8 @@ try{
   const a=await studio.evaluate(projection), b=await page.evaluate(projection)
   assert(a.every((v,i)=>Math.abs(v-b[i])<1e-5))
   if(process.env.CANCEL_TEST!=='1')await studio.close()
+  const finish=process.env.MATERIALS||'realistic'
+  assert.equal((await page.selectOption('#realism',finish))[0],finish)
   await page.selectOption('#size',process.env.WIDTH||'480')
   await page.selectOption('#spp',process.env.SAMPLES||'16')
   const start=()=>page.click('#render')

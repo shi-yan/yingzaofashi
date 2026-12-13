@@ -55,6 +55,9 @@ copyFileSync('LICENSE','dist/LICENSE.txt')
 for(const lang of locales){
  const t=translator(lang)
  const paths=new Map()
+ // Ship both small render helpers with the page so a failed request cannot
+ // leave the preview or snapshot function missing when the controls run.
+ const inline=new Map()
  for(const file of scripts){
   const original=read(file)
   const js=javascript(original,t).replaceAll('lang="en"',`lang="${lang}"`)
@@ -62,6 +65,10 @@ for(const lang of locales){
    .replace("'assets/js/vendor/","'../assets/js/vendor/")
    .replace("script.src='assets/js/'+path","script.src=(path.startsWith('vendor/')?'../':'')+'assets/js/'+path")
    .replace("const site='"+base+"'","const site='"+base+lang+"/'")
+  if(file==='experiments/render/preview.js'||file==='experiments/render/snapshot.js'){
+   inline.set(file,'<script>'+js.replaceAll('</script','<\\/script')+'</script>')
+   // Keep standalone copies available to older cached HTML.
+  }
   const common=js===original&&file!=='assets/js/manual.js'
   paths.set(file,(common?'../':'')+file)
   write((common?'':lang+'/')+file,js)
@@ -74,7 +81,7 @@ for(const lang of locales){
    .replace('<!-- language menu -->',()=>menu(lang,t))
    .replace('src="assets/img/github.svg"','src="../assets/img/github.svg"')
    .replaceAll('href="assets/css/','href="../assets/css/')
-   .replace(/<script src="([^"]+)"><\/script>/g,(_,src)=>`<script src="${paths.get(src)||'../'+src}"></script>`+
+   .replace(/<script src="([^"]+)"><\/script>/g,(_,src)=>inline.get(src)||`<script src="${paths.get(src)||'../'+src}"></script>`+
     (src==='assets/js/catalog.js'?'<script src="assets/js/atlas-labels.js"></script>':''))
    .replace("new Worker('experiments/","new Worker('../experiments/")
    .replace('</html>','<script src="../assets/js/language.js"></script>\n</html>')

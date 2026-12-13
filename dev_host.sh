@@ -6,6 +6,9 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 if [[ ! -f experiments/render/trace.bundle.js || ! -f assets/js/catalog.js || ! -f assets/js/manual-data.js ]]; then
   npm run build
 else
+  if [[ experiments/render/worker.js -nt experiments/render/trace.bundle.js || experiments/render/materials.js -nt experiments/render/trace.bundle.js ]]; then
+    npm run build --workspace experiments/render
+  fi
   node assets/scripts/stage-pages.mjs
   node assets/scripts/check-pages.mjs
 fi

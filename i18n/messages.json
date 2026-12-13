@@ -9127,21 +9127,12 @@
   },
   "studio.to.inspect.and.measure.individual.parts": {
     "en": "to inspect and measure individual parts.",
-    "ko": "개별 부품을 검사하고 측정합니다.",
-    "ja": "個々の部品を点検し、測定するため。",
-    "es": "para inspeccionar y medir partes individuales.",
-    "fr": "d'inspecter et de mesurer les pièces individuelles.",
-    "de": "um einzelne Teile zu prüfen und zu vermessen.",
-    "vi": "để kiểm tra và đo các bộ phận cá nhân."
-  },
-  "studio.why.this.project": {
-    "en": "Why this project",
-    "ko": "프로젝트 취지",
-    "ja": "このプロジェクトの特徴",
-    "es": "¿Por qué este proyecto",
-    "fr": "Pourquoi ce projet",
-    "de": "Warum dieses Projekt",
-    "vi": "Tại sao dự án này"
+    "ko": "에서 각 부재를 살펴보고 치수를 재 보세요.",
+    "ja": "で部材を一つずつ観察し、寸法を測れます。",
+    "es": "para examinar y medir cada pieza.",
+    "fr": "pour examiner et mesurer chaque pièce.",
+    "de": "kannst du einzelne Bauteile betrachten und vermessen.",
+    "vi": "để xem và đo từng cấu kiện."
   },
   "studio.model.notes": {
     "en": "Model notes",
@@ -10591,5 +10582,32 @@
     "fr": "Fermez les deux extrémités à pignon avec des panneaux triangulaires et adaptez la garniture.",
     "de": "Schließen Sie beide Giebelenden mit dreieckigen Paneelen und passen Sie die Zierleiste an.",
     "vi": "Đóng cả hai đầu gable với bảng tam giác và vừa khít với sợi tóc."
+  },
+  "render.preview.failed": {
+    "en": "Preview failed to load. Reload the page.",
+    "ko": "미리보기를 불러오지 못했습니다. 페이지를 새로고침하세요.",
+    "ja": "プレビューを読み込めませんでした。ページを再読み込みしてください。",
+    "es": "No se pudo cargar la vista previa. Vuelve a cargar la página.",
+    "fr": "Impossible de charger l’aperçu. Rechargez la page.",
+    "de": "Die Vorschau konnte nicht geladen werden. Lade die Seite neu.",
+    "vi": "Không tải được bản xem trước. Hãy tải lại trang."
+  },
+  "render.materials": {
+    "en": "Final image materials",
+    "ko": "최종 이미지 재질",
+    "ja": "出力画像の質感",
+    "es": "Materiales de la imagen final",
+    "fr": "Matériaux du rendu final",
+    "de": "Materialien im fertigen Bild",
+    "vi": "Vật liệu trong ảnh kết xuất"
+  },
+  "render.realistic": {
+    "en": "Realistic",
+    "ko": "사실적",
+    "ja": "写実的",
+    "es": "Realista",
+    "fr": "Réaliste",
+    "de": "Realistisch",
+    "vi": "Chân thực"
   }
 }
