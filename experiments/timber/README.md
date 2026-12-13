@@ -69,6 +69,7 @@ node assets/scripts/studio-bundle.mjs
 node assets/scripts/bundle.mjs
 node assets/scripts/stage-pages.mjs
 node experiments/timber/check-qing.mjs
+node experiments/timber/check-section.mjs
 node experiments/timber/check-ui.mjs
 ```
 

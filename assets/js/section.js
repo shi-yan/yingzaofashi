@@ -28,6 +28,23 @@ function sectionShell(geometry,gable){
  return new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(vertices,3))
 }
 
+// Zero-thickness sheets have no material to fill. A swept member does,
+// but TubeGeometry omits its end disks. Close those rings only for the
+// winding pass, preserving the source geometry for shading and export.
+function sectionSolid(g){
+ if(g.userData.sectionSheet)return null
+ if(g.type!=='TubeGeometry'||g.parameters.closed)return g
+ const {radialSegments:n,tubularSegments:length}=g.parameters
+ const end=length*(n+1),indices=Array.from(g.index.array)
+ for(let i=1;i<n-1;i++){
+  indices.push(0,i,i+1,end,end+i+1,end+i)
+ }
+ const body=new T.BufferGeometry()
+ body.setAttribute('position',g.attributes.position.clone())
+ body.setIndex(indices)
+ return body
+}
+
 // Hard creases and open boundaries are always candidates. A smooth edge
 // becomes a contour only when its adjacent faces straddle the view ray.
 // Match positions because STL faces and cylinder seams duplicate vertices.
@@ -163,12 +180,20 @@ function sectionDrawing(model,instructions=false,print=false){
   const roofSkin=!m.isInstancedMesh&&l.userData.color==='cap'
   let body=null
   if(!instructions&&(!roofSkin||m.name==='roof')){
-   if(m.isInstancedMesh)body=m.clone()
-   else{
+   if(m.isInstancedMesh){
+    const solid=sectionSolid(g)
+    if(solid){
+     body=m.clone()
+     body.geometry=solid
+     if(solid!==g)owned.push(solid)
+    }
+   }else{
     const shell=roofSkin||m.name==='gable'?sectionShell(g,m.name==='gable'):g
     if(shell!==g)owned.push(shell)
     body=new T.Mesh(shell,enter)
    }
+  }
+  if(body){
    body.material=enter
    body.matrixAutoUpdate=false;body.frustumCulled=false
    mask.add(body)

@@ -65,6 +65,7 @@ function workshop(){
  }
  function sheet(name,c,point,nu,nv){
   const g=new T.BufferGeometry(),verts=[],idx=[]
+  g.userData.sectionSheet=true // Surface only, no interior for a section cap.
   for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){
    verts.push(...point(i/nu,j/nv).toArray())
    if(i*j){const k=i*(nv+1)+j;idx.push(k-nv-2,k-1,k,k,k-nv-1,k-nv-2)}
