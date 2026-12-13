@@ -31,7 +31,7 @@ Open `out/hall.html` or append `?set` for one intermediate bracket, `?bay` for t
 
 ## Qing in Studio and Timber Atlas
 
-The bundled pages share the generators in this directory. Select Qing, then a preset. Use the framing selector to switch between a hall or pavilion, minor works, a flower gate and an eight-purlin curved roof. To build a hexagon, choose a pyramidal roof and the hexagonal plan. Eave tiers and storeys are independent. On a circular plan the post count controls the support grid.
+The bundled pages share the generators in this directory. Select Qing, then a preset. Use the framing selector to switch between a hall or pavilion, minor works, a flower gate and an eight-purlin curved roof. Select Hexagon in the hall footprint control to switch to a pyramidal roof, or choose the double-eave hexagon preset. Eave tiers and storeys are independent. On a circular plan the post count controls the support grid.
 
 | Family | Basis | Limits |
 | --- | --- | --- |
@@ -41,6 +41,12 @@ The bundled pages share the generators in this directory. Select Qing, then a pr
 | Pavilions | Volume 22 and [volume 23](https://www.shidianguji.com/zh/book/JZ001/chapter/1l6pccxcnf5e7) inform square and circular framing. | Polygonal layouts use radial extrapolation. Hidden king-post length, extra tiers, corner cuts and post-count variants need further evidence. |
 | Minor works | Volumes [24](https://www.shidianguji.com/zh/book/JZ001/chapter/1l6pccy850un6), [25](https://www.shidianguji.com/zh/book/JZ001/chapter/1l6pcczq3olys), [26](https://www.shidianguji.com/zh/book/JZ001/chapter/1l6pcd0eb1kbn) and [27](https://www.shidianguji.com/zh/book/JZ001/chapter/1l6pcd1ivj6sj) guide the seven-, six-, five- and four-purlin sections. | Bay spacing is regular. Joinery, porch details, windows, wall envelopes and finishes remain approximate. |
 | Other examples | The [contents](https://www.shidianguji.com/book/JZ001/chapter/1l6pcbymea5gj) identify passage, storage and tower families. | These presets combine shared frames. Gallery returns, arches and pierced bases are illustrative. Full corner buildings, tower access and specialized framing remain unresolved. |
+
+### Where the hall wall meets the roof
+
+[Volume 1](https://www.shidianguji.com/book/JZ001/chapter/1l6pcc0ho8sv7) describes the inner post, projecting beam and ceiling packing board separately. At the example's 2.5-cun module the veranda is 5.5 chi deep and the projection is 2.25 chi. With the half-rise rule the text gives 3.87 chi of rise and 2.12 chi of projecting beam height. The inner eave tie takes 1 chi, leaving 0.75 chi for 天花墊板. The inner eave packing board 老檐墊板 is a different piece, four modules high and one module thick. The generator reproduces the two truncated rises at the reference dimensions. It adapts the opening, corner and tier layouts, omits concealed tenons and uses a simplified beam head. On shallow variants it omits a packing board if there is no clearance.
+
+The [masonry section](https://www.shidianguji.com/zh/book/JZ001/chapter/1l6pcdtna9pnn) distinguishes ordinary walls terminating under ties from 封護檐墻, which has its own height calculation. The latter is not a general rule for screen walls. The rafter blocking and the continuous surface representing 望板 are separate from the ceiling assembly.
 
 In Atlas, **Explore the joint** opens an independent bracket assembly. Change its position, module or projection and separate the courses. Return to building parts to restore the Studio configuration. The bench uses 1–6 cun in half-cun steps. Compact pavilions size their brackets from the geometry of the opening.
 

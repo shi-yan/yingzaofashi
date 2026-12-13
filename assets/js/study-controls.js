@@ -74,7 +74,17 @@ function modelFields(){
   if(key==='frontBays'){
    const values=pyramid?[1,3,5,7]:[3,5,7]
    group.push(`<div class="control"><div class="row">${pyramid?'柱網 · Square grid':label}</div><div id="frontBays" class="options">${values.map(v=>'<button data-option="'+v+'" class="'+(v===cfg.frontBays?'on':'')+'" aria-pressed="'+(v===cfg.frontBays)+'">'+(pyramid?v+' × '+v:v)+'</button>').join('')}</div></div>`)
-  }else if(options){
+   continue
+  }
+  if(key==='roofForm'&&!pyramid){
+   group.push(`<div class="control"><div class="row">平面 · Footprint</div><div id="footprint" class="options" role="group" aria-label="Footprint">
+    <button class="on" aria-pressed="true">矩形<span>Rectangle</span></button>
+    ${traditions.qing.controls.planShape[6].map((name,i)=>{
+     const [zh,en]=name.split('|')
+     return '<button data-plan="'+i+'" aria-pressed="false">'+zh+'<span>'+en+'</span></button>'
+    }).join('')}</div></div>`)
+  }
+  if(options){
    const buttons=options.map((text,i)=>{
     const [zh,en]=text.split('|'),value=min+i*step,on=value===cfg[key]
     return `<button data-option="${value}" class="${on?'on':''}" aria-pressed="${on}">${zh}<span>${en}</span></button>`
@@ -94,6 +104,11 @@ function modelFields(){
  showPreset(preset,cfg)
  preset.onchange=()=>applyDesign({...cfg,...qingPreset(preset.value)})
  $$('#parameters input').forEach(progress)
+ for(const b of $$('#footprint [data-plan]'))b.onclick=()=>{
+  cfg.roofForm=2
+  cfg.planShape=+b.dataset.plan
+  fieldsForRoof('planShape')
+ }
  for(const b of $$('#parameters [data-option]'))b.onclick=()=>{
   const group=b.parentNode
   cfg[group.id]=+b.dataset.option

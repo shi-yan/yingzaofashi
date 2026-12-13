@@ -16,8 +16,8 @@ const traditions={
    gateOpen:['門扇 · Opening',45,0,90,5,'°'],
    roofForm:['屋頂 · Roof type',0,0,4,1,'',['廡殿|Hip','歇山|Hip & gable','攢尖|Pyramidal','硬山|Flush gable','懸山|Overhanging']],
    circlePosts:['圓亭柱數 · Round posts',6,4,8,2,'',['四|4','六|6','八|8']],
-   planShape:['平面 · Plan',0,0,3,1,'',['方|Square','六角|Hexagon','八角|Octagon','圓|Round']],
-   eaveTiers:['檐數 · Eave tiers',1,1,3,1,'',['單檐|Single','重檐|Double','三檐|Triple']],
+   planShape:['平面 · Footprint',0,0,3,1,'',['方|Square','六角|Hexagon','八角|Octagon','圓|Round']],
+   eaveTiers:['檐數 · Roof tiers',1,1,3,1,'',['單檐|Single','重檐|Double','三檐|Triple']],
    frontBays:['面闊 · Front bays',5,1,7,2,''],
    bayWidth:['面闊 · Span',10,9,14,.5],
    columnRatio:['柱高 / 面闊 · Height / span',80,65,105,5,'%'],
@@ -62,6 +62,9 @@ const traditions={
 // Keep deferred studies out of the picker, shared links and saved-design browser.
 const qingPresets={
  imperial:['殿堂 · Imperial hall',{}],
+ hexagon:['六角亭 · Hexagon · Double eaves',{roofForm:2,planShape:1,frontBays:1,enclosure:0,eaveTiers:2,tileFinish:1}],
+ octagon:['八角亭 · Octagon',{roofForm:2,planShape:2,frontBays:1,enclosure:0,tileFinish:1}],
+ mainTower:['正樓 · Triple eaves',{roofForm:1,purlins:7,storeys:2,eaveTiers:3,enclosure:3,lowerWall:3}],
  pavilion:['方亭 · Garden pavilion',{roofForm:2,frontBays:1,brackets:0,enclosure:0,tileFinish:1}],
  square:['方殿 · Square hall',{roofForm:2,frontBays:3,bayTaper:0,enclosure:3}],
  residence:['廳房 · Residential hall',{roofForm:3,purlins:7,veranda:1,enclosure:3,brackets:0,postHeight:62,tileFinish:2}],
@@ -75,11 +78,10 @@ const qingPresets={
  wing:['曲廊 · Return gallery',{frameRule:1,minorPurlins:6,returnWing:2,tileFinish:2}],
  storehouse:['倉房 · Storehouse',{roofForm:4,purlins:11,brackets:0,veranda:0,enclosure:3,tileFinish:2}],
  round:['圓亭 · Round pavilion',{roofForm:2,planShape:3,frontBays:1,brackets:0,enclosure:0,tileFinish:1}],
- mainTower:['正樓 · Triple eaves',{roofForm:1,purlins:7,storeys:2,eaveTiers:3,enclosure:3,lowerWall:3}],
  gateTower:['閘樓 · Gate tower',{roofForm:3,purlins:5,storeys:2,substructure:1,gallery:0,frontBays:3,enclosure:3,tileFinish:2}],
  lookout:['箭樓 · Watchtower',{roofForm:1,purlins:7,storeys:2,substructure:2,gallery:0,enclosure:3,tileFinish:2}],
  vault:['庫房 · Storage hall',{roofForm:3,purlins:7,enclosure:3,veranda:0,brackets:0,tileFinish:2}],
- tower:['樓閣 · Tower',{roofForm:1,frontBays:3,storeys:2,eaveTiers:2,lowerWall:3}]
+ tower:['樓閣 · Double eaves',{roofForm:1,frontBays:3,storeys:2,eaveTiers:2,lowerWall:3}]
 }
 const compactQing=c=>c.model==='qing'&&!c.frameRule&&c.roofForm===2&&(c.frontBays===1||c.planShape>0)
 function designName(c){
@@ -144,7 +146,7 @@ const studyLayers={
  screens:'隔扇與牆 · Enclosure',attic:'閣樓 · Attic',rafters:'椽架 · Rafters',roof:'屋面 · Roof'
 }
 const memberNames={
- 拱券:'Arch vault',墩台:'Masonry pier',窗間牆:'Window pier',壓頂:'Coping',六架梁:'Six-purlin beam',邊梃:'Stile',抹頭:'Panel rail',檐廊短柱:'Drum post',腰檐桁:'Lower eave purlin',腰檐角梁:'Lower hip timber',廊梁:'Gallery beam',廊柱:'Gallery post',九架梁:'Nine-purlin beam',四架梁:'Four-purlin beam',月梁:'Crown beam',抱頭梁:'Porch beam',脊瓜柱:'Ridge strut',中柱:'Centre post',穿插枋:'Through beam',垂蓮柱:'Hanging lotus post',蓮瓣:'Lotus carving',脊額枋:'Ridge lintel',門軸:'Door pivot',門扇:'Door leaf',扒梁:'Support beam',井口扒梁:'Well frame',桁碗:'Purlin saddle',重翹:'Second projecting arm',墊拱板:'Bracket infill',挑檐桁:'Projecting purlin',檻牆:'Brick sill wall',腰檐:'Lower eave',檐廊:'Eave drum',圓桁:'Ring purlin',圓枋:'Curved tie',太平梁:'Apex support beam',山尖:'Gable masonry',
+ 天花枋:'Ceiling tie',天花墊板:'Ceiling packing board',老檐枋:'Inner eave tie',老檐墊板:'Inner eave packing board',閘檔板:'Rafter blocking',拱券:'Arch vault',墩台:'Masonry pier',窗間牆:'Window pier',壓頂:'Coping',六架梁:'Six-purlin beam',邊梃:'Stile',抹頭:'Panel rail',檐廊短柱:'Drum post',腰檐桁:'Lower eave purlin',腰檐角梁:'Lower hip timber',廊梁:'Gallery beam',廊柱:'Gallery post',九架梁:'Nine-purlin beam',四架梁:'Four-purlin beam',月梁:'Crown beam',抱頭梁:'Porch beam',脊瓜柱:'Ridge strut',中柱:'Centre post',穿插枋:'Through beam',垂蓮柱:'Hanging lotus post',蓮瓣:'Lotus carving',脊額枋:'Ridge lintel',門軸:'Door pivot',門扇:'Door leaf',扒梁:'Support beam',井口扒梁:'Well frame',桁碗:'Purlin saddle',重翹:'Second projecting arm',墊拱板:'Bracket infill',挑檐桁:'Projecting purlin',檻牆:'Brick sill wall',腰檐:'Lower eave',檐廊:'Eave drum',圓桁:'Ring purlin',圓枋:'Curved tie',太平梁:'Apex support beam',山尖:'Gable masonry',
  由戧:'Upper hip support',腦椽:'Upper rafter',交金墩:'Purlin support',老角梁:'Lower hip beam',仔角梁:'Upper hip beam',欄杆:'Railing',望柱:'Rail post',
  下檐柱:'Lower post',承重梁:'Floor beam',樓板:'Floorboard',樓梯:'Stair tread',梯梁:'Stair stringer',山花:'Gable panel',博風板:'Bargeboard',戧脊:'Corner ridge',
  台明:'Platform',踏步:'Steps',柱礎:'Column base',檐柱:'Eave column',柱箍:'Collar',檐枋:'Eave tie',墊板:'Packing board',彩畫:'Painted trim',花梁頭:'Beam head',檐桁:'Eave purlin',金桁:'Inner purlin',抹角梁:'Diagonal beam',金枋:'Inner tie',檐椽:'Eave rafter',飛檐椽:'Flying rafter',椽頭:'Rafter tip',角梁:'Hip beam',望板:'Roof board',連檐:'Fascia',筒瓦:'Tile roll',瓦當:'Tile end',瓦釘:'Tile pin',垂脊:'Hip ridge',雷公柱:'King post',承梁:'Support beam',寶頂:'Finial',

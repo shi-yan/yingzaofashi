@@ -95,7 +95,20 @@ for(const [id,[,params]] of Object.entries(qingPresets)){
   const e=qingEvidence(design,key,group.name)
   assert.ok(e.url.startsWith('https://')&&!/undefined|NaN/.test(e.rule),id+' '+key)
  }
- if(id==='imperial')assert.equal(data.groups.角科.children.filter(m=>m.name==='大斗').length,4)
+ if(id==='imperial'){
+  assert.equal(counts.望板,4)
+  assert.ok(counts.閘檔板)
+  const find=name=>data.inventory.find(m=>m.name===name&&m.position.z===16.5)
+  const stack=['天花枋','天花墊板','老檐枋','老檐墊板'].map(find)
+  const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-5,a+' vs '+b)
+  close(stack[1].scale.y,.75)
+  close(stack[1].scale.z,.25)
+  close(find('金柱').scale.y,21.37)
+  for(let i=1;i<stack.length;i++)close(stack[i-1].position.y+stack[i-1].scale.y/2,stack[i].position.y-stack[i].scale.y/2)
+  const purlin=data.inventory.find(m=>m.name==='桁'&&m.position.z===stack[3].position.z)
+  close(stack[3].position.y+.5,purlin.position.y-purlin.scale.x/2)
+  assert.equal(data.groups.角科.children.filter(m=>m.name==='大斗').length,4)
+ }
  if(id==='gateTower')assert.ok(counts.拱券&&!counts.下檐柱&&!counts.樓梯)
  if(id==='lookout')assert.ok(counts.窗間牆&&!counts.拱券)
  if(id==='gate')assert.equal(counts.門扇,2)

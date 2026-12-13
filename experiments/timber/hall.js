@@ -142,22 +142,61 @@ function hall(shop,p,study){
  for(let i=0;i<4;i++)facade(i%2?zs:xs,i%2?A:D,i*Math.PI/2)
  for(const s of signs)for(const t of signs)
   if(brackets&&!gable)bracket(s*A,t*D,Math.atan2(s,t),'角科')
- // Recessed hall enclosure and pierced transoms behind the gallery.
+ // Vol. 1, 金柱, 桃尖梁, 老檐枋, 天花墊板. The reference truncates
+ // the two rises independently to fen. Additional tiers are an adaptation.
+ const support=qingEaves(shop,A,D,top+2*u,eave,gable?1:eaveTiers)
+ const tierHeight=support-top-2*u
+ const fen=n=>Math.floor(n*100+1e-7)/100
+ const projection=brackets?reach*u:0,slope=.5*roofRise/100
+ const postRise=fen((step+projection)*slope)
+ const beamH=fen(projection*slope)+4*u,tieH=4*u
+ const padH=Math.max(0,postRise-beamH-tieH)
+ const innerTop=top+tierHeight+postRise
+ const tieBottom=innerTop-tieH,ceilingTop=tieBottom-padH
+ const ceilingH=4*u+.2
+ const panelH=ceilingTop-ceilingH-base
+ // Terminate the enclosure at the ceiling tie. Short spans with no
+ // remaining clearance have no ceiling packing board.
+ function head(line,at,side){
+  layer('frame')
+  for(let i=1;i<line.length;i++){
+   const mid=(line[i]+line[i-1])/2,width=line[i]-line[i-1]
+   const part=(name,color,bottom,h,t,clearance)=>{
+    if(h<1e-6||width<=clearance)return
+    box(name,color,side?at:mid,bottom+h/2,side?mid:at,width-clearance,h,t,side?Math.PI/2:0)
+   }
+   const postD=6*u+.2
+   part('天花枋','red',ceilingTop-ceilingH,ceilingH,4*u,postD)
+   part('天花墊板','jade',ceilingTop,padH,u,postD)
+   part('老檐枋','ox',tieBottom,tieH,tieH-.2,postD)
+   part('老檐墊板','red',innerTop,4*u,u,postD)
+  }
+ }
  for(const s of signs){
   layer('frame')
   const z=s*(s<0&&veranda===1?D:B)
   const line=[-W,...xs.filter(x=>Math.abs(x)<W-4*u),W]
-  if(Math.abs(z)<D)for(const x of line)post('金柱','red',x,base,z,6.8*u,top+step*.5*roofRise/100-base)
+  if(Math.abs(z)<D){
+   for(const x of line)post('金柱','red',x,base,z,6*u+.2,innerTop-base)
+   head(line,z,false)
+  }
+  if(W<A){
+   const sideLine=[-B,...zs.filter(z=>Math.abs(z)<B-4*u),B]
+   for(const z of sideLine.slice(1,-1))post('金柱','red',s*W,base,z,6*u+.2,innerTop-base)
+   head(sideLine,s*W,true)
+  }
   if(enclosure)wall(s,base,enclosure,z,line)
   if(storeys===2&&!masonry)wall(s,ground,options.lowerWall||1,z,line)
  }
  function wall(s,floor,mode,z,line){
   layer('screens')
   const back=veranda===1?D:B
-  box('山牆',mode===3?'shade':'gable',s*W,floor+height/2,(B-back)/2,mode===3?7*u:3*u,height,B+back)
+  const sideH=floor===base&&W<A?panelH:height
+  const frontH=floor===base&&Math.abs(z)<D?panelH:height
+  box('山牆',mode===3?'shade':'gable',s*W,floor+sideH/2,(B-back)/2,mode===3?7*u:3*u,sideH,B+back)
   for(let i=1;i<line.length;i++){
    const l=line[i-1],w=line[i]-l
-   qingPanel(shop,(x,y,d)=>V(l+w/2+x,floor+y,z+s*d),0,w,height,mode,i===line.length/2)
+   qingPanel(shop,(x,y,d)=>V(l+w/2+x,floor+y,z+s*d),0,w,frontH,mode,i===line.length/2)
   }
  }
  // The end field stops at the gable plane on a hip-and-gable roof.
@@ -166,8 +205,11 @@ function hall(shop,p,study){
  function rise(t){
   return step*roofRise/100*slopes.reduce((v,s,i)=>v+s*Math.min(1,Math.max(0,t/step-i)),0)
  }
- const support=qingEaves(shop,A,D,top+3*u,eave,gable?1:eaveTiers)
- const H=t=>support+rise(t)
+ const correction=veranda?postRise+4*u-rise(step):0
+ const H=t=>support+rise(t)+correction*Math.min(t/step,1)
+ // Use the same hip boundary, lift and eave datum as the tiled fields.
+ // A recessed enclosure meets the slope inboard of the bracket line.
+ const lift=(lateral,limit)=>gable?0:cornerUnits*u*Math.max(0,(Math.abs(lateral)-limit+step)/(step+eave))**3
  layer('frame')
  const supportEnd=Math.min(A-(gable?5*u:0),ridge)
  const stations=pyramid?[]:[-supportEnd,...xs.filter(x=>Math.abs(x)<supportEnd-7*u),supportEnd]
@@ -193,7 +235,7 @@ function hall(shop,p,study){
  }
  if(gable){
   const profile=[[-D,top-base],[D,top-base]]
-  for(let i=0;i<=2*runs;i++)profile.push([D-i*step,H(Math.min(i,2*runs-i)*step)-base])
+  for(let i=0;i<=2*runs;i++)profile.push([D-i*step,H(Math.min(i,2*runs-i)*step)+3*u-base])
   for(const s of signs){
    layer('screens')
    outline('山尖','shade',profile,7*u,s*A,base,0,Math.PI/2)
@@ -208,14 +250,13 @@ function hall(shop,p,study){
  layer('rafters')
  // All four fields share a hip curve and matching corner lift.
  for(let side=0;side<4;side++){
-  const end=side%2,flat=end?0:A-D,angle=side*Math.PI/2
+  const end=side%2,angle=side*Math.PI/2
   if(gable&&end)continue
   const span=gable?ridge:end?Z:X,hipRun=hipEnd+eave
   const length=x=>!end&&Math.abs(x)<=ridge?Z:Math.min(end?hipRun:Z,span-Math.abs(x))
   function point(x,t,dy=0){
    const y=t<eave?H(0)+.22*(t-eave):H(t-eave)
-   const curl=gable?0:Math.max(0,(Math.abs(x)-flat-D+step)/(step+eave))
-   return V(x,y+3.5*u+dy+cornerUnits*u*curl**3,(end?A-D:0)+Z-t).applyAxisAngle(V(0,1,0),angle)
+   return V(x,y+3.5*u+dy+lift(x,end?D:A),(end?A-D:0)+Z-t).applyAxisAngle(V(0,1,0),angle)
   }
   layer('rafters')
   const n=Math.floor(span/(3*u))
@@ -224,16 +265,31 @@ function hall(shop,p,study){
    sweep('椽','deep',samples(9,t=>point(x,len*t,-u)),.7*u)
    beam('椽頭','rafterEnd',point(x,0,-u),point(x,.5*u,-u),1.45*u)
   }
+  // Vol. 1 閘檔板. Fit between raised corner rafters. The clear
+  // widths follow the generated spacing, without the groove allowance.
+  if(!gable)for(const s of signs)for(let j=1;j<n-1;j++){
+   const x=s*(j+.5)*span/n
+   if(Math.abs(x)<span-eave)continue
+   const t=Math.min(eave*.5,length(x)*.6)
+   const a=point(x-s*span/(2*n),t,-u),b=point(x+s*span/(2*n),t,-u)
+   const trim=.7*u/a.distanceTo(b)
+   beam('閘檔板','red',a.clone().lerp(b,trim),b.clone().lerp(a,trim),.28*u,1.4*u)
+  }
   // Adjacent fields must meet at the same ridge end and along the hip.
   const hip=(t,h)=>point(span-hipRun*t,hipRun*t,h)
   if(!gable)sweep('角梁','red',samples(26,t=>hip(t,-1.5*u)),1.75*u)
-  layer('roof')
+  const cover=(field,nu,nv)=>{
+   layer('rafters')
+   sheet('望板','wood',(a,t)=>field(a,t).add(V(0,-.8*u,0)),nu,nv)
+   layer('roof')
+   sheet('瓦面','ochre',field,nu,nv)
+  }
   if(gable){
-   sheet('瓦面','ochre',(a,t)=>point((2*a-1)*span,Z*t),64,32)
+   cover((a,t)=>point((2*a-1)*span,Z*t),64,32)
    for(const s of signs)sweep('博風板','ox',samples(25,t=>point(s*span,Z*t)),1.8*u)
-  }else sheet('瓦面','ochre',(a,t)=>point((2*a-1)*(span-hipRun*t),hipRun*t),64,32)
+  }else cover((a,t)=>point((2*a-1)*(span-hipRun*t),hipRun*t),64,32)
   if(roofForm===1&&!end){
-   sheet('瓦面','ochre',(a,t)=>point((2*a-1)*ridge,hipRun+t*(Z-hipRun)),64,24)
+   cover((a,t)=>point((2*a-1)*ridge,hipRun+t*(Z-hipRun)),64,24)
    for(const s of signs){
     const edge=t=>point(s*ridge,hipRun+t*(Z-hipRun))
     sweep('博風板','red',samples(20,edge),1.8*u)

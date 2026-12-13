@@ -346,8 +346,8 @@ dialog h2{white-space:pre-line}
 .model-picker small{font-size:11px;color:var(--red);padding:3px 6px;background:#faeee5;border-radius:4px}
 .model-picker select{grid-column:1/-1;min-width:0;width:100%;font-size:14px;padding:9px 6px;background:#fffefa;border:1px solid var(--line);border-radius:6px;color:var(--ink)}
 #modelBadge[hidden],#study[hidden],#manualPDF[hidden],#pdfExport[hidden],#libraries[hidden],#joint[hidden],#scad[hidden],#stl[hidden],#tabs button[hidden]{display:none}
-#roofForm{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
-#roofForm button{grid-column:span 2}
-#roofForm button:nth-child(n+4){grid-column:span 3}
+#footprint,#roofForm{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+#footprint button,#roofForm button{grid-column:span 2}
+#footprint button:nth-child(n+4),#roofForm button:nth-child(n+4){grid-column:span 3}
 #frontBays button{align-items:center}
 #parameters .options button span{font-size:11px}

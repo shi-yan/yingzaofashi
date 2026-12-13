@@ -11,6 +11,10 @@ try{
  const picker=page=>page.locator('#model option').evaluateAll(options=>options.map(o=>o.value))
  assert.deepEqual(await picker(studio),visible)
  await studio.selectOption('#model','qing')
+ await studio.selectOption('#qingPreset','imperial')
+ await studio.click('#footprint [data-plan="1"]')
+ await studio.click('#eaveTiers [data-option="2"]')
+ await studio.waitForFunction(()=>cfg.planShape===1&&cfg.roofForm===2&&building.parts.has('腰檐桁'))
  await studio.selectOption('#qingPreset','pavilion')
  const transition=await studio.evaluate(()=>{
   const check=()=>[cfg.model,cfg.roofForm,building.frames[0].w===building.frames[0].d,building.parts.has('大斗'),building.parts.has('檻牆')]

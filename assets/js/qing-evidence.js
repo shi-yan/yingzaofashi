@@ -42,6 +42,14 @@ function qingEvidence(c,id,group){
   if(lengths[id])return derived('bay','Reference length '+lengths[id]+' doukou. The shaped ends and half-laps are inferred.')
   return inferred('joint','Course and position follow the projection setting. Arm profiles, corner orientation and bearing cuts are approximate.')
  }
+ if(ref==='hall'){
+  if(id==='天花墊板')return derived('hall','Rise less inner eave tie and projecting beam heights. Vol. 1 example: 3.87 − 1 − 2.12 = 0.75 chi. Clear spans, tiers and nonstandard frames are adapted.')
+  if(id==='老檐墊板')return derived('hall','Height four doukou, thickness one doukou. Modeled spans omit tenons and approximate beam-end clearances.')
+  if(id==='老檐枋')return derived('hall','Height four doukou, thickness reduced by two cun. Clear lengths omit tenons.')
+  if(id==='天花枋')return derived('hall','Height four doukou plus two cun. Thickness four doukou. Placement is reconstructed.')
+  if(id==='閘檔板')return derived('hall','Height one rafter diameter, thickness one fifth of the diameter. Position and width between raised rafters are adapted. Grooves omitted.')
+  if(id==='望板')return inferred('hall','Continuous surface represents sheathing. Vol. 1 distinguishes boards along rafters from transverse boarding. Board thicknesses and seams are omitted.')
+ }
  if(['拱券','墩台','窗間牆','壓頂'].includes(id))return info('Illustrative','index','Tower family from the contents. This masonry base and its openings are a design study. Access and inner construction are unspecified.')
  if(['山牆','檻牆','山尖'].includes(id))return inferred('wall','Width follows the opening. The model uses wall envelopes, without individual bricks or mortar joints.')
  if(pavilion&&id==='雷公柱'){
