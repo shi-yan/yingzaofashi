@@ -809,6 +809,24 @@
     "de": "Breite (px)",
     "vi": "Chiều rộng (px)"
   },
+  "render.light.bounces": {
+    "en": "Light bounces",
+    "ko": "빛 반사 횟수",
+    "ja": "光の反射回数",
+    "es": "Rebotes de luz",
+    "fr": "Rebonds de lumière",
+    "de": "Lichtreflexionen",
+    "vi": "Số lần phản xạ ánh sáng"
+  },
+  "render.path.tracer": {
+    "en": "Path tracer",
+    "ko": "경로 추적기",
+    "ja": "パストレーサー",
+    "es": "Trazador de caminos",
+    "fr": "Moteur de traçage de chemins",
+    "de": "Pathtracer",
+    "vi": "Bộ dò đường đi ánh sáng"
+  },
   "render.samples.pixel": {
     "en": "Samples/pixel",
     "ko": "픽셀당 샘플 수",

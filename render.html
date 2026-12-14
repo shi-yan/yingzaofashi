@@ -42,8 +42,9 @@ progress{display:block;width:100%;accent-color:var(--red);margin:0 0 8px;height:
 <h2>渲染 · Render</h2>
 <fieldset>
 <h3>輸出設定 <span>Output</span></h3>
-<label class="row">寬度 · Width (px)<select id="size" disabled><option>480</option><option>800</option><option>1280</option><option>1920</option></select></label>
-<label class="row">每像素採樣 · Samples/pixel<select id="spp"><option>4</option><option selected>16</option><option>32</option><option>64</option><option>128</option></select></label>
+<label class="row">寬度 · Width (px)<select id="size" disabled><option>480</option><option>800</option><option selected>1280</option><option>1920</option></select></label>
+<label class="row">每像素採樣 · Samples/pixel<select id="spp"><option>4</option><option>16</option><option>32</option><option>64</option><option selected>128</option></select></label>
+<label class="row">光線反彈次數 · Light bounces<select id="bounces"><option>1</option><option>2</option><option selected>3</option><option>5</option><option>8</option></select></label>
 <label class="surface">成圖材質 · Final image materials
 <select id="realism">
 <option value="realistic" selected>寫實 · Realistic</option>
@@ -65,6 +66,8 @@ progress{display:block;width:100%;accent-color:var(--red);margin:0 0 8px;height:
 <h3>調整視角 <span>Camera</span></h3>
 <small>拖曳旋轉，滾輪縮放，右鍵拖曳平移。<br>Drag to orbit, scroll to zoom, or right-drag to pan.</small>
 </fieldset>
+<small>路徑追蹤器 · Path tracer<br>
+<a href="https://github.com/gkjohnson/three-gpu-pathtracer" target="_blank" rel="noopener noreferrer">three-gpu-pathtracer</a></small>
 </aside>
 <section aria-label="預覽 · Preview">
 <div id="viewerLoading" role="status">
@@ -142,7 +145,7 @@ function release(){
  start.hidden=false
  meter.hidden=stop.hidden=true
  start.disabled=false
- realism.disabled=$('#spp').disabled=$('#size').disabled=!panel.hidden
+ realism.disabled=$('#bounces').disabled=$('#spp').disabled=$('#size').disabled=!panel.hidden
  start.classList.toggle('primary',panel.hidden)
  start.textContent=panel.hidden?'渲染 · Render':'調整視角 · Adjust view'
 }
@@ -155,7 +158,7 @@ function reset(){
  canvas.width=canvas.height=1
  release()
 }
-stop.onclick=()=>{reset();start.focus();out.textContent='已取消 · Cancelled'}
+stop.onclick=()=>{window.trackViewer?.('render_cancel');reset();start.focus();out.textContent='已取消 · Cancelled'}
 window.addEventListener('pagehide',()=>{if(active||!panel.hidden)reset()})
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&(active||!panel.hidden))(active?stop:start).click()})
 save.onclick=()=>canvas.toBlob(blob=>{
@@ -163,14 +166,16 @@ save.onclick=()=>canvas.toBlob(blob=>{
  a.href=URL.createObjectURL(blob)
  a.download=model+(filter.checked?'':'-raw')+'.png'
  a.click()
+ window.trackViewer?.('render_save')
  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 })
 start.onclick=async()=>{
  if(!panel.hidden){reset();dimensions();return}
+ window.trackViewer?.('render_start')
  const job=active={time:performance.now()}
  const elapsed=()=>((performance.now()-job.time)/1000).toFixed(2)
- const fail=e=>{if(job===active){console.error(e);reset();out.textContent=String(e).split('\n')[0]}}
- start.disabled=realism.disabled=$('#spp').disabled=$('#size').disabled=true
+ const fail=e=>{if(job===active){window.trackViewer?.('render_error');console.error(e);reset();out.textContent=String(e).split('\n')[0]}}
+ start.disabled=realism.disabled=$('#bounces').disabled=$('#spp').disabled=$('#size').disabled=true
  $('#renderTime').hidden=start.hidden=controls.hidden=true
  meter.removeAttribute('value')
  meter.hidden=stop.hidden=false
@@ -183,6 +188,7 @@ start.onclick=async()=>{
   const {data,buffers}=await renderSnapshot(width,realism.value==='realistic')
   if(job!==active){data.maps.forEach(m=>m.bitmap.close());return}
   const samples=data.samples=+$('#spp').value
+  data.bounces=+$('#bounces').value
   meter.max=samples
   model=data.model
   canvas.width=data.width;canvas.height=data.height
@@ -197,6 +203,7 @@ start.onclick=async()=>{
    if(m.bitmap){
     canvas.getContext('2d').drawImage(m.bitmap,0,0)
     if(m.done===samples){
+     window.trackViewer?.('render_complete')
      filtered=m.bitmap
      imageOptions.hidden=false
      $('#compare').hidden=!raw

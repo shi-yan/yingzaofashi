@@ -205,6 +205,7 @@ function toggleBill(open){
   $('#findPart').value=''
   renderBill()
   $('#inventory').scrollTop=0
+  window.trackViewer?.('bill_of_materials_open')
  }else{
   if(selectedPart)selectPart(null,true)
   else restoreLayers()

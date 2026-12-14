@@ -388,6 +388,7 @@ function separate(){
 }
 $('#gap').oninput=separate
 function choose(item){
+ const changed=current&&current!==item
  current=item;open=item.g
  if(item.study){
   gradeMenu.hidden=true
@@ -420,6 +421,7 @@ function choose(item){
  shadow.position.y=grid.position.y+.01
  shadow.scale.set(x*1.4+.8,y*1.45+1.25,1)
  assemble();list();details();fit();pose()
+ if(changed)window.trackViewer?.('atlas_part_select')
  $('.part.active')?.scrollIntoView({block:'nearest'})
 }
 function step(n){

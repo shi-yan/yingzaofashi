@@ -112,7 +112,7 @@ self.onmessage=async({data})=>{
   tracer=new WebGLPathTracer(renderer)
   tracer.renderDelay=0
   tracer.renderToCanvas=false
-  tracer.bounces=3
+  tracer.bounces=data.bounces??3
   tracer.multipleImportanceSampling=true
   tracer.tiles.set(Math.ceil(width/160),Math.ceil(height/160))
   tracer.setScene(scene,camera)

@@ -41,13 +41,16 @@ ${locales.filter(l=>l!==locale).map(l=>`<meta property="og:locale:alternate" con
 <meta name="twitter:image:alt" content="${alt}">`)
 }
 
-// Only published viewers include Tag Manager. Keep offline bundles self-contained.
-const analytics=`<script>
+// Only published viewers load GA4. Redirects and offline files stay untracked.
+const measurementId='G-E7KR0GGDK4'
+const analytics=`<script async src="https://www.googletagmanager.com/gtag/js?id=${measurementId}"></script>
+<script>
   window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
+  function gtag(){window.dataLayer.push(arguments)}
   gtag('js', new Date());
-</script>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-N3VDGGNN"></script>`
+  gtag('config', '${measurementId}');
+  window.trackViewer = event => gtag('event', event);
+</script>`
 function write(path,data){
  mkdirSync('dist/'+path.slice(0,path.lastIndexOf('/')+1),{recursive:true})
  writeFileSync('dist/'+path,data)

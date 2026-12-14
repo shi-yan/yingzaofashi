@@ -156,6 +156,7 @@ function toggleSequence(open){
   $('#stepNumbers').append(btn)
  }
  showStep(0)
+ window.trackViewer?.('build_sequence_open')
  $('#closeSequence').focus({preventScroll:true})
 }
 function stepPose(step,buildingModel=building,aspect=canvas.clientWidth/canvas.clientHeight){

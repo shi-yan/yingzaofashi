@@ -18,6 +18,11 @@ for(const lang of locales){
  for(const file of pages){
   const dir='dist/'+lang
   const page=read(dir+'/'+file)
+  const published=process.env.GITHUB_ACTIONS==='true'
+  assert(!page.includes('googletagmanager.com/gtm.js'))
+  assert.equal(page.split('googletagmanager.com/gtag/js?id=G-E7KR0GGDK4').length-1,Number(published))
+  assert.equal(page.split("gtag('config', 'G-E7KR0GGDK4')").length-1,Number(published))
+  assert.equal(page.includes("gtag('event', event)"),published)
   assert(page.includes('<html lang="'+lang+'">'))
   assert(page.includes('語言 · '+t('Language')))
   assert(page.includes('value="'+lang+'" selected'))
@@ -46,6 +51,11 @@ for(const lang of locales){
    assert(page.includes('成圖材質 · '+t('Final image materials')))
    assert(page.includes('value="realistic" selected>寫實 · '+t('Realistic')))
    assert(page.includes('value="illustrative">示意 · '+t('Illustrative')))
+   for(const [id,value] of Object.entries({size:1280,spp:128,bounces:3})){
+    const select=page.split('<select id="'+id+'"')[1].split('</select>')[0]
+    assert(select.includes('<option selected>'+value+'</option>'))
+   }
+   assert(page.includes('href="https://github.com/gkjohnson/three-gpu-pathtracer"'))
    const controls=page.indexOf('<script type="module">')
    assert(controls!==-1)
    const beforeControls=page.slice(0,controls)
