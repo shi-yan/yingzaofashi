@@ -9125,15 +9125,6 @@
     "de": "für die Textregel.",
     "vi": "cho quy tắc văn bản."
   },
-  "studio.to.inspect.and.measure.individual.parts": {
-    "en": "to inspect and measure individual parts.",
-    "ko": "에서 각 부재를 살펴보고 치수를 재 보세요.",
-    "ja": "で部材を一つずつ観察し、寸法を測れます。",
-    "es": "para examinar y medir cada pieza.",
-    "fr": "pour examiner et mesurer chaque pièce.",
-    "de": "kannst du einzelne Bauteile betrachten und vermessen.",
-    "vi": "để xem và đo từng cấu kiện."
-  },
   "studio.model.notes": {
     "en": "Model notes",
     "ko": "모형 설명",
@@ -10609,5 +10600,149 @@
     "fr": "Réaliste",
     "de": "Realistisch",
     "vi": "Chân thực"
+  },
+  "welcome.title": {
+    "en": "A 900-year-old manual turned into a building playground with AI",
+    "ko": "AI로 건축 놀이터가 된 900년 전 건축서",
+    "ja": "AIで900年前の建築書が建物づくりの遊び場に",
+    "es": "Un manual de hace 900 años convertido en un juego de construcción con IA",
+    "fr": "Un manuel vieux de 900 ans devenu jeu de construction grâce à l’IA",
+    "de": "Mit KI vom 900 Jahre alten Handbuch zum Bauspiel",
+    "vi": "Nhờ AI, sách cổ 900 năm tuổi trở thành sân chơi kiến trúc"
+  },
+  "welcome.eaves": {
+    "en": "I’ve always been fascinated by traditional Chinese architecture. It looks incredibly intricate, but like LEGO, it’s built from standardized parts. Each has its own shape, proportions and rules for how it fits with the others.",
+    "ko": "저는 늘 중국 전통 건축에 매료됐습니다. 무척 복잡해 보이지만 레고처럼 표준화된 부재로 이루어집니다. 부재마다 고유한 모양과 비례, 조립 규칙이 있습니다.",
+    "ja": "昔から中国の伝統建築に惹かれてきました。複雑に見えても、レゴのように規格化された部材の組み合わせです。部材ごとに形や比率、組み方が決まっています。",
+    "es": "Siempre me ha fascinado la arquitectura tradicional china. Parece muy compleja, pero, como LEGO, se construye con piezas estandarizadas. Cada una tiene su forma, sus proporciones y sus reglas de encaje.",
+    "fr": "L’architecture traditionnelle chinoise me fascine depuis toujours. Elle paraît très complexe, mais comme les LEGO, elle repose sur des pièces standardisées. Chacune a sa forme, ses proportions et ses règles d’assemblage.",
+    "de": "Traditionelle chinesische Architektur fasziniert mich schon immer. Sie wirkt kompliziert, besteht aber wie LEGO aus standardisierten Teilen. Jedes hat seine eigene Form, seine Proportionen und feste Regeln für den Zusammenbau.",
+    "vi": "Tôi luôn say mê kiến trúc truyền thống Trung Hoa. Dù trông rất phức tạp, các công trình được ghép từ những cấu kiện tiêu chuẩn như LEGO. Mỗi loại có hình dáng, tỉ lệ và quy tắc lắp ghép riêng."
+  },
+  "welcome.manual": {
+    "en": "Published in 1103, Li Jie’s Chinese building manual Yingzao Fashi (營造法式) documented these parts, their specifications and how to assemble them into entire buildings.",
+    "ko": "1103년에 간행된 이계의 중국 건축서 《영조법식》에는 부재의 규격과 이를 조립해 건물을 짓는 방법이 기록되어 있습니다.",
+    "ja": "1103年に刊行された李誡の建築書『営造法式』には、部材の規格と、それらを一棟の建物に組み上げる方法が記されています。",
+    "es": "Publicado en 1103, el manual chino de construcción Yingzao Fashi de Li Jie documentó estas piezas, sus especificaciones y cómo ensamblarlas para levantar edificios enteros.",
+    "fr": "Publié en 1103, le Yingzao Fashi de Li Jie est un manuel de construction chinois qui décrit ces pièces, leurs caractéristiques et leur assemblage en bâtiments complets.",
+    "de": "Li Jies chinesisches Bauhandbuch Yingzao Fashi erschien 1103. Es beschreibt die Bauteile, ihre Maße und wie sie zu ganzen Gebäuden zusammengefügt werden.",
+    "vi": "Cuốn Doanh tạo pháp thức của Lý Giới, xuất bản năm 1103, ghi lại quy cách của từng cấu kiện và cách lắp ghép chúng thành một công trình hoàn chỉnh."
+  },
+  "welcome.game": {
+    "en": "For years, I’ve wanted to digitize the book and build a little parametric game inspired by Townscaper and Tiny Glade, but for traditional Chinese architecture.",
+    "ko": "오래전부터 이 책을 디지털화하고 Townscaper와 Tiny Glade에서 영감을 받아 매개변수로 중국 전통 건축물을 짓는 작은 게임을 만들고 싶었습니다.",
+    "ja": "何年も前からこの本をデジタル化し、Townscaper や Tiny Glade に着想を得て、パラメータで中国の伝統建築を組み立てる小さなゲームを作りたいと思っていました。",
+    "es": "Desde hace años quiero digitalizar el libro y crear un pequeño juego de construcción paramétrica inspirado en Townscaper y Tiny Glade, dedicado a la arquitectura tradicional china.",
+    "fr": "Depuis des années, je rêve de numériser ce livre et de créer un petit jeu de construction paramétrique inspiré de Townscaper et de Tiny Glade, consacré à l’architecture traditionnelle chinoise.",
+    "de": "Seit Jahren möchte ich das Buch digitalisieren und ein kleines Bauspiel nach dem Vorbild von Townscaper und Tiny Glade entwickeln, in dem man traditionelle chinesische Gebäude über Parameter entwirft.",
+    "vi": "Từ lâu tôi đã muốn số hóa cuốn sách và làm một trò chơi nhỏ về kiến trúc truyền thống Trung Hoa, cho phép xây dựng bằng cách chỉnh thông số, lấy cảm hứng từ Townscaper và Tiny Glade."
+  },
+  "welcome.ai": {
+    "en": "The book is written in Classical Chinese. Many descriptions are hard to visualize, and modern interpretations, diagrams and research are scattered across the web. As AI got better at 3D, I finally saw a way to tackle this project.",
+    "ko": "원문은 한문으로 쓰여 있어 설명만으로는 형태를 떠올리기 어렵고 현대의 해설과 도면, 연구도 인터넷 곳곳에 흩어져 있습니다. 3D 분야에서 AI가 발전하면서 마침내 이 작업에 착수할 수 있었습니다.",
+    "ja": "原書は漢文で、説明だけでは形を思い描きにくい箇所が多く、現代の解釈や図解、研究もネット上に散在しています。3D分野でのAIの進歩で、ようやく取り組めるようになりました。",
+    "es": "El libro está escrito en chino clásico. Muchas descripciones son difíciles de visualizar y las interpretaciones modernas, los diagramas y los estudios están dispersos por internet. Los avances de la IA en el campo del 3D me permitieron por fin abordar el proyecto.",
+    "fr": "Le livre est écrit en chinois classique. Beaucoup de descriptions sont difficiles à visualiser et les interprétations modernes, les schémas et les études sont dispersés sur le web. Les progrès de l’IA dans le domaine de la 3D m’ont enfin permis de lancer ce projet.",
+    "de": "Das Buch ist in klassischem Chinesisch verfasst. Viele Beschreibungen sind schwer vorstellbar und moderne Deutungen, Zeichnungen und Studien im Netz verstreut. Fortschritte der KI im 3D-Bereich halfen mir, das Projekt endlich anzugehen.",
+    "vi": "Sách viết bằng Hán văn cổ. Nhiều mô tả khó hình dung, còn các bản chú giải, sơ đồ và nghiên cứu hiện đại nằm rải rác trên mạng. Những tiến bộ của AI trong lĩnh vực 3D cuối cùng đã giúp tôi bắt tay vào dự án."
+  },
+  "welcome.try": {
+    "en": "Things to try",
+    "ko": "직접 해 보기",
+    "ja": "試してみよう",
+    "es": "Qué puedes probar",
+    "fr": "À vous de jouer",
+    "de": "Zum Ausprobieren",
+    "vi": "Hãy thử"
+  },
+  "welcome.design": {
+    "en": "Design your own building by changing its footprint, floors, roof, columns and materials.",
+    "ko": "평면, 층수, 지붕, 기둥과 재료를 바꿔 나만의 건물을 설계해 보세요.",
+    "ja": "平面形や階数、屋根、柱、素材を変えて自分の建物を設計しましょう。",
+    "es": "Diseña tu edificio cambiando la planta, los pisos, el tejado, las columnas y los materiales.",
+    "fr": "Modifiez le plan, les étages, le toit, les colonnes et les matériaux pour créer votre bâtiment.",
+    "de": "Gestalte dein Gebäude mit eigenem Grundriss, Geschossen, Dach, Säulen und Materialien.",
+    "vi": "Thiết kế công trình bằng cách thay đổi mặt bằng, tầng, mái, cột và vật liệu."
+  },
+  "welcome.section": {
+    "en": "Pull the building apart, cut through it to explore the interior, or inspect the dougong (斗栱) brackets.",
+    "ko": "건물을 분해하거나 단면으로 내부 구조를 살펴보고 공포의 짜임을 확인하세요.",
+    "ja": "建物を分解したり、断面で内部構造を見たり、斗栱の組み方を調べたりできます。",
+    "es": "Desmonta el edificio, haz un corte para explorar su interior o examina las ménsulas dougong.",
+    "fr": "Démontez le bâtiment, observez sa structure en coupe ou examinez les consoles dougong.",
+    "de": "Zerlege das Gebäude, erkunde das Innere im Schnitt oder untersuche die Dougong-Konsolen.",
+    "vi": "Tháo rời công trình, xem mặt cắt để khám phá kết cấu bên trong hoặc tìm hiểu cách lắp đấu củng."
+  },
+  "welcome.inspect": {
+    "en": "Inspect each part and its dimensions in the bill of materials, then watch the building come together step by step.",
+    "ko": "자재 명세서에서 각 부재와 치수를 확인하고 건물이 단계별로 조립되는 모습을 보세요.",
+    "ja": "部材一覧で個々の部材と寸法を確認し、建物が順に組み上がる様子を見てみましょう。",
+    "es": "Consulta cada pieza y sus medidas en la lista de materiales y observa el montaje paso a paso.",
+    "fr": "Examinez chaque pièce et ses dimensions dans la liste des matériaux, puis suivez le montage pas à pas.",
+    "de": "Prüfe jedes Teil und seine Maße in der Stückliste und verfolge den Aufbau Schritt für Schritt.",
+    "vi": "Xem từng cấu kiện và kích thước trong bảng vật liệu, rồi theo dõi từng bước lắp dựng."
+  },
+  "welcome.export": {
+    "en": "Export a PDF assembly manual for your design, just like a LEGO set, or ray trace a picture to share.",
+    "ko": "레고 세트처럼 내 설계의 PDF 조립 설명서를 만들거나 레이 트레이싱으로 공유할 이미지를 만들어 보세요.",
+    "ja": "レゴのような自分専用の組み立て説明書をPDFで出力したり、レイトレーシングで共有用の画像を作ったりできます。",
+    "es": "Exporta un manual de montaje en PDF como el de un set de LEGO o crea una imagen para compartir con trazado de rayos.",
+    "fr": "Créez une notice de montage PDF comme celle d’un coffret LEGO ou une image à partager grâce au lancer de rayons.",
+    "de": "Erstelle eine PDF-Bauanleitung wie bei einem LEGO-Set oder mit Raytracing ein Bild zum Teilen.",
+    "vi": "Xuất hướng dẫn lắp ráp PDF như một bộ LEGO hoặc dùng kỹ thuật dò tia để tạo ảnh chia sẻ."
+  },
+  "welcome.atlas": {
+    "en": "I also put together Timber Atlas, an interactive encyclopedia of Chinese timber parts with 3D models, dimensions, OpenSCAD source code and references to the original text.",
+    "ko": "중국 목조 부재의 3D 모델, 치수, OpenSCAD 소스 코드와 원문 출처를 모은 대화형 백과사전인 목조 부재 도감도 만들었습니다.",
+    "ja": "中国建築の木造部材の3Dモデル、寸法、OpenSCADのソースコード、原典の参照箇所を集めた対話型の百科事典「木造部材図鑑」も作りました。",
+    "es": "También creé el Atlas de piezas, una enciclopedia interactiva de piezas de madera chinas con modelos 3D, medidas, código fuente de OpenSCAD y referencias al texto original.",
+    "fr": "J’ai aussi créé un atlas interactif des pièces de charpente chinoises avec des modèles 3D, leurs dimensions, le code source OpenSCAD et des renvois au texte original.",
+    "de": "Außerdem habe ich einen interaktiven Holzbauatlas mit 3D-Modellen chinesischer Bauteile, Maßen, OpenSCAD-Quellcode und Verweisen auf den Originaltext zusammengestellt.",
+    "vi": "Tôi còn làm một bách khoa thư tương tác về cấu kiện gỗ Trung Hoa với mô hình 3D, kích thước, mã nguồn OpenSCAD và dẫn chiếu đến nguyên tác."
+  },
+  "welcome.feedback": {
+    "en": "There are almost certainly historical inaccuracies and modeling mistakes. I’d love to hear from anyone who knows more about the subject.",
+    "ko": "역사적 오류나 모델링 실수가 있을 수 있습니다. 이 분야에 밝은 분들의 의견을 듣고 싶습니다.",
+    "ja": "歴史の解釈やモデルにはまだ誤りがあると思います。詳しい方からのご指摘をお待ちしています。",
+    "es": "Seguramente quedan imprecisiones históricas y errores de modelado. Me encantaría conocer la opinión de quienes saben más del tema.",
+    "fr": "Il reste sûrement des inexactitudes historiques et des erreurs de modélisation. Les remarques des personnes qui connaissent bien le sujet sont les bienvenues.",
+    "de": "Es gibt sicher noch historische Ungenauigkeiten und Modellierungsfehler. Ich freue mich über Hinweise von allen, die sich mit dem Thema auskennen.",
+    "vi": "Chắc hẳn vẫn còn sai sót về lịch sử và mô hình. Tôi rất mong nhận được góp ý từ những người am hiểu chủ đề này."
+  },
+  "welcome.trailer": {
+    "en": "Watch the trailer",
+    "ko": "예고편 보기",
+    "ja": "予告編を見る",
+    "es": "Ver el tráiler",
+    "fr": "Voir la bande-annonce",
+    "de": "Trailer ansehen",
+    "vi": "Xem đoạn giới thiệu"
+  },
+  "welcome.start": {
+    "en": "Start building",
+    "ko": "짓기 시작하기",
+    "ja": "建ててみる",
+    "es": "Empezar a construir",
+    "fr": "Commencer à construire",
+    "de": "Losbauen",
+    "vi": "Bắt đầu dựng"
+  },
+  "welcome.technical": {
+    "en": "Technical notes and sources",
+    "ko": "기술 설명과 출처",
+    "ja": "技術解説と出典",
+    "es": "Notas técnicas y fuentes",
+    "fr": "Notes techniques et sources",
+    "de": "Technische Hinweise und Quellen",
+    "vi": "Ghi chú kỹ thuật và nguồn"
+  },
+  "welcome.alt": {
+    "en": "Interlocking dougong brackets beneath the corner of the eaves",
+    "ko": "처마 모서리 아래 맞물린 공포",
+    "ja": "軒先の隅で組み合わさる斗栱",
+    "es": "Ménsulas dougong entrelazadas bajo la esquina del alero",
+    "fr": "Consoles dougong emboîtées sous l’angle du toit",
+    "de": "Ineinandergreifende Dougong-Konsolen unter der Dachecke",
+    "vi": "Các đấu củng đan khớp dưới góc mái hiên"
   }
 }

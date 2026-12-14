@@ -116,6 +116,50 @@
 </section>
 </main>
 <dialog><div class="row"><h2></h2><button id="close" data-icon="close" aria-label="關閉 · Close"></button></div><div id="body"></div></dialog>
+<dialog id="welcome" aria-labelledby="welcomeTitle">
+<div class="row"><h2 id="welcomeTitle" tabindex="-1" autofocus>關於 · About</h2><button id="dismiss" data-icon="close" aria-label="關閉 · Close"></button></div>
+<div class="story">
+<div class="cover">
+<img loading="lazy" src="assets/media/song.webp" width="1280" height="969" alt="簷角下相互咬合的斗栱 · Interlocking dougong brackets beneath the corner of the eaves">
+<video id="trailer" muted playsinline preload="none" data-src="assets/media/trailer.mp4" aria-label="樓閣工坊 · Pavilion Studio"></video>
+<button id="playback" hidden aria-label="播放 · Play" data-icon="play"></button>
+<a id="watchTrailer" hidden href="https://www.youtube.com/watch?v=nTg50KFGrRU" target="_blank" rel="noopener" data-icon="play">觀看預告片 · Watch the trailer</a>
+</div>
+<article>
+<h3 lang="en">A 900-year-old manual turned into a building playground with AI</h3>
+<h3 lang="zh-Hant"><span>九百年前的《營造法式》，</span>成了 AI 建築遊樂場</h3>
+<p lang="en">I’ve always been fascinated by traditional Chinese architecture. It looks incredibly intricate, but like LEGO, it’s built from standardized parts. Each has its own shape, proportions and rules for how it fits with the others.</p>
+<p lang="zh-Hant">一直以來，我對中國傳統建築都很著迷。看似繁複的樓閣，搭起來其實很像拼樂高（LEGO）積木。每種構件都有一定的形制和比例，彼此怎麼拼接，也都有規矩。</p>
+<p class="manual-intro" lang="en">Published in 1103, Li Jie’s Chinese building manual Yingzao Fashi (營造法式) documented these parts, their specifications and how to assemble them into entire buildings.</p>
+<p class="manual-intro" lang="zh-Hant">由李誡編修、刊行於北宋年間（1103 年）的《營造法式》記載了各種構件的尺寸、做法，以及如何將它們組合成一座完整的建築。</p>
+<p class="inspiration" lang="en">For years, I’ve wanted to digitize the book and build a little parametric game inspired by Townscaper and Tiny Glade, but for traditional Chinese architecture.</p>
+<p class="inspiration" lang="zh-Hant">受 Townscaper 和 Tiny Glade 的啟發，多年來我一直想把《營造法式》數位化，做一款小遊戲，讓人只要調整幾個參數，就能搭出自己喜歡的中式樓閣。</p>
+<p lang="en">The book is written in Classical Chinese. Many descriptions are hard to visualize, and modern interpretations, diagrams and research are scattered across the web. As AI got better at 3D, I finally saw a way to tackle this project.</p>
+<p lang="zh-Hant">難就難在讀懂這本書。光看文言文的描述，往往很難想像構件究竟長什麼樣。今人的注解、圖說和研究又散見於網路各處。這幾個月，看到 AI 在 3D 領域的進步，我覺得這件事終於可以試一試了。</p>
+<h4>動手試試 · Things to try</h4>
+<ul>
+<li><p lang="en">Design your own building by changing its footprint, floors, roof, columns and materials.</p>
+<p lang="zh-Hant">設計樓閣的平面格局，決定蓋幾層、用哪種屋頂、柱子多粗、選什麼材料。</p></li>
+<li><p lang="en">Pull the building apart, cut through it to explore the interior, or inspect the dougong (斗栱) brackets.</p>
+<p lang="zh-Hant">把樓閣一層層拆開，看看斗栱是怎麼拼起來的，也可以剖開樓閣，細看內部構造。</p></li>
+<li><p lang="en">Inspect each part and its dimensions in the bill of materials, then watch the building come together step by step.</p>
+<p lang="zh-Hant">對照用料清單，逐一查看構件和尺寸，再看看整座樓閣是怎麼一步步搭起來的。</p></li>
+<li><p lang="en">Export a PDF assembly manual for your design, just like a LEGO set, or ray trace a picture to share.</p>
+<p lang="zh-Hant">匯出一份 PDF 組裝說明書，就像樂高套裝裡附的那樣。也可以用光線追蹤把自己的樓閣渲染成圖片，分享給朋友。</p></li>
+</ul>
+<p lang="en">I also put together Timber Atlas, an interactive encyclopedia of Chinese timber parts with 3D models, dimensions, OpenSCAD source code and references to the original text.</p>
+<p lang="zh-Hant">我還做了「構件圖錄」，一部介紹中國傳統木構件的互動百科。除了三維模型和尺寸，還能查閱 OpenSCAD 原始碼，對照《營造法式》原文。</p>
+<p lang="en">There are almost certainly historical inaccuracies and modeling mistakes. I’d love to hear from anyone who knows more about the subject.</p>
+<p lang="zh-Hant">解讀史料、製作模型，難免有疏漏。歡迎熟悉中國傳統建築的朋友到討論區指正。</p>
+<details class="model-notes"><summary>技術細節與出處 · Technical notes and sources</summary><div id="technical"></div></details>
+</article>
+</div>
+<form method="dialog">
+<a id="welcomeAtlas" href="atlas.html" target="_blank" rel="noopener">構件圖錄 · Timber Atlas</a>
+<a href="https://github.com/shi-yan/yingzaofashi/discussions" target="_blank" rel="noopener">討論區 · GitHub Discussions</a>
+<button class="primary">開始搭建 · Start building</button>
+</form>
+</dialog>
 <script>
 const viewerStartup=(()=>{
  const panel=document.getElementById('viewerLoading'),label=panel.querySelector('span')

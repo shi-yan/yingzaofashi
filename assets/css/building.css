@@ -385,3 +385,49 @@ dialog h2{white-space:pre-line}
 .model-notes summary::marker,.model-notes summary:hover{color:var(--red)}
 .model-notes ul{padding-left:1.3em}
 .model-notes li{margin:5px 0}
+
+/* Keep the exit and workshop links in reach while reading the introduction. */
+#welcome{width:min(1080px,94vw);max-height:90dvh;padding:0;box-shadow:0 16px 80px #29160738}
+#welcome[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#welcome>.row{padding:0 20px 0 26px}
+#welcomeTitle{outline:none;font:18px var(--serif);margin:13px 0}
+#dismiss{width:44px;height:44px}
+.story{overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:48% 1fr;gap:30px;padding:26px;line-height:1.6;font-size:15px}
+.cover{position:sticky;top:0;align-self:start}
+.cover img,.cover video{display:block;width:100%;height:auto;border-radius:6px}
+.cover img{aspect-ratio:16/9;object-fit:cover;object-position:50% 64%}
+.cover video{position:absolute;inset:0;aspect-ratio:16/9;opacity:0;pointer-events:none}
+.cover video.playing{opacity:1}
+@media(prefers-reduced-motion:no-preference){.cover video{transition:opacity .55s}}
+#playback{position:absolute;top:6px;right:6px;width:40px;height:40px;background:#fffefae6;color:var(--ink);border:1px solid var(--line);border-radius:50%}
+#playback:hover{color:var(--red);background:white}
+.cover [hidden]{display:none}
+#welcome a{color:var(--red)}
+.cover a{margin-top:6px;min-height:44px}
+.story h3{color:var(--ink);letter-spacing:normal;text-transform:none;font:normal 32px/1.12 Georgia,serif;margin:0;text-wrap:balance}
+.story h3[lang=zh-Hant]{font:600 19px/1.5 var(--serif);margin:10px 0 24px;color:var(--red)}
+.story h3[lang=zh-Hant] span{white-space:nowrap;color:inherit;font:inherit;margin:0}
+.story p{margin:18px 0 5px}
+.story p[lang=zh-Hant]{font-size:14px;color:#635e52;margin:0}
+.story h4{font:600 20px var(--serif);margin:24px 0 0}
+.story ul{padding-left:20px}
+.story li::marker{color:var(--red)}
+.story .model-notes{margin-top:22px;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+#technical a,.manual-intro a,.inspiration a{display:inline;padding:0;text-decoration:underline}
+#technical strong{font:600 16px var(--serif);letter-spacing:normal}
+#technical h3{font-size:20px;margin-top:20px}
+#welcome form{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding:12px 20px}
+#welcome .primary{margin-left:auto;min-height:44px}
+@media(max-width:760px){
+ #welcome{max-height:94dvh}
+ #welcome>.row{padding:0 8px 0 18px}
+ .story{display:block;padding:0 18px 18px}
+ .cover{margin:0 -18px 14px;position:relative}
+ .cover img,.cover video{border-radius:0}
+ .cover a{font-size:13px;margin:0;min-height:44px;border-bottom:1px solid var(--line);border-radius:0}
+ .story h3{font-size:25px}
+ .story h3[lang=zh-Hant]{font-size:16px;margin-bottom:14px}
+ #welcome form{display:grid;grid-template-columns:1fr 1fr;padding:4px 12px 10px;gap:3px;font-size:12px;text-align:center}
+ #welcome form a{padding:4px;min-height:40px}
+ #welcome .primary{grid-column:1/-1;width:100%;font-size:14px}
+}

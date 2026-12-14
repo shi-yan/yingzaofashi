@@ -3,7 +3,7 @@ import {existsSync} from 'node:fs'
 import {join} from 'node:path'
 import {parse} from 'acorn'
 import {locales,translator} from './i18n.mjs'
-import {pages,read,html,javascript} from './messages.mjs'
+import {pages,read,html,javascript,descriptions} from './messages.mjs'
 // Regression checks for the two most common ways to add a control.
 const french=translator('fr')
 assert.throws(()=>html('<button>新 · Unregistered button</button>',french),/Unknown message/)
@@ -22,11 +22,17 @@ for(const lang of locales){
   assert(page.includes('語言 · '+t('Language')))
   assert(page.includes('value="'+lang+'" selected'))
   assert.equal((page.match(/hreflang=/g)||[]).length,locales.length+1)
+  assert(page.includes(`<meta property="og:locale" content="${lang}_`))
+  assert.equal((page.match(/property="og:locale:alternate"/g)||[]).length,locales.length-1)
+  assert(page.includes(`<meta property="og:description" content="${t(descriptions[file])}">`))
+  assert(page.includes(`<meta property="og:title" content="${page.match(/<title>(.*?)<\/title>/)[1]}">`))
   assert(page.includes('營造法式'))
   assert(page.includes('>language</span>'))
   if(file!=='render.html')assert.match(page,/<a class="github"[^>]*><img src="\.\.\/assets\/img\/github\.svg" alt=""/)
   if(file==='render.html')assert(page.includes("'Building BVH':'建立加速結構 · "+t('Building BVH')+"'"))
   if(file==='index.html'){
+   assert(page.includes('data-src="../assets/media/trailer.mp4"'))
+   assert(page.includes('muted playsinline preload="none"'))
    assert(page.includes('>photo_camera</span>'))
    assert.deepEqual(Array.from(page.matchAll(/<script src="([^"]+)"/g),m=>m[1]),[
     '../assets/js/vendor/three.min.js','../assets/js/building-data.js','assets/js/studio.bundle.js'

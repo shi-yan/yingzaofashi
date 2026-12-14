@@ -573,7 +573,7 @@ $('#restore').onclick=()=>{
 $('#layers').onclick=()=>{$('#parts').hidden=!$('#parts').hidden;$('#layers').classList.toggle('on',!$('#parts').hidden)}
 document.addEventListener('pointerdown',e=>{if(!$('#parts').hidden&&!e.target.closest('#parts,#layers'))$('#layers').click()})
 document.onkeydown=e=>{
- if(sequenceOpen&&!$('dialog').open){
+ if(sequenceOpen&&!$('dialog[open]')){
   if(e.key==='Escape')return toggleSequence(false)
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
    e.preventDefault()
@@ -581,7 +581,7 @@ document.onkeydown=e=>{
   }
   return
  }
- if(e.key!=='Escape'||$('dialog').open)return
+ if(e.key!=='Escape'||$('dialog[open]'))return
  if(inventoryOpen)return toggleBill(false)
  if(!$('#parts').hidden)return $('#layers').click()
  if(focused)return inspect(null)
@@ -747,14 +747,56 @@ function songModelNotes(){
 <p lang="zh-Hant">五彩遍裝依卷十四〈彩畫作〉所載的梁栱緣道寬度與地色配搭繪製。邊框按構件投影面的範圍調整。花紋、端部處理與螢幕色值為推定。</p>
 </details>`
 }
-$('#info').onclick=()=>show('About · 關於',`
-<div class="model-notes">
-<p lang="en">Traditional Chinese timber buildings can look intricate, yet many of their parts fit together like LEGO bricks. This site brings Li Jie’s Yingzao Fashi (Treatise on Architectural Methods), published in 1103 during the Northern Song dynasty, to life in 3D. The manual sets out how to size, shape and assemble the parts. Choose a larger timber grade and the pieces grow together, keeping their proportions.</p>
-<p lang="zh-Hant">中國傳統木構建築看似繁複，許多構件卻像樂高積木一樣，依照統一的規格彼此組合。本網站以三維模型呈現北宋李誡所著、於 1103 年刊行的《營造法式》。書中記載了木構件的尺寸、形制與組裝方法。選用較大的材等，各構件便會依原有比例一同放大。</p>
+// Link the titles after translation so each language can keep its word order.
+for(const paragraph of $$('.manual-intro')){
+ paragraph.innerHTML=paragraph.innerHTML.replace(/Yingzao Fashi \(營造法式\)|Yingzao Fashi|營造法式|영조법식|営造法式|Doanh tạo pháp thức/,
+  '<a href="https://en.wikipedia.org/wiki/Yingzao_Fashi" target="_blank" rel="noopener">$&</a>')
+}
+for(const paragraph of $$('.inspiration')){
+ paragraph.innerHTML=paragraph.innerHTML
+  .replace(/Townscaper/,'<a href="https://www.youtube.com/watch?v=KVbfohutukw" target="_blank" rel="noopener">$&</a>')
+  .replace(/Tiny Glade/,'<a href="https://www.youtube.com/watch?v=9HxPwQ4tjFc" target="_blank" rel="noopener">$&</a>')
+}
+const welcome=$('#welcome')
+$('#welcomeAtlas').href=atlas
+$('#dismiss').onclick=()=>welcome.close()
+const trailer=$('#trailer'),playback=$('#playback')
+function updatePlayback(){
+ playback.innerHTML=icon(trailer.paused?'play':'pause')
+ playback.setAttribute('aria-label',trailer.paused?'播放 · Play':'暫停 · Pause')
+}
+let trailerStart
+function playTrailer(){
+ clearTimeout(trailerStart)
+ if(!trailer.src)trailer.src=trailer.dataset.src
+ trailer.muted=true
+ trailer.play().catch(updatePlayback)
+}
+trailer.onplaying=()=>{
+ trailer.classList.add('playing')
+ updatePlayback()
+}
+trailer.onpause=updatePlayback
+trailer.onerror=()=>{
+ clearTimeout(trailerStart)
+ trailer.classList.remove('playing')
+ playback.hidden=true
+ $('#watchTrailer').hidden=false
+}
+playback.onclick=()=>trailer.paused?playTrailer():trailer.pause()
+welcome.onclose=()=>{
+ clearTimeout(trailerStart)
+ trailer.pause()
+ trailer.classList.remove('playing')
+ if(trailer.src){
+  trailer.removeAttribute('src')
+  trailer.load()
+ }
+}
+function openWelcome(){
+ $('#technical').innerHTML=`
 <p lang="en">In 1734, the Qing Ministry of Works published Gongcheng Zuofa. It teaches through examples of halls, gates and pavilions. In a Qing bracket set, a single measurement called the doukou determines the sizes of the blocks and arms that support the roof.</p>
 <p lang="zh-Hant">清代工部於 1734 年刊行《工程做法》，以殿堂、門樓和亭子等實例講解營造方法。以清式斗科為例，只要定下斗口的大小，就能推算出承托屋頂的斗與栱的尺寸。</p>
-<p lang="en">Pavilion Studio lets you build and take apart traditional Chinese timber buildings. Change the span or roof, then step through the assembly to see how the pieces meet. Open <a href="${atlas}" target="_blank" rel="noopener">Timber Atlas</a> to inspect and measure individual parts.</p>
-<p lang="zh-Hant">在「樓閣工坊」裡，您可以搭建與拆解中國傳統木構建築。改變面闊或屋頂，再逐步組裝，看看構件如何銜接。開啟「構件圖錄」可逐件查看與量測。</p>
 ${unitGuide(cfg)}
 ${aboutSources()}
 <h3>Model notes · 模型說明</h3>
@@ -766,7 +808,32 @@ ${cfg.model==='qing'?qingModelNotes(cfg):songModelNotes()}
 <h3 lang="en">Credits · <span lang="zh-Hant">著作權</span></h3>
 <p lang="en">Original architectural models, drawings and documentation © shi-yan and contributors · <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a></p>
 <p lang="zh-Hant">原創建築模型、圖樣與說明 © shi-yan 及貢獻者，採用 CC BY-NC-SA 4.0 授權。</p>
-</div>`)
+`
+ welcome.querySelector('.model-notes').open=false
+ welcome.showModal()
+ welcome.querySelector('.story').scrollTop=0
+ playback.hidden=local
+ $('#watchTrailer').hidden=!local
+ if(!local&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!navigator.connection?.saveData){
+  // Buffer while the visitor sees the dougong detail, even on a warm cache.
+  trailer.preload='auto'
+  trailer.src=trailer.dataset.src
+  trailerStart=setTimeout(playTrailer,1400)
+ }
+}
+$('#info').onclick=openWelcome
+function firstVisit(){
+ for(const name of ['localStorage','sessionStorage']){
+  try{
+   const storage=window[name],key='yingzao.welcome'
+   if(storage.getItem(key))return false
+   storage.setItem(key,'1')
+   return true
+  }catch{}
+ }
+ return true
+}
+if(!/^#[a-z0-9_-]+$/i.test(location.hash)&&firstVisit())openWelcome()
 function download(blob,name){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000)
 }

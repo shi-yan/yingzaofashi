@@ -1,34 +1,55 @@
 # 營造法式 · Yingzao Fashi
 
+[樓閣工坊 · Pavilion Studio](https://shi-yan.github.io/yingzaofashi/) · [構件圖錄 · Timber Atlas](https://shi-yan.github.io/yingzaofashi/atlas.html) · [預告片 · Trailer](https://www.youtube.com/watch?v=nTg50KFGrRU) · [討論區 · GitHub Discussions](https://github.com/shi-yan/yingzaofashi/discussions)
+
 https://github.com/user-attachments/assets/5c07dabd-2811-4d14-b192-76086e1d2ed0
 
-[Open Pavilion Studio](https://shi-yan.github.io/yingzaofashi/) · [Browse Timber Atlas](https://shi-yan.github.io/yingzaofashi/atlas.html)
+## A 900-year-old manual turned into a building playground with AI
 
-Traditional Chinese timber buildings can look intricate, yet many of their parts fit together like LEGO bricks. In the *Yingzao Fashi* (營造法式, *Treatise on Architectural Methods*), published in 1103 during the Song dynasty, Li Jie (李誡) described how to size, shape, and assemble these standardized timber parts. This project brings those rules into 3D. Timber Atlas is a digital library of individual components. Pavilion Studio is a parametric building model you can adjust and pull apart to see how the pieces fit together.
+I’ve always been fascinated by traditional Chinese architecture. It looks incredibly intricate, but like LEGO, it’s built from standardized parts. Each has its own shape, proportions and rules for how it fits with the others.
 
-中國傳統木構建築看似繁複，許多構件卻像樂高積木一樣，依照統一的規格彼此組合。北宋李誡所著的《營造法式》於 1103 年刊行，記載了木構件的尺寸、形制與組裝方法。本計畫將這些規則轉化為三維模型。您可以在「構件圖錄」中逐件查看數位化的木構件，也可以在「樓閣工坊」中調整建築參數，逐層拆解模型，觀察各構件如何相互配合。
+Published in 1103, Li Jie’s Chinese building manual [Yingzao Fashi (營造法式)](https://en.wikipedia.org/wiki/Yingzao_Fashi) documented these parts, their specifications and how to assemble them into entire buildings.
 
-[Project guide · 使用指南](GUIDE.md) · [Structure · 大木作](inventory-damuzuo.md) · [Joinery · 小木作](inventory-xiaomuzuo.md) · [Sources · 出處](sources.md)
+For years, I’ve wanted to digitize the book and build a little parametric game inspired by [Townscaper](https://www.youtube.com/watch?v=KVbfohutukw) and [Tiny Glade](https://www.youtube.com/watch?v=9HxPwQ4tjFc), but for traditional Chinese architecture.
 
-Original architectural models, drawings, and documentation are licensed under [CC BY-NC-SA 4.0](LICENSE).
+The book is written in Classical Chinese. Many descriptions are hard to visualize, and modern interpretations, diagrams and research are scattered across the web. As AI got better at 3D, I finally saw a way to tackle this project.
 
-## Localized builds
+### Things to try
 
-Run `./dev_host.sh` after installing dependencies with `npm ci`. It refreshes the localized pages and serves `dist/` on all IPv4 interfaces at port 8736. Open [localhost](http://localhost:8736/) or use the host’s LAN address from another device on a trusted network. Press Ctrl+C to stop.
+- Design your own building by changing its footprint, floors, roof, columns and materials.
+- Pull the building apart, cut through it to explore the interior, or inspect the dougong (斗栱) brackets.
+- Inspect each part and its dimensions in the bill of materials, then watch the building come together step by step.
+- Export a PDF assembly manual for your design, just like a LEGO set, or ray trace a picture to share.
 
-The published site pairs Traditional Chinese with English, Korean, Japanese, Spanish, French, German or Vietnamese. Open a language-neutral URL for browser detection or use an explicit path such as `ja/atlas.html#hua`. A manual selection is remembered when browser storage is available. Serve **dist/** for a local preview. The source HTML files are Chinese/English build templates.
+I also put together Timber Atlas, an interactive encyclopedia of Chinese timber parts with 3D models, dimensions, OpenSCAD source code and references to the original text.
 
-With Node 22, npm and Python 3 available, run `npm ci` and then choose a build.
+There are almost certainly historical inaccuracies and modeling mistakes. I’d love to hear from anyone who knows more about the subject.
 
-| Command | Result |
-| --- | --- |
-| `npm run i18n:check` | Validate the translation inventory against the current sources |
-| `npm run build:pages` | Regenerate and check 21 localized pages from existing model and manual data |
-| `npm run build:offline` | Refresh the pages and generate standalone viewer pairs under `offline/<language>/` |
-| `bash assets/scripts/deploy.sh --offline` | Rebuild the models, original English/Chinese bundles, localized pages and offline pairs, including verification |
+## 九百年前的《營造法式》，成了 AI 建築遊樂場
 
-The script prepares files locally. The GitHub Pages workflow publishes only `dist/` on pushes to main or a manual workflow run. Keep the seven sibling folders together when sharing the offline pack so the language menu can find the other files. The render worker needs HTTP and is available on the website.
+一直以來，我對中國傳統建築都很著迷。看似繁複的樓閣，搭起來其實很像拼樂高（LEGO）積木。每種構件都有一定的形制和比例，彼此怎麼拼接，也都有規矩。
 
-### Translation maintenance
+由李誡編修、刊行於北宋年間（1103 年）的[《營造法式》](https://en.wikipedia.org/wiki/Yingzao_Fashi)記載了各種構件的尺寸、做法，以及如何將它們組合成一座完整的建築。
 
-The [translation catalogs](i18n/) are committed inputs. The six new languages include machine-assisted drafts and need specialist review before use as authoritative translations. The build uses no translation service. See the [localization skill](.agents/skills/localize-yingzao/SKILL.md) and [icon guide](assets/fonts/README.md).
+受 [Townscaper](https://www.youtube.com/watch?v=KVbfohutukw) 和 [Tiny Glade](https://www.youtube.com/watch?v=9HxPwQ4tjFc) 的啟發，多年來我一直想把《營造法式》數位化，做一款小遊戲，讓人只要調整幾個參數，就能搭出自己喜歡的中式樓閣。
+
+難就難在讀懂這本書。光看文言文的描述，往往很難想像構件究竟長什麼樣。今人的注解、圖說和研究又散見於網路各處。這幾個月，看到 AI 在 3D 領域的進步，我覺得這件事終於可以試一試了。
+
+### 動手試試
+
+- 設計樓閣的平面格局，決定蓋幾層、用哪種屋頂、柱子多粗、選什麼材料。
+- 把樓閣一層層拆開，看看斗栱是怎麼拼起來的，也可以剖開樓閣，細看內部構造。
+- 對照用料清單，逐一查看構件和尺寸，再看看整座樓閣是怎麼一步步搭起來的。
+- 匯出一份 PDF 組裝說明書，就像樂高套裝裡附的那樣。也可以用光線追蹤把自己的樓閣渲染成圖片，分享給朋友。
+
+我還做了「構件圖錄」，一部介紹中國傳統木構件的互動百科。除了三維模型和尺寸，還能查閱 OpenSCAD 原始碼，對照《營造法式》原文。
+
+解讀史料、製作模型，難免有疏漏。歡迎熟悉中國傳統建築的朋友到討論區指正。
+
+---
+
+[使用指南 · Project guide](GUIDE.md) · [大木作 · Structure](inventory-damuzuo.md) · [小木作 · Joinery](inventory-xiaomuzuo.md) · [出處 · Sources](sources.md) · [開發指南 · Development](dev.md)
+
+原創建築模型、圖樣與說明採用 [CC BY-NC-SA 4.0](LICENSE) 授權。
+
+Original architectural models, drawings and documentation are licensed under [CC BY-NC-SA 4.0](LICENSE).

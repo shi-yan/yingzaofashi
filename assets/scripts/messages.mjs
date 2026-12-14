@@ -13,7 +13,7 @@ export const descriptions={
 }
 export const imageAlt='A two-storey Chinese timber pavilion with red columns, blue tiled roofs and trees, beside the 營造法式 seal.'
 // Keep the Chinese source and punctuation outside the translated span.
-const fixed=new Set(['(max-width: 760px)',') center / cover','dialog h2','px Arial','bold 19px Arial','&nbsp;','≈ 30 cm','≈ 30 cm.','≈ 30 cm      /      ′ ft   ″ in',...('GitHub code photo_camera open_in_new list arrow_forward arrow_back layers OpenSCAD SCAD STL px spp Escape cun JAANUS cube TubeGeometry NotAllowedError cm Timber-Atlas.html Pavilion.html chi ArrowLeft ArrowRight JSON PDF GLB mm open active juma fen NTUT bold dou gong deep Chi Cun Doukou Song Qing').split(' ')])
+const fixed=new Set(['AI','(prefers-reduced-motion: reduce)','(max-width: 760px)',') center / cover','dialog h2','px Arial','bold 19px Arial','&nbsp;','≈ 30 cm','≈ 30 cm.','≈ 30 cm      /      ′ ft   ″ in',...('GitHub code photo_camera open_in_new list arrow_forward arrow_back layers OpenSCAD SCAD STL px spp Escape cun JAANUS cube TubeGeometry NotAllowedError cm Timber-Atlas.html Pavilion.html chi ArrowLeft ArrowRight JSON PDF GLB mm open active juma fen NTUT bold dou gong deep Chi Cun Doukou Song Qing').split(' ')])
 function words(text,translate,plain=false){
  return text.replace(/[^·|\n]+/g,part=>{
   if(!/[A-Za-z]{2}/.test(part)||/https?:|\.js\b|^#|^\.|^\[|^data:|^\w+\/\w+\//.test(part))return part

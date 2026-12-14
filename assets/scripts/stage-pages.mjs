@@ -6,11 +6,13 @@ import {cpSync,mkdirSync,copyFileSync,writeFileSync} from 'node:fs'
 
 const base='https://shi-yan.github.io/yingzaofashi/'
 const image=base+'assets/img/pavilion-card.png'
+const ogLocales={en:'en_US',ko:'ko_KR',ja:'ja_JP',es:'es_ES',fr:'fr_FR',de:'de_DE',vi:'vi_VN'}
 const route=file=>file==='index.html'?'':file
 function published(page,file,lang,t){
  const url=base+(lang?lang+'/':'')+route(file)
  const prefix=lang?'../':''
  const title=page.match(/<title>(.*?)<\/title>/)[1]
+ const locale=lang||'en'
  const description=t(descriptions[file])
  const alt=t(imageAlt)
  const alternate=[...locales,'x-default'].map(l=>
@@ -20,6 +22,8 @@ function published(page,file,lang,t){
 <link rel="canonical" href="${url}">\n${alternate}
 <meta name="theme-color" content="#a93822">
 <meta name="description" content="${description}">
+<meta property="og:locale" content="${ogLocales[locale]}">
+${locales.filter(l=>l!==locale).map(l=>`<meta property="og:locale:alternate" content="${ogLocales[l]}">`).join('\n')}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="營造法式 · Yingzao Fashi">
 <meta property="og:title" content="${title}">
@@ -66,7 +70,7 @@ function bundleStudio(page,lang){
 // Keep the large libraries, geometry and sounds at one cacheable URL.
 const shared=['assets/css','assets/fonts','assets/sounds','assets/js/vendor','assets/js/catalog.js',
  'assets/js/building-data.js','assets/js/symbols.js','assets/js/language.js',
- 'assets/img/favicon.png','assets/img/github.svg','assets/img/pavilion-card.png','experiments/render/trace.bundle.js']
+ 'assets/media','assets/img/favicon.png','assets/img/github.svg','assets/img/pavilion-card.png','experiments/render/trace.bundle.js']
 for(const path of shared)cpSync(path,'dist/'+path,{recursive:true})
 copyFileSync('LICENSE','dist/LICENSE.txt')
 for(const lang of locales){
@@ -95,7 +99,9 @@ for(const lang of locales){
  for(const file of pages){
   let page=html(read(file),t).replace('<html lang="zh-Hant">',`<html lang="${lang}">`)
    .replace('<a class="home"','<a lang="zh-Hant" class="home"')
+   .replaceAll('lang="en"',`lang="${lang}"`)
    .replace('<!-- language menu -->',()=>menu(lang,t))
+   .replaceAll('src="assets/media/','src="../assets/media/')
    .replace('src="assets/img/github.svg"','src="../assets/img/github.svg"')
    .replaceAll('href="assets/css/','href="../assets/css/')
    .replace(/<script src="([^"]+)"><\/script>/g,(_,src)=>inline.get(src)||`<script src="${paths.get(src)||'../'+src}"></script>`+

@@ -12,6 +12,7 @@ for(const lang of locales){
  mkdirSync('offline/'+lang,{recursive:true})
  for(const [file,name] of [['index.html','Pavilion.html'],['atlas.html','Timber-Atlas.html']]){
   let page=read(dir+'/'+file)
+   .replace('../assets/media/song.webp',()=>data('assets/media/song.webp','image/webp'))
    .replace('../assets/img/github.svg',()=>data('assets/img/github.svg','image/svg+xml'))
    .replace(/<link rel="icon"[\s\S]*?<title>/,()=>'<link rel="icon" href="'+data('assets/img/favicon.png','image/png')+'">\n<title>')
    .replace(/<\/title>[\s\S]*?<link rel="stylesheet"/,'</title>\n<link rel="stylesheet"')

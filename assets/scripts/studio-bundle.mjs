@@ -21,6 +21,7 @@ const manuals=['vendor/jspdf.umd.min.js','manual-data.js','manual.js'].map(path=
  '<script type="text/plain" data-manual="'+path+'">'+read('assets/js/'+path).replaceAll('</script','<\\/script').replace(/[ \t]+$/gm,'')+'</script>').join('\n')
 const page=read('index.html')
  .replace('<link rel="stylesheet" href="assets/css/symbols.css">',()=>'<style>'+read('assets/css/symbols.css').replace('../fonts/material-symbols.ttf','data:font/ttf;base64,'+fs.readFileSync('assets/fonts/material-symbols.ttf').toString('base64'))+'</style>')
+ .replace('assets/media/song.webp','data:image/webp;base64,'+fs.readFileSync('assets/media/song.webp').toString('base64'))
  .replace('assets/img/github.svg','data:image/svg+xml;base64,'+fs.readFileSync('assets/img/github.svg').toString('base64'))
  .replace('assets/img/favicon.png','data:image/png;base64,'+fs.readFileSync('assets/img/favicon.png').toString('base64'))
  .replace('<link rel="stylesheet" href="assets/css/building.css">',()=>'<style>'+read('assets/css/building.css')+'</style>')
