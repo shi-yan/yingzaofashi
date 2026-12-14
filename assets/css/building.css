@@ -387,11 +387,12 @@ dialog h2{white-space:pre-line}
 .model-notes li{margin:5px 0}
 
 /* Keep the exit and workshop links in reach while reading the introduction. */
-#welcome{width:min(1080px,94vw);max-height:90dvh;padding:0;box-shadow:0 16px 80px #29160738}
+#welcome{overscroll-behavior:contain;width:min(1080px,94vw);max-height:90dvh;padding:0;box-shadow:0 16px 80px #29160738}
 #welcome[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 #welcome>.row{padding:0 20px 0 26px}
 #welcomeTitle{outline:none;font:18px var(--serif);margin:13px 0}
 #dismiss{width:44px;height:44px}
+@media(min-width:761px){.story{background:var(--paper);will-change:scroll-position}}
 .story{overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:48% 1fr;gap:30px;padding:26px;line-height:1.6;font-size:15px}
 .cover{position:sticky;top:0;align-self:start}
 .cover img,.cover video{display:block;width:100%;height:auto;border-radius:6px}

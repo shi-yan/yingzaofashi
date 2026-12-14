@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
-$$('[data-icon]').forEach(el=>{el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon));if(el.title)el.setAttribute('aria-label',el.title)})
+const welcome=$('#welcome')
 const local=location.protocol==='file:',atlas=local?'Timber-Atlas.html':'atlas.html'
 if(local&&location.pathname.endsWith('Pavilion.html'))document.querySelector('.home').href='Pavilion.html'
 $('#atlas').href=atlas
@@ -477,10 +477,14 @@ $('#projection').onchange=()=>{
  switchProjection()
  syncAddress()
 }
+let canvasWidth,canvasHeight
 function resize(){
  const w=canvas.clientWidth,h=canvas.clientHeight
  if(!w||!h||!building)return
- renderer.setSize(w,h,false)
+ if(w!==canvasWidth||h!==canvasHeight){
+  renderer.setSize(w,h,false)
+  canvasWidth=w;canvasHeight=h
+ }
  const reserve=guide.hidden?0:guide.offsetWidth+w*.04
  const size=focused?.extent.getSize(V())
  const width=size?Math.hypot(size.x,size.z):garden?.visible?Math.max(span,2*garden.children[1].position.x+10):span
@@ -554,9 +558,13 @@ $('#closeBill').onclick=()=>toggleBill(false)
 $('#showBuilding').onclick=()=>selectPart(null)
 $('#findPart').oninput=renderBill
 // Finish a pending transition before a new interaction changes the model.
-for(const event of ['pointerdown','wheel','input','click','keydown']){
+// Keep trackpad scrolling in the modal independent of camera transitions.
+$('main').addEventListener('wheel',e=>{
+ if(flight&&!e.target.closest('#findPart'))endFlight()
+},{capture:true,passive:true})
+for(const event of ['pointerdown','input','click','keydown']){
  document.addEventListener(event,e=>{
-  if(flight&&!e.target.closest('#findPart'))endFlight()
+  if(!welcome.open&&flight&&!e.target.closest('#findPart'))endFlight()
  },true)
 }
 $('#spin').onclick=()=>spin(!orbit.autoRotate)
@@ -571,7 +579,7 @@ $('#restore').onclick=()=>{
  fields();rebuild();$('#fit').click();$('aside').scrollTop=0
 }
 $('#layers').onclick=()=>{$('#parts').hidden=!$('#parts').hidden;$('#layers').classList.toggle('on',!$('#parts').hidden)}
-document.addEventListener('pointerdown',e=>{if(!$('#parts').hidden&&!e.target.closest('#parts,#layers'))$('#layers').click()})
+document.addEventListener('pointerdown',e=>{if(!welcome.open&&!$('#parts').hidden&&!e.target.closest('#parts,#layers'))$('#layers').click()})
 document.onkeydown=e=>{
  if(sequenceOpen&&!$('dialog[open]')){
   if(e.key==='Escape')return toggleSequence(false)
@@ -592,6 +600,11 @@ document.onkeydown=e=>{
 orbit.addEventListener('change',()=>dirty=true)
 orbit.addEventListener('start',()=>spin(false))
 function animate(now){
+ // Submit the initial model behind About, then sleep until the dialog closes.
+ if(now!==undefined&&welcome.open){
+  welcome.addEventListener('close',()=>requestAnimationFrame(animate),{once:true})
+  return
+ }
  requestAnimationFrame(animate)
  if(flight)advanceFlight(now??performance.now())
  else orbit.update()
@@ -622,7 +635,11 @@ function animate(now){
   dimensionOverlay();connectors();dirty=false
  }
 }
-new ResizeObserver(()=>{endFlight();resize();if(sequenceOpen)frameStep()}).observe(canvas)
+new ResizeObserver(()=>{
+ // The initial notification usually repeats the size already set by fit().
+ if(canvas.clientWidth===canvasWidth&&canvas.clientHeight===canvasHeight)return
+ endFlight();resize();if(sequenceOpen)frameStep()
+}).observe(canvas)
 setupModels();fields()
 viewerStartup('build','組裝構件 · Assembling model')
 if(cfg.model==='song'&&new URLSearchParams(location.search).get('study')==='dougong')toggleStudy(true)
@@ -747,53 +764,11 @@ function songModelNotes(){
 <p lang="zh-Hant">五彩遍裝依卷十四〈彩畫作〉所載的梁栱緣道寬度與地色配搭繪製。邊框按構件投影面的範圍調整。花紋、端部處理與螢幕色值為推定。</p>
 </details>`
 }
-// Link the titles after translation so each language can keep its word order.
-for(const paragraph of $$('.manual-intro')){
- paragraph.innerHTML=paragraph.innerHTML.replace(/Yingzao Fashi \(營造法式\)|Yingzao Fashi|營造法式|영조법식|営造法式|Doanh tạo pháp thức/,
-  '<a href="https://en.wikipedia.org/wiki/Yingzao_Fashi" target="_blank" rel="noopener">$&</a>')
-}
-for(const paragraph of $$('.inspiration')){
- paragraph.innerHTML=paragraph.innerHTML
-  .replace(/Townscaper/,'<a href="https://www.youtube.com/watch?v=KVbfohutukw" target="_blank" rel="noopener">$&</a>')
-  .replace(/Tiny Glade/,'<a href="https://www.youtube.com/watch?v=9HxPwQ4tjFc" target="_blank" rel="noopener">$&</a>')
-}
-const welcome=$('#welcome')
-$('#welcomeAtlas').href=atlas
-$('#dismiss').onclick=()=>welcome.close()
-const trailer=$('#trailer'),playback=$('#playback')
-function updatePlayback(){
- playback.innerHTML=icon(trailer.paused?'play':'pause')
- playback.setAttribute('aria-label',trailer.paused?'播放 · Play':'暫停 · Pause')
-}
-let trailerStart
-function playTrailer(){
- clearTimeout(trailerStart)
- if(!trailer.src)trailer.src=trailer.dataset.src
- trailer.muted=true
- trailer.play().catch(updatePlayback)
-}
-trailer.onplaying=()=>{
- trailer.classList.add('playing')
- updatePlayback()
-}
-trailer.onpause=updatePlayback
-trailer.onerror=()=>{
- clearTimeout(trailerStart)
- trailer.classList.remove('playing')
- playback.hidden=true
- $('#watchTrailer').hidden=false
-}
-playback.onclick=()=>trailer.paused?playTrailer():trailer.pause()
-welcome.onclose=()=>{
- clearTimeout(trailerStart)
- trailer.pause()
- trailer.classList.remove('playing')
- if(trailer.src){
-  trailer.removeAttribute('src')
-  trailer.load()
- }
-}
-function openWelcome(){
+// The technical notes depend on the active design. Build them only on demand.
+const technicalNotes=$('#welcome .model-notes')
+technicalNotes.hidden=false
+technicalNotes.ontoggle=()=>{
+ if(!technicalNotes.open)return
  $('#technical').innerHTML=`
 <p lang="en">In 1734, the Qing Ministry of Works published Gongcheng Zuofa. It teaches through examples of halls, gates and pavilions. In a Qing bracket set, a single measurement called the doukou determines the sizes of the blocks and arms that support the roof.</p>
 <p lang="zh-Hant">清代工部於 1734 年刊行《工程做法》，以殿堂、門樓和亭子等實例講解營造方法。以清式斗科為例，只要定下斗口的大小，就能推算出承托屋頂的斗與栱的尺寸。</p>
@@ -809,31 +784,7 @@ ${cfg.model==='qing'?qingModelNotes(cfg):songModelNotes()}
 <p lang="en">Original architectural models, drawings and documentation © shi-yan and contributors · <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a></p>
 <p lang="zh-Hant">原創建築模型、圖樣與說明 © shi-yan 及貢獻者，採用 CC BY-NC-SA 4.0 授權。</p>
 `
- welcome.querySelector('.model-notes').open=false
- welcome.showModal()
- welcome.querySelector('.story').scrollTop=0
- playback.hidden=local
- $('#watchTrailer').hidden=!local
- if(!local&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!navigator.connection?.saveData){
-  // Buffer while the visitor sees the dougong detail, even on a warm cache.
-  trailer.preload='auto'
-  trailer.src=trailer.dataset.src
-  trailerStart=setTimeout(playTrailer,1400)
- }
 }
-$('#info').onclick=openWelcome
-function firstVisit(){
- for(const name of ['localStorage','sessionStorage']){
-  try{
-   const storage=window[name],key='yingzao.welcome'
-   if(storage.getItem(key))return false
-   storage.setItem(key,'1')
-   return true
-  }catch{}
- }
- return true
-}
-if(!/^#[a-z0-9_-]+$/i.test(location.hash)&&firstVisit())openWelcome()
 function download(blob,name){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000)
 }

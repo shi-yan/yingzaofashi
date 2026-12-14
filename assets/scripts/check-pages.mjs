@@ -33,6 +33,8 @@ for(const lang of locales){
   if(file==='index.html'){
    assert(page.includes('data-src="../assets/media/trailer.mp4"'))
    assert(page.includes('muted playsinline preload="none"'))
+   const welcome=page.indexOf('studio:welcome')
+   assert(welcome>0&&welcome<page.indexOf('three.min.js'))
    assert(page.includes('>photo_camera</span>'))
    assert.deepEqual(Array.from(page.matchAll(/<script src="([^"]+)"/g),m=>m[1]),[
     '../assets/js/vendor/three.min.js','../assets/js/building-data.js','assets/js/studio.bundle.js'

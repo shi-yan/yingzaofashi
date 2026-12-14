@@ -58,6 +58,8 @@ function write(path,data){
 function bundleStudio(page,lang){
  const sources=[]
  const shell=page.replace(/<script src="([^"]+)"><\/script>|<script>(viewerStartup\('assets',.*?)<\/script>/g,(tag,url,mark)=>{
+  // Inline the small dialog controls ahead of the blocking 3D scripts.
+  if(url?.endsWith('/symbols.js')||url?.endsWith('/welcome.js'))return '<script>'+read(join('dist',lang,url))+'</script>'
   if(url?.endsWith('/three.min.js')||url?.endsWith('/building-data.js'))return tag
   sources.push(mark||read(join('dist',lang,url)))
   return ''
