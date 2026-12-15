@@ -81,7 +81,7 @@ function fields(){
  const footprints={rect:'M2 5H22V19H2z',6:'M7 3h10l5 9-5 9H7l-5-9z',8:'M8 2h8l6 6v8l-6 6H8l-6-6V8z'}
  const footprint=v=>`<svg class="footprint" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.1" fill="none" stroke-linejoin="round"><path d="${footprints[v]}"/></svg>`
  function options(key,opts){
-  return `<div class="options" id="${key}">${opts.map(([v,title])=>`<button data-choice="${v}" aria-pressed="${v===cfg[key]}" class="${v===cfg[key]?'on':''}">${key==='shape'?footprint(v):''}${title.split(' · ').map((s,i)=>i?'<span>'+s+'</span>':s).join('')}</button>`).join('')}</div>`
+  return `<div class="options" id="${key}">${opts.map(([v,title])=>`<button data-choice="${v}" aria-pressed="${v===cfg[key]}" class="${v===cfg[key]?'on':''}">${key==='shape'?footprint(v):''}${optionLabel(...title.split(' · '))}</button>`).join('')}</div>`
  }
  const section=(title,z,body)=>`<fieldset><h3>${z} <span>${title}</span></h3>${body}</fieldset>`
  $('#parameters').innerHTML=section('Footprint','平面',
@@ -100,7 +100,7 @@ function fields(){
  +section('Enclosure','小木作',options('walls',[['open','敞開 · Open'],['lattice','格扇 · Lattice'],['plaster','牆窗 · Walls']])+
  (cfg.walls==='plaster'?'<button type="button" id="shuffle">重排窗位 · Shuffle windows</button><small id="windowCount" role="status"></small>':'')+
  (cfg.walls==='open'?'':slider('opening','門扇開度 · Door angle','°')))
- +section('Roof form','屋頂',r?options('roof',[['hip','四阿 · Hip'],['xie','歇山 · Hip & gable']]):'<small>多角亭採攢尖頂，矩形可選歇山。<br>Polygonal roofs meet at a peak. Choose Rectangle for 歇山.</small>')
+ +section('Roof form','屋頂',r?options('roof',[['hip','四阿 · Hip'],['xie','歇山 · Hip & gable']]):'<small>Polygonal roofs meet at a peak. Choose Rectangle for 歇山.<br>多角亭採攢尖頂，矩形可選歇山。</small>')
  +section('Bracket projection','出跳',
   options('jumps',[[1,'一跳 · 1 step'],[2,'二跳 · 2 steps'],[3,'三跳 · 3 steps']])+
   '<div class="control">'+options('arm',[['hua','華栱 · Rounded'],['xia','下昂 · Descending'],['pizhu','批竹昂 · Pointed']])+'</div>'+
@@ -119,7 +119,7 @@ function fields(){
  options('tiers',[[1,'單簷 · Single'],[2,'重簷 · Double'],[3,'三簷 · Triple']])+
  (r&&cfg.tiers===1?'<div class="control">'+options('profile',[['smooth','自由曲線 · Free curve'],['fold','舉折 · 8 spans']])+'</div>':'')+
  (r&&cfg.tiers===1&&cfg.profile==='fold'?'<p><small id="rise">舉高 · Ridge rise '+(((cfg.roof==='xie'?cfg.depth:Math.min(cfg.width,cfg.depth))+2*(building?.projection||0))/3).toFixed(2)+' chi above the eaves beams</small></p>':slider('pitch','坡度 · Rise / run','%'))+slider('lift','起翹 · Corner lift','%'))
- +section('Details','細部','<label><input id="rails" type="checkbox" '+(cfg.rails?'checked':'')+'> 鉤闌 · Perimeter railings</label><p><small>1 尺 chi = 10 寸 cun. 尺寸按柱心計。<br>Dimensions follow the column centerlines.</small></p>')
+ +section('Details','細部','<label><input id="rails" type="checkbox" '+(cfg.rails?'checked':'')+'> 鉤闌 · Perimeter railings</label><p><small>1 尺 <span>chi</span> = 10 寸 <span>cun</span>.<br>Dimensions follow the column centerlines.<br>尺寸按柱心計。</small></p>')
  for(const key of ['postJoint','jumps','infill','tiers'])addConceptHelp(key)
  if($('#shuffle'))$('#shuffle').onclick=()=>{
   cfg.windowSeed=(crypto.getRandomValues(new Uint32Array(1))[0]&0x7ffffffe)+(1-cfg.windowSeed%2)
@@ -170,7 +170,7 @@ function previewPlan(){
  const min=Math.min(...building.plans.at(-1).bays.flat().map(([a,b])=>a.distanceTo(b)))
  const warning=$('#mini').nextElementSibling
  if(warning.classList.contains('warning'))warning.remove()
- if(min<3.2*(fenInCun(cfg.grade)/.4))$('#mini').insertAdjacentHTML('afterend','<p class="warning">鋪作可能相撞，請減少間數或縮小用材。<br>Bracket sets may overlap. Reduce bays or use a smaller timber section.</p>')
+ if(min<3.2*(fenInCun(cfg.grade)/.4))$('#mini').insertAdjacentHTML('afterend','<p class="warning">Bracket sets may overlap. Reduce bays or use a smaller timber section.<br>鋪作可能相撞，請減少間數或縮小用材。</p>')
 }
 function layerColor(key){
  const {color,map}=materials[key]
@@ -407,7 +407,7 @@ function guideList(){
   const [zh,en]=l.userData.note||(key==='樓板'&&!building.well?['整面樓板承托上層。','The continuous deck carries the floor above.']:notes[key])
   const btn=document.createElement('button')
   btn.value=i
-  btn.innerHTML='<b>'+l.name+'</b><small lang="zh-Hant">'+zh+'</small><small>'+en+'</small>'
+  btn.innerHTML='<b>'+l.name+'</b><small lang="en">'+en+'</small><small lang="zh-Hant">'+zh+'</small>'
   btn.onclick=()=>inspect(focused===l?null:l)
   cards.prepend(btn)
  })

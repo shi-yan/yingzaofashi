@@ -186,7 +186,7 @@ function showRecord(){
  history.replaceState(null,'','#'+record.slug)
  modal('拒馬義子 · Jùmǎ yìzǐ',`
  <p class="tag">卷八 · 小木作制度三 · Historical record</p>
- <p lang="zh-Hant">${record.chinese}</p><p>${recordNote}</p>
+ ${parallel(recordNote,record.chinese)}
  <b>Chapter order · 目次</b>
  <p>小鬥八藻井　·　<strong>拒馬義子</strong>　·　義子　·　鉤闌</p>
  <b>Source · 出處</b>${link(record.url,record.citation)}
@@ -222,7 +222,7 @@ function list(){
   if(expanded)parts.forEach(item=>{
    const p=document.createElement('button')
    p.className='part'+(current===item?' active':'')
-   p.innerHTML='<canvas></canvas><span>'+item.zh+'<small>'+item.en+'</small></span>'
+   p.innerHTML='<canvas></canvas><span>'+item.en+'<small lang="zh-Hant">'+item.zh+'</small></span>'
    p.onclick=()=>choose(item)
    thumbnail(item,p.firstChild)
    nav.append(p)

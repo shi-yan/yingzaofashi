@@ -95,6 +95,10 @@ function visibleQingFields(cfg){
   return true
  })
 }
+// Stacked labels follow the reading order of the About dialog.
+function optionLabel(zh,en){
+ return `<span lang="en">${en}</span><span lang="zh-Hant">${zh}</span>`
+}
 function modelFields(){
  const extra=cfg.model!=='song'
  $('#model').value=cfg.model
@@ -120,16 +124,16 @@ function modelFields(){
   }
   if(key==='roofForm'&&!pyramid){
    group.push(`<div class="control"><div class="row">平面 · Footprint</div><div id="footprint" class="options" role="group" aria-label="Footprint">
-    <button class="on" aria-pressed="true">矩形<span>Rectangle</span></button>
+    <button class="on" aria-pressed="true"><span lang="en">Rectangle</span><span lang="zh-Hant">矩形</span></button>
     ${traditions.qing.controls.planShape[6].map((name,i)=>{
      const [zh,en]=name.split('|')
-     return '<button data-plan="'+i+'" aria-pressed="false">'+zh+'<span>'+en+'</span></button>'
+     return '<button data-plan="'+i+'" aria-pressed="false">'+optionLabel(zh,en)+'</button>'
     }).join('')}</div></div>`)
   }
   if(options){
    const buttons=options.map((text,i)=>{
     const [zh,en]=text.split('|'),value=min+i*step,on=value===cfg[key]
-    return `<button data-option="${value}" class="${on?'on':''}" aria-pressed="${on}">${zh}<span>${en}</span></button>`
+    return `<button data-option="${value}" class="${on?'on':''}" aria-pressed="${on}">${optionLabel(zh,en)}</button>`
    }).join('')
    group.push(`<div class="control" id="${key}Options" ${['gallery','lowerWall'].includes(key)&&cfg.storeys===1?'hidden':''}><div class="row">${label}</div><div id="${key}" role="group" aria-label="${label}" class="options">${buttons}</div></div>`)
   }else group.push(`<div class="control"><div class="row"><label for="${key}">${label}</label><output for="${key}">${cfg[key]} <small>${unit}</small></output></div><input type="range" id="${key}" step="${step}" min="${min}" max="${max}" value="${cfg[key]}"></div>`)
@@ -137,9 +141,9 @@ function modelFields(){
  const rooms=['minka','shoin'].includes(cfg.model)
  $('#parameters').innerHTML='<div class="model-picker"><label for="qingPreset">範例 · Preset</label><select id="qingPreset"></select></div><small id="qingBasis"></small>'+fields.map(f=>'<fieldset>'+f.join('')+'</fieldset>').join('')+`
  <fieldset><h3>檢視 <span>View</span></h3><div id="studyViews" class="options">
- <button data-preset="all">全覽<span>Whole</span></button>
- <button data-preset="frame">木架<span>Frame</span></button>
- ${rooms?'<button data-preset="rooms">室內<span>Rooms</span></button>':''}
+ <button data-preset="all"><span lang="en">Whole</span><span lang="zh-Hant">全覽</span></button>
+ <button data-preset="frame"><span lang="en">Frame</span><span lang="zh-Hant">木架</span></button>
+ ${rooms?'<button data-preset="rooms"><span lang="en">Rooms</span><span lang="zh-Hant">室內</span></button>':''}
  </div><p><small>${traditions[cfg.model].note}</small></p></fieldset>`
  const preset=$('#qingPreset')
  presetMenu(preset)

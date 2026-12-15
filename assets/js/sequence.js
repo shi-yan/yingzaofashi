@@ -235,11 +235,11 @@ function showStep(index){
  $('#stepNext').disabled=index===steps.length-1
  const [zh,en]=stepNote(step)
  const jump=step.jump?' · 第'+step.jump+'跳 / Projection '+step.jump:''
- $('#stepHeading').innerHTML='<div class="step-count">步驟 · Step '+(index+1)+' / '+steps.length+' &nbsp; · &nbsp; '+step.storey+'F'+jump+'</div><h2>'+step.title+'</h2><p>'+zh+'</p><p>'+en+'</p>'
+ $('#stepHeading').innerHTML='<div class="step-count">步驟 · Step '+(index+1)+' / '+steps.length+' &nbsp; · &nbsp; '+step.storey+'F'+jump+'</div><h2>'+step.title+'</h2><p lang="en">'+en+'</p><p lang="zh-Hant">'+zh+'</p>'
  $('#stepParts').innerHTML=step.parts.map((part,i)=>{
   const [cn,english]=part.note||stockNotes[part.id]?.slice(1)||assemblyNotes[part.id]||notes[part.id]
   const link=part.ref===part.id?'構件圖錄 · Timber Atlas':'圖錄參照 · Related atlas study'
-  return '<a class="step-card" href="'+atlas+(part.note?studyHash(cfg,part.id):'#'+part.ref)+'" target="_blank" rel="noopener"><div><b>'+partLetter(i)+'</b><strong>'+part.title+'</strong><em>× '+part.samples.length+'</em></div><p>'+cn+'</p><p>'+english+'</p><span>'+icon('book')+link+' <span class="symbol" aria-hidden="true">open_in_new</span></span></a>'
+  return '<a class="step-card" href="'+atlas+(part.note?studyHash(cfg,part.id):'#'+part.ref)+'" target="_blank" rel="noopener"><div><b>'+partLetter(i)+'</b><strong>'+part.title+'</strong><em>× '+part.samples.length+'</em></div><p lang="en">'+english+'</p><p lang="zh-Hant">'+cn+'</p><span>'+icon('book')+link+' <span class="symbol" aria-hidden="true">open_in_new</span></span></a>'
  }).join('')
  $('#manual').scrollTop=0
  const back=previous===index+1

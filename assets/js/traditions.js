@@ -153,8 +153,8 @@ function studyUnit(model){
 }
 function studyNotes(model){
  const m=traditions[model]
- return '<p>試作 · Experimental model</p><p>'+m.note+'</p><p>尺寸及榫卯部分為示意。<br>Profiles, joints and finishes include illustrative choices. Measurements describe model bounds. One '+studyUnit(model)+' is displayed as approximately 30 cm.</p><p><a target="_blank" rel="noopener" href="'+m.url+'">'+m.source+' <span class="symbol" aria-hidden="true">open_in_new</span></a></p>'+
- (model==='qing'?'<p>彩畫紋樣及色值為推定。 Bracket and beam colours interpret the gilded and ink schedules. Volume 59 provides bracket materials by size. The court manual informs the beam ornament. Motif placement, exact colours and application to other building types are inferred.</p><p>'+Object.keys(qingSources).filter(k=>k!=='hall').map(k=>{
+ return '<p>試作 · Experimental model</p><p>'+m.note+'</p><p>Profiles, joints and finishes include illustrative choices. Measurements describe model bounds. One '+studyUnit(model)+' is displayed as approximately 30 cm.<br>尺寸及榫卯部分為示意。</p><p><a target="_blank" rel="noopener" href="'+m.url+'">'+m.source+' <span class="symbol" aria-hidden="true">open_in_new</span></a></p>'+
+ (model==='qing'?'<p>Bracket and beam colours interpret the gilded and ink schedules. Volume 59 provides bracket materials by size. The court manual informs the beam ornament. Motif placement, exact colours and application to other building types are inferred.<br>彩畫紋樣及色值為推定。</p><p>'+Object.keys(qingSources).filter(k=>k!=='hall').map(k=>{
   const {name,url}=qingSource(k)
   return '<a target="_blank" rel="noopener" href="'+url+'">'+name+' <span class="symbol" aria-hidden="true">open_in_new</span></a>'
  }).join(' · ')+'</p>':'')

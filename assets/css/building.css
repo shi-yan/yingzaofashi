@@ -408,8 +408,8 @@ dialog h2{white-space:pre-line}
 .story h3{color:var(--ink);letter-spacing:normal;text-transform:none;font:normal 32px/1.12 Georgia,serif;margin:0;text-wrap:balance}
 .story h3[lang=zh-Hant]{font:600 19px/1.5 var(--serif);margin:10px 0 24px;color:var(--red)}
 .story h3[lang=zh-Hant] span{white-space:nowrap;color:inherit;font:inherit;margin:0}
-.story p{margin:18px 0 5px}
-.story p[lang=zh-Hant]{font-size:14px;color:#635e52;margin:0}
+.story p,.concept-notes p{margin:18px 0 5px}
+.story p[lang=zh-Hant],.concept-notes p[lang=zh-Hant]{font-size:14px;color:#635e52;margin:0}
 .story h4{font:600 20px var(--serif);margin:24px 0 0}
 .story ul{padding-left:20px}
 .story li::marker{color:var(--red)}
@@ -437,8 +437,9 @@ dialog h2{white-space:pre-line}
 .concept-info{display:inline-flex;vertical-align:middle;width:32px;height:32px;margin:-9px 0;padding:0;color:var(--muted);border-radius:50%}
 .concept-info .symbol{margin:0;font-size:17px}
 .concept-info:hover,.concept-info:focus-visible{background:#ae886622;color:var(--red)}
-.concept-notes p{margin:12px 0}
-.concept-notes [lang=zh-Hant]{font-family:var(--serif)}
+.concept-notes p{font-size:15px}
+.concept-notes blockquote [lang=zh-Hant]{font-family:var(--serif);color:#635e52}
+.concept-gallery figcaption span{display:block}
 .concept-gallery{display:flex;gap:6px;margin:18px 0}
 .concept-gallery figure{flex:1;min-width:0;background:#f8f5ee;border:1px solid var(--line);border-radius:6px;margin:0;padding:6px;text-align:center}
 .concept-gallery .selected{border-color:var(--red);color:var(--red)}

@@ -19,7 +19,7 @@
 #compare{gap:6px;margin:0 0 14px}
 output,small{display:block;line-height:1.65;overflow-wrap:anywhere}
 #renderTime{margin:0 0 12px;padding:8px 10px;border-left:2px solid var(--red);background:#a9382209;line-height:1.45}
-#renderTime span{display:block;margin-bottom:5px}
+#renderTime span{display:block;margin-top:5px}
 output{color:var(--muted);font-size:13px}
 progress{display:block;width:100%;accent-color:var(--red);margin:0 0 8px;height:8px}
 #preview,#result{position:absolute;inset:0;display:grid;place-items:center;grid-template:100% / 100%}
@@ -51,7 +51,7 @@ progress{display:block;width:100%;accent-color:var(--red);margin:0 0 8px;height:
 <option value="illustrative">示意 · Illustrative</option>
 </select>
 </label>
-<small id="renderTime"><span lang="zh-Hant">渲染可能需要數分鐘。軟體渲染測試耗時 8 分 45 秒（1920 × 1543，每像素 16 個樣本）。實際時間因裝置與場景而異。</span>Rendering can take several minutes. Our software rendering test took 8 min 45 sec at 1920 × 1543 and 16 samples per pixel. Times vary by device and scene.</small>
+<small id="renderTime">Rendering can take several minutes. Our software rendering test took 8 min 45 sec at 1920 × 1543 and 16 samples per pixel. Times vary by device and scene.<span lang="zh-Hant">渲染可能需要數分鐘。軟體渲染測試耗時 8 分 45 秒（1920 × 1543，每像素 16 個樣本）。實際時間因裝置與場景而異。</span></small>
 <button class="primary" id="render" aria-describedby="renderTime" disabled>渲染 · Render</button>
 <button class="primary" id="cancel" hidden>取消 · Cancel</button>
 <progress hidden aria-label="渲染進度 · Render progress"></progress>
@@ -64,7 +64,7 @@ progress{display:block;width:100%;accent-color:var(--red);margin:0 0 8px;height:
 </fieldset>
 <fieldset id="navigation">
 <h3>調整視角 <span>Camera</span></h3>
-<small>拖曳旋轉，滾輪縮放，右鍵拖曳平移。<br>Drag to orbit, scroll to zoom, or right-drag to pan.</small>
+<small>Drag to orbit, scroll to zoom, or right-drag to pan.<br>拖曳旋轉，滾輪縮放，右鍵拖曳平移。</small>
 </fieldset>
 <small>路徑追蹤器 · Path tracer<br>
 <a href="https://github.com/gkjohnson/three-gpu-pathtracer" target="_blank" rel="noopener noreferrer">three-gpu-pathtracer</a></small>

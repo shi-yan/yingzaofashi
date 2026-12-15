@@ -85,7 +85,7 @@ function studyList(){
   if(expanded)for(const item of rows){
    const btn=document.createElement('button')
    btn.className='part'+(current===item?' active':'')
-   btn.innerHTML='<canvas></canvas><span>'+item.zh+'<small>'+item.en+'</small></span>'
+   btn.innerHTML='<canvas></canvas><span>'+item.en+'<small lang="zh-Hant">'+item.zh+'</small></span>'
    btn.onclick=()=>chooseStudy(item)
    if(!item.variant){
     item.variant=item.variants.values().next().value

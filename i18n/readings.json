@@ -3096,13 +3096,13 @@
     "vi": "Năm 1734, Bộ Công triều Thanh ban hành cuốn Công trình tố pháp. Sách hướng dẫn cách xây dựng qua các ví dụ về điện, cổng và đình. Trong một cụm đấu củng thời Thanh, chỉ một số đo gọi là đấu khẩu quyết định kích thước của các đấu và tay củng đỡ mái."
   },
   "concept.joint": {
-    "en": "How does the upper post sit on the floor below? The forked foot straddles a corner block. In the wrapped design, three blocks sit outside each corner and the post fits into a socket in the inner sill.",
-    "ko": "위층 기둥은 아래층과 어떻게 연결될까요? 갈라진 기둥 밑동은 모서리의 주두에 걸칩니다. 감싸는 방식은 모서리마다 바깥에 주두 세 개를 놓고 안쪽 받침목의 홈에 기둥을 끼웁니다.",
-    "ja": "上階の柱をどう支えるのでしょうか。叉柱造では二股の柱脚が隅の大斗をまたぎます。纏柱造では隅ごとに柱の外側に大斗を三つ置き、内側の土台の穴に柱脚を差し込みます。",
-    "es": "¿Cómo se apoya el poste superior? El pie ahorquillado encaja sobre un bloque de esquina. En la otra variante, tres bloques rodean cada esquina por fuera y el poste encaja en una cavidad de la solera interior.",
-    "fr": "Comment repose le poteau supérieur ? Son pied fourchu coiffe un bloc d’angle. Dans la variante enveloppante, trois blocs entourent chaque angle et le pied s’emboîte dans la traverse intérieure.",
-    "de": "Wie steht der obere Pfosten auf dem Geschoss darunter? Der gegabelte Fuß greift über einen Eckblock. Bei der zweiten Variante sitzen außen an jeder Ecke drei Blöcke. Der Pfosten greift in die innere Schwelle.",
-    "vi": "Chân cột tầng trên tựa vào đâu? Chân chẻ nhánh ôm lấy một đấu ở góc. Với kiểu bao cột, mỗi góc có ba đấu phía ngoài và chân cột cắm vào lỗ mộng trên thanh đỡ phía trong."
+    "en": "Volume 4 of the Yingzao Fashi describes two ways to support an upper floor’s corner post. In one, the split foot of the post fits over a single wooden block. In the other, three blocks wrap around the corner and the post slots into a timber just inside them.",
+    "ko": "《영조법식》 제4권은 위층 모서리 기둥을 받치는 두 가지 방식을 설명합니다. 하나는 기둥 밑동을 갈라 나무 받침 하나에 걸칩니다. 다른 하나는 받침 세 개로 모서리를 둘러싸고 그 안쪽 가로목에 기둥을 끼웁니다.",
+    "ja": "『営造法式』巻4には上階の隅柱を支える二つの方法が登場します。叉柱造では二股にした柱の根元を一つの木の台に載せます。纏柱造では三つの台で隅を囲み、その内側の横木に柱を差し込みます。",
+    "es": "El volumen 4 del Yingzao Fashi describe dos formas de sostener el poste de esquina del piso superior. En una, el pie del poste se abre en dos y encaja sobre un bloque de madera. En la otra, tres bloques rodean la esquina y el poste encaja en un madero interior.",
+    "fr": "Le volume 4 du Yingzao Fashi décrit deux façons de soutenir le poteau d’angle de l’étage. Dans la première, le pied fendu coiffe un bloc de bois. Dans la seconde, trois blocs entourent l’angle et le poteau s’emboîte dans une traverse juste derrière eux.",
+    "de": "Band 4 des Yingzao Fashi beschreibt zwei Arten, den Eckpfosten im Obergeschoss zu stützen. Bei der ersten greift der gegabelte Fuß über einen Holzblock. Bei der zweiten umgeben drei Blöcke die Ecke und der Pfosten steckt in einem Querholz dahinter.",
+    "vi": "Quyển 4 của Doanh tạo pháp thức mô tả hai cách đỡ cột góc tầng trên. Cách thứ nhất chẻ đôi chân cột để ôm lấy một khối gỗ. Cách thứ hai đặt ba khối gỗ quanh góc và cắm chân cột vào thanh ngang ngay phía trong."
   },
   "concept.joint.source": {
     "en": "For forked posts, use one bearing block at each corner and seat the forked foot over it.",
@@ -3114,13 +3114,13 @@
     "vi": "Với kiểu chân chẻ, mỗi góc đặt một đấu lớn rồi gác chân cột chẻ nhánh lên trên."
   },
   "concept.projection": {
-    "en": "Count the red arms from the top of the column outwards. Each step moves the beam supporting the eaves farther out. You can adjust the roof overhang beyond that beam separately.",
-    "ko": "기둥 머리에서 바깥쪽으로 뻗은 붉은 팔을 세어 보세요. 한 단씩 늘어날 때마다 처마를 받치는 보가 더 멀어집니다. 보 밖으로 지붕이 나오는 길이는 따로 조절할 수 있습니다.",
-    "ja": "柱の上から外に向かって赤い腕木を数えてみましょう。一段ごとに軒を支える桁が外へ移ります。桁から先の軒の出は別に調整できます。",
-    "es": "Cuenta los brazos rojos desde la cabeza de la columna hacia fuera. Cada paso aleja la viga que sostiene el alero. Puedes ajustar por separado cuánto sobresale el tejado más allá de la viga.",
-    "fr": "Comptez les bras rouges depuis le sommet de la colonne vers l’extérieur. Chaque pas décale la poutre qui porte l’avant-toit. Le débord au-delà de la poutre se règle séparément.",
-    "de": "Zähle die roten Arme vom Säulenkopf nach außen. Mit jeder Stufe rückt der Traufbalken weiter hinaus. Den Dachüberstand jenseits des Balkens kannst du separat einstellen.",
-    "vi": "Đếm các tay đỡ màu đỏ từ đầu cột ra ngoài. Mỗi bước đưa dầm đỡ mái hiên ra xa hơn. Bạn có thể chỉnh riêng phần mái nhô ra ngoài dầm."
+    "en": "What holds up the part of the roof that extends past the columns? Volume 4 of the Yingzao Fashi describes wooden arms that reach out from each column in steps. Count the red arms below. Each step carries the beam under the roof edge farther out.",
+    "ko": "기둥 밖으로 나온 지붕은 무엇이 받칠까요? 《영조법식》 제4권은 기둥 위에서 나무 팔이 한 단씩 밖으로 뻗는 방식을 설명합니다. 그림의 붉은 팔을 세어 보세요. 한 단 늘 때마다 처마를 받치는 보가 더 멀리 나갑니다.",
+    "ja": "柱の外に張り出した屋根を何が支えるのでしょう。『営造法式』巻4では、柱の上から腕木が一段ずつ外へ伸びる様子を説明しています。図の赤い腕木を数えてみましょう。一段ごとに軒を支える桁が外へ移ります。",
+    "es": "¿Qué sostiene la parte del tejado que sobresale de las columnas? El volumen 4 del Yingzao Fashi describe brazos de madera que avanzan por pasos desde cada columna. Cuenta los brazos rojos. Cada paso lleva más afuera la viga que sostiene el alero.",
+    "fr": "Qu’est-ce qui soutient le toit au-delà des colonnes ? Le volume 4 du Yingzao Fashi décrit des bras de bois qui avancent par paliers depuis le sommet des colonnes. Comptez les bras rouges. Chaque palier porte la poutre qui soutient le bord du toit un peu plus loin.",
+    "de": "Was trägt das Dach jenseits der Säulen? Band 4 des Yingzao Fashi beschreibt Holzarme, die vom Säulenkopf stufenweise nach außen ragen. Zähle die roten Arme. Mit jeder Stufe rückt der Balken unter dem Dachrand weiter nach außen.",
+    "vi": "Phần mái nhô ra ngoài cột được đỡ bằng gì? Quyển 4 của Doanh tạo pháp thức mô tả các tay gỗ vươn dần ra từ đầu cột. Hãy đếm các tay màu đỏ. Mỗi bước đưa dầm đỡ mép mái ra xa thêm một chút."
   },
   "concept.projection.source": {
     "en": "Each bracket arm or inclined lever projecting from the block atop a column counts as one step.",
@@ -3132,13 +3132,13 @@
     "vi": "Mỗi tay đỡ hoặc đòn bẩy nghiêng nhô ra từ đấu trên đầu cột được tính là một bước."
   },
   "concept.infill": {
-    "en": "Look between the brackets. Plaster or fitted boards close the gap. The model also uses these finishes beneath balconies. Choose Open to see the upper post feet.",
-    "ko": "공포 사이의 틈은 미장을 하거나 널판을 끼워 막습니다. 모형에서는 발코니 아래에도 같은 마감을 적용했습니다. 개방을 선택하면 위층 기둥 밑동이 보입니다.",
-    "ja": "組物の間の隙間を塗り壁や板で塞ぎます。模型では縁の下にも同じ仕上げを施しています。開放を選ぶと上階の柱脚が見えます。",
-    "es": "Fíjate en el hueco entre las ménsulas. Se cierra con revoco o tablas encajadas. El modelo también aplica estos acabados bajo los balcones. Elige Abierto para ver los pies de los postes superiores.",
-    "fr": "Observez l’espace entre les consoles. Un enduit ou des planches ajustées le ferment. Le modèle reprend ces finitions sous les balcons. Choisissez Ouvert pour voir le pied des poteaux supérieurs.",
-    "de": "Der Zwischenraum zwischen den Konsolen lässt sich mit Putz oder Brettern schließen. Im Modell gilt das auch unter Balkonen. Wähle Offen, um die oberen Pfostenfüße zu sehen.",
-    "vi": "Khoảng trống giữa các cụm đấu củng có thể trát vữa hoặc ghép ván. Mô hình cũng áp dụng cách này dưới ban công. Chọn Mở để thấy chân cột tầng trên."
+    "en": "Under the eaves, a short stretch of wall fills the gap between two groups of wooden brackets. The Yingzao Fashi explains how to fit boards into grooves in Volume 7 and how to plaster the wall in Volume 13. The model adds Open so you can see the frame behind it.",
+    "ko": "처마 아래 두 공포 사이의 짧은 벽을 공안벽이라 합니다. 《영조법식》 제7권은 홈에 널판을 끼우는 법을, 제13권은 흙을 겹쳐 바르는 법을 설명합니다. 모형의 개방 옵션으로 뒤쪽 뼈대를 볼 수 있습니다.",
+    "ja": "軒下の組物と組物の間を埋める小さな壁を栱眼壁といいます。『営造法式』巻7には溝に板をはめる方法、巻13には土を塗り重ねる方法が記されています。模型で開放を選ぶと奥の木組みが見えます。",
+    "es": "Bajo el alero, un pequeño muro cierra el hueco entre dos grupos de ménsulas. El Yingzao Fashi explica cómo encajar tablas en ranuras en el volumen 7 y cómo revocar el muro en el volumen 13. El modelo añade Abierto para ver la estructura detrás.",
+    "fr": "Sous l’avant-toit, un petit pan de mur ferme l’espace entre deux groupes de consoles en bois. Le Yingzao Fashi explique comment emboîter les planches dans des rainures au volume 7 et comment enduire le mur au volume 13. L’option Ouvert révèle l’ossature derrière le mur.",
+    "de": "Unter dem Dachrand schließt ein kurzes Wandstück die Lücke zwischen zwei Konsolengruppen. Band 7 des Yingzao Fashi erklärt, wie Bretter in Nuten passen. Band 13 beschreibt den Lehmputz. Die Option Offen gibt den Blick auf das Holzgerüst dahinter frei.",
+    "vi": "Dưới mái hiên, một đoạn tường ngắn lấp khoảng trống giữa hai cụm đấu củng. Doanh tạo pháp thức hướng dẫn lắp ván vào rãnh ở quyển 7 và trát tường ở quyển 13. Mô hình thêm tùy chọn Mở để bạn nhìn thấy khung gỗ phía sau."
   },
   "concept.boards": {
     "en": "Fit the boards into the grooves, following their curves and straight edges.",
@@ -3159,13 +3159,13 @@
     "vi": "Tường giữa các cụm đấu củng chỉ trát một lớp đất thô và một lớp đất mịn."
   },
   "concept.tiers": {
-    "en": "Count the roof edges above the top floor. Adding a tier leaves the floor count unchanged. Roofs between floors are counted separately. These three arrangements are design options in the model.",
-    "ko": "맨 위층 지붕의 처마만 세세요. 처마 단을 늘려도 층수는 그대로입니다. 층 사이의 지붕은 따로 셉니다. 세 가지 구성은 모형의 설계 옵션입니다.",
-    "ja": "最上階の屋根の軒だけを数えます。軒を増やしても階数は変わりません。階の間の腰屋根は別に数えます。この三通りは模型の設計用の選択肢です。",
-    "es": "Cuenta los aleros sobre la última planta. Añadir un nivel de aleros mantiene el número de pisos. Los tejados entre pisos se cuentan aparte. Estas tres variantes son opciones de diseño del modelo.",
-    "fr": "Comptez les rangs d’avant-toits au-dessus du dernier étage. En ajouter un laisse le nombre d’étages inchangé. Les toits intermédiaires se comptent à part. Le modèle propose ces trois variantes.",
-    "de": "Zähle die Traufen über dem obersten Geschoss. Bei einer weiteren Traufe bleibt die Geschosszahl gleich. Zwischendächer zählen separat. Das Modell bietet diese drei Varianten zur Gestaltung an.",
-    "vi": "Chỉ đếm các lớp mái hiên trên tầng cao nhất. Thêm lớp mái không làm tăng số tầng. Mái giữa các tầng được tính riêng. Ba kiểu này là lựa chọn thiết kế của mô hình."
+    "en": "Even a single storey can have several rows of eaves. The three pavilions below have the same columns. Only the number of roof edges above them changes. Volume 5 of the Yingzao Fashi also describes a roof that wraps around a building between floors. The model counts only the tiers at the top.",
+    "ko": "단층 건물에도 처마가 여러 겹일 수 있습니다. 그림 속 세 누각은 기둥이 같고 그 위의 처마 수만 다릅니다. 《영조법식》 제5권에는 층 사이를 둘러싼 지붕도 나옵니다. 여기서는 맨 위 지붕의 처마만 셉니다.",
+    "ja": "平屋でも軒を何重にもできます。図の三つの建物は柱が同じで、その上の軒の数だけが違います。『営造法式』巻5には階と階の間を囲む屋根も登場します。ここでは最上部の軒だけを数えます。",
+    "es": "Una sola planta puede tener varias filas de aleros. Los tres pabellones tienen las mismas columnas. Solo cambia el número de aleros encima de ellas. El volumen 5 del Yingzao Fashi también describe un tejado que rodea el edificio entre plantas. Aquí solo se cuentan los aleros superiores.",
+    "fr": "Un seul étage peut avoir plusieurs rangs d’avant-toits. Les trois pavillons ont les mêmes colonnes. Seul le nombre de rangs au-dessus change. Le volume 5 du Yingzao Fashi décrit aussi un toit qui ceinture le bâtiment entre deux étages. Ici, seuls les rangs du sommet comptent.",
+    "de": "Auch ein eingeschossiger Bau kann mehrere Dachränder haben. Die drei Pavillons haben dieselben Säulen. Nur die Zahl der Dachränder darüber ändert sich. Band 5 des Yingzao Fashi beschreibt auch ein Dach, das zwischen den Geschossen um das Gebäude läuft. Hier zählen nur die Dachstufen ganz oben.",
+    "vi": "Nhà một tầng vẫn có thể có nhiều lớp mái hiên. Ba ngôi đình trong hình có cột giống nhau, chỉ khác số lớp mái phía trên. Quyển 5 của Doanh tạo pháp thức còn mô tả mái chạy quanh nhà giữa các tầng. Ở đây chỉ tính các lớp mái trên cùng."
   },
   "concept.tiers.source": {
     "en": "For a surrounding gallery or a roof between floors, raise the roof one unit for every two units of horizontal run.",
@@ -3177,22 +3177,22 @@
     "vi": "Mái hành lang bao quanh hoặc mái giữa các tầng cứ hai phần ngang thì nâng cao một phần."
   },
   "concept.song": {
-    "en": "The ground is the background colour. Changing it also changes the petals and borders. These reconstructed beam patterns use the same colours and motifs as the model. Original removes the patterns.",
-    "ko": "바탕색을 바꾸면 꽃잎과 테두리 색도 바뀝니다. 아래는 모형과 같은 색과 무늬로 재구성한 보의 문양입니다. 원색을 선택하면 무늬가 사라집니다.",
-    "ja": "地色は模様の背景色です。地色に合わせて花びらや縁の色も変わります。下図は模型と同じ配色と模様で再現した梁の彩色です。原色を選ぶと模様が消えます。",
-    "es": "El fondo es el color de base. Al cambiarlo, también cambian los pétalos y los bordes. Estas reconstrucciones de vigas usan los colores y motivos del modelo. Original quita los motivos.",
-    "fr": "Le fond est la couleur de base. Les pétales et les bordures changent avec lui. Ces reconstitutions reprennent les couleurs et les motifs des poutres du modèle. Couleurs initiales retire les motifs.",
-    "de": "Die Grundfarbe bestimmt auch die Farben der Blütenblätter und Ränder. Diese rekonstruierten Balkenmuster verwenden die Farben und Motive des Modells. Original entfernt die Muster.",
-    "vi": "Khi đổi màu nền, màu cánh hoa và đường viền cũng thay đổi. Các mẫu trang trí dầm dưới đây được dựng lại bằng màu và họa tiết của mô hình. Chọn Màu gốc để bỏ hoa văn."
+    "en": "Volume 14 of the Yingzao Fashi describes three ways to paint wooden beams. Each starts with a background colour — blue, red or green — that determines the colours of the flowers and borders. In the reconstructions below, look at the border. On blue it’s red. On red it can be blue or green.",
+    "ko": "《영조법식》 제14권은 목재를 장식하는 세 가지 배색을 파란색, 붉은색, 녹색 바탕에 따라 구분합니다. 바탕마다 꽃과 테두리에 쓸 색이 정해져 있습니다. 아래 재현한 꽃무늬를 비교해 보세요. 파란 바탕에는 붉은 테두리를, 붉은 바탕에는 파란색이나 녹색 테두리를 씁니다.",
+    "ja": "『営造法式』巻14の五彩遍装では、木部の彩色を地色によって青、赤、緑の三通りに分け、花や縁の色を定めています。下の復元図で同じ花を見比べてみましょう。青地には赤の縁、赤地には青または緑の縁を合わせます。",
+    "es": "El volumen 14 del Yingzao Fashi describe tres combinaciones de colores para pintar la madera, según el fondo sea azul, rojo o verde. Cada fondo tiene sus colores para flores y bordes. Compara la misma flor en nuestras reconstrucciones. El fondo azul lleva un borde rojo y el rojo, uno azul o verde.",
+    "fr": "Le volume 14 du Yingzao Fashi décrit trois palettes pour peindre les boiseries, selon la couleur du fond, bleu, rouge ou vert. À chaque fond correspondent des couleurs de fleurs et de bordures. Comparez la même fleur dans nos reconstitutions. Un fond bleu appelle une bordure rouge, un fond rouge une bordure bleue ou verte.",
+    "de": "Band 14 des Yingzao Fashi beschreibt drei Farbschemata für bemaltes Holz, benannt nach dem blauen, roten oder grünen Grund. Für jeden Grund gibt es passende Blüten- und Randfarben. Vergleiche dieselbe Blüte in unseren Rekonstruktionen. Auf blauem Grund ist der Rand rot, auf rotem Grund blau oder grün.",
+    "vi": "Quyển 14 của Doanh tạo pháp thức mô tả ba cách phối màu trên gỗ, chia theo nền xanh lam, đỏ hoặc xanh lục. Mỗi nền có màu hoa và màu viền riêng. Hãy so sánh cùng một bông hoa trong các mẫu phục dựng. Nền xanh lam đi với viền đỏ, còn nền đỏ đi với viền xanh lam hoặc xanh lục."
   },
   "concept.qing": {
-    "en": "Gilded adds gold accents. Ink outlines the ornament in dark strokes. Qing records list materials. These beam patterns are reconstructions. Original removes the patterns.",
-    "ko": "금빛으로 강조하거나 짙은 먹선으로 무늬를 그립니다. 청대 기록에는 재료가 나옵니다. 아래 보의 무늬는 재구성한 것입니다. 원색을 선택하면 무늬가 사라집니다.",
-    "ja": "金色で飾る方法と、墨で輪郭を描く方法があります。清代の記録には材料が記されています。下図は再現した梁の模様です。原色を選ぶと模様が消えます。",
-    "es": "El dorado añade toques de oro y la tinta marca los contornos oscuros. Los registros Qing enumeran materiales. Estos motivos de vigas son reconstrucciones. Original quita los motivos.",
-    "fr": "La dorure ajoute des touches d’or et l’encre dessine les contours. Les archives des Qing énumèrent les matériaux. Ces motifs de poutres sont reconstitués. Couleurs initiales retire les motifs.",
-    "de": "Gold setzt Glanzpunkte, Tusche zeichnet dunkle Konturen. Die Qing-Quellen nennen Materialien. Diese Balkenmuster sind Rekonstruktionen. Original entfernt die Muster.",
-    "vi": "Kiểu dát vàng tạo điểm nhấn vàng, còn kiểu mực dùng nét đậm viền hoa văn. Tư liệu nhà Thanh liệt kê vật liệu. Các mẫu trang trí dầm này được dựng lại. Chọn Màu gốc để bỏ hoa văn."
+    "en": "Volume 7 of the Qing court building manual lists materials for painting wooden beams. For gilded work it specifies gold leaf and the oil that holds it in place. Compare the outlines in our two reconstructions. One picks out the flowers in gold, the other in dark ink.",
+    "ko": "청대 《내정공정주법》 제7권에는 나무보에 그림을 그릴 때 쓰는 재료가 나옵니다. 금박 장식에는 금박과 이를 붙이는 기름이 필요합니다. 아래 두 복원도에서 꽃의 윤곽을 금빛 선과 짙은 먹선으로 그린 차이를 비교해 보세요.",
+    "ja": "清代の『内庭工程做法』巻7には梁の彩色に使う材料が記されています。金琢墨には金箔とそれを貼る油を使います。下の二つの復元図で、花を縁取る金色の線と墨の線を見比べてください。",
+    "es": "El volumen 7 del manual de construcción de la corte Qing enumera los materiales para pintar vigas de madera. Para el dorado indica pan de oro y aceite para fijarlo. Compara los contornos de las flores en las dos reconstrucciones. Una usa oro y la otra tinta oscura.",
+    "fr": "Le volume 7 du manuel de construction de la cour des Qing énumère les matériaux pour peindre les poutres. Pour la dorure, il indique des feuilles d’or et de l’huile pour les fixer. Comparez le contour des fleurs dans nos deux reconstitutions, à l’or dans l’une et à l’encre sombre dans l’autre.",
+    "de": "Band 7 des Bauhandbuchs des Qing-Hofs nennt die Materialien zum Bemalen der Holzbalken. Für die Vergoldung sind Blattgold und Öl zum Ankleben vorgesehen. Vergleiche die Blüten in beiden Rekonstruktionen. Die eine hat goldene Umrisse, die andere dunkle Tuschelinien.",
+    "vi": "Quyển 7 của sách hướng dẫn xây dựng cung đình nhà Thanh liệt kê vật liệu vẽ trên dầm gỗ. Để thếp vàng, sách ghi cần vàng lá và dầu để dán. Hãy so sánh đường viền hoa trong hai mẫu phục dựng, một bên dùng vàng, bên kia dùng mực đậm."
   },
   "concept.song.source": {
     "en": "On blue, alternate red, yellow, scarlet and green in the flowers. Shade the outer edges in bands of red.",
@@ -3211,5 +3211,68 @@
     "fr": "Cinq carnets de feuilles d’or rouge et cinq d’or jaune, avec un liang et six qian d’huile à dorer.",
     "de": "Je fünf Heftchen rotes und gelbes Blattgold, dazu ein Liang und sechs Qian Vergolderöl.",
     "vi": "Năm tập vàng lá sắc đỏ và năm tập vàng lá sắc vàng, cùng một lượng sáu tiền dầu thếp vàng."
+  },
+  "concept.scan.1.92": {
+    "en": "1933 edition, book 1, p. 92",
+    "ko": "1933년판 제1책 92쪽",
+    "ja": "1933年版 第1冊 92頁",
+    "es": "Edición de 1933, tomo 1, pág. 92",
+    "fr": "Édition de 1933, tome 1, p. 92",
+    "de": "Ausgabe von 1933, Buch 1, S. 92",
+    "vi": "Bản in năm 1933, tập 1, trang 92"
+  },
+  "concept.scan.1.88": {
+    "en": "1933 edition, book 1, p. 88",
+    "ko": "1933년판 제1책 88쪽",
+    "ja": "1933年版 第1冊 88頁",
+    "es": "Edición de 1933, tomo 1, pág. 88",
+    "fr": "Édition de 1933, tome 1, p. 88",
+    "de": "Ausgabe von 1933, Buch 1, S. 88",
+    "vi": "Bản in năm 1933, tập 1, trang 88"
+  },
+  "concept.scan.2.65": {
+    "en": "1933 edition, book 2, p. 65",
+    "ko": "1933년판 제2책 65쪽",
+    "ja": "1933年版 第2冊 65頁",
+    "es": "Edición de 1933, tomo 2, pág. 65",
+    "fr": "Édition de 1933, tome 2, p. 65",
+    "de": "Ausgabe von 1933, Buch 2, S. 65",
+    "vi": "Bản in năm 1933, tập 2, trang 65"
+  },
+  "concept.scan.3.63": {
+    "en": "1933 edition, book 3, p. 63",
+    "ko": "1933년판 제3책 63쪽",
+    "ja": "1933年版 第3冊 63頁",
+    "es": "Edición de 1933, tomo 3, pág. 63",
+    "fr": "Édition de 1933, tome 3, p. 63",
+    "de": "Ausgabe von 1933, Buch 3, S. 63",
+    "vi": "Bản in năm 1933, tập 3, trang 63"
+  },
+  "concept.scan.2.19": {
+    "en": "1933 edition, book 2, p. 19",
+    "ko": "1933년판 제2책 19쪽",
+    "ja": "1933年版 第2冊 19頁",
+    "es": "Edición de 1933, tomo 2, pág. 19",
+    "fr": "Édition de 1933, tome 2, p. 19",
+    "de": "Ausgabe von 1933, Buch 2, S. 19",
+    "vi": "Bản in năm 1933, tập 2, trang 19"
+  },
+  "concept.scan.3.80": {
+    "en": "1933 edition, book 3, p. 80",
+    "ko": "1933년판 제3책 80쪽",
+    "ja": "1933年版 第3冊 80頁",
+    "es": "Edición de 1933, tomo 3, pág. 80",
+    "fr": "Édition de 1933, tome 3, p. 80",
+    "de": "Ausgabe von 1933, Buch 3, S. 80",
+    "vi": "Bản in năm 1933, tập 3, trang 80"
+  },
+  "atlas.qing.paint.schedule": {
+    "en": "Bracket and beam colours interpret the gilded and ink schedules. Volume 59 provides bracket materials by size. The court manual informs the beam ornament. Motif placement, exact colours and application to other building types are inferred.",
+    "ko": "공포와 보의 색은 금박과 먹 장식의 재료 목록을 바탕으로 재현했습니다. 제59권에는 공포 크기별 재료가 나옵니다. 보 장식은 궁중 지침서를 참고했습니다. 무늬 배치와 정확한 색상, 다른 건물 유형에 적용하는 방식은 추정한 것입니다.",
+    "ja": "組物と梁の配色は金箔と墨の彩色用材料表を参考にしています。巻59には組物の大きさ別に材料が記されています。梁の装飾は宮廷の手引書を参考にしました。模様の配置、正確な色、他の建物への適用は推定です。",
+    "es": "Los colores de las ménsulas y vigas se basan en las listas de materiales para el dorado y la tinta. El volumen 59 detalla los materiales según el tamaño de las ménsulas. La ornamentación de las vigas se inspira en el manual de la corte. La distribución de los motivos, los colores exactos y su uso en otros edificios son conjeturas.",
+    "fr": "Les couleurs des consoles et des poutres sont inspirées des listes de matériaux pour la dorure et l’encre. Le volume 59 précise les matériaux selon la taille des consoles. Le décor des poutres s’inspire du manuel de la cour. La disposition des motifs, les teintes exactes et leur application à d’autres bâtiments sont des hypothèses.",
+    "de": "Die Farben der Konsolen und Balken beruhen auf Materiallisten für Vergoldung und Tusche. Band 59 nennt die Materialien nach Konsolengröße. Der Balkenschmuck orientiert sich am Hofhandbuch. Die Anordnung der Muster, die genauen Farben und die Übertragung auf andere Gebäudetypen sind Annahmen.",
+    "vi": "Màu đấu củng và dầm dựa trên bảng kê vật liệu thếp vàng và vẽ mực. Quyển 59 liệt kê vật liệu theo kích thước đấu củng. Hoa văn trên dầm dựa vào sách hướng dẫn của triều đình. Vị trí hoa văn, màu chính xác và cách áp dụng cho các loại nhà khác là suy đoán."
   }
 }

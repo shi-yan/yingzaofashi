@@ -211,13 +211,12 @@ function paintChoices(menu,song){
  for(const [i,style] of choices.entries())add(i,style.name,paintSample(song,style))
  add(3,'原配色 · Original')
  function add(value,name,sample){
-  const button=document.createElement('button'),en=document.createElement('span')
+  const button=document.createElement('button')
   const [label,english]=name.split(' · ')
   button.type='button'
   button.dataset.choice=value
   if(sample)button.style.setProperty('--sample',sample)
-  en.textContent=english
-  button.append(label+' ',en)
+  button.innerHTML=optionLabel(label,english)
   menu.append(button)
  }
 }
