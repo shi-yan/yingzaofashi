@@ -1,8 +1,8 @@
 # 營造法式 · Yingzao Fashi
 
-[English](README.md) · [繁體中文](README.zh-Hant.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Français](README.fr.md) · **Deutsch** · [Tiếng Việt](README.vi.md)
+[English](README.md) · [中文](README.zh-Hant.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Français](README.fr.md) · **Deutsch** · [Tiếng Việt](README.vi.md)
 
-[Pavillonwerkstatt](https://shi-yan.github.io/yingzaofashi/de/) · [Bauteilatlas](https://shi-yan.github.io/yingzaofashi/de/atlas.html) · [Trailer](https://www.youtube.com/watch?v=nTg50KFGrRU) · [Diskussionen auf GitHub](https://github.com/shi-yan/yingzaofashi/discussions)
+[Pavillonwerkstatt](https://shi-yan.github.io/yingzaofashi/de/) · [Bauteilatlas](https://shi-yan.github.io/yingzaofashi/de/atlas.html)
 
 https://github.com/user-attachments/assets/5c07dabd-2811-4d14-b192-76086e1d2ed0
 
@@ -21,9 +21,10 @@ Das Buch ist in klassischem Chinesisch verfasst. Oft fällt es schwer, sich die 
 - Gestalte deinen eigenen Pavillon. Ändere den Grundriss, die Anzahl der Stockwerke, das Dach, die Säulen und die Materialien.
 - Zerlege das Gebäude in einzelne Schichten, betrachte das Innere im Schnitt oder untersuche die Konsolensysteme namens *Dougong* (斗栱).
 - Sieh dir jedes Bauteil mit seinen Maßen in der Stückliste an und verfolge anschließend den Aufbau Schritt für Schritt.
-- Exportiere eine Bauanleitung als PDF, wie du sie aus LEGO-Sets kennst, oder rendere mit Raytracing ein Bild zum Teilen.
+- Exportiere eine Bauanleitung als PDF, wie du sie aus LEGO-Sets kennst.
+- Sieh dir mit dem Pathtracer an, wie das Licht zwischen den Säulen und unter dem Dachüberstand reflektiert wird. Speichere das Bild als PNG.
 
-Außerdem habe ich den Bauteilatlas erstellt, ein interaktives Nachschlagewerk zu den Holzbauteilen der chinesischen Architektur. Er enthält 3D-Modelle, Maße, OpenSCAD-Quellcode und Verweise auf den Originaltext.
+Außerdem habe ich den [Bauteilatlas](https://shi-yan.github.io/yingzaofashi/de/atlas.html) erstellt, ein interaktives Nachschlagewerk zu den Holzbauteilen der chinesischen Architektur. Er enthält 3D-Modelle, Maße, OpenSCAD-Quellcode und Verweise auf den Originaltext.
 
 Sicher gibt es historische Ungenauigkeiten und Fehler in den Modellen. Über Hinweise von Menschen, die sich mit dem Thema auskennen, freue ich mich sehr.
 

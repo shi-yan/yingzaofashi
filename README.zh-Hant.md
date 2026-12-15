@@ -1,8 +1,8 @@
 # 營造法式 · Yingzao Fashi
 
-[English](README.md) · **繁體中文** · [한국어](README.ko.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Tiếng Việt](README.vi.md)
+[English](README.md) · **中文** · [한국어](README.ko.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Tiếng Việt](README.vi.md)
 
-[樓閣工坊](https://shi-yan.github.io/yingzaofashi/) · [構件圖錄](https://shi-yan.github.io/yingzaofashi/atlas.html) · [預告片](https://www.youtube.com/watch?v=nTg50KFGrRU) · [討論區](https://github.com/shi-yan/yingzaofashi/discussions)
+[樓閣工坊](https://shi-yan.github.io/yingzaofashi/) · [構件圖錄](https://shi-yan.github.io/yingzaofashi/atlas.html)
 
 https://github.com/user-attachments/assets/5c07dabd-2811-4d14-b192-76086e1d2ed0
 
@@ -21,9 +21,10 @@ https://github.com/user-attachments/assets/5c07dabd-2811-4d14-b192-76086e1d2ed0
 - 設計樓閣的平面格局，決定蓋幾層、用哪種屋頂、柱子多粗、選什麼材料。
 - 把樓閣一層層拆開，看看斗栱是怎麼拼起來的，也可以剖開樓閣，細看內部構造。
 - 對照用料清單，逐一查看構件和尺寸，再看看整座樓閣是怎麼一步步搭起來的。
-- 匯出一份 PDF 組裝說明書，就像樂高套裝裡附的那樣。也可以用光線追蹤把自己的樓閣渲染成圖片，分享給朋友。
+- 匯出一份 PDF 組裝說明書，就像樂高套裝裡附的那樣。
+- 用路徑追蹤器看看光線如何在柱間和屋簷下反射，再將圖片存成 PNG 檔。
 
-我還做了「構件圖錄」，一部介紹中國傳統木構件的互動百科。除了三維模型和尺寸，還能查閱 OpenSCAD 原始碼，對照《營造法式》原文。
+我還做了「[構件圖錄](https://shi-yan.github.io/yingzaofashi/atlas.html)」，一部介紹中國傳統木構件的互動百科。除了三維模型和尺寸，還能查閱 OpenSCAD 原始碼，對照《營造法式》原文。
 
 解讀史料、製作模型，難免有疏漏。歡迎熟悉中國傳統建築的朋友到討論區指正。
 

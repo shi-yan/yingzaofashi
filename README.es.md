@@ -1,8 +1,8 @@
 # 營造法式 · Yingzao Fashi
 
-[English](README.md) · [繁體中文](README.zh-Hant.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · **Español** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Tiếng Việt](README.vi.md)
+[English](README.md) · [中文](README.zh-Hant.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · **Español** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Tiếng Việt](README.vi.md)
 
-[Taller de pabellones](https://shi-yan.github.io/yingzaofashi/es/) · [Atlas de piezas](https://shi-yan.github.io/yingzaofashi/es/atlas.html) · [Tráiler](https://www.youtube.com/watch?v=nTg50KFGrRU) · [Debates en GitHub](https://github.com/shi-yan/yingzaofashi/discussions)
+[Taller de pabellones](https://shi-yan.github.io/yingzaofashi/es/) · [Atlas de piezas](https://shi-yan.github.io/yingzaofashi/es/atlas.html)
 
 https://github.com/user-attachments/assets/5c07dabd-2811-4d14-b192-76086e1d2ed0
 
@@ -21,9 +21,10 @@ El libro está escrito en chino clásico. A menudo cuesta imaginar las piezas a 
 - Diseña tu propio pabellón cambiando la planta, el número de pisos, la cubierta, las columnas y los materiales.
 - Separa las distintas capas del edificio, haz un corte para ver el interior o examina los conjuntos de ménsulas llamados *dougong* (斗栱).
 - Consulta las dimensiones de cada pieza en la lista de materiales y observa cómo se monta el edificio paso a paso.
-- Exporta un manual de montaje en PDF como los de LEGO o genera una imagen mediante trazado de rayos para compartirla.
+- Exporta un manual de montaje en PDF como los de LEGO.
+- Usa el trazador de caminos para ver cómo rebota la luz entre las columnas y bajo los aleros. Guarda la imagen en formato PNG.
 
-También creé el Atlas de piezas, una enciclopedia interactiva de los componentes de madera de la arquitectura china, con modelos 3D, dimensiones, código fuente de OpenSCAD y referencias al texto original.
+También creé el [Atlas de piezas](https://shi-yan.github.io/yingzaofashi/es/atlas.html), una enciclopedia interactiva de los componentes de madera de la arquitectura china, con modelos 3D, dimensiones, código fuente de OpenSCAD y referencias al texto original.
 
 Seguro que hay imprecisiones históricas y errores de modelado. Me encantaría recibir comentarios de quienes conozcan bien el tema.
 

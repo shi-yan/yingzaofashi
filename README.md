@@ -1,8 +1,8 @@
 # 營造法式 · Yingzao Fashi
 
-**English** · [繁體中文](README.zh-Hant.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Tiếng Việt](README.vi.md)
+**English** · [中文](README.zh-Hant.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Tiếng Việt](README.vi.md)
 
-[Pavilion Studio](https://shi-yan.github.io/yingzaofashi/en/) · [Timber Atlas](https://shi-yan.github.io/yingzaofashi/en/atlas.html) · [Trailer](https://www.youtube.com/watch?v=nTg50KFGrRU) · [GitHub Discussions](https://github.com/shi-yan/yingzaofashi/discussions)
+[Pavilion Studio](https://shi-yan.github.io/yingzaofashi/en/) · [Timber Atlas](https://shi-yan.github.io/yingzaofashi/en/atlas.html)
 
 https://github.com/user-attachments/assets/5c07dabd-2811-4d14-b192-76086e1d2ed0
 
@@ -21,9 +21,10 @@ The book is written in Classical Chinese. Many descriptions are hard to visualiz
 - Design your own building by changing its footprint, floors, roof, columns and materials.
 - Pull the building apart, cut through it to explore the interior, or inspect the dougong (斗栱) brackets.
 - Inspect each part and its dimensions in the bill of materials, then watch the building come together step by step.
-- Export a PDF assembly manual for your design, just like a LEGO set, or ray trace a picture to share.
+- Export a PDF assembly manual for your design, like the one in a LEGO set.
+- Use the path tracer to see how light bounces between the columns and under the eaves, then save the image as a PNG.
 
-I also put together Timber Atlas, an interactive encyclopedia of Chinese timber parts with 3D models, dimensions, OpenSCAD source code and references to the original text.
+I also put together [Timber Atlas](https://shi-yan.github.io/yingzaofashi/en/atlas.html), an interactive encyclopedia of Chinese timber parts with 3D models, dimensions, OpenSCAD source code and references to the original text.
 
 There are almost certainly historical inaccuracies and modeling mistakes. I’d love to hear from anyone who knows more about the subject.
 

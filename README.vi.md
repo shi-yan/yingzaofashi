@@ -1,8 +1,8 @@
 # 營造法式 · Yingzao Fashi
 
-[English](README.md) · [繁體中文](README.zh-Hant.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · **Tiếng Việt**
+[English](README.md) · [中文](README.zh-Hant.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · **Tiếng Việt**
 
-[Xưởng lầu các](https://shi-yan.github.io/yingzaofashi/vi/) · [Atlas cấu kiện](https://shi-yan.github.io/yingzaofashi/vi/atlas.html) · [Đoạn phim giới thiệu](https://www.youtube.com/watch?v=nTg50KFGrRU) · [Thảo luận trên GitHub](https://github.com/shi-yan/yingzaofashi/discussions)
+[Xưởng lầu các](https://shi-yan.github.io/yingzaofashi/vi/) · [Atlas cấu kiện](https://shi-yan.github.io/yingzaofashi/vi/atlas.html)
 
 https://github.com/user-attachments/assets/5c07dabd-2811-4d14-b192-76086e1d2ed0
 
@@ -21,9 +21,10 @@ Cuốn sách được viết bằng Hán văn cổ. Chỉ đọc lời mô tả 
 - Thiết kế lầu gác của riêng bạn bằng cách thay đổi mặt bằng, số tầng, mái, cột và vật liệu.
 - Tách công trình thành từng lớp, xem mặt cắt để khám phá bên trong hoặc quan sát kỹ cách lắp ghép các cụm đấu củng (斗栱).
 - Xem từng cấu kiện và kích thước tương ứng trong bảng vật liệu, rồi theo dõi từng bước lắp dựng công trình.
-- Xuất hướng dẫn lắp ráp dạng PDF như trong các bộ LEGO hoặc dùng kỹ thuật dò tia để kết xuất hình ảnh và chia sẻ với bạn bè.
+- Xuất hướng dẫn lắp ráp dạng PDF như trong các bộ LEGO.
+- Dùng bộ dò đường đi ánh sáng để xem ánh sáng phản xạ giữa các cột và dưới mái hiên, rồi lưu ảnh dưới dạng PNG.
 
-Tôi còn làm Atlas cấu kiện, một bộ bách khoa toàn thư tương tác về các cấu kiện gỗ trong kiến trúc Trung Hoa. Bạn có thể xem mô hình 3D, kích thước, mã nguồn OpenSCAD và đối chiếu với các đoạn trong nguyên tác.
+Tôi còn làm [Atlas cấu kiện](https://shi-yan.github.io/yingzaofashi/vi/atlas.html), một bộ bách khoa toàn thư tương tác về các cấu kiện gỗ trong kiến trúc Trung Hoa. Bạn có thể xem mô hình 3D, kích thước, mã nguồn OpenSCAD và đối chiếu với các đoạn trong nguyên tác.
 
 Việc diễn giải sử liệu và dựng mô hình khó tránh khỏi sai sót. Tôi rất mong nhận được góp ý từ những người am hiểu lĩnh vực này.
 

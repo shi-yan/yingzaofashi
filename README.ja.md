@@ -1,8 +1,8 @@
 # 營造法式 · Yingzao Fashi
 
-[English](README.md) · [繁體中文](README.zh-Hant.md) · [한국어](README.ko.md) · **日本語** · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Tiếng Việt](README.vi.md)
+[English](README.md) · [中文](README.zh-Hant.md) · [한국어](README.ko.md) · **日本語** · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Tiếng Việt](README.vi.md)
 
-[楼閣工房](https://shi-yan.github.io/yingzaofashi/ja/) · [木造部材図鑑](https://shi-yan.github.io/yingzaofashi/ja/atlas.html) · [予告編](https://www.youtube.com/watch?v=nTg50KFGrRU) · [GitHub ディスカッション](https://github.com/shi-yan/yingzaofashi/discussions)
+[楼閣工房](https://shi-yan.github.io/yingzaofashi/ja/) · [木造部材図鑑](https://shi-yan.github.io/yingzaofashi/ja/atlas.html)
 
 https://github.com/user-attachments/assets/5c07dabd-2811-4d14-b192-76086e1d2ed0
 
@@ -21,9 +21,10 @@ https://github.com/user-attachments/assets/5c07dabd-2811-4d14-b192-76086e1d2ed0
 - 平面の形や階数、屋根、柱、材料を変えて、自分だけの楼閣を設計できます。
 - 建物を層ごとに分解したり、断面から内部をのぞいたり、斗栱（組物）の仕組みをじっくり観察したりできます。
 - 部材一覧で一つひとつの寸法を確かめ、建物が組み上がる様子を順にたどれます。
-- レゴのセットに付いてくるような組立説明書をPDFで出力したり、レイトレーシングで画像を作って共有したりできます。
+- レゴのセットに付いてくるような組立説明書をPDFで出力できます。
+- パストレーサーで柱の間や軒下で光がどう反射するかを確かめ、画像をPNG形式で保存できます。
 
-中国の伝統的な木造建築の部材を調べられる、対話型の「木造部材図鑑」も作りました。3Dモデルや寸法、OpenSCADのソースコードに加え、『營造法式』の該当箇所も参照できます。
+中国の伝統的な木造建築の部材を調べられる、対話型の「[木造部材図鑑](https://shi-yan.github.io/yingzaofashi/ja/atlas.html)」も作りました。3Dモデルや寸法、OpenSCADのソースコードに加え、『營造法式』の該当箇所も参照できます。
 
 史料の解釈やモデリングには誤りもあると思います。お詳しい方からのご指摘をお待ちしています。
 

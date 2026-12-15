@@ -1,8 +1,8 @@
 # 營造法式 · Yingzao Fashi
 
-[English](README.md) · [繁體中文](README.zh-Hant.md) · **한국어** · [日本語](README.ja.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Tiếng Việt](README.vi.md)
+[English](README.md) · [中文](README.zh-Hant.md) · **한국어** · [日本語](README.ja.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Tiếng Việt](README.vi.md)
 
-[누각 공방](https://shi-yan.github.io/yingzaofashi/ko/) · [목조 부재 도감](https://shi-yan.github.io/yingzaofashi/ko/atlas.html) · [예고편](https://www.youtube.com/watch?v=nTg50KFGrRU) · [GitHub 토론](https://github.com/shi-yan/yingzaofashi/discussions)
+[누각 공방](https://shi-yan.github.io/yingzaofashi/ko/) · [목조 부재 도감](https://shi-yan.github.io/yingzaofashi/ko/atlas.html)
 
 https://github.com/user-attachments/assets/5c07dabd-2811-4d14-b192-76086e1d2ed0
 
@@ -21,9 +21,10 @@ https://github.com/user-attachments/assets/5c07dabd-2811-4d14-b192-76086e1d2ed0
 - 평면과 층수, 지붕, 기둥, 재료를 바꿔 나만의 누각을 설계해 보세요.
 - 건물을 층별로 분리하거나 단면을 잘라 내부를 살펴보고, 공포(斗栱)의 짜임도 자세히 들여다보세요.
 - 자재 명세서에서 각 부재의 치수를 확인하고 건물이 조립되는 과정을 단계별로 지켜보세요.
-- 레고 세트에 들어 있는 것 같은 조립 설명서를 PDF로 저장하거나, 레이 트레이싱으로 이미지를 렌더링해 공유해 보세요.
+- 레고 세트에 들어 있는 것 같은 조립 설명서를 PDF로 저장해 보세요.
+- 경로 추적기로 기둥 사이와 처마 아래에서 빛이 어떻게 반사되는지 살펴보고 이미지를 PNG로 저장해 보세요.
 
-중국 전통 목조 건축의 부재를 살펴볼 수 있는 대화형 백과사전인 ‘목조 부재 도감’도 만들었습니다. 3D 모델과 치수, OpenSCAD 소스 코드, 원문 출처를 함께 볼 수 있습니다.
+중국 전통 목조 건축의 부재를 살펴볼 수 있는 대화형 백과사전인 ‘[목조 부재 도감](https://shi-yan.github.io/yingzaofashi/ko/atlas.html)’도 만들었습니다. 3D 모델과 치수, OpenSCAD 소스 코드, 원문 출처를 함께 볼 수 있습니다.
 
 사료 해석이나 모델링에 오류가 있을 수 있습니다. 중국 전통 건축에 밝은 분들의 의견을 기다립니다.
 

@@ -1,8 +1,8 @@
 # 營造法式 · Yingzao Fashi
 
-[English](README.md) · [繁體中文](README.zh-Hant.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [Español](README.es.md) · **Français** · [Deutsch](README.de.md) · [Tiếng Việt](README.vi.md)
+[English](README.md) · [中文](README.zh-Hant.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [Español](README.es.md) · **Français** · [Deutsch](README.de.md) · [Tiếng Việt](README.vi.md)
 
-[Atelier de pavillons](https://shi-yan.github.io/yingzaofashi/fr/) · [Atlas des pièces](https://shi-yan.github.io/yingzaofashi/fr/atlas.html) · [Bande-annonce](https://www.youtube.com/watch?v=nTg50KFGrRU) · [Discussions sur GitHub](https://github.com/shi-yan/yingzaofashi/discussions)
+[Atelier de pavillons](https://shi-yan.github.io/yingzaofashi/fr/) · [Atlas des pièces](https://shi-yan.github.io/yingzaofashi/fr/atlas.html)
 
 https://github.com/user-attachments/assets/5c07dabd-2811-4d14-b192-76086e1d2ed0
 
@@ -21,9 +21,10 @@ Le livre est écrit en chinois classique. Les descriptions ne suffisent pas touj
 - Dessinez votre pavillon en modifiant le plan au sol, le nombre d’étages, la toiture, les colonnes et les matériaux.
 - Décomposez le bâtiment couche par couche, faites une coupe pour explorer l’intérieur ou examinez les assemblages de consoles appelés *dougong* (斗栱).
 - Retrouvez chaque pièce et ses dimensions dans la nomenclature, puis suivez le montage du bâtiment étape par étape.
-- Exportez une notice de montage en PDF, comme celles des boîtes de LEGO, ou créez une image à partager grâce au lancer de rayons.
+- Exportez une notice de montage en PDF, comme celles des boîtes de LEGO.
+- Utilisez le moteur de traçage de chemins pour voir comment la lumière se réfléchit entre les colonnes et sous les avant-toits, puis enregistrez l’image au format PNG.
 
-J’ai aussi créé l’Atlas des pièces, une encyclopédie interactive des éléments en bois de l’architecture chinoise. On y trouve des modèles 3D, des dimensions, le code source OpenSCAD et des renvois au texte original.
+J’ai aussi créé l’[Atlas des pièces](https://shi-yan.github.io/yingzaofashi/fr/atlas.html), une encyclopédie interactive des éléments en bois de l’architecture chinoise. On y trouve des modèles 3D, des dimensions, le code source OpenSCAD et des renvois au texte original.
 
 Il reste sûrement des inexactitudes historiques et des erreurs de modélisation. Les remarques des personnes qui connaissent bien le sujet sont les bienvenues.
 
