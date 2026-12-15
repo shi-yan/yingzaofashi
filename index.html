@@ -115,7 +115,7 @@
 <button id="expand" data-icon="full" title="放大檢視 · Expand viewer"></button>
 </section>
 </main>
-<dialog><div class="row"><h2></h2><button id="close" data-icon="close" aria-label="關閉 · Close"></button></div><div id="body"></div></dialog>
+<dialog aria-labelledby="studioDialogTitle"><div class="row"><h2 id="studioDialogTitle"></h2><button id="close" data-icon="close" aria-label="關閉 · Close"></button></div><div id="body"></div></dialog>
 <dialog id="welcome" aria-labelledby="welcomeTitle">
 <div class="row"><h2 id="welcomeTitle" tabindex="-1" autofocus>關於 · About</h2><button id="dismiss" data-icon="close" aria-label="關閉 · Close"></button></div>
 <div class="story">
@@ -215,5 +215,6 @@ const viewerStartup=(()=>{
 <script src="assets/js/drafting.js"></script>
 <script src="assets/js/saves.js"></script>
 <script>viewerStartup('assets','準備視圖 · Preparing viewer')</script>
+<script src="assets/js/concept-help.js"></script>
 <script src="assets/js/studio.js"></script>
 </html>

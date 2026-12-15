@@ -3094,5 +3094,122 @@
     "fr": "En 1734, le ministère des Travaux des Qing publie le Gongcheng Zuofa. Le manuel prend pour exemples des salles, des portes et des pavillons. Dans un assemblage de consoles Qing, une seule mesure, le doukou, détermine les dimensions des dés et des bras qui soutiennent la toiture.",
     "de": "1734 veröffentlichte das Bauministerium der Qing-Dynastie das Gongcheng Zuofa. Es erläutert die Bauweise anhand von Hallen, Toren und Pavillons. Bei einem Qing-Konsolensystem bestimmt ein einziges Maß, das Doukou, die Größe der Blöcke und Arme, die das Dach tragen.",
     "vi": "Năm 1734, Bộ Công triều Thanh ban hành cuốn Công trình tố pháp. Sách hướng dẫn cách xây dựng qua các ví dụ về điện, cổng và đình. Trong một cụm đấu củng thời Thanh, chỉ một số đo gọi là đấu khẩu quyết định kích thước của các đấu và tay củng đỡ mái."
+  },
+  "concept.joint": {
+    "en": "How does the upper post sit on the floor below? The forked foot straddles a corner block. In the wrapped design, three blocks sit outside each corner and the post fits into a socket in the inner sill.",
+    "ko": "위층 기둥은 아래층과 어떻게 연결될까요? 갈라진 기둥 밑동은 모서리의 주두에 걸칩니다. 감싸는 방식은 모서리마다 바깥에 주두 세 개를 놓고 안쪽 받침목의 홈에 기둥을 끼웁니다.",
+    "ja": "上階の柱をどう支えるのでしょうか。叉柱造では二股の柱脚が隅の大斗をまたぎます。纏柱造では隅ごとに柱の外側に大斗を三つ置き、内側の土台の穴に柱脚を差し込みます。",
+    "es": "¿Cómo se apoya el poste superior? El pie ahorquillado encaja sobre un bloque de esquina. En la otra variante, tres bloques rodean cada esquina por fuera y el poste encaja en una cavidad de la solera interior.",
+    "fr": "Comment repose le poteau supérieur ? Son pied fourchu coiffe un bloc d’angle. Dans la variante enveloppante, trois blocs entourent chaque angle et le pied s’emboîte dans la traverse intérieure.",
+    "de": "Wie steht der obere Pfosten auf dem Geschoss darunter? Der gegabelte Fuß greift über einen Eckblock. Bei der zweiten Variante sitzen außen an jeder Ecke drei Blöcke. Der Pfosten greift in die innere Schwelle.",
+    "vi": "Chân cột tầng trên tựa vào đâu? Chân chẻ nhánh ôm lấy một đấu ở góc. Với kiểu bao cột, mỗi góc có ba đấu phía ngoài và chân cột cắm vào lỗ mộng trên thanh đỡ phía trong."
+  },
+  "concept.joint.source": {
+    "en": "For forked posts, use one bearing block at each corner and seat the forked foot over it.",
+    "ko": "모서리마다 주두 하나를 놓고 그 위에 갈라진 기둥 밑동을 걸친다.",
+    "ja": "叉柱造では隅ごとに大斗を一つ置き、柱の根元を二股にしてその上に載せる。",
+    "es": "Para los postes ahorquillados, coloca un bloque en cada esquina y encaja el pie sobre él.",
+    "fr": "Pour les poteaux fourchus, placer un bloc à chaque angle et le coiffer du pied du poteau.",
+    "de": "An jeder Ecke einen Auflagerblock einsetzen und den gegabelten Pfostenfuß daraufsetzen.",
+    "vi": "Với kiểu chân chẻ, mỗi góc đặt một đấu lớn rồi gác chân cột chẻ nhánh lên trên."
+  },
+  "concept.projection": {
+    "en": "Count the red arms from the top of the column outwards. Each step moves the beam supporting the eaves farther out. You can adjust the roof overhang beyond that beam separately.",
+    "ko": "기둥 머리에서 바깥쪽으로 뻗은 붉은 팔을 세어 보세요. 한 단씩 늘어날 때마다 처마를 받치는 보가 더 멀어집니다. 보 밖으로 지붕이 나오는 길이는 따로 조절할 수 있습니다.",
+    "ja": "柱の上から外に向かって赤い腕木を数えてみましょう。一段ごとに軒を支える桁が外へ移ります。桁から先の軒の出は別に調整できます。",
+    "es": "Cuenta los brazos rojos desde la cabeza de la columna hacia fuera. Cada paso aleja la viga que sostiene el alero. Puedes ajustar por separado cuánto sobresale el tejado más allá de la viga.",
+    "fr": "Comptez les bras rouges depuis le sommet de la colonne vers l’extérieur. Chaque pas décale la poutre qui porte l’avant-toit. Le débord au-delà de la poutre se règle séparément.",
+    "de": "Zähle die roten Arme vom Säulenkopf nach außen. Mit jeder Stufe rückt der Traufbalken weiter hinaus. Den Dachüberstand jenseits des Balkens kannst du separat einstellen.",
+    "vi": "Đếm các tay đỡ màu đỏ từ đầu cột ra ngoài. Mỗi bước đưa dầm đỡ mái hiên ra xa hơn. Bạn có thể chỉnh riêng phần mái nhô ra ngoài dầm."
+  },
+  "concept.projection.source": {
+    "en": "Each bracket arm or inclined lever projecting from the block atop a column counts as one step.",
+    "ko": "기둥 위 주두에서 뻗는 공포의 팔이나 경사진 지렛대 하나를 한 단으로 센다.",
+    "ja": "柱頭の大斗から肘木または尾垂木が一本突き出すごとに一跳と数える。",
+    "es": "Cada brazo o palanca inclinada que sale del bloque sobre la columna cuenta como un paso.",
+    "fr": "Chaque bras ou levier incliné qui dépasse du bloc au sommet de la colonne compte pour un pas.",
+    "de": "Jeder Arm oder schräge Hebel, der aus dem Block am Säulenkopf ragt, zählt als eine Stufe.",
+    "vi": "Mỗi tay đỡ hoặc đòn bẩy nghiêng nhô ra từ đấu trên đầu cột được tính là một bước."
+  },
+  "concept.infill": {
+    "en": "Look between the brackets. Plaster or fitted boards close the gap. The model also uses these finishes beneath balconies. Choose Open to see the upper post feet.",
+    "ko": "공포 사이의 틈은 미장을 하거나 널판을 끼워 막습니다. 모형에서는 발코니 아래에도 같은 마감을 적용했습니다. 개방을 선택하면 위층 기둥 밑동이 보입니다.",
+    "ja": "組物の間の隙間を塗り壁や板で塞ぎます。模型では縁の下にも同じ仕上げを施しています。開放を選ぶと上階の柱脚が見えます。",
+    "es": "Fíjate en el hueco entre las ménsulas. Se cierra con revoco o tablas encajadas. El modelo también aplica estos acabados bajo los balcones. Elige Abierto para ver los pies de los postes superiores.",
+    "fr": "Observez l’espace entre les consoles. Un enduit ou des planches ajustées le ferment. Le modèle reprend ces finitions sous les balcons. Choisissez Ouvert pour voir le pied des poteaux supérieurs.",
+    "de": "Der Zwischenraum zwischen den Konsolen lässt sich mit Putz oder Brettern schließen. Im Modell gilt das auch unter Balkonen. Wähle Offen, um die oberen Pfostenfüße zu sehen.",
+    "vi": "Khoảng trống giữa các cụm đấu củng có thể trát vữa hoặc ghép ván. Mô hình cũng áp dụng cách này dưới ban công. Chọn Mở để thấy chân cột tầng trên."
+  },
+  "concept.boards": {
+    "en": "Fit the boards into the grooves, following their curves and straight edges.",
+    "ko": "홈의 곡선과 직선을 따라 널판을 끼운다.",
+    "ja": "溝の曲がりや直線に沿って板をはめ込む。",
+    "es": "Encaja las tablas siguiendo las curvas y los tramos rectos de las ranuras.",
+    "fr": "Insérer les planches en suivant les courbes et les parties droites des rainures.",
+    "de": "Die Bretter dem geraden oder gebogenen Verlauf der Nuten folgend einsetzen.",
+    "vi": "Lắp ván vào rãnh theo từng đoạn cong hay thẳng."
+  },
+  "concept.plaster": {
+    "en": "For bracket infill, apply one coat each of coarse and fine plaster.",
+    "ko": "공포 사이의 벽에는 거친 흙과 고운 흙을 한 겹씩 바른다.",
+    "ja": "組物の間の壁には粗い土と細かい土を一層ずつ塗る。",
+    "es": "Entre las ménsulas, aplica una capa de barro grueso y otra de barro fino.",
+    "fr": "Entre les consoles, appliquer une couche de terre grossière et une de terre fine.",
+    "de": "Zwischen den Konsolen je eine Lage groben und feinen Lehmputz auftragen.",
+    "vi": "Tường giữa các cụm đấu củng chỉ trát một lớp đất thô và một lớp đất mịn."
+  },
+  "concept.tiers": {
+    "en": "Count the roof edges above the top floor. Adding a tier leaves the floor count unchanged. Roofs between floors are counted separately. These three arrangements are design options in the model.",
+    "ko": "맨 위층 지붕의 처마만 세세요. 처마 단을 늘려도 층수는 그대로입니다. 층 사이의 지붕은 따로 셉니다. 세 가지 구성은 모형의 설계 옵션입니다.",
+    "ja": "最上階の屋根の軒だけを数えます。軒を増やしても階数は変わりません。階の間の腰屋根は別に数えます。この三通りは模型の設計用の選択肢です。",
+    "es": "Cuenta los aleros sobre la última planta. Añadir un nivel de aleros mantiene el número de pisos. Los tejados entre pisos se cuentan aparte. Estas tres variantes son opciones de diseño del modelo.",
+    "fr": "Comptez les rangs d’avant-toits au-dessus du dernier étage. En ajouter un laisse le nombre d’étages inchangé. Les toits intermédiaires se comptent à part. Le modèle propose ces trois variantes.",
+    "de": "Zähle die Traufen über dem obersten Geschoss. Bei einer weiteren Traufe bleibt die Geschosszahl gleich. Zwischendächer zählen separat. Das Modell bietet diese drei Varianten zur Gestaltung an.",
+    "vi": "Chỉ đếm các lớp mái hiên trên tầng cao nhất. Thêm lớp mái không làm tăng số tầng. Mái giữa các tầng được tính riêng. Ba kiểu này là lựa chọn thiết kế của mô hình."
+  },
+  "concept.tiers.source": {
+    "en": "For a surrounding gallery or a roof between floors, raise the roof one unit for every two units of horizontal run.",
+    "ko": "둘레 회랑이나 층 사이의 지붕은 수평 거리 두 단위마다 한 단위 높인다.",
+    "ja": "周囲の廊や階の間の屋根は、水平距離二に対して一の高さを上げる。",
+    "es": "En la galería perimetral o el tejado entre pisos, eleva una unidad por cada dos de recorrido horizontal.",
+    "fr": "Pour le toit de la galerie périphérique ou entre les étages, monter d’une unité pour deux unités à l’horizontale.",
+    "de": "Bei Dächern über dem Umgang oder zwischen Geschossen beträgt der Anstieg eine Einheit auf zwei waagerechte Einheiten.",
+    "vi": "Mái hành lang bao quanh hoặc mái giữa các tầng cứ hai phần ngang thì nâng cao một phần."
+  },
+  "concept.song": {
+    "en": "The ground is the background colour. Changing it also changes the petals and borders. These reconstructed beam patterns use the same colours and motifs as the model. Original removes the patterns.",
+    "ko": "바탕색을 바꾸면 꽃잎과 테두리 색도 바뀝니다. 아래는 모형과 같은 색과 무늬로 재구성한 보의 문양입니다. 원색을 선택하면 무늬가 사라집니다.",
+    "ja": "地色は模様の背景色です。地色に合わせて花びらや縁の色も変わります。下図は模型と同じ配色と模様で再現した梁の彩色です。原色を選ぶと模様が消えます。",
+    "es": "El fondo es el color de base. Al cambiarlo, también cambian los pétalos y los bordes. Estas reconstrucciones de vigas usan los colores y motivos del modelo. Original quita los motivos.",
+    "fr": "Le fond est la couleur de base. Les pétales et les bordures changent avec lui. Ces reconstitutions reprennent les couleurs et les motifs des poutres du modèle. Couleurs initiales retire les motifs.",
+    "de": "Die Grundfarbe bestimmt auch die Farben der Blütenblätter und Ränder. Diese rekonstruierten Balkenmuster verwenden die Farben und Motive des Modells. Original entfernt die Muster.",
+    "vi": "Khi đổi màu nền, màu cánh hoa và đường viền cũng thay đổi. Các mẫu trang trí dầm dưới đây được dựng lại bằng màu và họa tiết của mô hình. Chọn Màu gốc để bỏ hoa văn."
+  },
+  "concept.qing": {
+    "en": "Gilded adds gold accents. Ink outlines the ornament in dark strokes. Qing records list materials. These beam patterns are reconstructions. Original removes the patterns.",
+    "ko": "금빛으로 강조하거나 짙은 먹선으로 무늬를 그립니다. 청대 기록에는 재료가 나옵니다. 아래 보의 무늬는 재구성한 것입니다. 원색을 선택하면 무늬가 사라집니다.",
+    "ja": "金色で飾る方法と、墨で輪郭を描く方法があります。清代の記録には材料が記されています。下図は再現した梁の模様です。原色を選ぶと模様が消えます。",
+    "es": "El dorado añade toques de oro y la tinta marca los contornos oscuros. Los registros Qing enumeran materiales. Estos motivos de vigas son reconstrucciones. Original quita los motivos.",
+    "fr": "La dorure ajoute des touches d’or et l’encre dessine les contours. Les archives des Qing énumèrent les matériaux. Ces motifs de poutres sont reconstitués. Couleurs initiales retire les motifs.",
+    "de": "Gold setzt Glanzpunkte, Tusche zeichnet dunkle Konturen. Die Qing-Quellen nennen Materialien. Diese Balkenmuster sind Rekonstruktionen. Original entfernt die Muster.",
+    "vi": "Kiểu dát vàng tạo điểm nhấn vàng, còn kiểu mực dùng nét đậm viền hoa văn. Tư liệu nhà Thanh liệt kê vật liệu. Các mẫu trang trí dầm này được dựng lại. Chọn Màu gốc để bỏ hoa văn."
+  },
+  "concept.song.source": {
+    "en": "On blue, alternate red, yellow, scarlet and green in the flowers. Shade the outer edges in bands of red.",
+    "ko": "푸른 바탕 위 꽃무늬에 적색, 황색, 홍색, 녹색을 번갈아 쓰고 가장자리는 붉은색의 농담을 겹쳐 칠한다.",
+    "ja": "青地の花模様には赤、黄、紅、緑を交互に使い、外縁には赤の濃淡を重ねる。",
+    "es": "Sobre azul, alterna rojo, amarillo, escarlata y verde en las flores. Sombrea los bordes con franjas de tonos rojos.",
+    "fr": "Sur fond bleu, alterner rouge, jaune, écarlate et vert dans les fleurs. Ombrer les bords de bandes de rouge dégradé.",
+    "de": "Auf blauem Grund die Blüten abwechselnd rot, gelb, scharlachrot und grün malen. Die Außenränder in abgestuften Rottönen schattieren.",
+    "vi": "Trên nền xanh lam, xen kẽ đỏ, vàng, đỏ tươi và xanh lục ở hoa. Tô viền ngoài thành các dải đỏ chuyển sắc."
+  },
+  "concept.qing.source": {
+    "en": "Five booklets each of red and yellow gold leaf, with one liang and six qian of gilding oil.",
+    "ko": "붉은 금박과 노란 금박 각 다섯 첩, 금박을 붙이는 기름 한 냥 여섯 돈.",
+    "ja": "赤金箔と黄金箔を各五帖、箔押し油を一両六銭。",
+    "es": "Cinco librillos de pan de oro rojo y cinco de amarillo, con un liang y seis qian de aceite para dorar.",
+    "fr": "Cinq carnets de feuilles d’or rouge et cinq d’or jaune, avec un liang et six qian d’huile à dorer.",
+    "de": "Je fünf Heftchen rotes und gelbes Blattgold, dazu ein Liang und sechs Qian Vergolderöl.",
+    "vi": "Năm tập vàng lá sắc đỏ và năm tập vàng lá sắc vàng, cùng một lượng sáu tiền dầu thếp vàng."
   }
 }

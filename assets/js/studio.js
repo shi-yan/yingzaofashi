@@ -120,6 +120,7 @@ function fields(){
  (r&&cfg.tiers===1?'<div class="control">'+options('profile',[['smooth','自由曲線 · Free curve'],['fold','舉折 · 8 spans']])+'</div>':'')+
  (r&&cfg.tiers===1&&cfg.profile==='fold'?'<p><small id="rise">舉高 · Ridge rise '+(((cfg.roof==='xie'?cfg.depth:Math.min(cfg.width,cfg.depth))+2*(building?.projection||0))/3).toFixed(2)+' chi above the eaves beams</small></p>':slider('pitch','坡度 · Rise / run','%'))+slider('lift','起翹 · Corner lift','%'))
  +section('Details','細部','<label><input id="rails" type="checkbox" '+(cfg.rails?'checked':'')+'> 鉤闌 · Perimeter railings</label><p><small>1 尺 chi = 10 寸 cun. 尺寸按柱心計。<br>Dimensions follow the column centerlines.</small></p>')
+ for(const key of ['postJoint','jumps','infill','tiers'])addConceptHelp(key)
  if($('#shuffle'))$('#shuffle').onclick=()=>{
   cfg.windowSeed=(crypto.getRandomValues(new Uint32Array(1))[0]&0x7ffffffe)+(1-cfg.windowSeed%2)
   schedule()
@@ -640,6 +641,7 @@ new ResizeObserver(()=>{
  if(canvas.clientWidth===canvasWidth&&canvas.clientHeight===canvasHeight)return
  endFlight();resize();if(sequenceOpen)frameStep()
 }).observe(canvas)
+addConceptHelp('paintRule')
 setupModels();fields()
 viewerStartup('build','組裝構件 · Assembling model')
 if(cfg.model==='song'&&new URLSearchParams(location.search).get('study')==='dougong')toggleStudy(true)
